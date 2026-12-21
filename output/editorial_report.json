@@ -1,0 +1,54 @@
+{
+  "mode": "OFFLINE DEMO, NOT AI",
+  "model": null,
+  "status": "PENDING MARKETING APPROVAL",
+  "draft": {
+    "subject": "Campus insights: preparing facilities data for what comes next",
+    "preheader": "AI readiness and integrated facilities systems",
+    "intro": "Explore two practical topics for higher education facilities teams.",
+    "stories": [
+      {
+        "id": "1",
+        "heading": "Get your facilities data AI-ready",
+        "summary": "Explore why reliable facilities information matters before applying AI.",
+        "cta": "Read the article",
+        "url": "https://www.goassetworks.com/blog",
+        "source_title": "Is Your Campus Facilities Data Ready for AI? A Framework for Higher Ed"
+      },
+      {
+        "id": "2",
+        "heading": "CMMS or IWMS?",
+        "summary": "Compare maintenance-focused systems with broader integrated facilities management.",
+        "cta": "Explore the comparison",
+        "url": "https://www.goassetworks.com/blog",
+        "source_title": "CMMS vs. IWMS: Which Does a College Campus Need?"
+      }
+    ]
+  },
+  "tool_trace": [
+    {
+      "note": "OFFLINE FIXTURE, NO AI DECISIONS"
+    }
+  ],
+  "provider_trace": [],
+  "candidates": [
+    {
+      "id": "1",
+      "title": "Is Your Campus Facilities Data Ready for AI? A Framework for Higher Ed",
+      "url": "https://www.goassetworks.com/blog",
+      "excerpt": "Campus facilities data quality matters for AI readiness."
+    },
+    {
+      "id": "2",
+      "title": "CMMS vs. IWMS: Which Does a College Campus Need?",
+      "url": "https://www.goassetworks.com/blog",
+      "excerpt": "Understand differences between maintenance and integrated facilities systems."
+    }
+  ],
+  "manual_review": [
+    "Verify summaries against sources",
+    "Brand voice",
+    "Legal footer",
+    "Accessibility"
+  ]
+}
