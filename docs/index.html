@@ -13,65 +13,97 @@
   <header class="topbar">
     <div class="wrap topbar-inner">
       <p class="brand"><span class="brand-mark">AssetWorks</span> <span class="brand-sub">Facilities</span></p>
-      <div class="topbar-title">
-        <h1>Editorial Desk</h1>
-        <p class="lede">Marketing review and scheduling demo &middot; No customer sending</p>
-      </div>
+      <nav class="topnav" aria-label="Page sections">
+        <a href="#review">Review</a>
+        <a href="#scheduled">Scheduled</a>
+        <a href="#how">How it works</a>
+      </nav>
+    </div>
+    <div class="wrap hero">
+      <h1>Editorial Desk</h1>
+      <p class="lede">Review the agent&rsquo;s newsletter draft, request changes, and hold it for a send time. No email is sent to customers.</p>
     </div>
   </header>
 
   <main class="wrap main">
-    <div id="status-bar" class="status-bar" role="status"></div>
+    <section class="overview" aria-label="Summary">
+      <div class="stat">
+        <p class="stat-label">Waiting for review</p>
+        <p class="stat-value" id="stat-review">0</p>
+        <p class="stat-note">Drafts that need your decision</p>
+      </div>
+      <div class="stat">
+        <p class="stat-label">Approved &amp; scheduled</p>
+        <p class="stat-value" id="stat-scheduled">0</p>
+        <p class="stat-note">Drafts held for a send time</p>
+      </div>
+      <div class="stat stat-status">
+        <p class="stat-label">Agent status</p>
+        <div id="status-bar" class="status-bar" role="status"></div>
+        <p class="stat-note">Runs every 6 hours on GitHub Actions</p>
+      </div>
+    </section>
 
-    <div class="insight-grid">
-      <section class="panel agent-panel" aria-labelledby="agent-title">
-        <div class="panel-head">
-          <h2 id="agent-title">How the agent works</h2>
-          <span class="panel-note">Runs every 6 hours on GitHub Actions</span>
-        </div>
-        <ol id="pipeline" class="pipeline"></ol>
-        <div id="agent-meta" class="agent-meta"></div>
-      </section>
-
-      <section class="panel history-panel" aria-labelledby="history-title">
-        <div class="panel-head">
-          <h2 id="history-title">Run history</h2>
-          <span id="history-count" class="panel-note"></span>
-        </div>
-        <ul id="history-list" class="history-list"></ul>
-      </section>
-    </div>
-
-    <section class="board-section" aria-labelledby="review-title">
+    <section id="review" class="board-section" aria-labelledby="review-title">
       <div class="section-head review-head">
         <div>
+          <p class="step-label">Step 1</p>
           <h2 id="review-title">Ready for review</h2>
-          <p class="section-hint">New drafts from the agent. Edit a draft, approve it, or request revisions.</p>
+          <p class="section-hint">Preview the email, edit the text, approve the draft, or ask the agent to make changes.</p>
         </div>
         <span id="review-count" class="count-pill">0 drafts</span>
       </div>
       <div id="review-list" class="card-grid"></div>
     </section>
 
-    <section class="board-section" aria-labelledby="scheduled-title">
+    <section id="scheduled" class="board-section" aria-labelledby="scheduled-title">
       <div class="section-head scheduled-head">
         <div>
+          <p class="step-label">Step 2</p>
           <h2 id="scheduled-title">Approved &amp; scheduled</h2>
-          <p class="section-hint">Approved drafts waiting for a send time, and scheduled sends.</p>
+          <p class="section-hint">Approved drafts that wait for a send time, and scheduled sends.</p>
         </div>
         <span id="scheduled-count" class="count-pill">0 drafts</span>
       </div>
       <div id="scheduled-list" class="card-grid"></div>
     </section>
 
+    <section id="how" class="board-section" aria-labelledby="how-title">
+      <div class="section-head">
+        <div>
+          <p class="step-label">Behind the scenes</p>
+          <h2 id="how-title">How this works</h2>
+          <p class="section-hint">The agent runs on GitHub Actions. You stay in control of what goes out.</p>
+        </div>
+      </div>
+      <div class="insight-grid">
+        <section class="panel agent-panel" aria-labelledby="agent-title">
+          <div class="panel-head">
+            <h3 id="agent-title">How the agent works</h3>
+            <span class="panel-note">Every 6 hours</span>
+          </div>
+          <ol id="pipeline" class="pipeline"></ol>
+          <div id="agent-meta" class="agent-meta"></div>
+        </section>
+
+        <section class="panel history-panel" aria-labelledby="history-title">
+          <div class="panel-head">
+            <h3 id="history-title">Run history</h3>
+            <span id="history-count" class="panel-note"></span>
+          </div>
+          <ul id="history-list" class="history-list"></ul>
+        </section>
+      </div>
+    </section>
+
     <details class="panel import-panel">
-      <summary>Import AI-generated newsletter</summary>
+      <summary>Import an AI-generated newsletter</summary>
       <p class="hint">Paste the contents of <code>output/editorial_report.json</code>. The draft is added to this browser only.</p>
       <form id="import-form">
         <label for="import-json">editorial_report.json contents</label>
         <textarea id="import-json" required placeholder="Paste agent JSON here"></textarea>
         <p id="import-error" class="error" hidden></p>
-        <button type="submit" class="btn">Import agent draft</button>
+        <button type="submit" class="btn">Import draft</button>
       </form>
     </details>
 

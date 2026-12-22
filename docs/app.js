@@ -41,6 +41,8 @@
   var importJsonEl = document.getElementById('import-json');
   var importErrorEl = document.getElementById('import-error');
   var resetBtnEl = document.getElementById('reset-btn');
+  var statReviewEl = document.getElementById('stat-review');
+  var statScheduledEl = document.getElementById('stat-scheduled');
 
   function load(key, fallback) {
     try {
@@ -223,9 +225,12 @@
     );
   }
 
-  function renderStory(s) {
+  function renderStory(s, index) {
     var story = el('article', { class: 'story' },
-      el('h4', null, s.heading),
+      el('div', { class: 'story-head' },
+        el('span', { class: 'story-num', 'aria-hidden': 'true' }, String(index + 1)),
+        el('h4', null, s.heading)
+      ),
       el('p', null, s.summary)
     );
     if (s.reason) {
@@ -269,13 +274,14 @@
       ),
       d.revision > 0 ? renderRevised(d) : null,
       el('h3', { class: 'card-subject' }, d.subject || 'Untitled draft'),
-      d.preheader ? el('p', { class: 'card-preheader' }, d.preheader) : null,
+      d.preheader ? el('p', { class: 'card-preheader' },
+        el('span', { class: 'field-label' }, 'Preview text: '), d.preheader) : null,
       d.intro ? el('p', { class: 'card-intro' }, d.intro) : null
     );
 
     var storyList = el('div', { class: 'story-list' });
-    d.stories.forEach(function (s) {
-      storyList.append(renderStory(s));
+    d.stories.forEach(function (s, i) {
+      storyList.append(renderStory(s, i));
     });
     appendAll(card,storyList);
 
@@ -720,9 +726,11 @@
       ),
       el('p', { class: 'inbox-line' },
         el('span', { class: 'inbox-label' }, 'Subject'),
-        ' ' + (d.subject || '(no subject)')
+        ' ',
+        el('span', { class: 'inbox-subject' }, d.subject || '(no subject)')
       ),
-      d.preheader ? el('p', { class: 'inbox-preheader' }, d.preheader) : null
+      d.preheader ? el('p', { class: 'inbox-preheader' },
+        el('span', { class: 'inbox-label' }, 'Preview'), d.preheader) : null
     );
 
     var frame = el('div', { class: 'email-frame' },
@@ -792,6 +800,8 @@
       return String(b.created_at).localeCompare(String(a.created_at));
     });
 
+    statReviewEl.textContent = String(review.length);
+    statScheduledEl.textContent = String(scheduled.length);
     renderStatus();
     renderAgent();
     renderHistory();
