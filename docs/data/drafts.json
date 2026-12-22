@@ -1,0 +1,26 @@
+{
+  "drafts": [
+    {
+      "id": "sample-001",
+      "created_at": "2026-12-21T12:00:00+00:00",
+      "mode": "SAMPLE DRAFT (OFFLINE)",
+      "subject": "Campus insights: preparing facilities data for what comes next",
+      "preheader": "CMMS planning and AI readiness for higher education facilities teams",
+      "intro": "Explore two practical topics for higher education facilities teams.",
+      "stories": [
+        {
+          "heading": "Get your facilities data AI-ready",
+          "summary": "Explore why reliable facilities information matters before applying AI.",
+          "url": "https://www.goassetworks.com/blog/is-your-campus-facilities-data-ready-for-ai-a-guide-for-higher-ed",
+          "source_title": "Is Your Campus Facilities Data Ready for AI? A Framework for Higher Ed"
+        },
+        {
+          "heading": "CMMS or IWMS?",
+          "summary": "Compare maintenance-focused systems with broader integrated facilities management.",
+          "url": "https://www.goassetworks.com/blog/cmms-vs.-iwms-which-does-a-college-campus-need",
+          "source_title": "CMMS vs. IWMS: Which Does a College Campus Need?"
+        }
+      ]
+    }
+  ]
+}

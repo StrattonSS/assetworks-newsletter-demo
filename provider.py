@@ -8,6 +8,22 @@ FALLBACK_MODEL='openrouter/free'
 
 class ProviderError(RuntimeError): pass
 
+def _clean(messages):
+    # Send only standard fields so extra provider fields cannot cause 400 errors.
+    out=[]
+    for m in messages:
+        role=m.get('role')
+        if role=='assistant':
+            c={'role':'assistant','content':m.get('content') or ''}
+            if m.get('tool_calls'):
+                c['tool_calls']=[{'id':tc.get('id'),'type':'function','function':{'name':tc['function']['name'],'arguments':tc['function'].get('arguments') or '{}'}} for tc in m['tool_calls']]
+            out.append(c)
+        elif role=='tool':
+            out.append({'role':'tool','tool_call_id':m.get('tool_call_id'),'content':m.get('content','')})
+        else:
+            out.append({'role':role,'content':m.get('content','')})
+    return out
+
 class Gateway:
     def __init__(self, transport=None):
         self.transport=transport or self._http
@@ -28,8 +44,12 @@ class Gateway:
             key=os.getenv('OPENROUTER_API_KEY');url=OPENROUTER_URL;model=FALLBACK_MODEL
         if not key: raise ProviderError(provider+' API key missing')
         # Fallback is deliberately pinned to OpenRouter's free-only router.
-        body={'model':model,'messages':messages,'tools':tools,'tool_choice':'auto','stream':False,'temperature':0.2}
-        result=self.transport(url,key,body)
+        body={'model':model,'messages':_clean(messages),'tools':tools,'tool_choice':'auto','stream':False,'temperature':0.2}
+        try:
+            result=self.transport(url,key,body)
+        except urllib.error.HTTPError as ex:
+            detail=ex.read(500).decode('utf-8','replace')
+            raise ProviderError('HTTP '+str(ex.code)+': '+detail[:400]) from None
         if not isinstance(result,dict) or not result.get('choices'):raise ProviderError('Malformed response from '+provider)
         msg=result['choices'][0].get('message')
         if not isinstance(msg,dict):raise ProviderError('Missing assistant message from '+provider)

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AssetWorks Facilities | Editorial Desk</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <p class="eyebrow">AssetWorks Facilities</p>
+      <h1>Editorial Desk</h1>
+      <p class="lede">Marketing review and scheduling demo &middot; No customer sending</p>
+    </div>
+  </header>
+
+  <main class="wrap layout">
+    <aside class="panel queue-panel">
+      <h2>Review queue</h2>
+      <div id="queue" class="queue-list"></div>
+    </aside>
+
+    <section class="content">
+      <div id="status-bar" class="status-bar" role="status"></div>
+      <div id="draft-panel"></div>
+      <div id="approval-panel"></div>
+
+      <div class="panel">
+        <h2>Import AI-generated newsletter</h2>
+        <p class="hint">Paste the contents of <code>output/editorial_report.json</code>. The draft is added to this browser only.</p>
+        <form id="import-form">
+          <label for="import-json">editorial_report.json contents</label>
+          <textarea id="import-json" required placeholder="Paste agent JSON here"></textarea>
+          <p id="import-error" class="error" hidden></p>
+          <button type="submit" class="btn">Import agent draft</button>
+        </form>
+      </div>
+
+      <p class="footnote">
+        Demo mode: review decisions, schedules, and imports are saved in this browser only and are not shared with other visitors.
+        The agent runs every 6 hours on GitHub Actions and publishes new drafts to this page.
+        <button type="button" id="reset-btn" class="link-btn">Reset demo data</button>
+      </p>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
