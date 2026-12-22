@@ -12,19 +12,28 @@
           "heading": "What Is a CMMS, and Does a University Need One?",
           "summary": "When work requests arrive by email, phone, and spreadsheet, nobody can see what's open, overdue, or failing again. This guide explains what a CMMS does — tracking requests, work orders, preventive maintenance, and asset history in one system — and helps you decide whether a standalone CMMS is enough for your campus.",
           "url": "https://www.goassetworks.com/blog/what-is-a-cmms-and-does-a-university-need-one",
-          "source_title": "What Is a CMMS, and Does a University Need One?"
+          "source_title": "What Is a CMMS, and Does a University Need One?",
+          "reason": "Newest post on the blog and a plain-language guide for campuses that still track maintenance work in spreadsheets.",
+          "published": "2026-12-14",
+          "cta": "Read the full article"
         },
         {
           "heading": "CMMS vs. IWMS: Which Does a College Campus Need?",
           "summary": "If your campus tracks work orders, rooms, and equipment in separate systems, the decision comes down to scope. A CMMS manages maintenance and work orders; an IWMS connects that work to space management, asset records, and campus-wide reporting. This article breaks down the key differences and when to choose each.",
           "url": "https://www.goassetworks.com/blog/cmms-vs.-iwms-which-does-a-college-campus-need",
-          "source_title": "CMMS vs. IWMS: Which Does a College Campus Need?"
+          "source_title": "CMMS vs. IWMS: Which Does a College Campus Need?",
+          "reason": "A newer post that builds on the first story and helps readers compare a CMMS with a full IWMS.",
+          "published": "2026-12-07",
+          "cta": "Read the full article"
         },
         {
           "heading": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
           "summary": "Choosing an IWMS takes months of evaluation, yet a year after go-live many campuses still have shops tracking work in spreadsheets. The struggle usually stems from how campuses operate — decentralized operations, unreliable data, and change management — not the software itself. Learn the three places where progress stalls and how peers have moved past them.",
           "url": "https://www.goassetworks.com/blog/why-universities-struggle-with-iwms-adoption",
-          "source_title": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers"
+          "source_title": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
+          "reason": "A recent post that answers the next question: why new facilities software stalls after go-live.",
+          "published": "2026-11-17",
+          "cta": "Read the full article"
         }
       ]
     },
@@ -40,13 +49,19 @@
           "heading": "Get your facilities data AI-ready",
           "summary": "Explore why reliable facilities information matters before applying AI.",
           "url": "https://www.goassetworks.com/blog/is-your-campus-facilities-data-ready-for-ai-a-guide-for-higher-ed",
-          "source_title": "Is Your Campus Facilities Data Ready for AI? A Framework for Higher Ed"
+          "source_title": "Is Your Campus Facilities Data Ready for AI? A Framework for Higher Ed",
+          "reason": "A practical AI readiness framework for higher education facilities teams.",
+          "published": "2021-06-09",
+          "cta": "Read the full article"
         },
         {
           "heading": "CMMS or IWMS?",
           "summary": "Compare maintenance-focused systems with broader integrated facilities management.",
           "url": "https://www.goassetworks.com/blog/cmms-vs.-iwms-which-does-a-college-campus-need",
-          "source_title": "CMMS vs. IWMS: Which Does a College Campus Need?"
+          "source_title": "CMMS vs. IWMS: Which Does a College Campus Need?",
+          "reason": "A newer comparison of CMMS and IWMS for college campuses.",
+          "published": "2026-12-07",
+          "cta": "Read the full article"
         }
       ]
     }

@@ -140,8 +140,11 @@ def main():
         stories.append({
             'heading': str(s.get('heading', ''))[:180],
             'summary': str(s.get('summary', ''))[:1200],
+            'reason': str(s.get('reason', ''))[:400],
+            'cta': str(s.get('cta', ''))[:80],
             'url': str(s.get('url', '')),
             'source_title': str(s.get('source_title', ''))[:180],
+            'published': str(s.get('published') or '')[:10],
         })
     if not stories:
         raise SystemExit('Draft has no stories')

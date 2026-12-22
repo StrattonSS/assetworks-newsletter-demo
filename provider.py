@@ -44,7 +44,10 @@ class Gateway:
             key=os.getenv('OPENROUTER_API_KEY');url=OPENROUTER_URL;model=FALLBACK_MODEL
         if not key: raise ProviderError(provider+' API key missing')
         # Fallback is deliberately pinned to OpenRouter's free-only router.
-        body={'model':model,'messages':_clean(messages),'tools':tools,'tool_choice':'auto','stream':False,'temperature':0.2}
+        body={'model':model,'messages':_clean(messages),'stream':False,'temperature':0.2}
+        if tools:
+            body['tools']=tools
+            body['tool_choice']='auto'
         try:
             result=self.transport(url,key,body)
         except urllib.error.HTTPError as ex:

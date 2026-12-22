@@ -10,17 +10,28 @@ A scheduled agent drafts a marketing newsletter from the official AssetWorks blo
 2. The agent reads https://www.goassetworks.com/blog, sorts articles by publish date (newest first), ignores articles that were already used, and calls the free models.
 3. `publish.py` adds the new draft to `docs/data/drafts.json`, records used article URLs in `state/seen.json`, and writes the run result to `docs/data/status.json`.
 4. The workflow commits those data files. **GitHub Pages** serves the static dashboard from `docs/`.
-5. A reviewer opens the Pages URL and approves, rejects, or schedules the draft. Review decisions are saved in that browser only.
+5. A reviewer opens the Pages URL, can edit the draft, approve, request revisions, or schedule the draft. Review decisions and edits are saved in that browser only.
+6. Each story shows why the agent picked it, a short summary, and a link to the full blog post on goassetworks.com.
 
 If fewer than 2 unseen articles exist, the agent creates no draft and records `no_new_posts`. If both model routes fail, the agent fails closed and records `failed`. No draft is published on failure.
+
+## Edit, revise, and ask the agent to rewrite
+
+- **Edit before approve:** On a draft in **Ready for review**, select **Edit draft**. Change the subject, preheader, intro, or any story heading and summary. Select **Save changes**. The edits show in the card and in the email preview. **Undo edits** restores the agent text.
+- **Request revisions:** Write notes, then select **Request revisions**. Notes are required. The draft stays in review with a **Revisions requested** badge.
+- **Let the agent revise (local demo server):** Run `python server.py` (not a plain static server), open the page, and select **Let the agent revise now**. The agent reads your notes and the source articles, rewrites the draft, and the card shows version 2 with the notes and a short list of changes. Keys come from the environment or from a `.env` file in the project root (`GROQ_API_KEY`, `OPENROUTER_API_KEY`).
+- **Let the agent revise (GitHub Pages):** The public page cannot call a model. Select **Copy draft ID and notes**, then run **Actions → Revise newsletter draft → Run workflow** and paste the draft ID and notes. The workflow runs `revise.py`, commits the revised draft, and the page shows it after the next Pages build.
+- **Revise from the command line:** `python revise.py --draft <draft id> --notes "<reviewer notes>"` (or `--notes-file notes.txt`).
+
+`revise.py` keeps the same story IDs and official URLs. It fails closed on a bad model reply or when both model routes fail, and it does not change `state/seen.json`.
 
 ## Run the demo site locally
 
     python agent.py --demo
     python publish.py
-    python -m http.server 8000 --directory docs
+    python server.py
 
-Open http://127.0.0.1:8000. `--demo` uses a fixed offline sample and needs no keys. It does not call the blog or a model.
+Open http://127.0.0.1:8780 (set `PORT` to change the port). `server.py` also offers the live **Let the agent revise now** button. To view only the static site without revisions, use `python -m http.server 8000 --directory docs`. `--demo` uses a fixed offline sample and needs no keys. It does not call the blog or a model.
 
 ## Run the agent locally
 
@@ -58,4 +69,4 @@ The model chooses when to call `get_candidates` and `get_article`, which article
 
 ## Limitations
 
-This is a prototype demo. The GitHub Pages dashboard is static: review decisions, schedules, and manual imports stay in the visitor's browser (localStorage) and are not shared between users. The "Schedule" step marks a draft `ready_for_delivery`; it does not send email. The agent uses HTML extraction from the official blog; production should use a CMS API/feed. Free hosted API capacity is not guaranteed and may change. API keys must be protected. Review generated claims before approval.
+This is a prototype demo. The GitHub Pages dashboard is static: review decisions, edits, schedules, and manual imports stay in the visitor's browser (localStorage) and are not shared between users. On GitHub Pages, an agent revision needs the manual **Revise newsletter draft** workflow; the live revision button works only on the local `server.py` demo. Edits made in the browser are not written back to `docs/data/drafts.json`. The "Schedule" step marks a draft `ready_for_delivery`; it does not send email. The agent uses HTML extraction from the official blog; production should use a CMS API/feed. Free hosted API capacity is not guaranteed and may change. API keys must be protected. Review generated claims before approval.

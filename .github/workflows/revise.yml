@@ -1,0 +1,52 @@
+name: Revise newsletter draft
+
+on:
+  workflow_dispatch:
+    inputs:
+      draft_id:
+        description: 'Draft ID from the editorial desk'
+        required: true
+        type: string
+      notes:
+        description: 'Reviewer notes for the agent'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: newsletter-revise
+  cancel-in-progress: false
+
+jobs:
+  revise:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Revise draft with reviewer notes
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          DRAFT_ID: ${{ inputs.draft_id }}
+          REVIEWER_NOTES: ${{ inputs.notes }}
+        run: python revise.py --draft "$DRAFT_ID" --notes "$REVIEWER_NOTES"
+
+      - name: Commit revised draft
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data
+          if ! git diff --cached --quiet; then
+            git commit -m "Revise newsletter draft after review"
+            git push
+          fi

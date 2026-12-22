@@ -4,7 +4,7 @@
   var DATA_URL = 'data/drafts.json';
   var STATUS_URL = 'data/status.json';
   var DECISIONS_KEY = 'aw-editorial-decisions-v1';
-  var IMPORTS_KEY = 'aw-editorial-imports-v1';
+  var IMPORTS_KEY = 'aw-editorial-imports-v2';
 
   var STATUS_LABELS = {
     pending: 'Pending review',
@@ -18,6 +18,11 @@
   var remoteStatus = null;
   var decisions = load(DECISIONS_KEY, {});
   var imports = load(IMPORTS_KEY, []);
+  var editing = {};
+  var revising = {};
+  var revErrors = {};
+  var localApi = false;
+  var localAiReady = false;
 
   var statusBarEl = document.getElementById('status-bar');
   var pipelineEl = document.getElementById('pipeline');
@@ -80,6 +85,11 @@
     node.append(child instanceof Node ? child : document.createTextNode(String(child)));
   }
 
+  function appendAll(node) {
+    for (var i = 1; i < arguments.length; i++) addChild(node, arguments[i]);
+    return node;
+  }
+
   function isValidBlogUrl(value) {
     if (typeof value !== 'string') return false;
     var u;
@@ -99,6 +109,30 @@
     return date.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
   }
 
+  function formatDay(value) {
+    if (!value) return '';
+    var date = new Date(String(value) + 'T12:00:00Z');
+    if (isNaN(date.getTime())) return String(value);
+    return date.toLocaleDateString([], { dateStyle: 'medium', timeZone: 'UTC' });
+  }
+
+  function text(value, fallback) {
+    return typeof value === 'string' ? value : (fallback || '');
+  }
+
+  function normalizeStory(s) {
+    if (!s || typeof s !== 'object') return null;
+    return {
+      heading: text(s.heading),
+      summary: text(s.summary),
+      reason: text(s.reason),
+      cta: text(s.cta),
+      url: text(s.url),
+      source_title: text(s.source_title),
+      published: text(s.published)
+    };
+  }
+
   function allDrafts() {
     var merged = imports.concat(remoteDrafts)
       .filter(function (d) {
@@ -106,17 +140,52 @@
       })
       .map(function (d) {
         var decision = decisions[d.id] || {};
+        var revisedAt = text(d.revised_at);
+        var editsAt = text(decision.edits_at);
+        var staleEdits = !!(revisedAt && editsAt && Date.parse(editsAt) < Date.parse(revisedAt));
+        var edits = (!staleEdits && decision.edits && typeof decision.edits === 'object') ? decision.edits : null;
+
+        var subject = text(d.subject);
+        var preheader = text(d.preheader);
+        var intro = text(d.intro);
+        var stories = (Array.isArray(d.stories) ? d.stories : []).map(normalizeStory).filter(Boolean);
+
+        if (edits) {
+          if (typeof edits.subject === 'string' && edits.subject.trim()) subject = edits.subject;
+          if (typeof edits.preheader === 'string') preheader = edits.preheader;
+          if (typeof edits.intro === 'string' && edits.intro.trim()) intro = edits.intro;
+          if (Array.isArray(edits.stories)) {
+            edits.stories.forEach(function (es, i) {
+              if (!stories[i] || !es || typeof es !== 'object') return;
+              if (typeof es.heading === 'string' && es.heading.trim()) stories[i].heading = es.heading;
+              if (typeof es.summary === 'string' && es.summary.trim()) stories[i].summary = es.summary;
+            });
+          }
+        }
+
+        var status = decision.status || d.status || 'pending';
+        var notes = typeof decision.notes === 'string' ? decision.notes : text(d.notes);
+        var revisedAfterRequest = !!(revisedAt && d.revision && (status === 'rejected') &&
+          (!decision.at || Date.parse(revisedAt) >= Date.parse(decision.at)));
+        if (revisedAfterRequest) status = 'pending';
+
         return {
           id: d.id,
-          created_at: d.created_at || '',
-          mode: d.mode || '',
-          subject: typeof d.subject === 'string' ? d.subject : '',
-          preheader: typeof d.preheader === 'string' ? d.preheader : '',
-          intro: typeof d.intro === 'string' ? d.intro : '',
-          stories: Array.isArray(d.stories) ? d.stories : [],
-          status: decision.status || d.status || 'pending',
-          notes: typeof decision.notes === 'string' ? decision.notes : (d.notes || ''),
-          scheduled: decision.scheduled !== undefined ? decision.scheduled : (d.scheduled || null)
+          created_at: text(d.created_at),
+          mode: text(d.mode),
+          subject: subject,
+          preheader: preheader,
+          intro: intro,
+          stories: stories,
+          status: status,
+          notes: notes,
+          scheduled: decision.scheduled !== undefined ? decision.scheduled : (d.scheduled || null),
+          revision: typeof d.revision === 'number' && d.revision > 0 ? d.revision : 0,
+          revised_at: revisedAt,
+          last_notes: revisedAfterRequest ? notes : text(d.last_notes),
+          change_summary: text(d.change_summary),
+          edited: !!edits,
+          edited_at: edits ? editsAt : ''
         };
       });
     merged.sort(function (a, b) {
@@ -126,42 +195,79 @@
   }
 
   function setDecision(id, patch) {
-    decisions[id] = Object.assign({}, decisions[id] || {}, patch);
+    decisions[id] = Object.assign({}, decisions[id] || {}, { at: new Date().toISOString() }, patch);
     save(DECISIONS_KEY, decisions);
     render();
   }
 
   function renderStatus() {
     var s = remoteStatus || {};
-    var text;
+    var message;
     var tone = 'idle';
     if (!s.last_run || !s.status || s.status === 'never') {
-      text = 'No scheduled agent run yet. The sample draft is shown. The agent runs every 6 hours on GitHub Actions.';
+      message = 'No scheduled agent run yet. The sample draft is shown. The agent runs every 6 hours on GitHub Actions.';
     } else if (s.status === 'success') {
       tone = 'ok';
-      text = 'Last agent run: ' + formatDate(s.last_run) + '. A new draft was published.';
+      message = 'Last agent run: ' + formatDate(s.last_run) + '. A new draft was published.';
     } else if (s.status === 'no_new_posts') {
-      text = 'Last agent run: ' + formatDate(s.last_run) + '. No new posts since the last draft.';
+      message = 'Last agent run: ' + formatDate(s.last_run) + '. No new posts since the last draft.';
     } else if (s.status === 'failed') {
       tone = 'bad';
-      text = 'Last agent run: ' + formatDate(s.last_run) + '. The agent run failed. No draft was created.';
+      message = 'Last agent run: ' + formatDate(s.last_run) + '. The agent run failed. No draft was created.';
     } else {
-      text = 'Last agent run: ' + formatDate(s.last_run) + '.';
+      message = 'Last agent run: ' + formatDate(s.last_run) + '.';
     }
     statusBarEl.replaceChildren(
       el('span', { class: 'status-dot ' + tone, 'aria-hidden': 'true' }),
-      el('span', null, text)
+      el('span', null, message)
+    );
+  }
+
+  function renderStory(s) {
+    var story = el('article', { class: 'story' },
+      el('h4', null, s.heading),
+      el('p', null, s.summary)
+    );
+    if (s.reason) {
+      story.append(el('p', { class: 'story-reason' },
+        el('span', { class: 'story-reason-label' }, 'Why the agent picked it'),
+        s.reason
+      ));
+    }
+    var meta = el('div', { class: 'story-meta' });
+    if (s.published) meta.append(el('span', null, 'Published ' + formatDay(s.published)));
+    if (isValidBlogUrl(s.url)) {
+      meta.append(el('a', { href: s.url, target: '_blank', rel: 'noopener' }, 'Read the full article \u2197'));
+    }
+    if (meta.childNodes.length) story.append(meta);
+    return story;
+  }
+
+  function renderRevised(d) {
+    var version = d.revision + 1;
+    return el('div', { class: 'revised-box' },
+      el('p', { class: 'revised-title' },
+        'Revised by the agent \u00b7 version ' + version +
+        (d.revised_at ? ' \u00b7 ' + formatDate(d.revised_at) : '')
+      ),
+      d.last_notes ? el('p', { class: 'revised-notes' }, 'Review notes applied: \u201c' + d.last_notes + '\u201d') : null,
+      d.change_summary ? el('p', { class: 'revised-change' }, d.change_summary) : null
     );
   }
 
   function renderCard(d) {
     var card = el('article', { class: 'card' });
 
-    card.append(
+    appendAll(card,
       el('div', { class: 'card-top' },
-        el('span', { class: 'badge ' + d.status }, STATUS_LABELS[d.status] || d.status),
+        el('div', { class: 'card-tags' },
+          el('span', { class: 'badge ' + d.status }, STATUS_LABELS[d.status] || d.status),
+          d.edited ? el('span', { class: 'tag edit-tag' }, 'Edited by reviewer') : null,
+          d.revision > 0 ? el('span', { class: 'tag rev-tag' }, 'Agent revision ' + d.revision) : null
+        ),
         d.created_at ? el('span', { class: 'card-date' }, 'Created ' + formatDate(d.created_at)) : null
       ),
+      d.revision > 0 ? renderRevised(d) : null,
       el('h3', { class: 'card-subject' }, d.subject || 'Untitled draft'),
       d.preheader ? el('p', { class: 'card-preheader' }, d.preheader) : null,
       d.intro ? el('p', { class: 'card-intro' }, d.intro) : null
@@ -169,19 +275,11 @@
 
     var storyList = el('div', { class: 'story-list' });
     d.stories.forEach(function (s) {
-      if (!s || typeof s !== 'object') return;
-      var story = el('article', { class: 'story' },
-        el('h4', null, s.heading || ''),
-        el('p', null, s.summary || '')
-      );
-      if (isValidBlogUrl(s.url)) {
-        story.append(el('a', { href: s.url, target: '_blank', rel: 'noopener' }, 'View source \u2197'));
-      }
-      storyList.append(story);
+      storyList.append(renderStory(s));
     });
-    card.append(storyList);
+    appendAll(card,storyList);
 
-    card.append(renderActions(d));
+    appendAll(card,renderActions(d));
     return card;
   }
 
@@ -194,38 +292,205 @@
       errorEl.hidden = false;
     }
 
-    area.append(el('div', { class: 'preview-row' },
-      el('button', {
-        type: 'button',
-        class: 'btn outline',
-        onclick: function () { openEmail(d); }
-      }, 'Preview email')
-    ));
+    function addPreviewRow(includeEdit) {
+      var row = el('div', { class: 'preview-row' },
+        el('button', {
+          type: 'button',
+          class: 'btn outline',
+          onclick: function () { openEmail(d); }
+        }, 'Preview email')
+      );
+      if (includeEdit) {
+        row.append(el('button', {
+          type: 'button',
+          class: 'btn secondary',
+          onclick: function () {
+            editing[d.id] = !editing[d.id];
+            render();
+          }
+        }, editing[d.id] ? 'Close editor' : 'Edit draft'));
+        if (d.edited) {
+          row.append(el('button', {
+            type: 'button',
+            class: 'btn secondary',
+            onclick: function () {
+              editing[d.id] = false;
+              setDecision(d.id, { edits: null, edits_at: null });
+            }
+          }, 'Undo edits'));
+        }
+      }
+      appendAll(area,row);
+    }
+
+    function addEditForm() {
+      var subjectIn = el('input', { type: 'text', id: 'edit-subject-' + d.id });
+      subjectIn.value = d.subject;
+      var preheaderIn = el('input', { type: 'text', id: 'edit-preheader-' + d.id });
+      preheaderIn.value = d.preheader;
+      var introIn = el('textarea', { id: 'edit-intro-' + d.id });
+      introIn.value = d.intro;
+
+      appendAll(area,
+        el('p', { class: 'edit-hint' }, 'Change the text, then save. Your edits stay in this browser and show up in the email preview.'),
+        el('label', { for: 'edit-subject-' + d.id }, 'Subject'),
+        subjectIn,
+        el('label', { for: 'edit-preheader-' + d.id }, 'Preheader'),
+        preheaderIn,
+        el('label', { for: 'edit-intro-' + d.id }, 'Intro'),
+        introIn
+      );
+
+      var storyFields = [];
+      d.stories.forEach(function (s, i) {
+        var headingIn = el('input', { type: 'text', id: 'edit-heading-' + d.id + '-' + i });
+        headingIn.value = s.heading;
+        var summaryIn = el('textarea', { id: 'edit-summary-' + d.id + '-' + i });
+        summaryIn.value = s.summary;
+        storyFields.push({ heading: headingIn, summary: summaryIn });
+        appendAll(area,
+          el('p', { class: 'edit-story-title' }, 'Story ' + (i + 1)),
+          el('label', { for: 'edit-heading-' + d.id + '-' + i }, 'Heading'),
+          headingIn,
+          el('label', { for: 'edit-summary-' + d.id + '-' + i }, 'Summary'),
+          summaryIn
+        );
+      });
+
+      appendAll(area,errorEl, el('div', { class: 'actions' },
+        el('button', {
+          type: 'button',
+          class: 'btn',
+          onclick: function () {
+            errorEl.hidden = true;
+            var subject = subjectIn.value.trim();
+            var intro = introIn.value.trim();
+            if (!subject) { fail('Add a subject.'); return; }
+            if (!intro) { fail('Add an intro.'); return; }
+            var stories = [];
+            for (var i = 0; i < storyFields.length; i++) {
+              var heading = storyFields[i].heading.value.trim();
+              var summary = storyFields[i].summary.value.trim();
+              if (!heading || !summary) { fail('Each story needs a heading and a summary.'); return; }
+              stories.push({ heading: heading, summary: summary });
+            }
+            editing[d.id] = false;
+            setDecision(d.id, {
+              edits: {
+                subject: subject,
+                preheader: preheaderIn.value.trim(),
+                intro: intro,
+                stories: stories
+              },
+              edits_at: new Date().toISOString()
+            });
+          }
+        }, 'Save changes'),
+        el('button', {
+          type: 'button',
+          class: 'btn secondary',
+          onclick: function () {
+            editing[d.id] = false;
+            render();
+          }
+        }, 'Cancel')
+      ));
+    }
+
+    function addReviseBox() {
+      if (!d.notes) return;
+      var box = el('div', { class: 'revise-box' },
+        el('p', { class: 'revise-title' }, 'Revision requested from the agent'),
+        el('p', { class: 'revise-notes' }, '\u201c' + d.notes + '\u201d')
+      );
+
+      if (revising[d.id]) {
+        appendAll(box,el('p', { class: 'revise-status' },
+          el('span', { class: 'spinner', 'aria-hidden': 'true' }),
+          'The agent is reading your notes and the source articles. This takes about 10-20 seconds.'
+        ));
+        appendAll(area,box);
+        return;
+      }
+
+      if (localApi) {
+        if (localAiReady) {
+          appendAll(box,
+            el('div', { class: 'actions' },
+              el('button', {
+                type: 'button',
+                class: 'btn',
+                onclick: function () { askAgent(d); }
+              }, 'Let the agent revise now')
+            ),
+            el('p', { class: 'hint' }, 'The agent reads your notes and the source articles, then updates this draft.')
+          );
+        } else {
+          appendAll(box,el('p', { class: 'error' },
+            'No model key found. Add GROQ_API_KEY or OPENROUTER_API_KEY to .env and restart server.py.'));
+        }
+        if (revErrors[d.id]) appendAll(box,el('p', { class: 'error' }, 'Revision failed: ' + revErrors[d.id]));
+      } else {
+        var copyBtn = el('button', {
+          type: 'button',
+          class: 'btn outline',
+          onclick: function () {
+            var payload = 'Draft ID: ' + d.id + '\nNotes: ' + d.notes;
+            var done = function () { copyBtn.textContent = 'Copied'; };
+            var failed = function () { copyBtn.textContent = 'Copy failed. Select the notes above.'; };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(payload).then(done, failed);
+            } else {
+              failed();
+            }
+          }
+        }, 'Copy draft ID and notes');
+        appendAll(box,
+          el('p', { class: 'hint' },
+            'The public site cannot call the model. Run the workflow on GitHub: Actions \u2192 Revise newsletter draft \u2192 Run workflow. Paste the draft ID and your notes. The agent commits the revised draft, and this page shows it.'),
+          el('div', { class: 'actions' }, copyBtn)
+        );
+      }
+      appendAll(area,box);
+    }
 
     if (d.status === 'pending' || d.status === 'rejected') {
-      var notes = el('textarea', { id: 'notes-' + d.id, placeholder: 'Optional notes for the editorial team' });
+      addPreviewRow(true);
+      if (editing[d.id]) {
+        addEditForm();
+        return area;
+      }
+      var notes = el('textarea', { id: 'notes-' + d.id, placeholder: 'Tell the agent what to change, for example: make the intro shorter and add the publish date' });
       notes.value = d.notes || '';
-      var notesLabel = el('label', { for: 'notes-' + d.id }, 'Reviewer notes');
-      area.append(
-        notesLabel,
+      appendAll(area,
+        el('label', { for: 'notes-' + d.id }, 'Reviewer notes'),
         notes,
         errorEl,
         el('div', { class: 'actions' },
           el('button', {
             type: 'button',
             class: 'btn',
-            onclick: function () { setDecision(d.id, { status: 'approved', notes: notes.value }); }
+            onclick: function () {
+              editing[d.id] = false;
+              setDecision(d.id, { status: 'approved', notes: notes.value });
+            }
           }, 'Approve'),
           el('button', {
             type: 'button',
             class: 'btn secondary',
-            onclick: function () { setDecision(d.id, { status: 'rejected', notes: notes.value }); }
+            onclick: function () {
+              errorEl.hidden = true;
+              if (!notes.value.trim()) { fail('Add notes so the agent knows what to change.'); return; }
+              setDecision(d.id, { status: 'rejected', notes: notes.value.trim() });
+            }
           }, 'Request revisions')
         )
       );
+      if (d.status === 'rejected') addReviseBox();
     } else if (d.status === 'approved') {
+      addPreviewRow(false);
       var when = el('input', { type: 'datetime-local', id: 'when-' + d.id, required: true });
-      area.append(
+      appendAll(area,
         el('label', { for: 'when-' + d.id }, 'Send date and time (your local time)'),
         when,
         errorEl,
@@ -246,7 +511,8 @@
         d.notes ? el('p', { class: 'meta' }, 'Notes: ' + d.notes) : null
       );
     } else if (d.status === 'scheduled') {
-      area.append(
+      addPreviewRow(false);
+      appendAll(area,
         el('p', null, 'Scheduled for ' + formatDate(d.scheduled) + ' (your local time).'),
         el('p', { class: 'meta' }, 'UTC: ' + d.scheduled),
         d.notes ? el('p', { class: 'meta' }, 'Notes: ' + d.notes) : null,
@@ -259,15 +525,39 @@
         )
       );
     } else if (d.status === 'ready_for_delivery') {
-      area.append(
+      addPreviewRow(false);
+      appendAll(area,
         el('p', null, 'Scheduled time reached. Ready for delivery. No email was sent.'),
         d.notes ? el('p', { class: 'meta' }, 'Notes: ' + d.notes) : null
       );
     } else {
-      area.append(el('p', { class: 'hint' }, 'Unknown draft status: ' + d.status));
+      appendAll(area,el('p', { class: 'hint' }, 'Unknown draft status: ' + d.status));
     }
 
     return area;
+  }
+
+  function askAgent(d) {
+    revising[d.id] = true;
+    delete revErrors[d.id];
+    render();
+    fetch('api/revise', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ draft_id: d.id, notes: d.notes })
+    }).then(function (res) {
+      return res.json().catch(function () { return { ok: false, error: 'HTTP ' + res.status }; });
+    }).then(function (js) {
+      if (!js || !js.ok) throw new Error((js && js.error) || 'Unknown error');
+      return loadData();
+    }).then(function () {
+      revising[d.id] = false;
+      render();
+    }).catch(function (err) {
+      revising[d.id] = false;
+      revErrors[d.id] = err.message || String(err);
+      render();
+    });
   }
 
   function renderSection(listEl, countEl, drafts, emptyText) {
@@ -291,13 +581,15 @@
   var RUN_LABELS = {
     success: 'Draft published',
     no_new_posts: 'No new posts',
-    failed: 'Run failed'
+    failed: 'Run failed',
+    revised: 'Draft revised'
   };
 
   var RUN_CLASSES = {
     success: 'run-ok',
     no_new_posts: 'run-idle',
-    failed: 'run-bad'
+    failed: 'run-bad',
+    revised: 'run-ok'
   };
 
   function renderAgent() {
@@ -325,7 +617,7 @@
       },
       {
         title: 'Human review',
-        detail: 'You approve or request changes'
+        detail: 'You edit, approve, or request changes'
       },
       {
         title: 'Schedule & hold',
@@ -362,6 +654,9 @@
     if (work.tokens !== null && work.tokens !== undefined) facts.push(['Tokens used', String(work.tokens)]);
     if (work.fallback_used === true) facts.push(['Route', 'Primary failed; free fallback answered']);
     else if (work.fallback_used === false) facts.push(['Route', 'Primary model answered']);
+    if (s.last_revision && s.last_revision.at) {
+      facts.push(['Last revision', formatDate(s.last_revision.at) + (s.last_revision.model ? ' \u00b7 ' + s.last_revision.model : '')]);
+    }
     facts.forEach(function (fact) {
       agentMetaEl.append(el('p', { class: 'fact' },
         el('span', { class: 'fact-label' }, fact[0]),
@@ -448,7 +743,8 @@
         el('p', null, s.summary || '')
       );
       if (isValidBlogUrl(s.url)) {
-        block.append(el('a', { class: 'email-cta', href: s.url, target: '_blank', rel: 'noopener' }, 'Read the article \u2192'));
+        block.append(el('a', { class: 'email-cta', href: s.url, target: '_blank', rel: 'noopener' },
+          (s.cta || 'Read the full article') + ' \u2192'));
       }
       frame.append(block);
     });
@@ -531,7 +827,11 @@
       return {
         heading: String(s.heading).slice(0, 180),
         summary: String(s.summary).slice(0, 1200),
-        url: s.url
+        reason: typeof s.reason === 'string' ? s.reason.slice(0, 400) : '',
+        cta: typeof s.cta === 'string' ? s.cta.slice(0, 80) : '',
+        url: s.url,
+        source_title: typeof s.source_title === 'string' ? s.source_title.slice(0, 180) : '',
+        published: typeof s.published === 'string' ? s.published.slice(0, 10) : ''
       };
     });
 
@@ -566,6 +866,9 @@
   resetBtnEl.addEventListener('click', function () {
     decisions = {};
     imports = [];
+    editing = {};
+    revising = {};
+    revErrors = {};
     save(DECISIONS_KEY, decisions);
     save(IMPORTS_KEY, imports);
     render();
@@ -604,12 +907,8 @@
     });
   }
 
-  function init() {
-    if (!decisions || typeof decisions !== 'object' || Array.isArray(decisions)) decisions = {};
-    if (!Array.isArray(imports)) imports = [];
-    render();
-
-    Promise.all([
+  function loadData() {
+    return Promise.all([
       loadJson(DATA_URL).catch(function () { return null; }),
       loadJson(STATUS_URL).catch(function () { return null; })
     ]).then(function (results) {
@@ -617,6 +916,27 @@
       remoteStatus = results[1];
       remoteDrafts = dataDoc && Array.isArray(dataDoc.drafts) ? dataDoc.drafts : [];
       render();
+    });
+  }
+
+  function init() {
+    if (!decisions || typeof decisions !== 'object' || Array.isArray(decisions)) decisions = {};
+    if (!Array.isArray(imports)) imports = [];
+    render();
+
+    loadData();
+
+    fetch('api/health', { cache: 'no-store' }).then(function (res) {
+      if (!res.ok) throw new Error('No local API');
+      return res.json();
+    }).then(function (js) {
+      if (js && js.ok && js.mode === 'local') {
+        localApi = true;
+        localAiReady = !!js.ai_ready;
+        render();
+      }
+    }).catch(function () {
+      /* Static hosting: no local API. The page shows the manual workflow steps. */
     });
 
     window.setInterval(tick, 5000);
