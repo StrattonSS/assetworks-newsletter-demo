@@ -18,12 +18,12 @@
   var remoteStatus = null;
   var decisions = load(DECISIONS_KEY, {});
   var imports = load(IMPORTS_KEY, []);
-  var selectedId = null;
 
-  var queueEl = document.getElementById('queue');
   var statusBarEl = document.getElementById('status-bar');
-  var draftPanelEl = document.getElementById('draft-panel');
-  var approvalPanelEl = document.getElementById('approval-panel');
+  var reviewListEl = document.getElementById('review-list');
+  var scheduledListEl = document.getElementById('scheduled-list');
+  var reviewCountEl = document.getElementById('review-count');
+  var scheduledCountEl = document.getElementById('scheduled-count');
   var importFormEl = document.getElementById('import-form');
   var importJsonEl = document.getElementById('import-json');
   var importErrorEl = document.getElementById('import-error');
@@ -146,70 +146,39 @@
     );
   }
 
-  function renderQueue(drafts) {
-    queueEl.replaceChildren();
-    if (!drafts.length) {
-      queueEl.append(el('p', { class: 'queue-empty' }, 'No drafts yet.'));
-      return;
-    }
-    drafts.forEach(function (d) {
-      queueEl.append(el('button', {
-        type: 'button',
-        class: 'queue-item' + (d.id === selectedId ? ' active' : ''),
-        'aria-current': d.id === selectedId ? 'true' : null,
-        onclick: function () {
-          selectedId = d.id;
-          render();
-        }
-      },
-        el('span', { class: 'queue-subject' }, d.subject || 'Untitled draft'),
-        el('span', { class: 'badge ' + d.status }, STATUS_LABELS[d.status] || d.status)
-      ));
-    });
-  }
+  function renderCard(d) {
+    var card = el('article', { class: 'card' });
 
-  function renderDraft(d) {
-    draftPanelEl.replaceChildren();
-    if (!d) {
-      draftPanelEl.append(el('div', { class: 'panel' },
-        el('p', { class: 'hint' }, 'No drafts yet. Run the agent or import a report below.')
-      ));
-      return;
-    }
-
-    var meta = [];
-    if (d.created_at) meta.push('Created ' + formatDate(d.created_at));
-    if (d.mode) meta.push(d.mode);
-
-    var card = el('div', { class: 'panel' },
-      el('div', { class: 'draft-head' },
-        el('h2', null, d.subject || 'Untitled draft'),
-        el('span', { class: 'badge ' + d.status }, STATUS_LABELS[d.status] || d.status)
+    card.append(
+      el('div', { class: 'card-top' },
+        el('span', { class: 'badge ' + d.status }, STATUS_LABELS[d.status] || d.status),
+        d.created_at ? el('span', { class: 'card-date' }, 'Created ' + formatDate(d.created_at)) : null
       ),
-      meta.length ? el('p', { class: 'meta' }, meta.join(' \u00b7 ')) : null,
-      d.intro ? el('p', { class: 'intro' }, d.intro) : null
+      el('h3', { class: 'card-subject' }, d.subject || 'Untitled draft'),
+      d.preheader ? el('p', { class: 'card-preheader' }, d.preheader) : null,
+      d.intro ? el('p', { class: 'card-intro' }, d.intro) : null
     );
 
+    var storyList = el('div', { class: 'story-list' });
     d.stories.forEach(function (s) {
       if (!s || typeof s !== 'object') return;
       var story = el('article', { class: 'story' },
-        el('h3', null, s.heading || ''),
+        el('h4', null, s.heading || ''),
         el('p', null, s.summary || '')
       );
       if (isValidBlogUrl(s.url)) {
         story.append(el('a', { href: s.url, target: '_blank', rel: 'noopener' }, 'View source \u2197'));
       }
-      card.append(story);
+      storyList.append(story);
     });
+    card.append(storyList);
 
-    draftPanelEl.append(card);
+    card.append(renderActions(d));
+    return card;
   }
 
-  function renderApproval(d) {
-    approvalPanelEl.replaceChildren();
-    if (!d) return;
-
-    var panel = el('div', { class: 'panel' }, el('h2', null, 'Approval & scheduling'));
+  function renderActions(d) {
+    var area = el('div', { class: 'card-actions' });
     var errorEl = el('p', { class: 'error', hidden: true });
 
     function fail(message) {
@@ -218,10 +187,11 @@
     }
 
     if (d.status === 'pending' || d.status === 'rejected') {
-      var notes = el('textarea', { id: 'notes', placeholder: 'Optional notes for the editorial team' });
+      var notes = el('textarea', { id: 'notes-' + d.id, placeholder: 'Optional notes for the editorial team' });
       notes.value = d.notes || '';
-      panel.append(
-        el('label', { for: 'notes' }, 'Reviewer notes'),
+      var notesLabel = el('label', { for: 'notes-' + d.id }, 'Reviewer notes');
+      area.append(
+        notesLabel,
         notes,
         errorEl,
         el('div', { class: 'actions' },
@@ -238,9 +208,9 @@
         )
       );
     } else if (d.status === 'approved') {
-      var when = el('input', { type: 'datetime-local', id: 'when', required: true });
-      panel.append(
-        el('label', { for: 'when' }, 'Send date and time (your local time)'),
+      var when = el('input', { type: 'datetime-local', id: 'when-' + d.id, required: true });
+      area.append(
+        el('label', { for: 'when-' + d.id }, 'Send date and time (your local time)'),
         when,
         errorEl,
         el('div', { class: 'actions' },
@@ -256,12 +226,14 @@
               setDecision(d.id, { status: 'scheduled', scheduled: date.toISOString() });
             }
           }, 'Schedule')
-        )
+        ),
+        d.notes ? el('p', { class: 'meta' }, 'Notes: ' + d.notes) : null
       );
     } else if (d.status === 'scheduled') {
-      panel.append(
+      area.append(
         el('p', null, 'Scheduled for ' + formatDate(d.scheduled) + ' (your local time).'),
         el('p', { class: 'meta' }, 'UTC: ' + d.scheduled),
+        d.notes ? el('p', { class: 'meta' }, 'Notes: ' + d.notes) : null,
         el('div', { class: 'actions' },
           el('button', {
             type: 'button',
@@ -271,24 +243,57 @@
         )
       );
     } else if (d.status === 'ready_for_delivery') {
-      panel.append(el('p', null, 'Scheduled time reached. Ready for delivery. No email was sent.'));
+      area.append(
+        el('p', null, 'Scheduled time reached. Ready for delivery. No email was sent.'),
+        d.notes ? el('p', { class: 'meta' }, 'Notes: ' + d.notes) : null
+      );
     } else {
-      panel.append(el('p', { class: 'hint' }, 'Unknown draft status: ' + d.status));
+      area.append(el('p', { class: 'hint' }, 'Unknown draft status: ' + d.status));
     }
 
-    approvalPanelEl.append(panel);
+    return area;
+  }
+
+  function renderSection(listEl, countEl, drafts, emptyText) {
+    listEl.replaceChildren();
+    countEl.textContent = drafts.length + (drafts.length === 1 ? ' draft' : ' drafts');
+    if (!drafts.length) {
+      listEl.append(el('p', { class: 'empty-state' }, emptyText));
+      return;
+    }
+    drafts.forEach(function (d) {
+      listEl.append(renderCard(d));
+    });
+  }
+
+  function scheduledRank(d) {
+    if (d.status === 'ready_for_delivery') return 0;
+    if (d.status === 'scheduled') return 1;
+    return 2;
   }
 
   function render() {
     var drafts = allDrafts();
-    if (!selectedId || !drafts.some(function (d) { return d.id === selectedId; })) {
-      selectedId = drafts.length ? drafts[0].id : null;
-    }
+    var review = drafts.filter(function (d) {
+      return d.status === 'pending' || d.status === 'rejected';
+    });
+    var scheduled = drafts.filter(function (d) {
+      return d.status === 'approved' || d.status === 'scheduled' || d.status === 'ready_for_delivery';
+    });
+    scheduled.sort(function (a, b) {
+      var rank = scheduledRank(a) - scheduledRank(b);
+      if (rank !== 0) return rank;
+      if (a.status === 'scheduled' && b.status === 'scheduled') {
+        return String(a.scheduled || '').localeCompare(String(b.scheduled || ''));
+      }
+      return String(b.created_at).localeCompare(String(a.created_at));
+    });
+
     renderStatus();
-    renderQueue(drafts);
-    var current = drafts.find(function (d) { return d.id === selectedId; }) || null;
-    renderDraft(current);
-    renderApproval(current);
+    renderSection(reviewListEl, reviewCountEl, review,
+      'No drafts are waiting for review. New agent drafts will appear here.');
+    renderSection(scheduledListEl, scheduledCountEl, scheduled,
+      'No approved or scheduled drafts yet. Approve a draft to move it here.');
   }
 
   function parseReport(raw) {
@@ -341,7 +346,6 @@
       }, draft);
       imports.unshift(entry);
       save(IMPORTS_KEY, imports);
-      selectedId = entry.id;
       importJsonEl.value = '';
       render();
     } catch (err) {
@@ -353,7 +357,6 @@
   resetBtnEl.addEventListener('click', function () {
     decisions = {};
     imports = [];
-    selectedId = null;
     save(DECISIONS_KEY, decisions);
     save(IMPORTS_KEY, imports);
     render();

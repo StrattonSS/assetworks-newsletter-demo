@@ -4,45 +4,63 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AssetWorks Facilities | Editorial Desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="topbar">
-    <div class="wrap">
-      <p class="eyebrow">AssetWorks Facilities</p>
-      <h1>Editorial Desk</h1>
-      <p class="lede">Marketing review and scheduling demo &middot; No customer sending</p>
+    <div class="wrap topbar-inner">
+      <p class="brand"><span class="brand-mark">AssetWorks</span> <span class="brand-sub">Facilities</span></p>
+      <div class="topbar-title">
+        <h1>Editorial Desk</h1>
+        <p class="lede">Marketing review and scheduling demo &middot; No customer sending</p>
+      </div>
     </div>
   </header>
 
-  <main class="wrap layout">
-    <aside class="panel queue-panel">
-      <h2>Review queue</h2>
-      <div id="queue" class="queue-list"></div>
-    </aside>
+  <main class="wrap main">
+    <div id="status-bar" class="status-bar" role="status"></div>
 
-    <section class="content">
-      <div id="status-bar" class="status-bar" role="status"></div>
-      <div id="draft-panel"></div>
-      <div id="approval-panel"></div>
-
-      <div class="panel">
-        <h2>Import AI-generated newsletter</h2>
-        <p class="hint">Paste the contents of <code>output/editorial_report.json</code>. The draft is added to this browser only.</p>
-        <form id="import-form">
-          <label for="import-json">editorial_report.json contents</label>
-          <textarea id="import-json" required placeholder="Paste agent JSON here"></textarea>
-          <p id="import-error" class="error" hidden></p>
-          <button type="submit" class="btn">Import agent draft</button>
-        </form>
+    <section class="board-section" aria-labelledby="review-title">
+      <div class="section-head review-head">
+        <div>
+          <h2 id="review-title">Ready for review</h2>
+          <p class="section-hint">New drafts from the agent. Approve a draft or request revisions.</p>
+        </div>
+        <span id="review-count" class="count-pill">0 drafts</span>
       </div>
-
-      <p class="footnote">
-        Demo mode: review decisions, schedules, and imports are saved in this browser only and are not shared with other visitors.
-        The agent runs every 6 hours on GitHub Actions and publishes new drafts to this page.
-        <button type="button" id="reset-btn" class="link-btn">Reset demo data</button>
-      </p>
+      <div id="review-list" class="card-grid"></div>
     </section>
+
+    <section class="board-section" aria-labelledby="scheduled-title">
+      <div class="section-head scheduled-head">
+        <div>
+          <h2 id="scheduled-title">Approved &amp; scheduled</h2>
+          <p class="section-hint">Approved drafts waiting for a send time, and scheduled sends.</p>
+        </div>
+        <span id="scheduled-count" class="count-pill">0 drafts</span>
+      </div>
+      <div id="scheduled-list" class="card-grid"></div>
+    </section>
+
+    <details class="panel import-panel">
+      <summary>Import AI-generated newsletter</summary>
+      <p class="hint">Paste the contents of <code>output/editorial_report.json</code>. The draft is added to this browser only.</p>
+      <form id="import-form">
+        <label for="import-json">editorial_report.json contents</label>
+        <textarea id="import-json" required placeholder="Paste agent JSON here"></textarea>
+        <p id="import-error" class="error" hidden></p>
+        <button type="submit" class="btn">Import agent draft</button>
+      </form>
+    </details>
+
+    <p class="footnote">
+      Demo mode: review decisions, schedules, and imports are saved in this browser only and are not shared with other visitors.
+      The agent runs every 6 hours on GitHub Actions and publishes new drafts to this page.
+      <button type="button" id="reset-btn" class="link-btn">Reset demo data</button>
+    </p>
   </main>
 
   <script src="app.js"></script>
