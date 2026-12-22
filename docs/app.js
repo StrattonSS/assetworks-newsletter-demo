@@ -20,6 +20,14 @@
   var imports = load(IMPORTS_KEY, []);
 
   var statusBarEl = document.getElementById('status-bar');
+  var pipelineEl = document.getElementById('pipeline');
+  var agentMetaEl = document.getElementById('agent-meta');
+  var historyListEl = document.getElementById('history-list');
+  var historyCountEl = document.getElementById('history-count');
+  var emailModalEl = document.getElementById('email-modal');
+  var emailPreviewEl = document.getElementById('email-preview');
+  var emailCloseEl = document.getElementById('email-close');
+  var lastFocus = null;
   var reviewListEl = document.getElementById('review-list');
   var scheduledListEl = document.getElementById('scheduled-list');
   var reviewCountEl = document.getElementById('review-count');
@@ -186,6 +194,14 @@
       errorEl.hidden = false;
     }
 
+    area.append(el('div', { class: 'preview-row' },
+      el('button', {
+        type: 'button',
+        class: 'btn outline',
+        onclick: function () { openEmail(d); }
+      }, 'Preview email')
+    ));
+
     if (d.status === 'pending' || d.status === 'rejected') {
       var notes = el('textarea', { id: 'notes-' + d.id, placeholder: 'Optional notes for the editorial team' });
       notes.value = d.notes || '';
@@ -272,6 +288,197 @@
     return 2;
   }
 
+  var RUN_LABELS = {
+    success: 'Draft published',
+    no_new_posts: 'No new posts',
+    failed: 'Run failed'
+  };
+
+  var RUN_CLASSES = {
+    success: 'run-ok',
+    no_new_posts: 'run-idle',
+    failed: 'run-bad'
+  };
+
+  function renderAgent() {
+    var s = remoteStatus || {};
+    var work = s.work && typeof s.work === 'object' ? s.work : {};
+    var status = s.status || 'never';
+    var steps = [
+      {
+        title: 'Find new posts',
+        detail: work.checked !== null && work.checked !== undefined
+          ? work.checked + ' official posts checked'
+          : 'Scans the AssetWorks blog'
+      },
+      {
+        title: 'Skip seen posts',
+        detail: work.skipped !== null && work.skipped !== undefined
+          ? work.skipped + ' skipped, ' + (work.unseen !== null && work.unseen !== undefined ? work.unseen : '?') + ' new'
+          : 'Skips posts already featured'
+      },
+      {
+        title: 'Write the draft',
+        detail: work.stories
+          ? work.stories + (work.stories === 1 ? ' story drafted' : ' stories drafted')
+          : 'Free models only, fail closed'
+      },
+      {
+        title: 'Human review',
+        detail: 'You approve or request changes'
+      },
+      {
+        title: 'Schedule & hold',
+        detail: 'No email is sent without approval'
+      }
+    ];
+
+    pipelineEl.replaceChildren();
+    steps.forEach(function (step, index) {
+      var active = index < 3 && status !== 'never';
+      pipelineEl.append(el('li', { class: 'step' + (active ? ' step-active' : '') },
+        el('span', { class: 'step-num', 'aria-hidden': 'true' }, String(index + 1)),
+        el('span', { class: 'step-text' },
+          el('span', { class: 'step-title' }, step.title),
+          el('span', { class: 'step-detail' }, step.detail)
+        )
+      ));
+    });
+
+    agentMetaEl.replaceChildren();
+    if (status === 'never') {
+      agentMetaEl.append(el('p', { class: 'hint' }, 'No agent run has happened yet. The next run will fill in these numbers.'));
+      return;
+    }
+
+    var facts = [];
+    if (s.model) facts.push(['Model', s.model]);
+    if (s.mode) facts.push(['Mode', s.mode]);
+    if (work.tool_calls !== null && work.tool_calls !== undefined) {
+      var calls = work.tool_calls + ' tool calls';
+      if (work.model_calls !== null && work.model_calls !== undefined) calls += ' \u00b7 ' + work.model_calls + ' model calls';
+      facts.push(['Agent steps', calls]);
+    }
+    if (work.tokens !== null && work.tokens !== undefined) facts.push(['Tokens used', String(work.tokens)]);
+    if (work.fallback_used === true) facts.push(['Route', 'Primary failed; free fallback answered']);
+    else if (work.fallback_used === false) facts.push(['Route', 'Primary model answered']);
+    facts.forEach(function (fact) {
+      agentMetaEl.append(el('p', { class: 'fact' },
+        el('span', { class: 'fact-label' }, fact[0]),
+        el('span', { class: 'fact-value' }, fact[1])
+      ));
+    });
+  }
+
+  function historyItems(s) {
+    if (Array.isArray(s.history) && s.history.length) return s.history;
+    if (s.last_run && s.status && s.status !== 'never') {
+      return [{
+        run_at: s.last_run,
+        status: s.status,
+        subject: s.subject || '',
+        stories: s.stories || 0,
+        model: s.model || '',
+        checked: null,
+        skipped: null,
+        tokens: null
+      }];
+    }
+    return [];
+  }
+
+  function renderHistory() {
+    var s = remoteStatus || {};
+    var items = historyItems(s);
+    historyListEl.replaceChildren();
+    historyCountEl.textContent = items.length
+      ? 'Last ' + items.length + (items.length === 1 ? ' run' : ' runs')
+      : '';
+    if (!items.length) {
+      historyListEl.append(el('li', { class: 'history-empty' }, 'No runs recorded yet.'));
+      return;
+    }
+
+    items.forEach(function (h) {
+      var meta = [];
+      if (h.stories) meta.push(h.stories + (h.stories === 1 ? ' story' : ' stories'));
+      if (h.checked !== null && h.checked !== undefined) meta.push(h.checked + ' posts checked');
+      if (h.skipped) meta.push(h.skipped + ' skipped');
+      if (h.tokens) meta.push(h.tokens + ' tokens');
+      if (h.model) meta.push(h.model);
+      historyListEl.append(el('li', { class: 'history-item' },
+        el('div', { class: 'history-top' },
+          el('span', { class: 'run-badge ' + (RUN_CLASSES[h.status] || 'run-idle') }, RUN_LABELS[h.status] || h.status),
+          el('span', { class: 'history-time' }, formatDate(h.run_at || h.last_run || ''))
+        ),
+        h.subject ? el('p', { class: 'history-subject' }, h.subject) : null,
+        meta.length ? el('p', { class: 'history-meta' }, meta.join(' \u00b7 ')) : null
+      ));
+    });
+  }
+
+  function buildEmail(d) {
+    var inbox = el('div', { class: 'inbox-card' },
+      el('p', { class: 'inbox-line' },
+        el('span', { class: 'inbox-label' }, 'From'),
+        ' AssetWorks Facilities <newsletter@goassetworks.com>'
+      ),
+      el('p', { class: 'inbox-line' },
+        el('span', { class: 'inbox-label' }, 'Subject'),
+        ' ' + (d.subject || '(no subject)')
+      ),
+      d.preheader ? el('p', { class: 'inbox-preheader' }, d.preheader) : null
+    );
+
+    var frame = el('div', { class: 'email-frame' },
+      el('div', { class: 'email-brand' },
+        el('span', { class: 'email-brand-mark' }, 'AssetWorks'),
+        ' ',
+        el('span', { class: 'email-brand-sub' }, 'Facilities')
+      ),
+      el('p', { class: 'email-eyebrow' }, 'Campus insights \u00b7 Higher education facilities'),
+      el('h2', { class: 'email-subject' }, d.subject || 'Untitled draft'),
+      d.intro ? el('p', { class: 'email-intro' }, d.intro) : null
+    );
+
+    d.stories.forEach(function (s) {
+      if (!s || typeof s !== 'object') return;
+      var block = el('div', { class: 'email-story' },
+        el('h3', null, s.heading || ''),
+        el('p', null, s.summary || '')
+      );
+      if (isValidBlogUrl(s.url)) {
+        block.append(el('a', { class: 'email-cta', href: s.url, target: '_blank', rel: 'noopener' }, 'Read the article \u2192'));
+      }
+      frame.append(block);
+    });
+
+    frame.append(el('div', { class: 'email-footer' },
+      el('p', null, 'Draft for marketing review. Not approved for distribution.'),
+      el('p', null, 'AssetWorks Facilities \u00b7 Demo preview. No email is sent.')
+    ));
+
+    return el('div', { class: 'email-wrap' },
+      inbox,
+      el('div', { class: 'email-canvas' }, frame)
+    );
+  }
+
+  function openEmail(d) {
+    emailPreviewEl.replaceChildren(buildEmail(d));
+    lastFocus = document.activeElement;
+    emailModalEl.hidden = false;
+    document.body.classList.add('modal-open');
+    emailCloseEl.focus();
+  }
+
+  function closeEmail() {
+    if (emailModalEl.hidden) return;
+    emailModalEl.hidden = true;
+    document.body.classList.remove('modal-open');
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
   function render() {
     var drafts = allDrafts();
     var review = drafts.filter(function (d) {
@@ -290,6 +497,8 @@
     });
 
     renderStatus();
+    renderAgent();
+    renderHistory();
     renderSection(reviewListEl, reviewCountEl, review,
       'No drafts are waiting for review. New agent drafts will appear here.');
     renderSection(scheduledListEl, scheduledCountEl, scheduled,
@@ -360,6 +569,14 @@
     save(DECISIONS_KEY, decisions);
     save(IMPORTS_KEY, imports);
     render();
+  });
+
+  emailCloseEl.addEventListener('click', closeEmail);
+  emailModalEl.addEventListener('click', function (event) {
+    if (event.target && event.target.getAttribute('data-close') === 'true') closeEmail();
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && !emailModalEl.hidden) closeEmail();
   });
 
   function tick() {

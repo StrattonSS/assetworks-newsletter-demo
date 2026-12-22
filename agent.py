@@ -84,11 +84,13 @@ def main():
  demo='--demo' in sys.argv
  if demo:
   items=[{'id':'1','title':'Is Your Campus Facilities Data Ready for AI? A Framework for Higher Ed','url':BASE+'/blog','excerpt':'Campus facilities data quality matters for AI readiness.'},{'id':'2','title':'CMMS vs. IWMS: Which Does a College Campus Need?','url':BASE+'/blog','excerpt':'Understand differences between maintenance and integrated facilities systems.'}]
-  d={'subject':'Campus insights: preparing facilities data for what comes next','preheader':'AI readiness and integrated facilities systems','intro':'Explore two practical topics for higher education facilities teams.','stories':[{'id':'1','heading':'Get your facilities data AI-ready','summary':'Explore why reliable facilities information matters before applying AI.','cta':'Read the article'},{'id':'2','heading':'CMMS or IWMS?','summary':'Compare maintenance-focused systems with broader integrated facilities management.','cta':'Explore the comparison'}]};trace=[{'note':'OFFLINE FIXTURE, NO AI DECISIONS'}]
+  d={'subject':'Campus insights: preparing facilities data for what comes next','preheader':'AI readiness and integrated facilities systems','intro':'Explore two practical topics for higher education facilities teams.','stories':[{'id':'1','heading':'Get your facilities data AI-ready','summary':'Explore why reliable facilities information matters before applying AI.','cta':'Read the article'},{'id':'2','heading':'CMMS or IWMS?','summary':'Compare maintenance-focused systems with broader integrated facilities management.','cta':'Explore the comparison'}]};trace=[{'note':'OFFLINE FIXTURE, NO AI DECISIONS'}];all_items=items;skipped=0
  else:
-  items=[i for i in candidates() if i['url'] not in seen_urls()]
+  all_items=candidates()
+  items=[i for i in all_items if i['url'] not in seen_urls()]
+  skipped=len(all_items)-len(items)
   if len(items)<2:
-   record_run('no_new_posts')
+   record_run('no_new_posts',candidates_checked=len(all_items),skipped_seen=skipped,unseen=len(items))
    print('NO NEW POSTS: fewer than 2 unseen official articles. No draft created.')
    return
   d,trace=agent(items)
@@ -109,9 +111,9 @@ def main():
  sections=''.join('<section style="border-top:1px solid #ddd;padding:20px 0"><h2>'+esc(s['heading'])+'</h2><p>'+esc(s['summary'])+'</p><a href="'+esc(s['url'],quote=True)+'">'+esc(s['cta'])+' &rarr;</a></section>' for s in stories)
  page='<!doctype html><html><meta charset="utf-8"><title>'+esc(d['subject'])+'</title><body style="background:#edf3f6;font:16px Arial;color:#193b50"><main style="max-width:640px;margin:25px auto;background:white;padding:36px"><b>ASSETWORKS FACILITIES | CAMPUS INSIGHTS</b><h1>'+esc(d['subject'])+'</h1><p>'+esc(d['intro'])+'</p>'+sections+'<small>DRAFT FOR MARKETING REVIEW. Not approved for distribution. Approved legal footer and unsubscribe controls required before sending.</small></main></body></html>'
  (OUT/'newsletter.html').write_text(page,encoding='utf8')
- (OUT/'editorial_report.json').write_text(json.dumps({'mode':'OFFLINE DEMO, NOT AI' if demo else 'LIVE CLOUD WITH FREE FALLBACK','model':None if demo else 'Groq: openai/gpt-oss-120b; fallback: openrouter/free','status':'PENDING MARKETING APPROVAL','draft':d,'tool_trace':trace,'provider_trace':[] if demo or GATEWAY is None else GATEWAY.events,'candidates':items,'manual_review':['Verify summaries against sources','Brand voice','Legal footer','Accessibility']},indent=2),encoding='utf8')
+ (OUT/'editorial_report.json').write_text(json.dumps({'mode':'OFFLINE DEMO, NOT AI' if demo else 'LIVE CLOUD WITH FREE FALLBACK','model':None if demo or GATEWAY is None else 'Groq: openai/gpt-oss-120b; fallback: openrouter/free','status':'PENDING MARKETING APPROVAL','draft':d,'tool_trace':trace,'provider_trace':[] if demo or GATEWAY is None else GATEWAY.events,'candidates_checked':len(all_items),'skipped_seen':skipped,'unseen':len(items),'candidates':items,'manual_review':['Verify summaries against sources','Brand voice','Legal footer','Accessibility']},indent=2),encoding='utf8')
  print('Created output/newsletter.html and output/editorial_report.json')
- record_run('ok',mode='demo' if demo else 'live')
+ record_run('ok',mode='demo' if demo else 'live',candidates_checked=len(all_items),skipped_seen=skipped,unseen=len(items))
 if __name__=='__main__':
  try:main()
  except Exception as e:print('FAILED CLOSED:',e,file=sys.stderr);sys.exit(1)

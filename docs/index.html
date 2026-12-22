@@ -23,6 +23,25 @@
   <main class="wrap main">
     <div id="status-bar" class="status-bar" role="status"></div>
 
+    <div class="insight-grid">
+      <section class="panel agent-panel" aria-labelledby="agent-title">
+        <div class="panel-head">
+          <h2 id="agent-title">How the agent works</h2>
+          <span class="panel-note">Runs every 6 hours on GitHub Actions</span>
+        </div>
+        <ol id="pipeline" class="pipeline"></ol>
+        <div id="agent-meta" class="agent-meta"></div>
+      </section>
+
+      <section class="panel history-panel" aria-labelledby="history-title">
+        <div class="panel-head">
+          <h2 id="history-title">Run history</h2>
+          <span id="history-count" class="panel-note"></span>
+        </div>
+        <ul id="history-list" class="history-list"></ul>
+      </section>
+    </div>
+
     <section class="board-section" aria-labelledby="review-title">
       <div class="section-head review-head">
         <div>
@@ -62,6 +81,17 @@
       <button type="button" id="reset-btn" class="link-btn">Reset demo data</button>
     </p>
   </main>
+
+  <div id="email-modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close="true"></div>
+    <div class="modal-window" role="dialog" aria-modal="true" aria-labelledby="email-modal-title">
+      <div class="modal-bar">
+        <span id="email-modal-title" class="modal-title">Email preview</span>
+        <button type="button" id="email-close" class="modal-close" aria-label="Close email preview">&times;</button>
+      </div>
+      <div id="email-preview" class="modal-body"></div>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>
