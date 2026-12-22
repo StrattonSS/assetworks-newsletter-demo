@@ -71,7 +71,7 @@ def build_messages(draft, notes, sources):
         'Keep the same number of stories and the same story IDs. '
         'Output ONLY a JSON object with subject, preheader, intro, stories, change_summary. '
         'Each story has id, heading, summary, reason, cta. '
-        'summary is 2-3 sentences that tell the reader what the full article covers. '
+        'summary is a short 2-sentence summary (about 25-45 words) for the email that tells the reader what the full article covers. Do not just repeat the title. '
         'reason is 1 short sentence for the internal reviewer that says why this article was chosen. '
         'change_summary is 1-2 sentences for the reviewer that lists what you changed and how you followed the notes. '
         'Do not write URLs; the app keeps the official link for each story. No sending.'
@@ -127,6 +127,8 @@ def validate_reply(data, draft):
         reason = clean_text(s.get('reason', ''), 400) or old.get('reason', '')
         if not heading or not summary:
             raise ValueError('Missing story text')
+        if len(summary.split()) < 10:
+            raise ValueError('Story summary is too short')
         stories.append({
             'heading': heading,
             'summary': summary,
