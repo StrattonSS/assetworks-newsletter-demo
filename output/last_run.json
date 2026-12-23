@@ -1,0 +1,12 @@
+{
+  "ran_at": "2026-12-23T22:35:36+00:00",
+  "status": "ok",
+  "mode": "live",
+  "candidates_checked": 8,
+  "skipped_seen": 6,
+  "unseen": 2,
+  "stories": 2,
+  "events": 3,
+  "spotlight": "AiM Space Management",
+  "archive_fallback": false
+}

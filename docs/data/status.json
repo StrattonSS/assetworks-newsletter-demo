@@ -1,39 +1,50 @@
 {
-  "last_run": "2026-12-23T00:38:07+00:00",
+  "last_run": "2026-12-23T22:35:36+00:00",
   "status": "success",
-  "subject": "Capital planning gaps, AI-ready data, and IWMS centralization for campuses",
-  "stories": 3,
+  "subject": "Energy savings, unified platforms, and campus data",
+  "stories": 2,
   "mode": "LIVE CLOUD WITH FREE FALLBACK",
-  "model": "OpenRouter: nvidia/nemotron-3.5-super-vl:free",
-  "draft_id": "agent-20261223003807-3deae77f8e",
+  "model": "OpenRouter: recursive/flint-v1.1:free",
+  "draft_id": "agent-20261223223536-00915f706d",
   "work": {
     "checked": 8,
-    "skipped": 3,
-    "unseen": 5,
-    "stories": 3,
+    "skipped": 6,
+    "unseen": 2,
+    "stories": 2,
     "events": 3,
-    "spotlight": "AiM Energy Management",
+    "spotlight": "AiM Space Management",
     "archive_fallback": false,
-    "tool_calls": 10,
-    "model_calls": 10,
-    "tokens": 38576,
+    "tool_calls": 8,
+    "model_calls": 8,
+    "tokens": 36460,
     "fallback_used": false,
     "chosen": [
       {
-        "title": "Why Capital Planning Software Fails at Large Universities",
-        "url": "https://www.goassetworks.com/blog/why-capital-planning-software-fails-large-universities"
+        "title": "What Is Energy Utility Software for Higher Ed? | AssetWorks",
+        "url": "https://www.goassetworks.com/blog/what-is-utility-management-software-and-do-colleges-and-universities-need-it"
       },
       {
-        "title": "Is Your Campus Facilities Data Ready for AI? A Framework for Higher Ed",
-        "url": "https://www.goassetworks.com/blog/is-your-campus-facilities-data-ready-for-ai-a-guide-for-higher-ed"
-      },
-      {
-        "title": "How an IWMS Centralizes University Facilities Operations",
-        "url": "https://www.goassetworks.com/blog/how-an-iwms-centralizes-university-facilities-operations"
+        "title": "How USC Replaced Fragmented Facilities Software with AssetWorks",
+        "url": "https://www.goassetworks.com/blog/how-the-usc-replaced-fragmented-facilities-software-with-assetworks"
       }
     ]
   },
   "history": [
+    {
+      "run_at": "2026-12-23T22:35:36+00:00",
+      "status": "success",
+      "subject": "Energy savings, unified platforms, and campus data",
+      "stories": 2,
+      "events": 3,
+      "spotlight": "AiM Space Management",
+      "archive_fallback": false,
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "model": "OpenRouter: recursive/flint-v1.1:free",
+      "draft_id": "agent-20261223223536-00915f706d",
+      "checked": 8,
+      "skipped": 6,
+      "tokens": 36460
+    },
     {
       "run_at": "2026-12-23T19:53:24+00:00",
       "status": "compiled",

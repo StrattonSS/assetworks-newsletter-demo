@@ -1,53 +1,367 @@
 {
-  "mode": "OFFLINE DEMO, NOT AI",
-  "model": null,
+  "mode": "LIVE CLOUD WITH FREE FALLBACK",
+  "model": "Groq: openai/gpt-oss-120b; fallback: openrouter/free",
   "status": "PENDING MARKETING APPROVAL",
   "draft": {
-    "subject": "Campus insights: preparing facilities data for what comes next",
-    "preheader": "AI readiness and integrated facilities systems",
-    "intro": "Explore two practical topics for higher education facilities teams.",
+    "subject": "Energy savings, unified platforms, and campus data",
+    "preheader": "Energy software insights, a USC case study, conference picks, and a product spotlight.",
+    "intro": "This week's newsletter covers reducing energy costs without large capital projects, a case study on replacing fragmented facilities software at the University of South Carolina, three upcoming regional conferences for educational facilities leaders, and a spotlight on AiM Space Management.",
     "stories": [
       {
-        "id": "1",
-        "heading": "Get your facilities data AI-ready",
-        "summary": "Explore why reliable facilities information matters before applying AI.",
-        "cta": "Read the article",
-        "url": "https://www.goassetworks.com/blog",
-        "source_title": "Is Your Campus Facilities Data Ready for AI? A Framework for Higher Ed"
+        "heading": "What Is Energy Utility Software for Higher Ed? | AssetWorks",
+        "summary": "A 2019 QA Education report says universities could save up to $2.2 billion on energy bills by 2035 through upgrades and energy-efficient technology. The article explains that utility management software helps higher education institutions reduce energy consumption without large capital projects.",
+        "reason": "Chosen because it is an unseen, timely article on reducing energy costs without large capital projects.",
+        "cta": "Read the Article",
+        "url": "https://www.goassetworks.com/blog/what-is-utility-management-software-and-do-colleges-and-universities-need-it",
+        "source_title": "What Is Energy Utility Software for Higher Ed? | AssetWorks",
+        "published": "2021-08-11",
+        "from_archive": false
       },
       {
-        "id": "2",
-        "heading": "CMMS or IWMS?",
-        "summary": "Compare maintenance-focused systems with broader integrated facilities management.",
-        "cta": "Explore the comparison",
-        "url": "https://www.goassetworks.com/blog",
-        "source_title": "CMMS vs. IWMS: Which Does a College Campus Need?"
+        "heading": "How USC Replaced Fragmented Facilities Software with AssetWorks",
+        "summary": "For R1 research universities, facilities technology problems typically appear as fragmentation rather than one broken tool. At the University of South Carolina, a work order system implemented in 1993 was at the heart of the fragmentation.",
+        "reason": "Chosen as an unseen case study showing how fragmentation across legacy systems can be replaced with a unified platform.",
+        "cta": "Read the Case Study",
+        "url": "https://www.goassetworks.com/blog/how-the-usc-replaced-fragmented-facilities-software-with-assetworks",
+        "source_title": "How USC Replaced Fragmented Facilities Software with AssetWorks",
+        "published": "2020-10-22",
+        "from_archive": false
       }
-    ]
+    ],
+    "events": [
+      {
+        "title": "ERAPPA Regional Conference 2026",
+        "date": "Sept. 20 - Sept. 23, 2026",
+        "location": "Providence, RI",
+        "description": "ERAPPA 2026 brings together educational facilities professionals across the Northeast for an annual conference focused on innovation, leadership, and best practices in campus facilities management.",
+        "url": "https://www.erappa.org/education/erappa-annual-conferences/"
+      },
+      {
+        "title": "CAPPA Regional Conference 2026",
+        "date": "Sept. 27 - Sept. 30, 2026",
+        "location": "Branson, MO",
+        "description": "CAPPA 2026 brings together educational facilities professionals from across APPA's Central Region for an annual conference focused on professional development, leadership, and community.",
+        "url": "https://www.appa.org/events/cappa-2026-regional-conference"
+      },
+      {
+        "title": "MAPPA Annual Conference 2026",
+        "date": "Sept. 27 - Sept. 30, 2026",
+        "location": "Indianapolis, IN",
+        "description": "The MAPPA 2026 Annual Conference is the Midwest region's premier gathering for educational facilities professionals to connect, collaborate, and share forward-looking solutions around strategic planning, sustainability, workforce development, and capital renewal in campus facilities management.",
+        "url": "https://mappa.appa.org/mappa-conference-2026/"
+      }
+    ],
+    "spotlight": {
+      "heading": "AiM Space Management",
+      "summary": "AiM Space Management provides accurate data to pinpoint the total cost of owned and leased space across an organization. It supports metrics to compare your organization to similar institutions based on established standards, measure space, and track utilization enterprise-wide.",
+      "reason": "Chosen because it delivers space cost data and utilization metrics useful for campus facilities leaders planning and justifying space.",
+      "cta": "Explore Space Management",
+      "product": "AiM Space Management",
+      "url": "https://www.goassetworks.com/aim-space-management"
+    },
+    "contact": {
+      "heading": "Let’s talk about your campus",
+      "summary": "Interested in learning more about how AssetWorks can help your higher education institution? Schedule discovery with one of our experts.",
+      "button": "Let’s talk",
+      "url": "https://www.goassetworks.com/contact-us",
+      "phone": "(800) 659-9001",
+      "sales_email": "facilitysales@assetworks.com",
+      "support_email": "facilitysupport@assetworks.com",
+      "address": "1000 Central Pkwy N #269, San Antonio, TX 78232"
+    }
   },
+  "events_url": "https://www.goassetworks.com/events",
   "tool_trace": [
     {
-      "note": "OFFLINE FIXTURE, NO AI DECISIONS"
+      "tool": "get_candidates",
+      "arguments": {}
+    },
+    {
+      "tool": "get_article",
+      "arguments": {
+        "id": "5"
+      }
+    },
+    {
+      "tool": "get_article",
+      "arguments": {
+        "id": "8"
+      }
+    },
+    {
+      "tool": "get_products",
+      "arguments": {}
+    },
+    {
+      "tool": "get_events",
+      "arguments": {}
+    },
+    {
+      "tool": "get_product",
+      "arguments": {
+        "id": "4"
+      }
+    },
+    {
+      "tool": "get_product",
+      "arguments": {
+        "id": "9"
+      }
+    },
+    {
+      "tool": "get_product",
+      "arguments": {
+        "id": "2"
+      }
     }
   ],
-  "provider_trace": [],
+  "provider_trace": [
+    {
+      "provider": "groq",
+      "model_requested": "openai/gpt-oss-120b",
+      "model_returned": "openai/gpt-oss-120b",
+      "status": "success",
+      "usage": {
+        "queue_time": 0.170589782,
+        "prompt_tokens": 1416,
+        "prompt_time": 0.032827713,
+        "completion_tokens": 146,
+        "completion_time": 0.196075881,
+        "total_tokens": 1562,
+        "total_time": 0.228903594,
+        "completion_tokens_details": {
+          "reasoning_tokens": 127
+        }
+      }
+    },
+    {
+      "provider": "groq",
+      "model_requested": "openai/gpt-oss-120b",
+      "model_returned": "openai/gpt-oss-120b",
+      "status": "success",
+      "usage": {
+        "queue_time": 0.22141027,
+        "prompt_tokens": 1749,
+        "prompt_time": 0.040541669,
+        "completion_tokens": 387,
+        "completion_time": 0.501468859,
+        "total_tokens": 2136,
+        "total_time": 0.542010528,
+        "completion_tokens_details": {
+          "reasoning_tokens": 366
+        }
+      }
+    },
+    {
+      "provider": "groq",
+      "model_requested": "openai/gpt-oss-120b",
+      "model_returned": "openai/gpt-oss-120b",
+      "status": "success",
+      "usage": {
+        "queue_time": 0.205833515,
+        "prompt_tokens": 2285,
+        "prompt_time": 0.055872303,
+        "completion_tokens": 147,
+        "completion_time": 0.211161892,
+        "total_tokens": 2432,
+        "total_time": 0.267034195,
+        "completion_tokens_details": {
+          "reasoning_tokens": 129
+        }
+      }
+    },
+    {
+      "provider": "groq",
+      "status": "failed",
+      "http_status": null,
+      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 5881, Requested 3101. Please try again in 7.365s. Need more tokens? Upgrade to Dev Tier today at ht"
+    },
+    {
+      "provider": "openrouter",
+      "model_requested": "openrouter/free",
+      "model_returned": "liquid/lfm-3-1.7b:free",
+      "status": "success",
+      "usage": {
+        "prompt_tokens": 2963,
+        "completion_tokens": 81,
+        "total_tokens": 3044,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 70,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "provider": "openrouter",
+      "model_requested": "openrouter/free",
+      "model_returned": "nvidia/nemotron-3.5-lightning:free",
+      "status": "success",
+      "usage": {
+        "prompt_tokens": 4033,
+        "completion_tokens": 29,
+        "total_tokens": 4062,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 14,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "provider": "openrouter",
+      "model_requested": "openrouter/free",
+      "model_returned": "liquid/lfm-3-1.7b:free",
+      "status": "success",
+      "usage": {
+        "prompt_tokens": 4340,
+        "completion_tokens": 2262,
+        "total_tokens": 6602,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 2816,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 2211,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "provider": "openrouter",
+      "model_requested": "openrouter/free",
+      "model_returned": "recursive/flint-v1.1:free",
+      "status": "success",
+      "usage": {
+        "prompt_tokens": 5305,
+        "completion_tokens": 11317,
+        "total_tokens": 16622,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 12153,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    }
+  ],
+  "candidates_checked": 8,
+  "skipped_seen": 6,
+  "unseen": 2,
+  "archive_fallback": false,
+  "events_checked": 7,
+  "products_checked": 30,
   "candidates": [
     {
       "id": "1",
-      "title": "Is Your Campus Facilities Data Ready for AI? A Framework for Higher Ed",
-      "url": "https://www.goassetworks.com/blog",
-      "excerpt": "Campus facilities data quality matters for AI readiness."
+      "title": "What Is a CMMS, and Does a University Need One?",
+      "url": "https://www.goassetworks.com/blog/what-is-a-cmms-and-does-a-university-need-one",
+      "excerpt": "What Is a CMMS, and Does a University Need One? <img height=\"1\" width=\"1\" style=\"display:none;\" alt=\"\" src=\"https://px.ads.linkedin.com/collect/?pid=1826308&amp;fmt=gif\"> Home Solutions keyboard_arrow_down arrow_drop_up Integrated Solutions keyboard_arrow_down Real Estate & Lease Management Space Management Operation & Maintenance Construction Project Analysis Assessment & Needs Analysis Utility Management By Need keyboard_arrow_down By Need keyboard_arrow_down Strategic Asset Management Unified Data Reporting & Analytics Integrated Systems Planning & Scheduling Work Planned & Predictive Maintenance Customer Self-Service Mobile Field Services Space Planning & Utilization Construction Utilities Tracking Hazardous Materials View All Products > Pricing > Services & Support Resources keyboard_arrow_down Blog Upcoming Events Cooperative Agreements RFP Resources Assetworld User Conference Customer Resource Center Customer Care About Us keyboard_arrow_down Our Company Professional Connections Mergers & Acquisitions Success Stories Careers Contact Us search close Search This is a search field with an auto-suggest feature attached. There are no suggestions because the search field is empty. Let's Talk What Is a CMMS, and Does a University Need One? Kristina Espinet About the Author: Kristina is a marketing professional with four years of experience and a passion for storytelling that connects people to purpose-driven solutions. As a proud graduate of the University of South Carolina, one of AssetWorks’ customers, she brings a unique, firsthand perspective of the higher education space to her work. With a strong understanding of customer needs and creative strategy, Kristina crafts content that resonates with audiences and highlights the real-world value of facilities management. Her blend of industry insight and authentic storytelling makes her a valuable voice for both the brand and the community it serves. --> When work requests arrive by email, phone, and spreadsheet, nobody on campus can see what’s open, overdue, or failing again. A CMMS (computerized maintenance management system) is software that fixes this. It tracks requests, work orders, preventive maintenance, and asset history in one system. Most universities need one, but the bigger question is whether a standalone CMMS is enough. So what is a CMMS in practical terms, and where does it fit on a campus? This guide explains what the software does and how to tell whether your university needs it. It also c",
+      "published": "2026-12-14"
     },
     {
       "id": "2",
       "title": "CMMS vs. IWMS: Which Does a College Campus Need?",
-      "url": "https://www.goassetworks.com/blog",
-      "excerpt": "Understand differences between maintenance and integrated facilities systems."
+      "url": "https://www.goassetworks.com/blog/cmms-vs.-iwms-which-does-a-college-campus-need",
+      "excerpt": "CMMS vs. IWMS: Which Does a College Campus Need? <img height=\"1\" width=\"1\" style=\"display:none;\" alt=\"\" src=\"https://px.ads.linkedin.com/collect/?pid=1826308&amp;fmt=gif\"> Home Solutions keyboard_arrow_down arrow_drop_up Integrated Solutions keyboard_arrow_down Real Estate & Lease Management Space Management Operation & Maintenance Construction Project Analysis Assessment & Needs Analysis Utility Management By Need keyboard_arrow_down By Need keyboard_arrow_down Strategic Asset Management Unified Data Reporting & Analytics Integrated Systems Planning & Scheduling Work Planned & Predictive Maintenance Customer Self-Service Mobile Field Services Space Planning & Utilization Construction Utilities Tracking Hazardous Materials View All Products > Pricing > Services & Support Resources keyboard_arrow_down Blog Upcoming Events Cooperative Agreements RFP Resources Assetworld User Conference Customer Resource Center Customer Care About Us keyboard_arrow_down Our Company Professional Connections Mergers & Acquisitions Success Stories Careers Contact Us search close Search This is a search field with an auto-suggest feature attached. There are no suggestions because the search field is empty. Let's Talk CMMS vs. IWMS: Which Does a College Campus Need? Kristina Espinet About the Author: Kristina is a marketing professional with four years of experience and a passion for storytelling that connects people to purpose-driven solutions. As a proud graduate of the University of South Carolina, one of AssetWorks’ customers, she brings a unique, firsthand perspective of the higher education space to her work. With a strong understanding of customer needs and creative strategy, Kristina crafts content that resonates with audiences and highlights the real-world value of facilities management. Her blend of industry insight and authentic storytelling makes her a valuable voice for both the brand and the community it serves. --> If your campus tracks work orders, rooms, and equipment in separate systems, the CMMS vs. IWMS decision comes down to scope. A CMMS (computerized maintenance management system) helps facilities staff manage maintenance and work orders. An IWMS (integrated workplace management system) connects that work to space management, asset records, and reporting across the campus. Say a provost asks how many classrooms are empty on Fridays, the budget office asks how much you spent maintaining each building last quarter, and the campus planner asks which departments",
+      "published": "2026-12-07"
+    },
+    {
+      "id": "3",
+      "title": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
+      "url": "https://www.goassetworks.com/blog/why-universities-struggle-with-iwms-adoption",
+      "excerpt": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers <img height=\"1\" width=\"1\" style=\"display:none;\" alt=\"\" src=\"https://px.ads.linkedin.com/collect/?pid=1826308&amp;fmt=gif\"> Home Solutions keyboard_arrow_down arrow_drop_up Integrated Solutions keyboard_arrow_down Real Estate & Lease Management Space Management Operation & Maintenance Construction Project Analysis Assessment & Needs Analysis Utility Management By Need keyboard_arrow_down By Need keyboard_arrow_down Strategic Asset Management Unified Data Reporting & Analytics Integrated Systems Planning & Scheduling Work Planned & Predictive Maintenance Customer Self-Service Mobile Field Services Space Planning & Utilization Construction Utilities Tracking Hazardous Materials View All Products > Pricing > Services & Support Resources keyboard_arrow_down Blog Upcoming Events Cooperative Agreements RFP Resources Assetworld User Conference Customer Resource Center Customer Care About Us keyboard_arrow_down Our Company Professional Connections Mergers & Acquisitions Success Stories Careers Contact Us search close Search This is a search field with an auto-suggest feature attached. There are no suggestions because the search field is empty. Let's Talk Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers Kristina Espinet About the Author: Kristina is a marketing professional with four years of experience and a passion for storytelling that connects people to purpose-driven solutions. As a proud graduate of the University of South Carolina, one of AssetWorks’ customers, she brings a unique, firsthand perspective of the higher education space to her work. With a strong understanding of customer needs and creative strategy, Kristina crafts content that resonates with audiences and highlights the real-world value of facilities management. Her blend of industry insight and authentic storytelling makes her a valuable voice for both the brand and the community it serves. --> Choosing an integrated workplace management system (IWMS) takes months of evaluation and a significant investment. Yet a year after go-live, many campuses still have shops tracking work in spreadsheets and technicians carrying paper. Universities usually struggle with IWMS adoption because of how campuses work, not because of the software itself. With dozens of departments, budgets, and priorities under one roof, progress tends to stall in three places: decentralized operations, unreliable data, and change man",
+      "published": "2026-11-17"
+    },
+    {
+      "id": "4",
+      "title": "Why Capital Planning Software Fails at Large Universities",
+      "url": "https://www.goassetworks.com/blog/why-capital-planning-software-fails-large-universities",
+      "excerpt": "Why Capital Planning Software Fails at Large Universities <img height=\"1\" width=\"1\" style=\"display:none;\" alt=\"\" src=\"https://px.ads.linkedin.com/collect/?pid=1826308&amp;fmt=gif\"> Home Solutions keyboard_arrow_down arrow_drop_up Integrated Solutions keyboard_arrow_down Real Estate & Lease Management Space Management Operation & Maintenance Construction Project Analysis Assessment & Needs Analysis Utility Management By Need keyboard_arrow_down By Need keyboard_arrow_down Strategic Asset Management Unified Data Reporting & Analytics Integrated Systems Planning & Scheduling Work Planned & Predictive Maintenance Customer Self-Service Mobile Field Services Space Planning & Utilization Construction Utilities Tracking Hazardous Materials View All Products > Pricing > Services & Support Resources keyboard_arrow_down Blog Upcoming Events Cooperative Agreements RFP Resources Assetworld User Conference Customer Resource Center Customer Care About Us keyboard_arrow_down Our Company Professional Connections Mergers & Acquisitions Success Stories Careers Contact Us search close Search This is a search field with an auto-suggest feature attached. There are no suggestions because the search field is empty. Let's Talk Why Capital Planning Software Fails at Large Universities Kristina Espinet About the Author: Kristina is a marketing professional with four years of experience and a passion for storytelling that connects people to purpose-driven solutions. As a proud graduate of the University of South Carolina, one of AssetWorks’ customers, she brings a unique, firsthand perspective of the higher education space to her work. With a strong understanding of customer needs and creative strategy, Kristina crafts content that resonates with audiences and highlights the real-world value of facilities management. Her blend of industry insight and authentic storytelling makes her a valuable voice for both the brand and the community it serves. --> Colleges and universities are currently funding capital investment in existing buildings at only 73.5% of what's needed to prevent their renewal backlog from growing, according to Gordian's 13th Annual State of Facilities in Higher Education report (2026). Closing that gap has less to do with money, and more to do with whether the software behind the plan can survive how universities operate: budgets that reset every year, projects that take five to ten years, and boards that expect the math to hold up under scrutiny. Every university ca",
+      "published": "2026-11-17"
+    },
+    {
+      "id": "5",
+      "title": "What Is Energy Utility Software for Higher Ed? | AssetWorks",
+      "url": "https://www.goassetworks.com/blog/what-is-utility-management-software-and-do-colleges-and-universities-need-it",
+      "excerpt": "What Is Energy Utility Software for Higher Ed? | AssetWorks <img height=\"1\" width=\"1\" style=\"display:none;\" alt=\"\" src=\"https://px.ads.linkedin.com/collect/?pid=1826308&amp;fmt=gif\"> Home Solutions keyboard_arrow_down arrow_drop_up Integrated Solutions keyboard_arrow_down Real Estate & Lease Management Space Management Operation & Maintenance Construction Project Analysis Assessment & Needs Analysis Utility Management By Need keyboard_arrow_down By Need keyboard_arrow_down Strategic Asset Management Unified Data Reporting & Analytics Integrated Systems Planning & Scheduling Work Planned & Predictive Maintenance Customer Self-Service Mobile Field Services Space Planning & Utilization Construction Utilities Tracking Hazardous Materials View All Products > Pricing > Services & Support Resources keyboard_arrow_down Blog Upcoming Events Cooperative Agreements RFP Resources Assetworld User Conference Customer Resource Center Customer Care About Us keyboard_arrow_down Our Company Professional Connections Mergers & Acquisitions Success Stories Careers Contact Us search close Search This is a search field with an auto-suggest feature attached. There are no suggestions because the search field is empty. Let's Talk What Is Energy Utility Software for Higher Ed? | AssetWorks Paul Sharp About the Author: --> It’s the word on everybody’s lips – but it’s more than just a trend. Sustainability is a very real and legitimate concern, with increasing pressure on institutions all over the world to reduce their energy consumption. This is particularly pertinent in the higher education sector. In 2019, a report by QA Education revealed that universities could save up to £2.2 billion on energy bills by 2035. The reason? Upgrades and better access to more energy-efficient technology. But while this may sound costly and require capital project planning , there are also short-term steps higher education institutions can take to reduce their bills. Introducing: utility management software One of the best ways to reduce energy consumption without huge capital expenditure is to gain better visibility. This is where utility management software can really help higher education institutions. If you manage a portfolio of university properties, you might have come across the following challenges: Understanding your utility bills It’s hard enough trying to make sense of a single energy bill – finding the energy meter and determining what the numbers mean, and how these equate to how much yo",
+      "published": "2021-08-11"
+    },
+    {
+      "id": "6",
+      "title": "Is Your Campus Facilities Data Ready for AI? A Framework for Higher Ed",
+      "url": "https://www.goassetworks.com/blog/is-your-campus-facilities-data-ready-for-ai-a-guide-for-higher-ed",
+      "excerpt": "Is Your Campus Facilities Data Ready for AI? A Framework for Higher Ed <img height=\"1\" width=\"1\" style=\"display:none;\" alt=\"\" src=\"https://px.ads.linkedin.com/collect/?pid=1826308&amp;fmt=gif\"> Home Solutions keyboard_arrow_down arrow_drop_up Integrated Solutions keyboard_arrow_down Real Estate & Lease Management Space Management Operation & Maintenance Construction Project Analysis Assessment & Needs Analysis Utility Management By Need keyboard_arrow_down By Need keyboard_arrow_down Strategic Asset Management Unified Data Reporting & Analytics Integrated Systems Planning & Scheduling Work Planned & Predictive Maintenance Customer Self-Service Mobile Field Services Space Planning & Utilization Construction Utilities Tracking Hazardous Materials View All Products > Pricing > Services & Support Resources keyboard_arrow_down Blog Upcoming Events Cooperative Agreements RFP Resources Assetworld User Conference Customer Resource Center Customer Care About Us keyboard_arrow_down Our Company Professional Connections Mergers & Acquisitions Success Stories Careers Contact Us search close Search This is a search field with an auto-suggest feature attached. There are no suggestions because the search field is empty. Let's Talk Is Your Campus Facilities Data Ready for AI? A Framework for Higher Ed Kristina Espinet About the Author: Kristina is a marketing professional with four years of experience and a passion for storytelling that connects people to purpose-driven solutions. As a proud graduate of the University of South Carolina, one of AssetWorks’ customers, she brings a unique, firsthand perspective of the higher education space to her work. With a strong understanding of customer needs and creative strategy, Kristina crafts content that resonates with audiences and highlights the real-world value of facilities management. Her blend of industry insight and authentic storytelling makes her a valuable voice for both the brand and the community it serves. --> Your provost wants to know what facilities is doing with AI. Before you answer, think about the data an AI tool would be working from: the same chiller listed under three different names, room data split across separate spreadsheets, and work orders that just say “fixed it.” AI can only be as useful as that data. The good news: you don't need perfect data to start. Most campuses already have enough for some AI uses, and this framework shows you which ones and what to fix next. Why AI Readiness Starts with Your D",
+      "published": "2021-06-09"
+    },
+    {
+      "id": "7",
+      "title": "How an IWMS Centralizes University Facilities Operations",
+      "url": "https://www.goassetworks.com/blog/how-an-iwms-centralizes-university-facilities-operations",
+      "excerpt": "How an IWMS Centralizes University Facilities Operations <img height=\"1\" width=\"1\" style=\"display:none;\" alt=\"\" src=\"https://px.ads.linkedin.com/collect/?pid=1826308&amp;fmt=gif\"> Home Solutions keyboard_arrow_down arrow_drop_up Integrated Solutions keyboard_arrow_down Real Estate & Lease Management Space Management Operation & Maintenance Construction Project Analysis Assessment & Needs Analysis Utility Management By Need keyboard_arrow_down By Need keyboard_arrow_down Strategic Asset Management Unified Data Reporting & Analytics Integrated Systems Planning & Scheduling Work Planned & Predictive Maintenance Customer Self-Service Mobile Field Services Space Planning & Utilization Construction Utilities Tracking Hazardous Materials View All Products > Pricing > Services & Support Resources keyboard_arrow_down Blog Upcoming Events Cooperative Agreements RFP Resources Assetworld User Conference Customer Resource Center Customer Care About Us keyboard_arrow_down Our Company Professional Connections Mergers & Acquisitions Success Stories Careers Contact Us search close Search This is a search field with an auto-suggest feature attached. There are no suggestions because the search field is empty. Let's Talk How an IWMS Centralizes University Facilities Operations Kristina Espinet About the Author: Kristina is a marketing professional with four years of experience and a passion for storytelling that connects people to purpose-driven solutions. As a proud graduate of the University of South Carolina, one of AssetWorks’ customers, she brings a unique, firsthand perspective of the higher education space to her work. With a strong understanding of customer needs and creative strategy, Kristina crafts content that resonates with audiences and highlights the real-world value of facilities management. Her blend of industry insight and authentic storytelling makes her a valuable voice for both the brand and the community it serves. --> Most university facilities teams aren't short on data, but rather short on data that talks to itself. Space utilization lives in one system, work orders in another, and asset records somewhere else entirely. When those systems don't connect, your team spends more time assembling information than acting on it, and leadership makes capital decisions based on a picture that's always slightly out of date. That's the core problem that an Integrated Workplace Management System (IWMS) is designed to solve. And right now, the stakes for getting th",
+      "published": "2021-06-09"
+    },
+    {
+      "id": "8",
+      "title": "How USC Replaced Fragmented Facilities Software with AssetWorks",
+      "url": "https://www.goassetworks.com/blog/how-the-usc-replaced-fragmented-facilities-software-with-assetworks",
+      "excerpt": "How USC Replaced Fragmented Facilities Software with AssetWorks <img height=\"1\" width=\"1\" style=\"display:none;\" alt=\"\" src=\"https://px.ads.linkedin.com/collect/?pid=1826308&amp;fmt=gif\"> Home Solutions keyboard_arrow_down arrow_drop_up Integrated Solutions keyboard_arrow_down Real Estate & Lease Management Space Management Operation & Maintenance Construction Project Analysis Assessment & Needs Analysis Utility Management By Need keyboard_arrow_down By Need keyboard_arrow_down Strategic Asset Management Unified Data Reporting & Analytics Integrated Systems Planning & Scheduling Work Planned & Predictive Maintenance Customer Self-Service Mobile Field Services Space Planning & Utilization Construction Utilities Tracking Hazardous Materials View All Products > Pricing > Services & Support Resources keyboard_arrow_down Blog Upcoming Events Cooperative Agreements RFP Resources Assetworld User Conference Customer Resource Center Customer Care About Us keyboard_arrow_down Our Company Professional Connections Mergers & Acquisitions Success Stories Careers Contact Us search close Search This is a search field with an auto-suggest feature attached. There are no suggestions because the search field is empty. Let's Talk How USC Replaced Fragmented Facilities Software with AssetWorks Kristina Espinet About the Author: Kristina is a marketing professional with four years of experience and a passion for storytelling that connects people to purpose-driven solutions. As a proud graduate of the University of South Carolina, one of AssetWorks’ customers, she brings a unique, firsthand perspective of the higher education space to her work. With a strong understanding of customer needs and creative strategy, Kristina crafts content that resonates with audiences and highlights the real-world value of facilities management. Her blend of industry insight and authentic storytelling makes her a valuable voice for both the brand and the community it serves. --> For R1 research universities, facilities technology problems rarely show up as one broken tool. They show up as fragmentation. At the University of South Carolina , where the campus spans two centuries of architecture, 12.5 million square feet, and more than 40,000 students, the Facilities Management team felt this firsthand. At the heart of the fragmentation was a work order system implemented in 1993. By the time Daniel Rabon joined as Director of Facilities Business Intelligence in 2021, th e platform had accumulated decad",
+      "published": "2020-10-22"
     }
   ],
   "manual_review": [
     "Verify summaries against sources",
     "Brand voice",
+    "Event dates and locations",
+    "Product claims",
     "Legal footer",
     "Accessibility"
   ]

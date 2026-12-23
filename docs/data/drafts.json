@@ -1,6 +1,76 @@
 {
   "drafts": [
     {
+      "id": "agent-20261223223536-00915f706d",
+      "created_at": "2026-12-23T22:35:36+00:00",
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "subject": "Energy savings, unified platforms, and campus data",
+      "preheader": "Energy software insights, a USC case study, conference picks, and a product spotlight.",
+      "intro": "This week's newsletter covers reducing energy costs without large capital projects, a case study on replacing fragmented facilities software at the University of South Carolina, three upcoming regional conferences for educational facilities leaders, and a spotlight on AiM Space Management.",
+      "stories": [
+        {
+          "heading": "What Is Energy Utility Software for Higher Ed? | AssetWorks",
+          "summary": "A 2019 QA Education report says universities could save up to $2.2 billion on energy bills by 2035 through upgrades and energy-efficient technology. The article explains that utility management software helps higher education institutions reduce energy consumption without large capital projects.",
+          "reason": "Chosen because it is an unseen, timely article on reducing energy costs without large capital projects.",
+          "cta": "Read the Article",
+          "url": "https://www.goassetworks.com/blog/what-is-utility-management-software-and-do-colleges-and-universities-need-it",
+          "source_title": "What Is Energy Utility Software for Higher Ed? | AssetWorks",
+          "published": "2021-08-11"
+        },
+        {
+          "heading": "How USC Replaced Fragmented Facilities Software with AssetWorks",
+          "summary": "For R1 research universities, facilities technology problems typically appear as fragmentation rather than one broken tool. At the University of South Carolina, a work order system implemented in 1993 was at the heart of the fragmentation.",
+          "reason": "Chosen as an unseen case study showing how fragmentation across legacy systems can be replaced with a unified platform.",
+          "cta": "Read the Case Study",
+          "url": "https://www.goassetworks.com/blog/how-the-usc-replaced-fragmented-facilities-software-with-assetworks",
+          "source_title": "How USC Replaced Fragmented Facilities Software with AssetWorks",
+          "published": "2020-10-22"
+        }
+      ],
+      "events": [
+        {
+          "title": "ERAPPA Regional Conference 2026",
+          "date": "Sept. 20 - Sept. 23, 2026",
+          "location": "Providence, RI",
+          "description": "ERAPPA 2026 brings together educational facilities professionals across the Northeast for an annual conference focused on innovation, leadership, and best practices in campus facilities management.",
+          "url": "https://www.erappa.org/education/erappa-annual-conferences/"
+        },
+        {
+          "title": "CAPPA Regional Conference 2026",
+          "date": "Sept. 27 - Sept. 30, 2026",
+          "location": "Branson, MO",
+          "description": "CAPPA 2026 brings together educational facilities professionals from across APPA's Central Region for an annual conference focused on professional development, leadership, and community.",
+          "url": "https://www.appa.org/events/cappa-2026-regional-conference"
+        },
+        {
+          "title": "MAPPA Annual Conference 2026",
+          "date": "Sept. 27 - Sept. 30, 2026",
+          "location": "Indianapolis, IN",
+          "description": "The MAPPA 2026 Annual Conference is the Midwest region's premier gathering for educational facilities professionals to connect, collaborate, and share forward-looking solutions around strategic planning, sustainability, workforce development, and capital renewal in campus facilities management.",
+          "url": "https://mappa.appa.org/mappa-conference-2026/"
+        }
+      ],
+      "events_url": "https://www.goassetworks.com/events",
+      "spotlight": {
+        "heading": "AiM Space Management",
+        "summary": "AiM Space Management provides accurate data to pinpoint the total cost of owned and leased space across an organization. It supports metrics to compare your organization to similar institutions based on established standards, measure space, and track utilization enterprise-wide.",
+        "reason": "Chosen because it delivers space cost data and utilization metrics useful for campus facilities leaders planning and justifying space.",
+        "cta": "Explore Space Management",
+        "product": "AiM Space Management",
+        "url": "https://www.goassetworks.com/aim-space-management"
+      },
+      "contact": {
+        "heading": "Let’s talk about your campus",
+        "summary": "Interested in learning more about how AssetWorks can help your higher education institution? Schedule discovery with one of our experts.",
+        "button": "Let’s talk",
+        "url": "https://www.goassetworks.com/contact-us",
+        "phone": "(800) 659-9001",
+        "sales_email": "facilitysales@assetworks.com",
+        "support_email": "facilitysupport@assetworks.com",
+        "address": "1000 Central Pkwy N #269, San Antonio, TX 78232"
+      }
+    },
+    {
       "id": "compiled-20261223195324-b980954901",
       "created_at": "2026-12-23T19:53:24+00:00",
       "mode": "WEEKLY COMPILE",
