@@ -35,7 +35,42 @@
           "published": "2026-11-17",
           "cta": "Read the full article"
         }
-      ]
+      ],
+      "events": [
+        {
+          "title": "ERAPPA Regional Conference 2026",
+          "date": "Sept. 20 - Sept. 23, 2026",
+          "location": "Providence, RI",
+          "description": "ERAPPA 2026 brings together educational facilities professionals across the Northeast for an annual conference focused on innovation, leadership, and best practices in campus facilities management.",
+          "url": "https://www.erappa.org/education/erappa-annual-conferences/",
+          "id": "1"
+        },
+        {
+          "title": "CAPPA Regional Conference 2026",
+          "date": "Sept. 27 - Sept. 30, 2026",
+          "location": "Branson, MO",
+          "description": "CAPPA 2026 brings together educational facilities professionals from across APPA's Central Region for an annual conference focused on professional development, leadership, and community.",
+          "url": "https://www.appa.org/events/cappa-2026-regional-conference",
+          "id": "2"
+        },
+        {
+          "title": "MAPPA Annual Conference 2026",
+          "date": "Sept. 27 - Sept. 30, 2026",
+          "location": "Indianapolis, IN",
+          "description": "The MAPPA 2026 Annual Conference is the Midwest region's premier gathering for educational facilities professionals to connect, collaborate, and share forward-looking solutions around strategic planning, sustainability, workforce development, and capital renewal in campus facilities management.",
+          "url": "https://mappa.appa.org/mappa-conference-2026/",
+          "id": "3"
+        }
+      ],
+      "events_url": "https://www.goassetworks.com/events",
+      "spotlight": {
+        "heading": "Put AiM Operations & Maintenance to work on your campus",
+        "summary": "AiM Operations and Maintenance brings maintenance, assets, and inventory into one system. It helps teams reduce inventory carrying costs, increase asset availability, minimize equipment downtime, and lower overall maintenance costs.",
+        "reason": "Fits this issue's CMMS and IWMS stories and shows what the platform looks like in practice.",
+        "cta": "Explore AiM Operations",
+        "product": "AiM Operations & Maintenance",
+        "url": "https://www.goassetworks.com/aim-operations-maintenance"
+      }
     },
     {
       "id": "sample-001",
@@ -63,7 +98,42 @@
           "published": "2026-12-07",
           "cta": "Read the full article"
         }
-      ]
+      ],
+      "events": [
+        {
+          "title": "ERAPPA Regional Conference 2026",
+          "date": "Sept. 20 - Sept. 23, 2026",
+          "location": "Providence, RI",
+          "description": "ERAPPA 2026 brings together educational facilities professionals across the Northeast for an annual conference focused on innovation, leadership, and best practices in campus facilities management.",
+          "url": "https://www.erappa.org/education/erappa-annual-conferences/",
+          "id": "1"
+        },
+        {
+          "title": "CAPPA Regional Conference 2026",
+          "date": "Sept. 27 - Sept. 30, 2026",
+          "location": "Branson, MO",
+          "description": "CAPPA 2026 brings together educational facilities professionals from across APPA's Central Region for an annual conference focused on professional development, leadership, and community.",
+          "url": "https://www.appa.org/events/cappa-2026-regional-conference",
+          "id": "2"
+        },
+        {
+          "title": "MAPPA Annual Conference 2026",
+          "date": "Sept. 27 - Sept. 30, 2026",
+          "location": "Indianapolis, IN",
+          "description": "The MAPPA 2026 Annual Conference is the Midwest region's premier gathering for educational facilities professionals to connect, collaborate, and share forward-looking solutions around strategic planning, sustainability, workforce development, and capital renewal in campus facilities management.",
+          "url": "https://mappa.appa.org/mappa-conference-2026/",
+          "id": "3"
+        }
+      ],
+      "events_url": "https://www.goassetworks.com/events",
+      "spotlight": {
+        "heading": "Make service requests easy with ReADY Request",
+        "summary": "ReADY Request connects students, staff, facilities teams, and technicians in one service request workflow. It keeps everyone informed while work is planned, scheduled, and completed.",
+        "reason": "A simple first step for campuses that want better service request tracking.",
+        "cta": "Explore ReADY Request",
+        "product": "ReADY Request",
+        "url": "https://www.goassetworks.com/ready-request"
+      }
     }
   ]
 }

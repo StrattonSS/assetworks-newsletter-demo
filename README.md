@@ -2,28 +2,32 @@
 
 **Python 3.10+**, standard library only. No local LLM installation required.
 
-A scheduled agent drafts a marketing newsletter from the official AssetWorks blog. A static editorial dashboard lets a reviewer approve, reject, and schedule each draft. Nothing is sent to customers.
+A scheduled agent drafts a complete weekly marketing newsletter from official AssetWorks sources: blog articles, upcoming events, and one product spotlight. A static editorial dashboard lets a reviewer edit, approve, request revisions, and schedule each draft. Nothing is sent to customers.
 
 ## How it works
 
-1. **GitHub Actions** runs `agent.py --live` every 6 hours (00:00, 06:00, 12:00, 18:00 UTC) and on manual start.
-2. The agent reads https://www.goassetworks.com/blog, sorts articles by publish date (newest first), ignores articles that were already used, and calls the free models.
-3. `publish.py` adds the new draft to `docs/data/drafts.json`, records used article URLs in `state/seen.json`, and writes the run result to `docs/data/status.json`.
-4. The workflow commits those data files. **GitHub Pages** serves the static dashboard from `docs/`.
-5. A reviewer opens the Pages URL, can edit the draft, approve, request revisions, or schedule the draft. Review decisions and edits are saved in that browser only.
-6. Each story shows why the agent picked it, a short summary, and a link to the full blog post on goassetworks.com.
+1. **GitHub Actions** runs `agent.py --live` every Monday at 12:00 UTC and on manual start.
+2. The agent reads three official pages:
+   - https://www.goassetworks.com/blog for articles, sorted by publish date (newest first).
+   - https://www.goassetworks.com/events for upcoming events (the Past Events section is ignored).
+   - https://www.goassetworks.com/our-products for products with official descriptions and links.
+3. The free models choose 2-3 stories, 0-3 upcoming events, and one product spotlight, and write the subject, preheader, intro, story summaries, and spotlight text.
+4. **No new posts?** The agent still builds the full newsletter. It fills the stories with recent posts from the archive (marked "From the archive"), keeps the upcoming events section, and rotates in a product spotlight that was not featured recently.
+5. `publish.py` adds the draft to `docs/data/drafts.json`, records used article URLs in `state/seen.json`, recent products in `state/spotlights.json`, and writes the run result to `docs/data/status.json`.
+6. The workflow commits those data files. **GitHub Pages** serves the static dashboard from `docs/`.
+7. A reviewer opens the Pages URL, can edit the draft, approve, request revisions, or schedule it. Review decisions and edits are saved in that browser only.
 
-If fewer than 2 unseen articles exist, the agent creates no draft and records `no_new_posts`. If both model routes fail, the agent fails closed and records `failed`. No draft is published on failure.
+If the blog is down, the agent uses the last saved article list in `state/candidates.json`. If the events or products pages fail, it uses their last saved copies or a built-in list of eight official products. If both model routes fail, the agent fails closed and records `failed`. No draft is published on failure.
 
 ## Edit, revise, and ask the agent to rewrite
 
-- **Edit before approve:** On a draft in **Ready for review**, select **Edit draft**. Change the subject, preheader, intro, or any story heading and summary. Select **Save changes**. The edits show in the card and in the email preview. **Undo edits** restores the agent text.
+- **Edit before approve:** On a draft in **Ready for review**, select **Edit draft**. Change the subject, preheader, intro, or any story heading and summary. Select **Save changes**. The edits show in the card and in the email preview. **Undo edits** restores the agent text. Upcoming events and the product spotlight are official data; use reviewer notes to ask the agent to rewrite the spotlight.
 - **Request revisions:** Write notes, then select **Request revisions**. Notes are required. The draft stays in review with a **Revisions requested** badge.
 - **Let the agent revise (local demo server):** Run `python server.py` (not a plain static server), open the page, and select **Let the agent revise now**. The agent reads your notes and the source articles, rewrites the draft, and the card shows version 2 with the notes and a short list of changes. Keys come from the environment or from a `.env` file in the project root (`GROQ_API_KEY`, `OPENROUTER_API_KEY`).
 - **Let the agent revise (GitHub Pages):** The public page cannot call a model. Select **Copy draft ID and notes**, then run **Actions → Revise newsletter draft → Run workflow** and paste the draft ID and notes. The workflow runs `revise.py`, commits the revised draft, and the page shows it after the next Pages build.
 - **Revise from the command line:** `python revise.py --draft <draft id> --notes "<reviewer notes>"` (or `--notes-file notes.txt`).
 
-`revise.py` keeps the same story IDs and official URLs. It fails closed on a bad model reply or when both model routes fail, and it does not change `state/seen.json`.
+`revise.py` keeps the same story IDs, official URLs, and events. It can rewrite the product spotlight text but keeps the same product. It fails closed on a bad model reply or when both model routes fail, and it does not change `state/seen.json`.
 
 ## Run the demo site locally
 
@@ -49,7 +53,7 @@ Get keys from https://console.groq.com/keys and https://openrouter.ai/settings/k
    - `OPENROUTER_API_KEY`
 3. Enable Pages: **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `main`, folder `/docs` → Save**.
 4. Check Actions write access: **Settings → Actions → General → Workflow permissions → Read and write permissions**. The workflow needs this to commit new drafts.
-5. Start a run by hand: **Actions → Newsletter agent → Run workflow**. Later runs start on the 6-hour schedule.
+5. Start a run by hand: **Actions → Newsletter agent → Run workflow**. Later runs start every Monday at 12:00 UTC.
 6. Open `https://<your-user>.github.io/<your-repo>/`.
 
 GitHub can start scheduled runs a few minutes after the cron time. That is normal.
@@ -69,4 +73,4 @@ The model chooses when to call `get_candidates` and `get_article`, which article
 
 ## Limitations
 
-This is a prototype demo. The GitHub Pages dashboard is static: review decisions, edits, schedules, and manual imports stay in the visitor's browser (localStorage) and are not shared between users. On GitHub Pages, an agent revision needs the manual **Revise newsletter draft** workflow; the live revision button works only on the local `server.py` demo. Edits made in the browser are not written back to `docs/data/drafts.json`. The "Schedule" step marks a draft `ready_for_delivery`; it does not send email. The agent uses HTML extraction from the official blog; production should use a CMS API/feed. Free hosted API capacity is not guaranteed and may change. API keys must be protected. Review generated claims before approval.
+This is a prototype demo. The events section uses the events listed on the official events page above "Past Events"; the agent does not filter them by date, so check dates before approval. Event links can go to partner sites such as APPA. The GitHub Pages dashboard is static: review decisions, edits, schedules, and manual imports stay in the visitor's browser (localStorage) and are not shared between users. On GitHub Pages, an agent revision needs the manual **Revise newsletter draft** workflow; the live revision button works only on the local `server.py` demo. Edits made in the browser are not written back to `docs/data/drafts.json`. The "Schedule" step marks a draft `ready_for_delivery`; it does not send email. The agent uses HTML extraction from the official blog; production should use a CMS API/feed. Free hosted API capacity is not guaranteed and may change. API keys must be protected. Review generated claims before approval.

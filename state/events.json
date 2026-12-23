@@ -1,0 +1,61 @@
+{
+  "updated": "2026-12-23T00:03:26+00:00",
+  "events": [
+    {
+      "title": "ERAPPA Regional Conference 2026",
+      "date": "Sept. 20 - Sept. 23, 2026",
+      "location": "Providence, RI",
+      "description": "ERAPPA 2026 brings together educational facilities professionals across the Northeast for an annual conference focused on innovation, leadership, and best practices in campus facilities management.",
+      "url": "https://www.erappa.org/education/erappa-annual-conferences/",
+      "id": "1"
+    },
+    {
+      "title": "CAPPA Regional Conference 2026",
+      "date": "Sept. 27 - Sept. 30, 2026",
+      "location": "Branson, MO",
+      "description": "CAPPA 2026 brings together educational facilities professionals from across APPA's Central Region for an annual conference focused on professional development, leadership, and community.",
+      "url": "https://www.appa.org/events/cappa-2026-regional-conference",
+      "id": "2"
+    },
+    {
+      "title": "MAPPA Annual Conference 2026",
+      "date": "Sept. 27 - Sept. 30, 2026",
+      "location": "Indianapolis, IN",
+      "description": "The MAPPA 2026 Annual Conference is the Midwest region's premier gathering for educational facilities professionals to connect, collaborate, and share forward-looking solutions around strategic planning, sustainability, workforce development, and capital renewal in campus facilities management.",
+      "url": "https://mappa.appa.org/mappa-conference-2026/",
+      "id": "3"
+    },
+    {
+      "title": "SRAPPA Regional Conference 2026",
+      "date": "Oct. 27 - Oct. 30, 2026",
+      "location": "Charlotte, NC",
+      "description": "The SRAPPA 2026 Annual Conference is the Southern region's premier gathering for educational facilities professionals to connect, collaborate, and share solutions shaping the future of campus facilities management.",
+      "url": "https://www.appa.org/events/srappa-2026-regional-conference",
+      "id": "4"
+    },
+    {
+      "title": "PCAPPA Regional Conference 2026",
+      "date": "Oct. 28 - Oct. 30, 2026",
+      "location": "Vancouver, BC",
+      "description": "PCAPPA 2026 welcomes educational facilities professionals from APPA's Pacific Coast Region for an annual conference centered on building a culture of continuous learning.",
+      "url": "https://www.appa.org/events/pcappa-2026-regional-conference",
+      "id": "5"
+    },
+    {
+      "title": "HEFF 2026",
+      "date": "Nov. 8 - Nov. 10, 2026",
+      "location": "San Antonio, TX",
+      "description": "HEFF is a focused forum where higher education facilities leaders come together for peer-driven conversations around planning, design, construction, and campus operations.",
+      "url": "https://higheredfacilitiesforum.com/live/#about",
+      "id": "6"
+    },
+    {
+      "title": "Big Ten Facilities AI and Data Analytics Conference",
+      "date": "Nov. 19 - Nov. 20, 2026",
+      "location": "Rosemont, IL",
+      "description": "The Big Ten Facilities AI & Data Analytics Conference is a peer-led, practitioner-focused gathering for campus facilities and operations leaders exploring how AI and data analytics can support student success, campus safety, and more resilient, efficient facilities operations.",
+      "url": "https://conferences.psu.edu/big-ten-facilities/",
+      "id": "7"
+    }
+  ]
+}

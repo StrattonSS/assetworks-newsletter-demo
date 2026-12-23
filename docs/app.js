@@ -92,6 +92,16 @@
     return node;
   }
 
+  function isValidHttpUrl(value) {
+    if (typeof value !== 'string') return false;
+    try {
+      var u = new URL(value);
+      return u.protocol === 'https:' || u.protocol === 'http:';
+    } catch (err) {
+      return false;
+    }
+  }
+
   function isValidBlogUrl(value) {
     if (typeof value !== 'string') return false;
     var u;
@@ -131,7 +141,45 @@
       cta: text(s.cta),
       url: text(s.url),
       source_title: text(s.source_title),
-      published: text(s.published)
+      published: text(s.published),
+      from_archive: s.from_archive === true
+    };
+  }
+
+  function safeHttpUrl(value) {
+    if (typeof value !== 'string') return '';
+    try {
+      var u = new URL(value);
+      return (u.protocol === 'https:' || u.protocol === 'http:') ? value : '';
+    } catch (err) {
+      return '';
+    }
+  }
+
+  function normalizeEvents(list) {
+    if (!Array.isArray(list)) return [];
+    return list.filter(function (e) {
+      return e && typeof e === 'object' && typeof e.title === 'string' && e.title.trim();
+    }).slice(0, 3).map(function (e) {
+      return {
+        title: text(e.title),
+        date: text(e.date),
+        location: text(e.location),
+        description: text(e.description),
+        url: safeHttpUrl(e.url)
+      };
+    });
+  }
+
+  function normalizeSpotlight(s) {
+    if (!s || typeof s !== 'object' || !text(s.heading).trim()) return null;
+    return {
+      heading: text(s.heading),
+      summary: text(s.summary),
+      reason: text(s.reason),
+      cta: text(s.cta),
+      product: text(s.product),
+      url: text(s.url)
     };
   }
 
@@ -179,6 +227,9 @@
           preheader: preheader,
           intro: intro,
           stories: stories,
+          events: normalizeEvents(d.events),
+          events_url: safeHttpUrl(text(d.events_url)) || 'https://www.goassetworks.com/events',
+          spotlight: normalizeSpotlight(d.spotlight),
           status: status,
           notes: notes,
           scheduled: decision.scheduled !== undefined ? decision.scheduled : (d.scheduled || null),
@@ -207,10 +258,13 @@
     var message;
     var tone = 'idle';
     if (!s.last_run || !s.status || s.status === 'never') {
-      message = 'No scheduled agent run yet. The sample draft is shown. The agent runs every 6 hours on GitHub Actions.';
+      message = 'No scheduled agent run yet. The sample draft is shown. The agent runs every week on GitHub Actions.';
     } else if (s.status === 'success') {
       tone = 'ok';
       message = 'Last agent run: ' + formatDate(s.last_run) + '. A new draft was published.';
+      if (s.work && s.work.archive_fallback) {
+        message += ' No new blog posts, so the draft uses recent posts, events, and a product spotlight.';
+      }
     } else if (s.status === 'no_new_posts') {
       message = 'Last agent run: ' + formatDate(s.last_run) + '. No new posts since the last draft.';
     } else if (s.status === 'failed') {
@@ -240,6 +294,7 @@
       ));
     }
     var meta = el('div', { class: 'story-meta' });
+    if (s.from_archive) meta.append(el('span', { class: 'archive-tag' }, 'From the archive'));
     if (s.published) meta.append(el('span', null, 'Published ' + formatDay(s.published)));
     if (isValidBlogUrl(s.url)) {
       meta.append(el('a', { href: s.url, target: '_blank', rel: 'noopener' }, 'Read the full article \u2197'));
@@ -258,6 +313,53 @@
       d.last_notes ? el('p', { class: 'revised-notes' }, 'Review notes applied: \u201c' + d.last_notes + '\u201d') : null,
       d.change_summary ? el('p', { class: 'revised-change' }, d.change_summary) : null
     );
+  }
+
+  function renderEventsSection(d) {
+    if (!d.events.length) return null;
+    var list = el('div', { class: 'event-list' });
+    d.events.forEach(function (e) {
+      var item = el('div', { class: 'event-item' },
+        el('p', { class: 'event-title' }, e.title),
+        el('p', { class: 'event-meta' }, [e.date, e.location].filter(Boolean).join(' \u00b7 ')),
+        e.description ? el('p', { class: 'event-desc' }, e.description) : null
+      );
+      if (isValidHttpUrl(e.url)) {
+        item.append(el('p', { class: 'event-link' },
+          el('a', { href: e.url, target: '_blank', rel: 'noopener' }, 'Event details \u2197')));
+      }
+      list.append(item);
+    });
+    return el('section', { class: 'extra-section' },
+      el('h4', { class: 'extra-title' }, 'Upcoming events'),
+      list,
+      el('p', { class: 'extra-more' },
+        el('a', { href: d.events_url, target: '_blank', rel: 'noopener' }, 'View the events calendar \u2197'))
+    );
+  }
+
+  function renderSpotlightSection(d) {
+    var s = d.spotlight;
+    if (!s) return null;
+    var block = el('section', { class: 'extra-section spotlight-section' },
+      el('p', { class: 'extra-kicker' }, 'Product spotlight'),
+      el('h4', { class: 'extra-title' }, s.heading),
+      s.summary ? el('p', { class: 'spotlight-summary' }, s.summary) : null
+    );
+    if (s.reason) {
+      block.append(el('p', { class: 'story-reason spotlight-reason' },
+        el('span', { class: 'story-reason-label' }, 'Why the agent picked it'),
+        s.reason
+      ));
+    }
+    var meta = el('div', { class: 'story-meta spotlight-meta' });
+    if (s.product) meta.append(el('span', null, 'Product: ' + s.product));
+    if (isValidHttpUrl(s.url)) {
+      meta.append(el('a', { href: s.url, target: '_blank', rel: 'noopener' },
+        (s.cta || 'Explore the product') + ' \u2197'));
+    }
+    if (meta.childNodes.length) block.append(meta);
+    return block;
   }
 
   function renderCard(d) {
@@ -279,11 +381,14 @@
       d.intro ? el('p', { class: 'card-intro' }, d.intro) : null
     );
 
-    var storyList = el('div', { class: 'story-list' });
-    d.stories.forEach(function (s, i) {
-      storyList.append(renderStory(s, i));
-    });
-    appendAll(card,storyList);
+    if (d.stories.length) {
+      var storyList = el('div', { class: 'story-list' });
+      d.stories.forEach(function (s, i) {
+        storyList.append(renderStory(s, i));
+      });
+      appendAll(card, storyList);
+    }
+    appendAll(card, renderEventsSection(d), renderSpotlightSection(d));
 
     appendAll(card,renderActions(d));
     return card;
@@ -652,6 +757,10 @@
     var facts = [];
     if (s.model) facts.push(['Model', s.model]);
     if (s.mode) facts.push(['Mode', s.mode]);
+    if (work.events !== null && work.events !== undefined) {
+      facts.push(['Events', work.events + (work.events === 1 ? ' event' : ' events')]);
+    }
+    if (work.spotlight) facts.push(['Spotlight', work.spotlight]);
     if (work.tool_calls !== null && work.tool_calls !== undefined) {
       var calls = work.tool_calls + ' tool calls';
       if (work.model_calls !== null && work.model_calls !== undefined) calls += ' \u00b7 ' + work.model_calls + ' model calls';
@@ -703,6 +812,9 @@
     items.forEach(function (h) {
       var meta = [];
       if (h.stories) meta.push(h.stories + (h.stories === 1 ? ' story' : ' stories'));
+      if (h.events) meta.push(h.events + (h.events === 1 ? ' event' : ' events'));
+      if (h.spotlight) meta.push('Spotlight: ' + h.spotlight);
+      if (h.archive_fallback) meta.push('archive picks');
       if (h.checked !== null && h.checked !== undefined) meta.push(h.checked + ' posts checked');
       if (h.skipped) meta.push(h.skipped + ' skipped');
       if (h.tokens) meta.push(h.tokens + ' tokens');
@@ -756,6 +868,40 @@
       }
       frame.append(block);
     });
+
+    if (d.events.length) {
+      var eventsBlock = el('div', { class: 'email-extra email-events' },
+        el('h3', null, 'Upcoming events')
+      );
+      d.events.forEach(function (e) {
+        var item = el('div', { class: 'email-event' },
+          el('h4', null, e.title),
+          el('p', { class: 'email-event-meta' }, [e.date, e.location].filter(Boolean).join(' \u00b7 ')),
+          e.description ? el('p', null, e.description) : null
+        );
+        if (isValidHttpUrl(e.url)) {
+          item.append(el('a', { class: 'email-link', href: e.url, target: '_blank', rel: 'noopener' }, 'Event details \u2192'));
+        }
+        eventsBlock.append(item);
+      });
+      eventsBlock.append(el('p', { class: 'email-event-more' },
+        el('a', { class: 'email-link', href: d.events_url, target: '_blank', rel: 'noopener' }, 'View the events calendar \u2192')));
+      frame.append(eventsBlock);
+    }
+
+    if (d.spotlight) {
+      var spot = d.spotlight;
+      var spotBlock = el('div', { class: 'email-extra email-spotlight' },
+        el('p', { class: 'email-eyebrow' }, 'Product spotlight'),
+        el('h3', null, spot.heading),
+        spot.summary ? el('p', null, spot.summary) : null
+      );
+      if (isValidHttpUrl(spot.url)) {
+        spotBlock.append(el('a', { class: 'email-cta', href: spot.url, target: '_blank', rel: 'noopener' },
+          (spot.cta || 'Explore the product') + ' \u2192'));
+      }
+      frame.append(spotBlock);
+    }
 
     frame.append(el('div', { class: 'email-footer' },
       el('p', null, 'Draft for marketing review. Not approved for distribution.'),

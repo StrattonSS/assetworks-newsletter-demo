@@ -1,0 +1,185 @@
+{
+  "updated": "2026-12-23T00:03:27+00:00",
+  "products": [
+    {
+      "name": "ReADY Request",
+      "description": "ReADY Request is a user-friendly, integrated facility service request solution that improves communication across your community and speeds up request to resolution. ReADY Request connects the requester, the facilities and services departments, and the technicians in the field for each service request. The solution creates clarity and enables near real-time communication, so everyone remains in the loop as work is planned, scheduled, and executed.",
+      "url": "https://www.goassetworks.com/ready-request",
+      "id": "1"
+    },
+    {
+      "name": "AiM Real Estate & Property Management",
+      "description": "AiM Real Estate and Property Management software delivers a comprehensive business tool that enables facilities professionals and real estate managers to oversee every aspect of their portfolio, including real estate database management, lease management and tracking, property management, accounting, and budgeting.",
+      "url": "https://www.goassetworks.com/aim-real-estate-property-management",
+      "id": "2"
+    },
+    {
+      "name": "AiM Operations & Maintenance",
+      "description": "AiM Operations and Maintenance helps organizations simplify facilities management by centralizing maintenance, assets, and inventory in one system. By improving visibility across the enterprise, AiM enables teams to reduce inventory carrying costs, increase asset availability, minimize equipment downtime, and lower overall facilities maintenance costs.",
+      "url": "https://www.goassetworks.com/aim-operations-maintenance",
+      "id": "3"
+    },
+    {
+      "name": "AiM Space Management",
+      "description": "AiM Space Management software provides accurate data to pinpoint the total cost of owned and leased space across an organization. AiM supports metrics that enable you to compare your organization to similar institutions based on established standards, and you can accurately measure space and track utilization enterprise-wide.",
+      "url": "https://www.goassetworks.com/aim-space-management",
+      "id": "4"
+    },
+    {
+      "name": "AiM Capital Planning and Project Management",
+      "description": "AiM Capital Planning and Project Management helps organizations increase fiscal controls and improve financial accountability for capital projects, reduce their risk profile through improved regulatory compliance, and streamline capital planning and management processes to reduce CAPEX and improve rates of return from capital investments. AiM tightly aligns capital planning and facilities maintenance, improving access to shared data, reducing costs, and promoting greater transparency across the organization.",
+      "url": "https://www.goassetworks.com/aim-capital-planning-and-project-management",
+      "id": "5"
+    },
+    {
+      "name": "ReADY Space",
+      "description": "ReADY Space connects the people that know the most about your space data to your operation within a single, unified platform that for the first time features the advanced capabilities of the Autodesk Forge Viewer, Mobile Friendly Space Surveys, and Integrated Google Maps.",
+      "url": "https://www.goassetworks.com/ready-space",
+      "id": "6"
+    },
+    {
+      "name": "AiM Lease Management",
+      "description": "With AiM's Lease Management module, Lease managers benefit by being integrated to the Property and Space Management system, thereby staying current with location changes and square footage data, leading to more accurate leased area management and forecasting. Lease managers can automate the invoice & payment process, removing the resource-intensive manual paperwork or data entry that is fraught with errors and often missing information.",
+      "url": "https://www.goassetworks.com/aim-lease-management",
+      "id": "7"
+    },
+    {
+      "name": "AiM Work Order Estimating",
+      "description": "With AiM’s Estimating module, Estimators can be automatically tied to the projects and job to which they are providing estimates, eliminating the need to transcribe or export completed estimates from a silo system. Multi-price book support provides the organization flexibility for emerging standards and historical price book usage.",
+      "url": "https://www.goassetworks.com/aim-work-order-estimating",
+      "id": "8"
+    },
+    {
+      "name": "AiM Assessment & Needs Analysis",
+      "description": "Facilities Managers looking for more credible assessment data can use AiM’s ANA software, which allows them to store both asset lifecycle and deficiency data within our industry-leading IWMS platform. Quality control of their information increases, benchmarking of the information becomes possible, and the access to credible data for long-range strategic planning and budgeting becomes a reality.",
+      "url": "https://www.goassetworks.com/aim-assessment-needs-analysis",
+      "id": "9"
+    },
+    {
+      "name": "AiM Environmental Health & Safety",
+      "description": "AiM's EH&S is focused on tracking your hazardous materials, whether these substances are present in building materials (such as lead) or are caustic agents stored in containers (such as refrigerants). Hazardous material disbursements, recovery, disposal and in/out transfers are all tracked with this module.",
+      "url": "https://www.goassetworks.com/aim-environmental-health-safety",
+      "id": "10"
+    },
+    {
+      "name": "AiM GIS",
+      "description": "AiM GIS integration allows for easy access to maps for all AiM users without having to learn GIS. AiM-specific data elements can be tracked via new layers without affecting the original GIS maps or systems. GIS allows pinpointing job locations and assets on a map for quick and easy location.",
+      "url": "https://www.goassetworks.com/aim-gis",
+      "id": "11"
+    },
+    {
+      "name": "AiM Green & Sustainability",
+      "description": "With AiM’s Green and Sustainability module, Sustainability managers struggling with websites to manage “green” projects and manually pulling and scoring green initiatives from siloed systems can seamlessly track all requirements in the same system as Capital Projects, Purchasing, Materials Management, and Operations and Maintenance. Sustainability is no longer an “add-on” with AiM; it is integrated into the process of doing projects and jobs.",
+      "url": "https://www.goassetworks.com/aim-green-sustainability",
+      "id": "12"
+    },
+    {
+      "name": "AiM Team Scheduler",
+      "description": "Work... Assigned and Scheduled: AiM’s Team Scheduler allows you to filter, retrieve, and assign work in an easy-to-use, graphical interface. View work for any given shop and its people for up to a week at a time. Update job status, assign people, and view or enter notes as needed. Drag jobs onto individual people and days to create daily assignments.",
+      "url": "https://www.goassetworks.com/aim-team-scheduler",
+      "id": "13"
+    },
+    {
+      "name": "AiM Key & Access Control",
+      "description": "AiM Key and Access Control helps facilities and security teams manage physical access with confidence. The system tracks keys, locks, cores, and access locations to ensure the right people have access to the right spaces. By centralizing key issuance and returns, AiM reduces unauthorized access and the risk of rogue keys. Integration with Space Management provides visual, floor-plan reports so administrators can see exactly which spaces are unlocked before access is granted, enabling faster and more secure decisions.",
+      "url": "https://www.goassetworks.com/aim-key-access-control",
+      "id": "14"
+    },
+    {
+      "name": "AiM Motor Pool",
+      "description": "The AiM Motor Pool module provides visibility to accessible vehicles in a visual “Gantt-like” chart to quickly make decisions. Integration with Operations and Maintenance (O&M) allows tagging rental costs to work orders if needed and scheduling maintenance without the need for another system. Rental rates can be set up based on duration, meter readings, percentages, or fixed fees.",
+      "url": "https://www.goassetworks.com/aim-motor-pool",
+      "id": "15"
+    },
+    {
+      "name": "AiM AssetSync",
+      "description": "AssetSync is a feature that allows importing and exporting asset data to and from AiM. This allows you to “bulk” load asset data into AiM, as well as to manipulate asset data outside of AiM via a standard, easy-to-use spreadsheet format.",
+      "url": "https://www.goassetworks.com/aim-assetsync",
+      "id": "16"
+    },
+    {
+      "name": "AiM Asset Rental",
+      "description": "Asset Rental managers have visibility to assets accessible in a visual “Gantt-like” chart to quickly make decisions on reservations. Integration with Operations and Maintenance (O&M) allows tagging rental costs to work orders if needed and scheduling maintenance without the need for another system. Rental rates can be set up based on duration, meter readings, percentages, or fixed fees.",
+      "url": "https://www.goassetworks.com/aim-asset-rental",
+      "id": "17"
+    },
+    {
+      "name": "AiM Business Automation",
+      "description": "AiM Business Automation makes processes more cost-efficient, streamlined, error-proof and transparent. With automated processes in place, your organization saves time and ensures that best practices are implemented to drive operational efficiency. Business Automation provides a dependable ROI and implements your business rules to match your data needs.",
+      "url": "https://www.goassetworks.com/aim-business-automation",
+      "id": "18"
+    },
+    {
+      "name": "AiM Energy Management",
+      "description": "AiM Energy Management leverages a unique feature set that enables organizations to identify energy inefficiencies and squeeze greater savings from their current energy management program by blending energy management and feature-rich business intelligence in a single, fully-integrated package.",
+      "url": "https://www.goassetworks.com/aim-energy-management",
+      "id": "19"
+    },
+    {
+      "name": "AiMCAD",
+      "description": "AiMCAD provides the ability to link floor plan drawings in AutoDesk AutoCAD to the associated facilities in the AiM database. This bi-directional link allows data from floor plan drawings to be exported to AiM to ensure accurate room counts and area calculations, as well as data from AiM can be reported/overlayed onto your floor plan drawings to generate accurate graphical reports. Options are also available for to allow space planners to do \"what if\" scenarios and support for importing levels from Revit 3D models with no need to re-polyline.",
+      "url": "https://www.goassetworks.com/aim-cad",
+      "id": "20"
+    },
+    {
+      "name": "AiM SpaceSync",
+      "description": "SpaceSync is a feature that allows you to get space data into AiM quickly and easily. Data is loaded from a standard Excel spreadsheet format, allowing intuitive and easy data updates. All standard AiM validation is applied before data updates are posted, removing any worries about bad data getting into the system.",
+      "url": "https://www.goassetworks.com/aim-spacesync",
+      "id": "21"
+    },
+    {
+      "name": "Fault Detection & Diagnostics",
+      "description": "Gain real-time visibility into asset performance to identify issues early and prevent costly downtime.",
+      "url": "https://www.goassetworks.com/fault-detection-diagnostics",
+      "id": "22"
+    },
+    {
+      "name": "AiM IQ",
+      "description": "IQ is a business intelligence solution that empowers the real estate and facility professional with data insights they can translate into actionable information. The solution helps identify operational trends, process constraints, and provide benchmarking which have impact at many levels of a facilities organization.",
+      "url": "https://www.goassetworks.com/aim-iq",
+      "id": "23"
+    },
+    {
+      "name": "Go Work Management",
+      "description": "Go Work Management is an application that provides real-time, secure access to application data for field users via iPhone, iPad, and iTouch devices. It offers a user interface designed and optimized specifically for iOS mobile devices that allows for quick, easy access to browse assignments, record time including the ability to start/stop time clocks, record material usage, update status, view/enter notes, map phase/work order locations, and capture field photos.",
+      "url": "https://www.goassetworks.com/go-work-management",
+      "id": "24"
+    },
+    {
+      "name": "Go Receiving",
+      "description": "Go Receiving complements and extends the back office receiving capabilities of AiM by providing employees on the receiving dock precise functionality they need in the field, such as sign-for-receive, scan to disburse, and reject shipments with photo documentation.",
+      "url": "https://www.goassetworks.com/go-receiving",
+      "id": "25"
+    },
+    {
+      "name": "Go Asset Management",
+      "description": "Go Asset Management provides real-time, secure access to asset data so that users can create and update asset information in the field such as replacement parts, photos, and notes. It also allows users to perform location verification, meter readings, and inspections.",
+      "url": "https://www.goassetworks.com/go-asset-management",
+      "id": "26"
+    },
+    {
+      "name": "Go CPPM",
+      "description": "Go CPPM integrates seamlessly into the AiM Capital Planning and Project Management module, and provides project managers with the precise functionality they need in the field, such as viewing and editing project details, opening related work orders, adding photos and documents, and performing inspections that can autogenerate corresponding remedial actions.",
+      "url": "https://www.goassetworks.com/go-cppm",
+      "id": "27"
+    },
+    {
+      "name": "Go Inventory",
+      "description": "Go Inventory complements and extends the back office asset management capabilities of AiM by providing real-time processing of pick tickets, counter releases, returns, physical counting and management of inventory parts.",
+      "url": "https://www.goassetworks.com/go-inventory",
+      "id": "28"
+    },
+    {
+      "name": "Go Purchasing",
+      "description": "Go Purchasing provides the staff in the field the ability to do real-time requesting of parts and record in-store purchasing transactions, and approvals, with offline capability. Go Purchasing is fully interoperable and complements other Go apps like the Go Work Management app.",
+      "url": "https://www.goassetworks.com/go-purchasing",
+      "id": "29"
+    },
+    {
+      "name": "Professional Services",
+      "description": "AssetWorks Professional Services supports customers throughout the entire software lifecycle. In addition to developing ReADY, AiM, and Go, AssetWorks partners with organizations to deliver strategic guidance, successful implementations, and ongoing support. From software deployment and user adoption to custom integrations, automation, and technical support, AssetWorks helps ensure systems run smoothly and align with long-term business goals.",
+      "url": "https://www.goassetworks.com/professional-services",
+      "id": "30"
+    }
+  ]
+}
