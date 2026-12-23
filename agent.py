@@ -352,7 +352,8 @@ def agent(items, events_list, products_list, seen, recent, recent_drafts=None, h
         'If fewer than 2 unseen articles exist, fill the rest with recent seen articles and write "archive pick" in the reason. '
         'Pick an article only when its excerpt gives you enough facts. If no articles are available, return an empty stories list. '
         'Events: call get_events and choose 0-3 upcoming events, earliest first, that are useful to higher education facilities leaders. '
-        'Return their IDs in "events". Return [] when no events fit. '
+        'Return their IDs in "events" as a JSON array of ID strings from get_events, for example ["1","2"]. '
+        'Never put event titles, objects, or made-up IDs in "events". Return [] when no events fit. '
         'Spotlight: call get_products and get_product. Choose 1 product, and prefer one that is not in recently featured. '
         'Never invent facts, statistics, dates or quotes. '
         'Output ONLY a JSON object with subject, preheader, intro, stories, events, spotlight. '
@@ -529,9 +530,17 @@ def generate_draft(items, events_list, products_list, seen, recent, existing, ge
     hint = ''
     problem = ''
     for _ in range(3):
-        reply, trace = run(items, events_list, products_list, seen, recent, existing, hint)
-        trace_all.extend(trace)
-        draft = validate_draft(reply, items, events_list, products_list, seen)
+        try:
+            reply, trace = run(items, events_list, products_list, seen, recent, existing, hint)
+            trace_all.extend(trace)
+            draft = validate_draft(reply, items, events_list, products_list, seen)
+        except ValueError as e:
+            problem = str(e)
+            if 'event' in problem.lower():
+                hint = problem + '. Put only ID strings from get_events in "events", for example ["1","2"], or [] if no event fits.'
+            else:
+                hint = problem + '. Return a complete valid JSON draft that uses only IDs from the tools.'
+            continue
         story_set = tuple(sorted(s['url'] for s in draft['stories']))
         if story_set in used_sets:
             problem = 'The stories repeated the same set of articles as an existing draft.'
