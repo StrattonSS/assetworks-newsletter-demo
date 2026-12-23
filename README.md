@@ -2,11 +2,11 @@
 
 **Python 3.10+**, standard library only. No local LLM installation required.
 
-A scheduled agent drafts a complete weekly marketing newsletter from official AssetWorks sources: blog articles, upcoming events, and one product spotlight. A static editorial dashboard lets a reviewer edit, approve, request revisions, and schedule each draft. Nothing is sent to customers.
+A scheduled agent drafts a complete daily marketing newsletter option from official AssetWorks sources: blog articles, upcoming events, and one product spotlight. That gives the team 7 drafts a week to pick from. A static editorial dashboard lets a reviewer edit, approve, request revisions, and schedule each draft. It also lets the team tick highlights from several drafts and build one combined weekly issue. Nothing is sent to customers.
 
 ## How it works
 
-1. **GitHub Actions** runs `agent.py --live` every Monday at 12:00 UTC and on manual start.
+1. **GitHub Actions** runs `agent.py --live` every day at 12:00 UTC and on manual start. Seven daily runs give the team 7 drafts to choose from each week.
 2. The agent reads three official pages:
    - https://www.goassetworks.com/blog for articles, sorted by publish date (newest first).
    - https://www.goassetworks.com/events for upcoming events (the Past Events section is ignored).
@@ -20,6 +20,19 @@ A scheduled agent drafts a complete weekly marketing newsletter from official As
 Every draft also has a fixed call-to-action block. The **Let's talk** button opens the form at https://www.goassetworks.com/contact-us. It shows the official phone number, sales email, support email, and office address from that page. The block is not written by the model.
 
 If the blog is down, the agent uses the last saved article list in `state/candidates.json`. If the events or products pages fail, it uses their last saved copies or a built-in list of eight official products. If both model routes fail, the agent fails closed and records `failed`. No draft is published on failure.
+
+## Build one combined weekly issue from the drafts
+
+The daily drafts collect in **Ready for review**. To build one combined draft from the best items of the week:
+
+1. On any draft in **Ready for review**, tick **Include in weekly issue** on the highlights you want (up to 5), and optionally tick **Include this spotlight** and **Include these events**. A spotlight or events section can come from any draft. Ticks stay in this browser.
+2. The **Weekly issue builder** box shows your picks and counts. Add optional notes for the AI, for example a theme.
+3. Select **Build combined draft**. The AI keeps exactly the picked stories and their official links, writes a new subject, preheader, and intro, and rewrites the story copy so the issue reads as one newsletter. The result is a new draft (`compiled-...`) at the top of **Ready for review** for normal approval. Your picks are cleared after it succeeds.
+4. **Local demo server:** `server.py` calls `compile.py` directly (`POST /api/compile`). You need `GROQ_API_KEY` or `OPENROUTER_API_KEY`.
+5. **Public site:** connect the desk API (see "Host the desk API for the public site"). **Build combined draft** starts the **Compile weekly newsletter** workflow (`compile.yml`) on GitHub with your picks. The workflow runs `compile.py` with the repository model secrets, commits the new draft, and the page shows it when it is ready. It takes about 1 to 2 minutes.
+6. **Run it by hand or from the command line:** run **Actions → Compile weekly newsletter → Run workflow** and paste `selections` JSON, or run `python compile.py --selections-file picks.json --notes "optional notes"`. The selections format is a JSON list of groups: `[{"draft_id": "agent-...", "stories": ["https://www.goassetworks.com/blog/..."], "spotlight": false, "events": false}]`.
+
+`compile.py` fails closed on a bad model reply or when both model routes fail. It keeps the official URLs, the picked story order, the selected events, and the selected product. It does not change `state/seen.json`.
 
 ## Edit, revise, and ask the agent to rewrite
 
@@ -89,7 +102,7 @@ The API checks the access code on every call. It allows browser calls only from 
    - `OPENROUTER_API_KEY`
 3. Enable Pages: **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `main`, folder `/docs` → Save**.
 4. Check Actions write access: **Settings → Actions → General → Workflow permissions → Read and write permissions**. The workflow needs this to commit new drafts.
-5. Start a run by hand: **Actions → Newsletter agent → Run workflow**. Later runs start every Monday at 12:00 UTC.
+5. Start a run by hand: **Actions → Newsletter agent → Run workflow**. Later runs start every day at 12:00 UTC.
 6. Open `https://<your-user>.github.io/<your-repo>/`.
 
 GitHub can start scheduled runs a few minutes after the cron time. That is normal.
@@ -109,4 +122,4 @@ The model chooses when to call `get_candidates` and `get_article`, which article
 
 ## Limitations
 
-This is a prototype demo. The call-to-action contact details are copied from https://www.goassetworks.com/contact-us; update them in `agent.py` (`CONTACT`) when AssetWorks changes them. The events section uses the events listed on the official events page above "Past Events"; the agent does not filter them by date, so check dates before approval. Event links can go to partner sites such as APPA. The GitHub Pages dashboard is static: review decisions, edits, and schedules stay in the visitor's browser (localStorage) and are not shared between users. On GitHub Pages, an agent revision needs the manual **Revise newsletter draft** workflow; the live revision button works only on the local `server.py` demo. On GitHub Pages, **Send email** and **Run agent now** need the Vercel desk API; without it the page shows the manual workflow steps. Edits made in the browser are not written back to `docs/data/drafts.json`. The "Schedule" step marks a draft `ready_for_delivery`; it does not send email by itself. Use **Send email** for a demo preview send. The agent uses HTML extraction from the official blog; production should use a CMS API/feed. Free hosted API capacity is not guaranteed and may change. API keys must be protected. Review generated claims before approval.
+This is a prototype demo. The call-to-action contact details are copied from https://www.goassetworks.com/contact-us; update them in `agent.py` (`CONTACT`) when AssetWorks changes them. The events section uses the events listed on the official events page above "Past Events"; the agent does not filter them by date, so check dates before approval. Event links can go to partner sites such as APPA. The GitHub Pages dashboard is static: review decisions, edits, and schedules stay in the visitor's browser (localStorage) and are not shared between users. On GitHub Pages, an agent revision needs the manual **Revise newsletter draft** workflow; the live revision button works only on the local `server.py` demo. On GitHub Pages, **Send email**, **Run agent now**, and **Build combined draft** need the Vercel desk API; without it the page shows the manual workflow steps. The combined draft workflow needs `GROQ_API_KEY` or `OPENROUTER_API_KEY` in GitHub Actions secrets, and the Vercel token needs Actions read and write to start it. Edits made in the browser are not written back to `docs/data/drafts.json`. The "Schedule" step marks a draft `ready_for_delivery`; it does not send email by itself. Use **Send email** for a demo preview send. The agent uses HTML extraction from the official blog; production should use a CMS API/feed. Free hosted API capacity is not guaranteed and may change. API keys must be protected. Review generated claims before approval.

@@ -6,6 +6,7 @@
   var DECISIONS_KEY = 'aw-editorial-decisions-v1';
   var IMPORTS_KEY = 'aw-editorial-imports-v2';
   var API_CONFIG_KEY = 'aw-editorial-api-v1';
+  var PICKS_KEY = 'aw-editorial-picks-v1';
 
   var STATUS_LABELS = {
     pending: 'Pending review',
@@ -42,6 +43,11 @@
   var runningAgent = false;
   var runAgentMsg = '';
   var runAgentTone = '';
+  var picks = load(PICKS_KEY, { stories: {}, spotlight: {}, events: {}, notes: '' });
+  var compiling = false;
+  var compileMsg = '';
+  var compileTone = '';
+  var compilePollTimer = null;
 
   var statusBarEl = document.getElementById('status-bar');
   var pipelineEl = document.getElementById('pipeline');
@@ -73,6 +79,12 @@
   var apiChangeEl = document.getElementById('api-change');
   var connectNoteEl = document.getElementById('connect-note');
   var apiMsgEl = document.getElementById('api-msg');
+  var compileTrayEl = document.getElementById('compile-tray');
+  var compileSummaryEl = document.getElementById('compile-summary');
+  var compileNotesEl = document.getElementById('compile-notes');
+  var compileBuildEl = document.getElementById('compile-build');
+  var compileClearEl = document.getElementById('compile-clear');
+  var compileMsgEl = document.getElementById('compile-msg');
 
   function load(key, fallback) {
     try {
@@ -354,6 +366,7 @@
           revised_at: revisedAt,
           last_notes: revisedAfterRequest ? notes : text(d.last_notes),
           change_summary: text(d.change_summary),
+          compiled_from: Array.isArray(d.compiled_from) ? d.compiled_from.filter(function (x) { return x && typeof x === 'object'; }) : [],
           edited: !!edits,
           edited_at: edits ? editsAt : ''
         };
@@ -368,6 +381,295 @@
     decisions[id] = Object.assign({}, decisions[id] || {}, { at: new Date().toISOString() }, patch);
     save(DECISIONS_KEY, decisions);
     render();
+  }
+
+  function normalizePicks() {
+    if (!picks || typeof picks !== 'object' || Array.isArray(picks)) picks = {};
+    if (!picks.stories || typeof picks.stories !== 'object' || Array.isArray(picks.stories)) picks.stories = {};
+    if (!picks.spotlight || typeof picks.spotlight !== 'object' || Array.isArray(picks.spotlight)) picks.spotlight = {};
+    if (!picks.events || typeof picks.events !== 'object' || Array.isArray(picks.events)) picks.events = {};
+    if (typeof picks.notes !== 'string') picks.notes = '';
+  }
+
+  function savePicks() {
+    save(PICKS_KEY, picks);
+  }
+
+  function isStoryPicked(draftId, url) {
+    var list = picks.stories && picks.stories[draftId];
+    return Array.isArray(list) && list.indexOf(url) !== -1;
+  }
+
+  function isSpotlightPicked(draftId) {
+    return !!(picks.spotlight && picks.spotlight[draftId]);
+  }
+
+  function isEventsPicked(draftId) {
+    return !!(picks.events && picks.events[draftId]);
+  }
+
+  function pickControl(labelText, checked, onchange) {
+    var input = el('input', { type: 'checkbox', onchange: onchange });
+    input.checked = !!checked;
+    return el('label', { class: 'pick-control' }, input, ' ', labelText);
+  }
+
+  function pickInfo(drafts) {
+    var byId = {};
+    drafts.forEach(function (d) { byId[d.id] = d; });
+    var seenUrls = {};
+    var selections = [];
+    var storyCount = 0;
+    var spotlightPicked = false;
+    var eventsPicked = false;
+    var ids = [];
+    ['stories', 'spotlight', 'events'].forEach(function (kind) {
+      Object.keys(picks[kind] || {}).forEach(function (id) {
+        if (ids.indexOf(id) === -1) ids.push(id);
+      });
+    });
+    ids.forEach(function (id) {
+      var d = byId[id];
+      if (!d) return;
+      var group = { draft_id: id, stories: [], spotlight: false, events: false };
+      var urls = Array.isArray(picks.stories[id]) ? picks.stories[id] : [];
+      urls.forEach(function (url) {
+        if (seenUrls[url]) return;
+        var found = d.stories.some(function (s) { return s.url === url; });
+        if (!found) return;
+        seenUrls[url] = true;
+        group.stories.push(url);
+        storyCount += 1;
+      });
+      if (picks.spotlight[id] && d.spotlight && d.spotlight.url) {
+        group.spotlight = true;
+        spotlightPicked = true;
+      }
+      if (picks.events[id] && d.events && d.events.length) {
+        group.events = true;
+        eventsPicked = true;
+      }
+      if (group.stories.length || group.spotlight || group.events) selections.push(group);
+    });
+    return {
+      selections: selections,
+      storyCount: storyCount,
+      draftCount: selections.length,
+      spotlight: spotlightPicked,
+      events: eventsPicked
+    };
+  }
+
+  function togglePickStory(draftId, url) {
+    normalizePicks();
+    var list = Array.isArray(picks.stories[draftId]) ? picks.stories[draftId].slice() : [];
+    var at = list.indexOf(url);
+    if (at !== -1) {
+      list.splice(at, 1);
+    } else {
+      if (pickInfo(allDrafts()).storyCount >= 5) {
+        compileMsg = 'You can pick up to 5 highlights. Remove one first.';
+        compileTone = 'error';
+        render();
+        return;
+      }
+      list.push(url);
+    }
+    if (list.length) picks.stories[draftId] = list;
+    else delete picks.stories[draftId];
+    savePicks();
+    compileMsg = '';
+    compileTone = '';
+    render();
+  }
+
+  function togglePickSpotlight(draftId) {
+    normalizePicks();
+    if (picks.spotlight[draftId]) {
+      delete picks.spotlight[draftId];
+    } else {
+      picks.spotlight = {};
+      picks.spotlight[draftId] = true;
+    }
+    savePicks();
+    compileMsg = '';
+    compileTone = '';
+    render();
+  }
+
+  function togglePickEvents(draftId) {
+    normalizePicks();
+    if (picks.events[draftId]) delete picks.events[draftId];
+    else picks.events[draftId] = true;
+    savePicks();
+    compileMsg = '';
+    compileTone = '';
+    render();
+  }
+
+  function clearPicks() {
+    normalizePicks();
+    picks = { stories: {}, spotlight: {}, events: {}, notes: '' };
+    savePicks();
+    compileMsg = '';
+    compileTone = '';
+    render();
+  }
+
+  function renderCompileTray() {
+    if (!compileTrayEl) return;
+    var info = pickInfo(allDrafts());
+    var hasPicks = info.selections.length > 0;
+    var visible = hasPicks || compiling || !!compileMsg;
+    compileTrayEl.hidden = !visible;
+    if (!visible) return;
+    if (compileSummaryEl) {
+      if (hasPicks) {
+        var parts = [info.storyCount + (info.storyCount === 1 ? ' highlight' : ' highlights')];
+        if (info.spotlight) parts.push('1 spotlight');
+        if (info.events) parts.push('events');
+        compileSummaryEl.textContent = 'Selected: ' + parts.join(' + ') + ' from ' + info.draftCount + (info.draftCount === 1 ? ' draft' : ' drafts') + '.';
+      } else {
+        compileSummaryEl.textContent = 'Pick highlights from any daily draft to start a combined issue.';
+      }
+    }
+    if (compileNotesEl && compileNotesEl.value !== picks.notes) compileNotesEl.value = picks.notes;
+    if (compileClearEl) compileClearEl.hidden = !hasPicks;
+    if (compileBuildEl) {
+      compileBuildEl.hidden = !hasPicks;
+      compileBuildEl.disabled = !!compiling;
+      compileBuildEl.textContent = compiling ? 'Building combined draft...' : 'Build combined draft';
+    }
+    if (compileMsgEl) {
+      var message = compiling
+        ? (apiMode === 'remote'
+            ? 'Building the combined draft on GitHub. This takes about 1 to 2 minutes.'
+            : 'Combining the picks into one draft. This takes about 10-30 seconds.')
+        : compileMsg;
+      compileMsgEl.textContent = message;
+      compileMsgEl.className = 'run-msg' + (compileTone ? ' ' + compileTone : '');
+    }
+  }
+
+  function compiledIds(drafts) {
+    return (drafts || []).filter(function (d) {
+      return d && typeof d.id === 'string' && d.id.indexOf('compiled-') === 0;
+    }).map(function (d) { return d.id; });
+  }
+
+  function finishCompileSuccess() {
+    window.clearInterval(compilePollTimer);
+    compilePollTimer = null;
+    compiling = false;
+    picks = { stories: {}, spotlight: {}, events: {}, notes: '' };
+    savePicks();
+    compileMsg = 'Combined draft created. Review it in Ready for review.';
+    compileTone = 'ok';
+    loadData();
+  }
+
+  function waitForCompile(beforeIds, beforeAt) {
+    var tries = 0;
+    window.clearInterval(compilePollTimer);
+    compilePollTimer = window.setInterval(function () {
+      tries += 1;
+      Promise.all([
+        loadJson(DATA_URL).catch(function () { return null; }),
+        loadJson(STATUS_URL).catch(function () { return null; })
+      ]).then(function (results) {
+        var dataDoc = results[0];
+        var status = results[1];
+        var drafts = dataDoc && Array.isArray(dataDoc.drafts) ? dataDoc.drafts : [];
+        var last = status && status.last_compile && typeof status.last_compile === 'object' ? status.last_compile : {};
+        var at = String(last.at || '');
+        var newIds = compiledIds(drafts).filter(function (id) { return beforeIds.indexOf(id) === -1; });
+        if (at !== beforeAt && last.status === 'failed') {
+          window.clearInterval(compilePollTimer);
+          compilePollTimer = null;
+          compiling = false;
+          compileMsg = 'The combined draft failed on GitHub. No draft was created. See the run history.';
+          compileTone = 'error';
+          render();
+          return;
+        }
+        if (newIds.length || (at !== beforeAt && last.status === 'success' && last.draft_id)) {
+          finishCompileSuccess();
+          return;
+        }
+        if (tries >= 36) {
+          window.clearInterval(compilePollTimer);
+          compilePollTimer = null;
+          compiling = false;
+          compileMsg = 'The combined draft is still building on GitHub. Refresh the page in a minute to see it.';
+          compileTone = 'hint';
+          render();
+        }
+      });
+    }, 5000);
+  }
+
+  function buildCombined() {
+    if (compiling) return;
+    normalizePicks();
+    var info = pickInfo(allDrafts());
+    compileMsg = '';
+    compileTone = '';
+    if (!info.selections.length) return;
+    if (!localApi) {
+      compileMsg = 'Connect the desk API above to build a combined draft.';
+      compileTone = 'error';
+      render();
+      return;
+    }
+    if (apiMode === 'remote' && !apiRunReady) {
+      compileMsg = 'The backend has no GitHub token. Add GITHUB_TOKEN in Vercel and redeploy.';
+      compileTone = 'error';
+      render();
+      return;
+    }
+    if (apiMode === 'local' && !localAiReady) {
+      compileMsg = 'No model key found. Add GROQ_API_KEY or OPENROUTER_API_KEY to .env and restart server.py.';
+      compileTone = 'error';
+      render();
+      return;
+    }
+    compiling = true;
+    var payload = { selections: info.selections, notes: picks.notes || '' };
+    render();
+    if (apiMode === 'remote') {
+      var beforeIds = compiledIds(remoteDrafts);
+      var status = remoteStatus || {};
+      var last = status.last_compile && typeof status.last_compile === 'object' ? status.last_compile : {};
+      var beforeAt = String(last.at || '');
+      deskPost('compile', payload).then(function (res) {
+        return res.json().catch(function () { return { ok: false, error: 'HTTP ' + res.status }; });
+      }).then(function (js) {
+        if (!js || !js.ok) throw new Error((js && js.error) || 'Unknown error');
+        waitForCompile(beforeIds, beforeAt);
+      }).catch(function (err) {
+        compiling = false;
+        compileMsg = err.message || String(err);
+        compileTone = 'error';
+        render();
+      });
+      return;
+    }
+    deskPost('compile', payload).then(function (res) {
+      return res.json().catch(function () { return { ok: false, error: 'HTTP ' + res.status }; });
+    }).then(function (js) {
+      if (!js || !js.ok) throw new Error((js && js.error) || 'Unknown error');
+      compiling = false;
+      picks = { stories: {}, spotlight: {}, events: {}, notes: '' };
+      savePicks();
+      compileMsg = 'Combined draft created. Review it in Ready for review.';
+      compileTone = 'ok';
+      return loadData();
+    }).catch(function (err) {
+      compiling = false;
+      compileMsg = err.message || String(err);
+      compileTone = 'error';
+      render();
+    });
   }
 
   function renderRunAgent() {
@@ -397,7 +699,7 @@
     var message;
     var tone = 'idle';
     if (!s.last_run || !s.status || s.status === 'never') {
-      message = 'No scheduled agent run yet. The sample draft is shown. The agent runs every week on GitHub Actions.';
+      message = 'No scheduled agent run yet. The sample draft is shown. The agent runs every day on GitHub Actions.';
     } else if (s.status === 'success') {
       tone = 'ok';
       message = 'Last agent run: ' + formatDate(s.last_run) + '. A new draft was published.';
@@ -418,8 +720,15 @@
     );
   }
 
-  function renderStory(s, index) {
-    var story = el('article', { class: 'story' },
+  function renderStory(s, index, d, selectable) {
+    var story = el('article', { class: 'story' });
+    if (selectable && d) {
+      story.append(el('p', { class: 'story-pick' },
+        pickControl('Include in weekly issue', isStoryPicked(d.id, s.url), function () {
+          togglePickStory(d.id, s.url);
+        })));
+    }
+    appendAll(story,
       el('div', { class: 'story-head' },
         el('span', { class: 'story-num', 'aria-hidden': 'true' }, String(index + 1)),
         el('h4', null, s.heading)
@@ -454,7 +763,7 @@
     );
   }
 
-  function renderEventsSection(d) {
+  function renderEventsSection(d, selectable) {
     if (!d.events.length) return null;
     var list = el('div', { class: 'event-list' });
     d.events.forEach(function (e) {
@@ -470,6 +779,8 @@
       list.append(item);
     });
     return el('section', { class: 'extra-section' },
+      selectable ? el('p', { class: 'pick-row' },
+        pickControl('Include these events', isEventsPicked(d.id), function () { togglePickEvents(d.id); })) : null,
       el('h4', { class: 'extra-title' }, 'Upcoming events'),
       list,
       el('p', { class: 'extra-more' },
@@ -477,10 +788,12 @@
     );
   }
 
-  function renderSpotlightSection(d) {
+  function renderSpotlightSection(d, selectable) {
     var s = d.spotlight;
     if (!s) return null;
     var block = el('section', { class: 'extra-section spotlight-section' },
+      selectable ? el('p', { class: 'pick-row' },
+        pickControl('Include this spotlight', isSpotlightPicked(d.id), function () { togglePickSpotlight(d.id); })) : null,
       el('p', { class: 'extra-kicker' }, 'Product spotlight'),
       el('h4', { class: 'extra-title' }, s.heading),
       s.summary ? el('p', { class: 'spotlight-summary' }, s.summary) : null
@@ -527,7 +840,7 @@
     return block;
   }
 
-  function renderCard(d) {
+  function renderCard(d, selectable) {
     var card = el('article', { class: 'card' });
 
     appendAll(card,
@@ -535,7 +848,10 @@
         el('div', { class: 'card-tags' },
           el('span', { class: 'badge ' + d.status }, STATUS_LABELS[d.status] || d.status),
           d.edited ? el('span', { class: 'tag edit-tag' }, 'Edited by reviewer') : null,
-          d.revision > 0 ? el('span', { class: 'tag rev-tag' }, 'Agent revision ' + d.revision) : null
+          d.revision > 0 ? el('span', { class: 'tag rev-tag' }, 'Agent revision ' + d.revision) : null,
+          d.compiled_from && d.compiled_from.length
+            ? el('span', { class: 'tag' }, 'Combined from ' + d.compiled_from.length + (d.compiled_from.length === 1 ? ' draft' : ' drafts'))
+            : null
         ),
         d.created_at ? el('span', { class: 'card-date' }, 'Created ' + formatDate(d.created_at)) : null
       ),
@@ -549,11 +865,11 @@
     if (d.stories.length) {
       var storyList = el('div', { class: 'story-list' });
       d.stories.forEach(function (s, i) {
-        storyList.append(renderStory(s, i));
+        storyList.append(renderStory(s, i, d, selectable));
       });
       appendAll(card, storyList);
     }
-    appendAll(card, renderEventsSection(d), renderSpotlightSection(d), renderContactSection(d));
+    appendAll(card, renderEventsSection(d, selectable), renderSpotlightSection(d, selectable), renderContactSection(d));
 
     appendAll(card,renderActions(d));
     return card;
@@ -943,7 +1259,7 @@
     });
   }
 
-  function renderSection(listEl, countEl, drafts, emptyText) {
+  function renderSection(listEl, countEl, drafts, emptyText, selectable) {
     listEl.replaceChildren();
     countEl.textContent = drafts.length + (drafts.length === 1 ? ' draft' : ' drafts');
     if (!drafts.length) {
@@ -951,7 +1267,7 @@
       return;
     }
     drafts.forEach(function (d) {
-      listEl.append(renderCard(d));
+      listEl.append(renderCard(d, selectable));
     });
   }
 
@@ -966,7 +1282,9 @@
     no_new_posts: 'No new posts',
     failed: 'Run failed',
     revised: 'Draft revised',
-    sent: 'Preview sent'
+    sent: 'Preview sent',
+    compiled: 'Combined draft built',
+    compile_failed: 'Combine failed'
   };
 
   var RUN_CLASSES = {
@@ -974,7 +1292,9 @@
     no_new_posts: 'run-idle',
     failed: 'run-bad',
     revised: 'run-ok',
-    sent: 'run-ok'
+    sent: 'run-ok',
+    compiled: 'run-ok',
+    compile_failed: 'run-bad'
   };
 
   function renderAgent() {
@@ -1248,10 +1568,11 @@
     renderStatus();
     renderAgent();
     renderHistory();
+    renderCompileTray();
     renderSection(reviewListEl, reviewCountEl, review,
-      'No drafts are waiting for review. New agent drafts will appear here.');
+      'No drafts are waiting for review. New agent drafts will appear here.', true);
     renderSection(scheduledListEl, scheduledCountEl, scheduled,
-      'No approved or scheduled drafts yet. Approve a draft to move it here.');
+      'No approved or scheduled drafts yet. Approve a draft to move it here.', false);
   }
 
   function parseReport(raw) {
@@ -1438,8 +1759,12 @@
     sendErrors = {};
     sendResults = {};
     sendDrafts = {};
+    picks = { stories: {}, spotlight: {}, events: {}, notes: '' };
+    compileMsg = '';
+    compileTone = '';
     save(DECISIONS_KEY, decisions);
     save(IMPORTS_KEY, imports);
+    savePicks();
     render();
   });
 
@@ -1494,6 +1819,8 @@
     if (!apiConfig || typeof apiConfig !== 'object') apiConfig = { apiUrl: '', code: '' };
     if (apiUrlEl) apiUrlEl.value = apiConfig.apiUrl || '';
     if (apiCodeEl) apiCodeEl.value = apiConfig.code || '';
+    normalizePicks();
+    if (compileNotesEl) compileNotesEl.value = picks.notes;
     autoConnecting = !!(apiConfig.apiUrl && apiConfig.code);
     render();
     renderConnect();
@@ -1546,6 +1873,16 @@
       apiHideEl.addEventListener('click', function () {
         connectOpen = false;
         renderConnect();
+      });
+    }
+
+    if (compileBuildEl) compileBuildEl.addEventListener('click', buildCombined);
+    if (compileClearEl) compileClearEl.addEventListener('click', clearPicks);
+    if (compileNotesEl) {
+      compileNotesEl.addEventListener('input', function () {
+        normalizePicks();
+        picks.notes = compileNotesEl.value;
+        savePicks();
       });
     }
 

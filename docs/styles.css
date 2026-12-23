@@ -433,6 +433,85 @@ a { color: var(--burgundy); }
   color: var(--text);
 }
 
+/* Weekly issue builder */
+
+.compile-tray {
+  margin: 0 0 16px;
+  padding: 16px 20px 18px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--burgundy);
+  border-radius: 8px;
+  box-shadow: var(--shadow-card);
+}
+
+.compile-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.compile-summary {
+  margin: 4px 0 10px;
+  font-family: "Montserrat", "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--slate);
+}
+
+.compile-tray label[for="compile-notes"] {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.compile-tray textarea {
+  min-height: 64px;
+  margin-bottom: 10px;
+}
+
+.compile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.compile-actions .btn {
+  margin: 0;
+}
+
+.pick-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "Open Sans", "Segoe UI", system-ui, sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--burgundy);
+  cursor: pointer;
+}
+
+.pick-control input {
+  margin: 0;
+  accent-color: var(--burgundy);
+  cursor: pointer;
+}
+
+.story-pick {
+  margin: 0 0 8px;
+}
+
+.pick-row {
+  margin: 0 0 8px;
+}
+
 /* Stories */
 
 .story-list {

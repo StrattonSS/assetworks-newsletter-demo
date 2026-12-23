@@ -2,7 +2,7 @@
 
 Routes:
     GET  /api/desk?action=health   Check the access code and report what is ready.
-    POST /api/desk                 JSON body with "action": "run" or "send".
+    POST /api/desk                 JSON body with "action": "run", "send", or "compile".
 
 Every request needs the shared access code in the X-Desk-Code header.
 Secrets come from environment variables. Nothing secret reaches the browser.
@@ -13,6 +13,7 @@ Environment variables:
     GITHUB_REPO       Default: StrattonSS/assetworks-newsletter-demo
     GITHUB_REF        Default: main
     GITHUB_WORKFLOW   Default: newsletter.yml
+    GITHUB_COMPILE_WORKFLOW  Default: compile.yml
     BREVO_API_KEY     Brevo API key (for "send")
     EMAIL_FROM        Verified Brevo sender email (optional; found in the account if missing)
     EMAIL_FROM_NAME   Optional sender name (default: AssetWorks Facilities)
@@ -338,14 +339,13 @@ def send_email(draft, recipients, transport=None, api_key=None, sender=None, sen
     return {'ok': True, 'sent_to': [s['email'] for s in sent], 'count': len(sent), 'subject': subject}
 
 
-def dispatch_run(poster=None):
-    """Start the newsletter agent workflow on GitHub. Returns a status message."""
+def dispatch_workflow(workflow, inputs=None, poster=None):
+    """Start a workflow on GitHub. Returns None on success, or raises."""
     token = os.getenv('GITHUB_TOKEN', '').strip()
     if not token:
         raise RuntimeError('The backend has no GitHub token. Add GITHUB_TOKEN in Vercel and redeploy.')
     repo = os.getenv('GITHUB_REPO', 'StrattonSS/assetworks-newsletter-demo').strip() or 'StrattonSS/assetworks-newsletter-demo'
     ref = os.getenv('GITHUB_REF', 'main').strip() or 'main'
-    workflow = os.getenv('GITHUB_WORKFLOW', 'newsletter.yml').strip() or 'newsletter.yml'
     api = os.getenv('GITHUB_API_URL', GITHUB_API).strip().rstrip('/') or GITHUB_API
     url = '%s/repos/%s/actions/workflows/%s/dispatches' % (api, repo, urllib.parse.quote(workflow, safe=''))
     headers = {
@@ -355,10 +355,13 @@ def dispatch_run(poster=None):
         'content-type': 'application/json',
         'User-Agent': 'assetworks-editorial-desk',
     }
+    payload = {'ref': ref}
+    if inputs:
+        payload['inputs'] = inputs
     post = poster or _post
-    status, body = post(url, headers, json.dumps({'ref': ref}).encode('utf8'))
+    status, body = post(url, headers, json.dumps(payload).encode('utf8'))
     if status == 204:
-        return {'ok': True, 'message': 'Agent run started on GitHub. It takes about 1 to 2 minutes. The new draft shows here when it is done.'}
+        return
     if status == 401:
         raise RuntimeError('GitHub rejected the token (HTTP 401). Check GITHUB_TOKEN in Vercel.')
     if status == 403:
@@ -366,6 +369,39 @@ def dispatch_run(poster=None):
     if status in (404, 422):
         raise RuntimeError('GitHub could not start the workflow (HTTP %s). Check GITHUB_REPO, GITHUB_REF, and GITHUB_WORKFLOW. %s' % (status, body[:160]))
     raise RuntimeError('GitHub returned HTTP %s: %s' % (status, body[:200]))
+
+
+def dispatch_run(poster=None):
+    """Start the newsletter agent workflow on GitHub. Returns a status message."""
+    workflow = os.getenv('GITHUB_WORKFLOW', 'newsletter.yml').strip() or 'newsletter.yml'
+    dispatch_workflow(workflow, poster=poster)
+    return {'ok': True, 'message': 'Agent run started on GitHub. It takes about 1 to 2 minutes. The new draft shows here when it is done.'}
+
+
+def dispatch_compile(selections, notes='', poster=None):
+    """Start the compile workflow on GitHub with the reviewer picks. Returns a status message."""
+    if not isinstance(selections, list) or not selections:
+        raise ValueError('Choose at least one highlight.')
+    clean = []
+    for group in selections:
+        if not isinstance(group, dict):
+            raise ValueError('Invalid selection')
+        draft_id = clean_text(group.get('draft_id'), 120)
+        if not draft_id:
+            raise ValueError('Invalid selection')
+        urls = group.get('stories') if isinstance(group.get('stories'), list) else []
+        clean.append({
+            'draft_id': draft_id,
+            'stories': [str(u)[:500] for u in urls[:5]],
+            'spotlight': bool(group.get('spotlight')),
+            'events': bool(group.get('events')),
+        })
+    raw = json.dumps(clean, separators=(',', ':'), ensure_ascii=False)
+    if len(raw) > 24000:
+        raise ValueError('The selection is too large. Pick fewer items.')
+    workflow = os.getenv('GITHUB_COMPILE_WORKFLOW', 'compile.yml').strip() or 'compile.yml'
+    dispatch_workflow(workflow, {'selections': raw, 'notes': clean_text(notes, 2000)}, poster=poster)
+    return {'ok': True, 'message': 'Combining the picks on GitHub. It takes about 1 to 2 minutes. The new draft shows here when it is done.'}
 
 
 def origin_allowed(origin):
@@ -394,10 +430,12 @@ def code_error(given):
 def capabilities():
     has_model = bool(os.getenv('GROQ_API_KEY') or os.getenv('OPENROUTER_API_KEY'))
     email_ready = bool(os.getenv('BREVO_API_KEY', '').strip())
+    token_ready = bool(os.getenv('GITHUB_TOKEN', '').strip())
     return {
         'ok': True,
         'mode': 'remote',
-        'run_ready': bool(os.getenv('GITHUB_TOKEN', '').strip()),
+        'run_ready': token_ready,
+        'compile_ready': token_ready,
         'email_ready': email_ready,
         'ai_ready': has_model,
     }
@@ -461,6 +499,9 @@ class handler(BaseHTTPRequestHandler):
             action = str(payload.get('action') or '').strip()
             if action == 'run':
                 self._json(200, dispatch_run())
+                return
+            if action == 'compile':
+                self._json(200, dispatch_compile(payload.get('selections'), payload.get('notes')))
                 return
             if action == 'send':
                 draft = payload.get('draft') if isinstance(payload.get('draft'), dict) else None

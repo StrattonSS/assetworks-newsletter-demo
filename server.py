@@ -6,6 +6,7 @@ The GitHub Pages site has no server. There, the page shows the manual workflow s
 import http.server, json, os, pathlib, subprocess, sys, threading
 from urllib.parse import urlparse
 
+from compile import compile_draft
 from revise import load_env_file, revise_draft
 from send import find_draft, send_email
 
@@ -70,7 +71,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def do_POST(self):
         path = urlparse(self.path).path
-        if path not in ('/api/revise', '/api/send', '/api/run'):
+        if path not in ('/api/revise', '/api/send', '/api/run', '/api/compile'):
             self.send_json(404, {'ok': False, 'error': 'Unknown path'})
             return
         if path == '/api/run':
@@ -97,6 +98,15 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                     'count': result['count'],
                     'sent_to': result['sent_to'],
                     'subject': result['subject'],
+                })
+                return
+            if path == '/api/compile':
+                result = compile_draft(payload.get('selections'), str(payload.get('notes') or ''))
+                self.send_json(200, {
+                    'ok': True,
+                    'draft': result['draft'],
+                    'model': result['model'],
+                    'change_summary': result['change_summary'],
                 })
                 return
             result = revise_draft(str(payload.get('draft_id') or ''), str(payload.get('notes') or ''))
