@@ -26,6 +26,25 @@
   </header>
 
   <main class="wrap main">
+    <section id="connect-panel" class="connect-panel" aria-label="Desk API connection" hidden>
+      <div class="connect-head">
+        <p class="step-label">Live actions</p>
+        <p class="connect-help">Connect this page to your desk API to use <strong>Run agent now</strong> and <strong>Send email</strong> here. The API URL and access code are saved in this browser only.</p>
+      </div>
+      <div class="connect-fields">
+        <div class="connect-field">
+          <label for="api-url">API URL</label>
+          <input id="api-url" type="url" inputmode="url" placeholder="https://your-project.vercel.app" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="connect-field">
+          <label for="api-code">Access code</label>
+          <input id="api-code" type="password" autocomplete="off">
+        </div>
+        <button type="button" id="api-save" class="btn btn-small">Connect</button>
+        <p id="api-msg" class="run-msg connect-msg" role="status"></p>
+      </div>
+    </section>
+
     <section class="overview" aria-label="Summary">
       <div class="stat">
         <p class="stat-label">Waiting for review</p>

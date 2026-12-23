@@ -45,7 +45,7 @@ The desk can send a rendered draft to one or more email addresses for a demo. Ea
 2. Create an API key under **Settings → SMTP & API → API Keys**.
 3. Set `BREVO_API_KEY`. `EMAIL_FROM` (the verified sender) is optional: when it is missing, `send.py` uses the first active verified sender from the Brevo account. `EMAIL_FROM_NAME` is optional and defaults to AssetWorks Facilities. Put them in `.env` for the local server, or in **Settings → Secrets and variables → Actions** for GitHub Pages. The send workflow also has an optional sender input.
 4. If Brevo IP restriction is on under **Settings → Security → Authorised IPs**, turn it off or add the sender IP. GitHub Actions runners use a different IP address on each run, so a fixed list blocks the workflow with an "unrecognised IP address" error.
-5. Select **Send email** on a draft card, type the addresses, and select **Send email**. With the local server, the email uses the draft on the page, including saved edits. On GitHub Pages, the page cannot send email: select **Copy draft ID and addresses**, then run **Actions → Send newsletter preview → Run workflow**.
+5. Select **Send email** on a draft card, type the addresses, and select **Send email**. With the local server, the email uses the draft on the page, including saved edits. On GitHub Pages, connect the desk API (see "Host the desk API for the public site") to use **Send email**, or select **Copy draft ID and addresses**, then run **Actions → Send newsletter preview → Run workflow**.
 6. From the command line: `python send.py --draft <draft id> --to "a@example.com, b@example.com"`. The send is recorded in the run history.
 
 No customer list is used. This is a demo sender for reviewers.
@@ -65,6 +65,21 @@ Get keys from https://console.groq.com/keys and https://openrouter.ai/settings/k
     $env:GROQ_API_KEY = 'your-groq-key'
     $env:OPENROUTER_API_KEY = 'your-openrouter-key'
     python agent.py --live
+
+## Host the desk API for the public site
+
+GitHub Pages serves files only. To make **Run agent now** and **Send email** work on the public site, deploy the small API in `api/desk.py` on Vercel. The API holds the secrets. The browser holds only the API URL and the shared access code.
+
+1. Create a Vercel account and import this repository as a project. Use the **Other** framework preset; there is no build step. `api/desk.py` becomes `/api/desk`.
+2. Add these environment variables in Vercel for **Production**:
+   - `ACCESS_CODE`: a shared code that reviewers type in the desk.
+   - `GITHUB_TOKEN`: a GitHub fine-grained token for this repository with **Actions: Read and write** (this starts the agent workflow). **Contents: Read and write** is optional.
+   - `BREVO_API_KEY`, `EMAIL_FROM` (verified sender), `EMAIL_FROM_NAME` (optional): used by **Send email**.
+   - `GROQ_API_KEY`, `OPENROUTER_API_KEY` (optional; the remote page does not use the revision button yet).
+3. Redeploy after you change environment variables.
+4. Open https://strattonss.github.io/assetworks-newsletter-demo/. In **Live actions**, type the Vercel URL (for example `https://your-project.vercel.app`) and the access code, then select **Connect**. The browser saves both. **Run agent now** starts the `newsletter.yml` workflow and waits for the new draft. **Send email** sends the draft from the page, with your saved edits, through Brevo.
+
+The API checks the access code on every call. It allows browser calls only from the GitHub Pages site and local test pages (set `DESK_ORIGIN` to allow one more origin). The send endpoint accepts only official AssetWorks links and up to 20 recipients. The local `server.py` page hides the connect panel and uses the local API instead.
 
 ## Set up the scheduled demo
 
@@ -94,4 +109,4 @@ The model chooses when to call `get_candidates` and `get_article`, which article
 
 ## Limitations
 
-This is a prototype demo. The call-to-action contact details are copied from https://www.goassetworks.com/contact-us; update them in `agent.py` (`CONTACT`) when AssetWorks changes them. The events section uses the events listed on the official events page above "Past Events"; the agent does not filter them by date, so check dates before approval. Event links can go to partner sites such as APPA. The GitHub Pages dashboard is static: review decisions, edits, and schedules stay in the visitor's browser (localStorage) and are not shared between users. On GitHub Pages, an agent revision needs the manual **Revise newsletter draft** workflow; the live revision button works only on the local `server.py` demo. Edits made in the browser are not written back to `docs/data/drafts.json`. The "Schedule" step marks a draft `ready_for_delivery`; it does not send email by itself. Use **Send email** for a demo preview send. The agent uses HTML extraction from the official blog; production should use a CMS API/feed. Free hosted API capacity is not guaranteed and may change. API keys must be protected. Review generated claims before approval.
+This is a prototype demo. The call-to-action contact details are copied from https://www.goassetworks.com/contact-us; update them in `agent.py` (`CONTACT`) when AssetWorks changes them. The events section uses the events listed on the official events page above "Past Events"; the agent does not filter them by date, so check dates before approval. Event links can go to partner sites such as APPA. The GitHub Pages dashboard is static: review decisions, edits, and schedules stay in the visitor's browser (localStorage) and are not shared between users. On GitHub Pages, an agent revision needs the manual **Revise newsletter draft** workflow; the live revision button works only on the local `server.py` demo. On GitHub Pages, **Send email** and **Run agent now** need the Vercel desk API; without it the page shows the manual workflow steps. Edits made in the browser are not written back to `docs/data/drafts.json`. The "Schedule" step marks a draft `ready_for_delivery`; it does not send email by itself. Use **Send email** for a demo preview send. The agent uses HTML extraction from the official blog; production should use a CMS API/feed. Free hosted API capacity is not guaranteed and may change. API keys must be protected. Review generated claims before approval.

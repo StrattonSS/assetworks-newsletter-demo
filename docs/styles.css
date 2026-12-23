@@ -135,6 +135,82 @@ a { color: var(--burgundy); }
   margin-top: 24px;
 }
 
+/* Desk API connection */
+
+.connect-panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: flex-end;
+  margin-top: 24px;
+  padding: 16px 20px 18px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--gold);
+  border-radius: 8px;
+  box-shadow: var(--shadow-card);
+}
+
+.connect-head {
+  flex: 1 1 280px;
+}
+
+.connect-help {
+  margin: 4px 0 0;
+  font-family: "Open Sans", "Segoe UI", system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.connect-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  align-items: flex-end;
+  flex: 1 1 440px;
+}
+
+.connect-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 180px;
+}
+
+.connect-field label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.connect-field input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 13px;
+  background: var(--white);
+  color: var(--text);
+}
+
+.connect-field input:focus {
+  outline: 2px solid var(--burgundy);
+  outline-offset: 1px;
+}
+
+.connect-msg {
+  flex: 1 1 100%;
+  max-width: none;
+}
+
+.connect-panel + .overview {
+  margin-top: 16px;
+}
+
 .stat {
   padding: 16px 20px 18px;
   background: var(--white);

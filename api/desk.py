@@ -1,0 +1,479 @@
+"""Serverless desk API for the public Editorial Desk (Vercel Python function).
+
+Routes:
+    GET  /api/desk?action=health   Check the access code and report what is ready.
+    POST /api/desk                 JSON body with "action": "run" or "send".
+
+Every request needs the shared access code in the X-Desk-Code header.
+Secrets come from environment variables. Nothing secret reaches the browser.
+
+Environment variables:
+    ACCESS_CODE       Shared code reviewers type in the desk (required)
+    GITHUB_TOKEN      Fine-grained token with Actions read/write (for "run")
+    GITHUB_REPO       Default: StrattonSS/assetworks-newsletter-demo
+    GITHUB_REF        Default: main
+    GITHUB_WORKFLOW   Default: newsletter.yml
+    BREVO_API_KEY     Brevo API key (for "send")
+    EMAIL_FROM        Verified Brevo sender email (optional; found in the account if missing)
+    EMAIL_FROM_NAME   Optional sender name (default: AssetWorks Facilities)
+
+This file is self-contained on purpose, so the Vercel function has no local
+imports. The email rendering mirrors send.py.
+"""
+import hmac, html, json, os, re, urllib.error, urllib.parse, urllib.request
+from http.server import BaseHTTPRequestHandler
+from urllib.parse import parse_qs, urlparse
+
+BASE = 'https://www.goassetworks.com'
+EVENTS_URL = BASE + '/events'
+CONTACT_URL = BASE + '/contact-us'
+CONTACT = {
+    'heading': 'Let\u2019s talk about your campus',
+    'summary': 'Interested in learning more about how AssetWorks can help your higher education institution? Schedule discovery with one of our experts.',
+    'button': 'Let\u2019s talk',
+    'url': CONTACT_URL,
+    'phone': '(800) 659-9001',
+    'sales_email': 'facilitysales@assetworks.com',
+    'support_email': 'facilitysupport@assetworks.com',
+    'address': '1000 Central Pkwy N #269, San Antonio, TX 78232',
+}
+
+BREVO_URL = 'https://api.brevo.com/v3/smtp/email'
+BREVO_SENDERS_URL = 'https://api.brevo.com/v3/senders'
+GITHUB_API = 'https://api.github.com'
+MAX_RECIPIENTS = 20
+MAX_BODY = 90000
+EMAIL_RE = re.compile(r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$')
+OFFICIAL_BLOG = re.compile(r'^https://www\.goassetworks\.com/blog(?:/.*)?$')
+OFFICIAL_SITE = 'https://www.goassetworks.com/'
+DEFAULT_ORIGINS = ('https://strattonss.github.io',)
+
+
+def clean_text(value, limit=2000):
+    return ' '.join(str(value or '').split())[:limit]
+
+
+def parse_recipients(raw):
+    """Accept a string or a list of addresses. Return unique valid addresses."""
+    if isinstance(raw, str):
+        tokens = re.split(r'[\s,;]+', raw.strip())
+    elif isinstance(raw, (list, tuple)):
+        tokens = [str(x) for x in raw]
+    else:
+        tokens = []
+    out = []
+    seen = set()
+    for token in tokens:
+        email = token.strip().strip('<>').strip()
+        if not email:
+            continue
+        if not EMAIL_RE.match(email):
+            raise ValueError('Invalid email address: ' + email[:80])
+        key = email.lower()
+        if key not in seen:
+            seen.add(key)
+            out.append(email)
+    if not out:
+        raise ValueError('Add at least one email address.')
+    if len(out) > MAX_RECIPIENTS:
+        raise ValueError('Too many recipients. The limit is %d addresses.' % MAX_RECIPIENTS)
+    return out
+
+
+def safe_url(value, pattern=None):
+    url = str(value or '').strip()
+    if not url.startswith(('https://', 'http://')):
+        return ''
+    if pattern and not pattern.match(url):
+        return ''
+    return url
+
+
+def normalize_draft(raw):
+    """Keep only the fields a sent email needs, with official links checked."""
+    if not isinstance(raw, dict):
+        raise ValueError('Invalid draft')
+    subject = clean_text(raw.get('subject'), 180)
+    intro = clean_text(raw.get('intro'), 1600)
+    if not subject:
+        raise ValueError('Draft has no subject')
+    if not intro:
+        raise ValueError('Draft has no intro')
+
+    stories = []
+    raw_stories = raw.get('stories') if isinstance(raw.get('stories'), list) else []
+    for s in raw_stories:
+        if not isinstance(s, dict):
+            continue
+        heading = clean_text(s.get('heading'), 180)
+        summary = clean_text(s.get('summary'), 1200)
+        url = safe_url(s.get('url'), OFFICIAL_BLOG)
+        if not heading or not summary:
+            continue
+        if not url:
+            raise ValueError('Unapproved story URL')
+        stories.append({
+            'heading': heading,
+            'summary': summary,
+            'cta': clean_text(s.get('cta'), 80) or 'Read the full article',
+            'url': url,
+        })
+
+    events = []
+    raw_events = raw.get('events') if isinstance(raw.get('events'), list) else []
+    for e in raw_events[:3]:
+        if not isinstance(e, dict):
+            continue
+        title = clean_text(e.get('title'), 160)
+        if not title:
+            continue
+        events.append({
+            'title': title,
+            'date': clean_text(e.get('date'), 80),
+            'location': clean_text(e.get('location'), 100),
+            'description': clean_text(e.get('description'), 500),
+            'url': safe_url(e.get('url')) or EVENTS_URL,
+        })
+
+    spotlight = None
+    raw_spot = raw.get('spotlight') if isinstance(raw.get('spotlight'), dict) else None
+    if raw_spot:
+        spot_url = safe_url(raw_spot.get('url'))
+        if spot_url.startswith(OFFICIAL_SITE):
+            spotlight = {
+                'heading': clean_text(raw_spot.get('heading'), 180),
+                'summary': clean_text(raw_spot.get('summary'), 1000),
+                'cta': clean_text(raw_spot.get('cta'), 80) or 'Explore the product',
+                'product': clean_text(raw_spot.get('product'), 120),
+                'url': spot_url,
+            }
+
+    return {
+        'id': clean_text(raw.get('id'), 120),
+        'subject': subject,
+        'preheader': clean_text(raw.get('preheader'), 300),
+        'intro': intro,
+        'stories': stories,
+        'events': events,
+        'events_url': EVENTS_URL,
+        'spotlight': spotlight,
+        'contact': dict(CONTACT),
+    }
+
+
+def _esc(value):
+    return html.escape(str(value or ''), quote=True)
+
+
+def render_email(draft):
+    """Return (subject, preheader, html, text) for a clean draft."""
+    subject = draft['subject']
+    preheader = draft.get('preheader', '')
+    esc = _esc
+    parts = [
+        '<!doctype html><html lang="en"><head><meta charset="utf-8">',
+        '<meta name="viewport" content="width=device-width, initial-scale=1">',
+        '<title>', esc(subject), '</title></head>',
+        '<body style="margin:0;padding:0;background:#f2f5f7;font-family:Arial,Helvetica,sans-serif;color:#323e48">',
+    ]
+    if preheader:
+        parts.append('<div style="display:none;max-height:0;overflow:hidden;opacity:0">' + esc(preheader) + '</div>')
+    parts.append('<div style="max-width:640px;margin:0 auto;padding:20px 12px">')
+    parts.append('<div style="background:#ffffff;border:1px solid #dce3e8;border-radius:8px;overflow:hidden">')
+    parts.append('<div style="background:#323e48;border-bottom:4px solid #f6b436;padding:18px 28px;font-size:20px;font-weight:bold">'
+                 '<span style="color:#ffffff">AssetWorks</span> <span style="color:#f6b436;font-weight:normal">Facilities</span></div>')
+    parts.append('<div style="padding:26px 28px 8px">')
+    parts.append('<p style="margin:0 0 6px;font-size:11px;font-weight:bold;color:#8e1537">Campus insights for higher education facilities</p>')
+    parts.append('<h1 style="margin:0 0 12px;font-size:24px;line-height:1.25;color:#323e48">' + esc(subject) + '</h1>')
+    parts.append('<p style="margin:0 0 8px;font-size:15px;line-height:1.6;color:#323e48">' + esc(draft['intro']) + '</p>')
+    parts.append('</div>')
+
+    for s in draft['stories']:
+        parts.append('<div style="padding:18px 28px 4px;border-top:1px solid #e9eef2;margin:0 0 0">')
+        parts.append('<h2 style="margin:0 0 8px;font-size:18px;line-height:1.35;color:#323e48">' + esc(s['heading']) + '</h2>')
+        parts.append('<p style="margin:0 0 14px;font-size:14px;line-height:1.65;color:#4c5a66">' + esc(s['summary']) + '</p>')
+        parts.append('<p style="margin:0 0 14px"><a href="' + esc(s['url']) + '" style="display:inline-block;background:#8e1537;color:#ffffff;'
+                     'padding:10px 18px;border-radius:6px;font-size:13px;font-weight:bold;text-decoration:none">' + esc(s['cta']) + ' &rarr;</a></p>')
+        parts.append('</div>')
+
+    if draft['events']:
+        parts.append('<div style="padding:18px 28px 6px;border-top:1px solid #e9eef2">')
+        parts.append('<h2 style="margin:0 0 12px;font-size:18px;color:#323e48">Upcoming events</h2>')
+        for e in draft['events']:
+            parts.append('<div style="padding:12px 0 4px;border-top:1px solid #e9eef2">')
+            parts.append('<p style="margin:0 0 2px;font-size:15px;font-weight:bold;color:#323e48">' + esc(e['title']) + '</p>')
+            meta = ' &middot; '.join(x for x in [e.get('date', ''), e.get('location', '')] if x)
+            if meta:
+                parts.append('<p style="margin:0 0 5px;font-size:12.5px;font-weight:bold;color:#5f6c77">' + esc(meta).replace('&amp;middot;', '&middot;') + '</p>')
+            if e.get('description'):
+                parts.append('<p style="margin:0 0 6px;font-size:13.5px;line-height:1.55;color:#4c5a66">' + esc(e['description']) + '</p>')
+            parts.append('<p style="margin:0 0 8px"><a href="' + esc(e['url']) + '" style="color:#8e1537;font-size:13px;font-weight:bold;text-decoration:none">Event details &rarr;</a></p>')
+            parts.append('</div>')
+        parts.append('<p style="margin:8px 0 12px"><a href="' + esc(draft['events_url']) + '" style="color:#8e1537;font-size:13px;font-weight:bold;text-decoration:none">View the events calendar &rarr;</a></p>')
+        parts.append('</div>')
+
+    spot = draft.get('spotlight')
+    if spot:
+        parts.append('<div style="padding:18px 28px 6px;border-top:1px solid #e9eef2">')
+        parts.append('<p style="margin:0 0 4px;font-size:11px;font-weight:bold;color:#8e1537">Product spotlight</p>')
+        parts.append('<h2 style="margin:0 0 8px;font-size:18px;line-height:1.35;color:#323e48">' + esc(spot['heading']) + '</h2>')
+        parts.append('<p style="margin:0 0 14px;font-size:14px;line-height:1.65;color:#4c5a66">' + esc(spot['summary']) + '</p>')
+        parts.append('<p style="margin:0 0 14px"><a href="' + esc(spot['url']) + '" style="display:inline-block;background:#8e1537;color:#ffffff;'
+                     'padding:10px 18px;border-radius:6px;font-size:13px;font-weight:bold;text-decoration:none">' + esc(spot['cta']) + ' &rarr;</a></p>')
+        parts.append('</div>')
+
+    c = draft['contact']
+    parts.append('<div style="margin:18px 28px 22px;padding:18px 20px 20px;background:#fbf1f4;border:1px solid #e6c5cf;border-radius:8px">')
+    parts.append('<p style="margin:0 0 4px;font-size:11px;font-weight:bold;color:#8e1537">Get in touch</p>')
+    parts.append('<h2 style="margin:0 0 8px;font-size:18px;line-height:1.3;color:#323e48">' + esc(c['heading']) + '</h2>')
+    parts.append('<p style="margin:0 0 14px;font-size:14px;line-height:1.6;color:#4c5a66">' + esc(c['summary']) + '</p>')
+    parts.append('<p style="margin:0 0 16px"><a href="' + esc(CONTACT_URL) + '" style="display:inline-block;background:#8e1537;color:#ffffff;'
+                 'padding:11px 22px;border-radius:6px;font-size:14px;font-weight:bold;text-decoration:none">' + esc(c['button']) + ' &rarr;</a></p>')
+    parts.append('<div style="padding-top:12px;border-top:1px solid #e6c5cf;font-size:12.5px;line-height:1.6;color:#4c5a66">')
+    parts.append('<p style="margin:0 0 3px"><strong style="color:#323e48">Office:</strong> ' + esc(c['address']) + '</p>')
+    parts.append('<p style="margin:0 0 3px"><strong style="color:#323e48">Phone:</strong> <a href="tel:' + esc(re.sub(r'[^0-9+]', '', c['phone'])) + '" style="color:#8e1537;text-decoration:none">' + esc(c['phone']) + '</a></p>')
+    parts.append('<p style="margin:0 0 3px"><strong style="color:#323e48">Sales:</strong> <a href="mailto:' + esc(c['sales_email']) + '" style="color:#8e1537;text-decoration:none">' + esc(c['sales_email']) + '</a></p>')
+    parts.append('<p style="margin:0"><strong style="color:#323e48">Support:</strong> <a href="mailto:' + esc(c['support_email']) + '" style="color:#8e1537;text-decoration:none">' + esc(c['support_email']) + '</a></p>')
+    parts.append('</div></div>')
+
+    parts.append('<div style="padding:16px 28px 20px;background:#f2f5f7;border-top:1px solid #dce3e8;font-size:11px;line-height:1.55;color:#5f6c77">')
+    parts.append('<p style="margin:0 0 3px">Demo preview sent from the AssetWorks Facilities editorial desk.</p>')
+    parts.append('<p style="margin:0">AssetWorks Facilities &middot; <a href="' + esc(CONTACT_URL) + '" style="color:#8e1537">Contact us</a></p>')
+    parts.append('</div>')
+    parts.append('</div></div></body></html>')
+    html_doc = ''.join(parts)
+
+    lines = [subject, '', draft['intro'], '']
+    for s in draft['stories']:
+        lines += [s['heading'], s['summary'], s['cta'] + ': ' + s['url'], '']
+    if draft['events']:
+        lines.append('Upcoming events')
+        for e in draft['events']:
+            lines.append('- ' + e['title'] + ((' | ' + e['date']) if e.get('date') else '') + ((' | ' + e['location']) if e.get('location') else ''))
+            if e.get('description'):
+                lines.append('  ' + e['description'])
+            lines.append('  ' + e['url'])
+        lines += ['View the events calendar: ' + draft['events_url'], '']
+    if spot:
+        lines += ['Product spotlight: ' + spot['product'], spot['heading'], spot['summary'], spot['cta'] + ': ' + spot['url'], '']
+    lines += [
+        'Get in touch: ' + c['heading'], c['summary'], c['button'] + ': ' + CONTACT_URL,
+        'Office: ' + c['address'], 'Phone: ' + c['phone'],
+        'Sales: ' + c['sales_email'], 'Support: ' + c['support_email'], '',
+        'Demo preview sent from the AssetWorks Facilities editorial desk.',
+    ]
+    return subject, preheader, html_doc, '\n'.join(lines)
+
+
+def _request(method, url, headers, data=None):
+    request = urllib.request.Request(url, data=data, headers=headers, method=method)
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:
+            return response.status, response.read().decode('utf8', 'replace')
+    except urllib.error.HTTPError as exc:
+        return exc.code, exc.read().decode('utf8', 'replace')
+
+
+def _post(url, headers, data):
+    return _request('POST', url, headers, data)
+
+
+def _get(url, headers):
+    return _request('GET', url, headers)
+
+
+def resolve_sender(api_key, sender=None, sender_name=None, getter=None):
+    """Return (email, name). Use EMAIL_FROM, or the first active Brevo sender."""
+    email = (sender if sender is not None else os.getenv('EMAIL_FROM', '')).strip()
+    name = (sender_name if sender_name is not None else os.getenv('EMAIL_FROM_NAME', '')).strip()
+    if email:
+        if not EMAIL_RE.match(email):
+            raise RuntimeError('EMAIL_FROM is not a valid email address. Set it to a verified Brevo sender.')
+        return email, name or 'AssetWorks Facilities'
+    fetch = getter or _get
+    status, body = fetch(BREVO_SENDERS_URL, {'api-key': api_key, 'accept': 'application/json'})
+    if status != 200:
+        raise RuntimeError('EMAIL_FROM is missing, and the Brevo sender list could not be read (HTTP %s). Set EMAIL_FROM in the backend settings.' % status)
+    try:
+        data = json.loads(body)
+    except ValueError:
+        raise RuntimeError('EMAIL_FROM is missing, and the Brevo sender list reply was not JSON. Set EMAIL_FROM in the backend settings.')
+    senders = data.get('senders') if isinstance(data, dict) else None
+    choices = [s for s in (senders or []) if isinstance(s, dict) and EMAIL_RE.match(str(s.get('email', ''))) and s.get('active', True)]
+    if not choices:
+        raise RuntimeError('No verified sender was found in Brevo. Verify a sender under Senders & IPs, then set EMAIL_FROM in the backend settings.')
+    chosen = choices[0]
+    return chosen['email'].strip(), name or (str(chosen.get('name') or '').strip() or 'AssetWorks Facilities')
+
+
+def send_email(draft, recipients, transport=None, api_key=None, sender=None, sender_name=None, getter=None):
+    """Send one separate email per recipient. Returns send details."""
+    api_key = (api_key if api_key is not None else os.getenv('BREVO_API_KEY', '')).strip()
+    if not api_key:
+        raise RuntimeError('The backend has no Brevo key. Add BREVO_API_KEY in Vercel and redeploy.')
+    sender_email, sender_name = resolve_sender(api_key, sender=sender, sender_name=sender_name, getter=getter)
+    clean = normalize_draft(draft)
+    addresses = parse_recipients(recipients)
+    subject, preheader, html_doc, text_doc = render_email(clean)
+    post = transport or _post
+    url = os.getenv('BREVO_API_URL', BREVO_URL).strip() or BREVO_URL
+    headers = {'api-key': api_key, 'content-type': 'application/json', 'accept': 'application/json'}
+    sent = []
+    for address in addresses:
+        payload = {
+            'sender': {'name': sender_name, 'email': sender_email},
+            'to': [{'email': address}],
+            'subject': subject,
+            'htmlContent': html_doc,
+            'textContent': text_doc,
+        }
+        status, body = post(url, headers, json.dumps(payload).encode('utf8'))
+        if status not in (200, 201):
+            detail = body[:300]
+            if sent:
+                raise RuntimeError('Sent to %d of %d addresses, then failed for %s (HTTP %s): %s'
+                                   % (len(sent), len(addresses), address, status, detail))
+            raise RuntimeError('Email service error (HTTP %s): %s' % (status, detail))
+        sent.append({'email': address})
+    return {'ok': True, 'sent_to': [s['email'] for s in sent], 'count': len(sent), 'subject': subject}
+
+
+def dispatch_run(poster=None):
+    """Start the newsletter agent workflow on GitHub. Returns a status message."""
+    token = os.getenv('GITHUB_TOKEN', '').strip()
+    if not token:
+        raise RuntimeError('The backend has no GitHub token. Add GITHUB_TOKEN in Vercel and redeploy.')
+    repo = os.getenv('GITHUB_REPO', 'StrattonSS/assetworks-newsletter-demo').strip() or 'StrattonSS/assetworks-newsletter-demo'
+    ref = os.getenv('GITHUB_REF', 'main').strip() or 'main'
+    workflow = os.getenv('GITHUB_WORKFLOW', 'newsletter.yml').strip() or 'newsletter.yml'
+    api = os.getenv('GITHUB_API_URL', GITHUB_API).strip().rstrip('/') or GITHUB_API
+    url = '%s/repos/%s/actions/workflows/%s/dispatches' % (api, repo, urllib.parse.quote(workflow, safe=''))
+    headers = {
+        'Authorization': 'Bearer ' + token,
+        'Accept': 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+        'content-type': 'application/json',
+        'User-Agent': 'assetworks-editorial-desk',
+    }
+    post = poster or _post
+    status, body = post(url, headers, json.dumps({'ref': ref}).encode('utf8'))
+    if status == 204:
+        return {'ok': True, 'message': 'Agent run started on GitHub. It takes about 1 to 2 minutes. The new draft shows here when it is done.'}
+    if status == 401:
+        raise RuntimeError('GitHub rejected the token (HTTP 401). Check GITHUB_TOKEN in Vercel.')
+    if status == 403:
+        raise RuntimeError('The GitHub token cannot start workflows (HTTP 403). Give it Actions read and write permission.')
+    if status in (404, 422):
+        raise RuntimeError('GitHub could not start the workflow (HTTP %s). Check GITHUB_REPO, GITHUB_REF, and GITHUB_WORKFLOW. %s' % (status, body[:160]))
+    raise RuntimeError('GitHub returned HTTP %s: %s' % (status, body[:200]))
+
+
+def origin_allowed(origin):
+    """Allow the GitHub Pages site and local test pages only."""
+    origin = str(origin or '').strip()
+    if not origin:
+        return False
+    if origin in DEFAULT_ORIGINS:
+        return True
+    extra = os.getenv('DESK_ORIGIN', '').strip()
+    if extra and origin == extra:
+        return True
+    return bool(re.match(r'^http://(127\.0\.0\.1|localhost)(:\d+)?$', origin))
+
+
+def code_error(given):
+    expected = os.getenv('ACCESS_CODE', '').strip()
+    if not expected:
+        return 'The access code is not set on the backend. Add ACCESS_CODE in Vercel and redeploy.'
+    given = str(given or '').strip()
+    if not given or not hmac.compare_digest(given.encode('utf8'), expected.encode('utf8')):
+        return 'The access code is not correct.'
+    return ''
+
+
+def capabilities():
+    has_model = bool(os.getenv('GROQ_API_KEY') or os.getenv('OPENROUTER_API_KEY'))
+    email_ready = bool(os.getenv('BREVO_API_KEY', '').strip())
+    return {
+        'ok': True,
+        'mode': 'remote',
+        'run_ready': bool(os.getenv('GITHUB_TOKEN', '').strip()),
+        'email_ready': email_ready,
+        'ai_ready': has_model,
+    }
+
+
+class handler(BaseHTTPRequestHandler):
+    protocol_version = 'HTTP/1.1'
+
+    def log_message(self, fmt, *args):
+        pass
+
+    def _cors_headers(self):
+        origin = self.headers.get('Origin', '')
+        if origin_allowed(origin):
+            self.send_header('Access-Control-Allow-Origin', origin)
+            self.send_header('Vary', 'Origin')
+            self.send_header('Access-Control-Allow-Headers', 'Content-Type, X-Desk-Code')
+            self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+
+    def _json(self, code, payload):
+        body = json.dumps(payload, ensure_ascii=False).encode('utf8')
+        self.send_response(code)
+        self._cors_headers()
+        self.send_header('Content-Type', 'application/json; charset=utf-8')
+        self.send_header('Content-Length', str(len(body)))
+        self.send_header('Cache-Control', 'no-store')
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self._cors_headers()
+        self.send_header('Access-Control-Max-Age', '600')
+        self.send_header('Content-Length', '0')
+        self.end_headers()
+
+    def do_GET(self):
+        query = parse_qs(urlparse(self.path).query)
+        action = (query.get('action') or ['health'])[0] or 'health'
+        if action != 'health':
+            self._json(404, {'ok': False, 'error': 'Unknown action'})
+            return
+        error = code_error(self.headers.get('X-Desk-Code'))
+        if error:
+            self._json(401, {'ok': False, 'error': error})
+            return
+        self._json(200, capabilities())
+
+    def do_POST(self):
+        error = code_error(self.headers.get('X-Desk-Code'))
+        if error:
+            self._json(401, {'ok': False, 'error': error})
+            return
+        try:
+            length = int(self.headers.get('Content-Length') or 0)
+            if length <= 0 or length > MAX_BODY:
+                raise ValueError('Invalid request size')
+            payload = json.loads(self.rfile.read(length).decode('utf8'))
+            if not isinstance(payload, dict):
+                raise ValueError('Invalid request')
+            action = str(payload.get('action') or '').strip()
+            if action == 'run':
+                self._json(200, dispatch_run())
+                return
+            if action == 'send':
+                draft = payload.get('draft') if isinstance(payload.get('draft'), dict) else None
+                if draft is None:
+                    raise ValueError('Draft data is missing. Reload the page and try again.')
+                result = send_email(draft, payload.get('to'))
+                self._json(200, {
+                    'ok': True,
+                    'count': result['count'],
+                    'sent_to': result['sent_to'],
+                    'subject': result['subject'],
+                })
+                return
+            self._json(400, {'ok': False, 'error': 'Unknown action'})
+        except Exception as exc:
+            self._json(400, {'ok': False, 'error': str(exc)[:400]})

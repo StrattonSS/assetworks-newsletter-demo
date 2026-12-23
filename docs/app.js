@@ -5,6 +5,7 @@
   var STATUS_URL = 'data/status.json';
   var DECISIONS_KEY = 'aw-editorial-decisions-v1';
   var IMPORTS_KEY = 'aw-editorial-imports-v2';
+  var API_CONFIG_KEY = 'aw-editorial-api-v1';
 
   var STATUS_LABELS = {
     pending: 'Pending review',
@@ -29,6 +30,13 @@
   var localApi = false;
   var localAiReady = false;
   var localEmailReady = false;
+  var localServer = false;
+  var apiMode = 'static';
+  var apiConfig = load(API_CONFIG_KEY, { apiUrl: '', code: '' });
+  var apiRunReady = false;
+  var apiConnectMsg = '';
+  var apiConnectTone = '';
+  var runPollTimer = null;
   var runningAgent = false;
   var runAgentMsg = '';
   var runAgentTone = '';
@@ -55,6 +63,11 @@
   var runAgentBtnEl = document.getElementById('run-agent-btn');
   var runAgentLinkEl = document.getElementById('run-agent-link');
   var runAgentMsgEl = document.getElementById('run-agent-msg');
+  var connectPanelEl = document.getElementById('connect-panel');
+  var apiUrlEl = document.getElementById('api-url');
+  var apiCodeEl = document.getElementById('api-code');
+  var apiSaveEl = document.getElementById('api-save');
+  var apiMsgEl = document.getElementById('api-msg');
 
   function load(key, fallback) {
     try {
@@ -71,6 +84,62 @@
     } catch (err) {
       /* Storage may be unavailable in private mode. The demo still works in memory. */
     }
+  }
+
+  function trimUrl(value) {
+    return String(value || '').trim().replace(/\/+$/, '');
+  }
+
+  function validApiUrl(value) {
+    return /^https:\/\/[^\s]+$/i.test(value) || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/i.test(value);
+  }
+
+  function renderConnect() {
+    if (!connectPanelEl) return;
+    connectPanelEl.hidden = localServer;
+    if (!apiMsgEl) return;
+    apiMsgEl.textContent = apiConnectMsg;
+    apiMsgEl.className = 'run-msg' + (apiConnectTone ? ' ' + apiConnectTone : '');
+  }
+
+  function connectRemote(url, code) {
+    var base = trimUrl(url);
+    return fetch(base + '/api/desk?action=health', { cache: 'no-store', headers: { 'X-Desk-Code': code } })
+      .then(function (res) {
+        return res.json().catch(function () {
+          return { ok: false, error: 'The API URL did not return JSON (HTTP ' + res.status + '). Check the URL.' };
+        });
+      }).then(function (js) {
+        if (!js || !js.ok) throw new Error((js && js.error) || 'Could not connect to the desk API.');
+        apiConfig = { apiUrl: base, code: code };
+        save(API_CONFIG_KEY, apiConfig);
+        apiMode = 'remote';
+        localApi = true;
+        localServer = false;
+        localEmailReady = !!js.email_ready;
+        localAiReady = false;
+        apiRunReady = !!js.run_ready;
+        apiConnectMsg = 'Connected. Run agent now and Send email are ready.';
+        apiConnectTone = 'ok';
+        render();
+        return js;
+      });
+  }
+
+  function deskPost(action, payload) {
+    var body = Object.assign({ action: action }, payload || {});
+    if (apiMode === 'remote') {
+      return fetch(trimUrl(apiConfig.apiUrl) + '/api/desk', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Desk-Code': apiConfig.code },
+        body: JSON.stringify(body)
+      });
+    }
+    return fetch('api/' + action, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload || {})
+    });
   }
 
   function el(tag, attrs) {
@@ -298,11 +367,13 @@
     runAgentBtnEl.disabled = !!runningAgent;
     if (runAgentMsgEl) {
       var message = runningAgent
-        ? 'Reading official posts, events, and products. This takes about 30-60 seconds.'
+        ? (apiMode === 'remote'
+            ? 'The agent is running on GitHub. This takes about 1 to 2 minutes.'
+            : 'Reading official posts, events, and products. This takes about 30-60 seconds.')
         : runAgentMsg;
       var tone = runAgentTone;
       if (!localApi && !message) {
-        message = 'Opens the workflow page on GitHub. Select Run workflow. The new draft appears here after it finishes.';
+        message = 'Connect the desk API above to run the agent here, or open the workflow page on GitHub.';
         tone = 'hint';
       }
       runAgentMsgEl.textContent = message;
@@ -642,7 +713,9 @@
           );
         } else {
           appendAll(box, el('p', { class: 'error' },
-            'No email key found. Add BREVO_API_KEY and EMAIL_FROM to .env and restart server.py.'));
+            apiMode === 'remote'
+              ? 'The backend cannot send email yet. Add BREVO_API_KEY and EMAIL_FROM in Vercel, then redeploy.'
+              : 'No email key found. Add BREVO_API_KEY and EMAIL_FROM to .env and restart server.py.'));
         }
       } else {
         var copyBtn = el('button', {
@@ -661,7 +734,7 @@
         }, 'Copy draft ID and addresses');
         appendAll(box,
           el('p', { class: 'hint' },
-            'The public site cannot send email. Run the workflow on GitHub: Actions \u2192 Send newsletter preview \u2192 Run workflow. Paste the draft ID and addresses. The email uses the saved draft on GitHub.'),
+            'To send from this page, connect the desk API above with your API URL and access code. Or run the workflow on GitHub: Actions \u2192 Send newsletter preview \u2192 Run workflow. Paste the draft ID and addresses. The email uses the saved draft on GitHub.'),
           el('div', { class: 'actions' }, copyBtn)
         );
       }
@@ -684,7 +757,7 @@
         return;
       }
 
-      if (localApi) {
+      if (localServer) {
         if (localAiReady) {
           appendAll(box,
             el('div', { class: 'actions' },
@@ -820,11 +893,7 @@
     delete sendResults[d.id];
     sending[d.id] = true;
     render();
-    fetch('api/send', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ draft_id: d.id, to: to, draft: d })
-    }).then(function (res) {
+    deskPost('send', { draft_id: d.id, to: to, draft: d }).then(function (res) {
       return res.json().catch(function () { return { ok: false, error: 'HTTP ' + res.status }; });
     }).then(function (js) {
       if (!js || !js.ok) throw new Error((js && js.error) || 'Unknown error');
@@ -1238,6 +1307,50 @@
     });
   }
 
+  function runStamp(status, drafts) {
+    var s = status && typeof status === 'object' ? status : {};
+    var work = s.work && typeof s.work === 'object' ? s.work : {};
+    var top = drafts && drafts[0] && drafts[0].id ? drafts[0].id : '';
+    return String(s.last_run || '') + '|' + String(work.draft_id || '') + '|' + top;
+  }
+
+  function waitForAgentRun(before) {
+    var tries = 0;
+    window.clearInterval(runPollTimer);
+    runPollTimer = window.setInterval(function () {
+      tries += 1;
+      Promise.all([
+        loadJson(DATA_URL).catch(function () { return null; }),
+        loadJson(STATUS_URL).catch(function () { return null; })
+      ]).then(function (results) {
+        var dataDoc = results[0];
+        var status = results[1];
+        var drafts = dataDoc && Array.isArray(dataDoc.drafts) ? dataDoc.drafts : [];
+        if (runStamp(status, drafts) !== before) {
+          window.clearInterval(runPollTimer);
+          runPollTimer = null;
+          return loadData().then(function () {
+            var failed = remoteStatus && remoteStatus.status === 'failed';
+            runningAgent = false;
+            runAgentMsg = failed
+              ? 'The agent run failed on GitHub. No new draft was created. See the run history.'
+              : 'Agent run complete. A new draft was published.';
+            runAgentTone = failed ? 'error' : 'ok';
+            render();
+          });
+        }
+        if (tries >= 36) {
+          window.clearInterval(runPollTimer);
+          runPollTimer = null;
+          runningAgent = false;
+          runAgentMsg = 'The agent run is still going on GitHub. Refresh the page in a minute to see the new draft.';
+          runAgentTone = 'hint';
+          render();
+        }
+      });
+    }, 5000);
+  }
+
   if (runAgentBtnEl) {
     runAgentBtnEl.addEventListener('click', function () {
       if (runningAgent) return;
@@ -1245,9 +1358,35 @@
       runAgentTone = '';
       if (!localApi) {
         if (runAgentLinkEl) runAgentLinkEl.hidden = false;
-        runAgentMsg = 'Opens the workflow page on GitHub. Select Run workflow. The new draft appears here after it finishes.';
+        runAgentMsg = 'Connect the desk API above to run the agent here, or open the workflow page on GitHub.';
         runAgentTone = 'hint';
         renderRunAgent();
+        return;
+      }
+      if (apiMode === 'remote') {
+        if (!apiRunReady) {
+          runAgentMsg = 'The backend has no GitHub token. Add GITHUB_TOKEN in Vercel and redeploy.';
+          runAgentTone = 'error';
+          renderRunAgent();
+          return;
+        }
+        var before = runStamp(remoteStatus, remoteDrafts);
+        runningAgent = true;
+        renderRunAgent();
+        deskPost('run', {}).then(function (res) {
+          return res.json().catch(function () { return { ok: false, error: 'HTTP ' + res.status }; });
+        }).then(function (js) {
+          if (!js || !js.ok) throw new Error((js && js.error) || 'Unknown error');
+          runAgentMsg = js.message || 'Agent run started on GitHub.';
+          runAgentTone = 'hint';
+          renderRunAgent();
+          waitForAgentRun(before);
+        }).catch(function (err) {
+          runningAgent = false;
+          runAgentMsg = err.message || String(err);
+          runAgentTone = 'error';
+          render();
+        });
         return;
       }
       if (!localAiReady) {
@@ -1258,7 +1397,7 @@
       }
       runningAgent = true;
       renderRunAgent();
-      fetch('api/run', { method: 'POST' }).then(function (res) {
+      deskPost('run', {}).then(function (res) {
         return res.json().catch(function () { return { ok: false, error: 'HTTP ' + res.status }; });
       }).then(function (js) {
         if (!js || !js.ok) throw new Error((js && js.error) || 'Unknown error');
@@ -1341,7 +1480,11 @@
   function init() {
     if (!decisions || typeof decisions !== 'object' || Array.isArray(decisions)) decisions = {};
     if (!Array.isArray(imports)) imports = [];
+    if (!apiConfig || typeof apiConfig !== 'object') apiConfig = { apiUrl: '', code: '' };
+    if (apiUrlEl) apiUrlEl.value = apiConfig.apiUrl || '';
+    if (apiCodeEl) apiCodeEl.value = apiConfig.code || '';
     render();
+    renderConnect();
 
     loadData();
 
@@ -1350,14 +1493,51 @@
       return res.json();
     }).then(function (js) {
       if (js && js.ok && js.mode === 'local') {
+        localServer = true;
+        apiMode = 'local';
         localApi = true;
         localAiReady = !!js.ai_ready;
         localEmailReady = !!js.email_ready;
+        apiRunReady = localAiReady;
         render();
+        renderConnect();
       }
     }).catch(function () {
-      /* Static hosting: no local API. The page shows the manual workflow steps. */
+      /* No local server. Show the connect panel and try a saved remote desk API. */
+      renderConnect();
+      if (apiConfig.apiUrl && apiConfig.code) {
+        apiConnectMsg = 'Connecting...';
+        apiConnectTone = 'hint';
+        renderConnect();
+        connectRemote(apiConfig.apiUrl, apiConfig.code).catch(function (err) {
+          apiConnectMsg = err.message || String(err);
+          apiConnectTone = 'error';
+        }).then(function () {
+          renderConnect();
+        });
+      }
     });
+
+    if (apiSaveEl) {
+      apiSaveEl.addEventListener('click', function () {
+        var url = apiUrlEl ? trimUrl(apiUrlEl.value) : '';
+        var code = apiCodeEl ? apiCodeEl.value.trim() : '';
+        if (!url) { apiConnectMsg = 'Add the API URL from Vercel.'; apiConnectTone = 'error'; renderConnect(); return; }
+        if (!validApiUrl(url)) { apiConnectMsg = 'Use the https URL of your Vercel project, for example https://your-project.vercel.app'; apiConnectTone = 'error'; renderConnect(); return; }
+        if (!code) { apiConnectMsg = 'Add the access code.'; apiConnectTone = 'error'; renderConnect(); return; }
+        apiConnectMsg = 'Connecting...';
+        apiConnectTone = 'hint';
+        renderConnect();
+        apiSaveEl.disabled = true;
+        connectRemote(url, code).catch(function (err) {
+          apiConnectMsg = err.message || String(err);
+          apiConnectTone = 'error';
+        }).then(function () {
+          apiSaveEl.disabled = false;
+          renderConnect();
+        });
+      });
+    }
 
     window.setInterval(tick, 5000);
   }
