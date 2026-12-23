@@ -16,6 +16,17 @@ ROOT = pathlib.Path(__file__).parent
 BASE = 'https://www.goassetworks.com'
 EVENTS_URL = BASE + '/events'
 PRODUCTS_URL = BASE + '/our-products'
+CONTACT_URL = BASE + '/contact-us'
+CONTACT = {
+    'heading': 'Let\u2019s talk about your campus',
+    'summary': 'Interested in learning more about how AssetWorks can help your higher education institution? Schedule discovery with one of our experts.',
+    'button': 'Let\u2019s talk',
+    'url': CONTACT_URL,
+    'phone': '(800) 659-9001',
+    'sales_email': 'facilitysales@assetworks.com',
+    'support_email': 'facilitysupport@assetworks.com',
+    'address': '1000 Central Pkwy N #269, San Antonio, TX 78232',
+}
 OUT = ROOT / 'output'
 STATE = ROOT / 'state' / 'seen.json'
 CANDIDATES_CACHE = ROOT / 'state' / 'candidates.json'
@@ -480,6 +491,7 @@ def validate_draft(d, items, events_list, products_list, seen):
         'stories': stories,
         'events': chosen_events,
         'spotlight': spotlight,
+        'contact': dict(CONTACT),
     }
 
 
@@ -499,10 +511,21 @@ def render_newsletter(d):
     spot_html = (
         '<section style="border-top:1px solid #ddd;padding:20px 0"><h2>Product spotlight: ' + esc(spot['product']) + '</h2>'
         + '<p>' + esc(spot['summary']) + '</p><a href="' + esc(spot['url'], quote=True) + '">' + esc(spot['cta']) + ' &rarr;</a></section>')
+    contact = d.get('contact') if isinstance(d.get('contact'), dict) else None
+    contact_html = ''
+    if contact:
+        contact_html = (
+            '<section style="border-top:1px solid #ddd;padding:20px 0"><h2>' + esc(contact['heading']) + '</h2>'
+            + '<p>' + esc(contact['summary']) + '</p>'
+            + '<p><a href="' + esc(contact['url'], quote=True) + '" style="background:#8e1537;color:#fff;padding:10px 18px;text-decoration:none">'
+            + esc(contact['button']) + ' &rarr;</a></p>'
+            + '<p>' + esc(contact['address']) + '<br>Phone: <a href="tel:' + esc(contact['phone']) + '">' + esc(contact['phone']) + '</a><br>'
+            + 'Sales: <a href="mailto:' + esc(contact['sales_email']) + '">' + esc(contact['sales_email']) + '</a><br>'
+            + 'Support: <a href="mailto:' + esc(contact['support_email']) + '">' + esc(contact['support_email']) + '</a></p></section>')
     page = ('<!doctype html><html><meta charset="utf-8"><title>' + esc(d['subject']) + '</title>'
             '<body style="background:#edf3f6;font:16px Arial;color:#193b50"><main style="max-width:640px;margin:25px auto;background:white;padding:36px">'
             '<b>ASSETWORKS FACILITIES | CAMPUS INSIGHTS</b><h1>' + esc(d['subject']) + '</h1><p>' + esc(d['intro']) + '</p>'
-            + story_html + event_html + spot_html +
+            + story_html + event_html + spot_html + contact_html +
             '<small>DRAFT FOR MARKETING REVIEW. Not approved for distribution. Approved legal footer and unsubscribe controls required before sending.</small>'
             '</main></body></html>')
     return page

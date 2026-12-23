@@ -183,6 +183,30 @@
     };
   }
 
+  var CONTACT_URL = 'https://www.goassetworks.com/contact-us';
+
+  function cleanEmail(value) {
+    var email = text(value).trim();
+    return /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email) ? email : '';
+  }
+
+  function normalizeContact(c) {
+    if (!c || typeof c !== 'object' || !text(c.heading).trim()) return null;
+    if (safeHttpUrl(text(c.url)) !== CONTACT_URL) return null;
+    var phone = text(c.phone).trim();
+    return {
+      heading: text(c.heading),
+      summary: text(c.summary),
+      button: text(c.button) || 'Let\u2019s talk',
+      url: CONTACT_URL,
+      phone: phone,
+      phone_href: phone.replace(/[^0-9+]/g, ''),
+      sales_email: cleanEmail(c.sales_email),
+      support_email: cleanEmail(c.support_email),
+      address: text(c.address).trim()
+    };
+  }
+
   function allDrafts() {
     var merged = imports.concat(remoteDrafts)
       .filter(function (d) {
@@ -230,6 +254,7 @@
           events: normalizeEvents(d.events),
           events_url: safeHttpUrl(text(d.events_url)) || 'https://www.goassetworks.com/events',
           spotlight: normalizeSpotlight(d.spotlight),
+          contact: normalizeContact(d.contact),
           status: status,
           notes: notes,
           scheduled: decision.scheduled !== undefined ? decision.scheduled : (d.scheduled || null),
@@ -362,6 +387,32 @@
     return block;
   }
 
+  function renderContactSection(d) {
+    var c = d.contact;
+    if (!c) return null;
+    var info = el('div', { class: 'contact-list' });
+    if (c.address) info.append(el('p', { class: 'contact-line' },
+      el('span', { class: 'contact-label' }, 'Office'), c.address));
+    if (c.phone) info.append(el('p', { class: 'contact-line' },
+      el('span', { class: 'contact-label' }, 'Phone'),
+      el('a', { href: 'tel:' + c.phone_href }, c.phone)));
+    if (c.sales_email) info.append(el('p', { class: 'contact-line' },
+      el('span', { class: 'contact-label' }, 'Sales'),
+      el('a', { href: 'mailto:' + c.sales_email }, c.sales_email)));
+    if (c.support_email) info.append(el('p', { class: 'contact-line' },
+      el('span', { class: 'contact-label' }, 'Support'),
+      el('a', { href: 'mailto:' + c.support_email }, c.support_email)));
+    var block = el('section', { class: 'extra-section contact-section' },
+      el('p', { class: 'extra-kicker' }, 'Get in touch'),
+      el('h4', { class: 'extra-title' }, c.heading),
+      c.summary ? el('p', { class: 'contact-summary' }, c.summary) : null,
+      el('div', { class: 'contact-actions' },
+        el('a', { class: 'btn contact-btn', href: c.url, target: '_blank', rel: 'noopener' }, c.button))
+    );
+    if (info.childNodes.length) block.append(info);
+    return block;
+  }
+
   function renderCard(d) {
     var card = el('article', { class: 'card' });
 
@@ -388,7 +439,7 @@
       });
       appendAll(card, storyList);
     }
-    appendAll(card, renderEventsSection(d), renderSpotlightSection(d));
+    appendAll(card, renderEventsSection(d), renderSpotlightSection(d), renderContactSection(d));
 
     appendAll(card,renderActions(d));
     return card;
@@ -901,6 +952,27 @@
           (spot.cta || 'Explore the product') + ' \u2192'));
       }
       frame.append(spotBlock);
+    }
+
+    if (d.contact) {
+      var c = d.contact;
+      var contactBlock = el('div', { class: 'email-cta-block' },
+        el('p', { class: 'email-eyebrow' }, 'Get in touch'),
+        el('h3', null, c.heading),
+        c.summary ? el('p', { class: 'email-cta-text' }, c.summary) : null,
+        el('p', { class: 'email-cta-row' },
+          el('a', { class: 'email-cta', href: c.url, target: '_blank', rel: 'noopener' }, c.button + ' \u2192'))
+      );
+      var contactInfo = el('div', { class: 'email-contact-info' });
+      if (c.address) contactInfo.append(el('p', null, el('strong', null, 'Office: '), c.address));
+      if (c.phone) contactInfo.append(el('p', null, el('strong', null, 'Phone: '),
+        el('a', { href: 'tel:' + c.phone_href }, c.phone)));
+      if (c.sales_email) contactInfo.append(el('p', null, el('strong', null, 'Sales: '),
+        el('a', { href: 'mailto:' + c.sales_email }, c.sales_email)));
+      if (c.support_email) contactInfo.append(el('p', null, el('strong', null, 'Support: '),
+        el('a', { href: 'mailto:' + c.support_email }, c.support_email)));
+      if (contactInfo.childNodes.length) contactBlock.append(contactInfo);
+      frame.append(contactBlock);
     }
 
     frame.append(el('div', { class: 'email-footer' },

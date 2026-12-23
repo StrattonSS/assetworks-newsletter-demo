@@ -542,6 +542,64 @@ a { color: var(--burgundy); }
   font-weight: 600;
 }
 
+/* Call to action and contact */
+
+.contact-section {
+  background: #fdf7f9;
+  border-color: var(--burgundy-line);
+}
+
+.contact-summary {
+  margin: 0 0 12px;
+  font-family: "Open Sans", "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--slate-soft);
+}
+
+.contact-actions {
+  margin: 0 0 14px;
+}
+
+.contact-btn {
+  text-decoration: none;
+}
+
+.contact-list {
+  padding-top: 12px;
+  border-top: 1px solid var(--burgundy-line);
+}
+
+.contact-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin: 0 0 5px;
+  font-family: "Open Sans", "Segoe UI", system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--slate-soft);
+}
+
+.contact-label {
+  flex: 0 0 58px;
+  font-family: "Montserrat", "Segoe UI", system-ui, sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--slate);
+}
+
+.contact-line a {
+  color: var(--burgundy);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.contact-line a:hover {
+  color: var(--burgundy-dark);
+  text-decoration: underline;
+}
+
 /* Badges */
 
 .badge {
@@ -1326,6 +1384,65 @@ body.modal-open { overflow: hidden; }
 
 .email-extra .email-event-more {
   margin: 14px 0 0;
+}
+
+.email-cta-block {
+  margin: 18px 26px 0;
+  padding: 18px 20px 20px;
+  background: var(--burgundy-tint);
+  border: 1px solid var(--burgundy-line);
+  border-radius: 8px;
+}
+
+.email-cta-block .email-eyebrow {
+  margin: 0 0 4px;
+}
+
+.email-cta-block h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--slate);
+}
+
+.email-cta-text {
+  margin: 0 0 14px;
+  font-family: "Open Sans", "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--slate-soft);
+}
+
+.email-cta-row {
+  margin: 0 0 14px;
+}
+
+.email-contact-info {
+  padding-top: 12px;
+  border-top: 1px solid var(--burgundy-line);
+}
+
+.email-contact-info p {
+  margin: 0 0 4px;
+  font-family: "Open Sans", "Segoe UI", system-ui, sans-serif;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--slate-soft);
+  overflow-wrap: anywhere;
+}
+
+.email-contact-info strong {
+  font-family: "Montserrat", "Segoe UI", system-ui, sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--slate);
+}
+
+.email-contact-info a {
+  color: var(--burgundy);
+  font-weight: 600;
+  text-decoration: none;
 }
 
 .email-cta {

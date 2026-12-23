@@ -74,7 +74,7 @@ def build_messages(draft, notes, sources):
         'summary is a short 2-sentence summary (about 25-45 words) for the email that tells the reader what the full article covers. Do not just repeat the title. '
         'reason is 1 short sentence for the internal reviewer that says why this article was chosen. '
         'spotlight has heading, summary, reason, cta for the single product spotlight. Keep the spotlight product the same and use only facts from its product description and source excerpt. '
-        'The events list is official AssetWorks data. Do not change it and do not write new events. '
+        'The events list and the call-to-action contact details are official AssetWorks data. Do not change them and do not write new events or contact details. '
         'change_summary is 1-2 sentences for the reviewer that lists what you changed and how you followed the notes. '
         'Do not write URLs; the app keeps the official link for each story and the product. No sending.'
     )

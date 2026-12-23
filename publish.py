@@ -7,6 +7,7 @@ DATA = ROOT / 'docs' / 'data'
 STATE = ROOT / 'state'
 HISTORY_LIMIT = 12
 EVENTS_URL = 'https://www.goassetworks.com/events'
+CONTACT_URL = 'https://www.goassetworks.com/contact-us'
 SPOTLIGHT_LIMIT = 12
 
 
@@ -179,6 +180,20 @@ def main():
             'url': str(spot.get('url', '')),
         }
 
+    contact = draft.get('contact') if isinstance(draft.get('contact'), dict) else {}
+    contact_block = None
+    if str(contact.get('url', '')) == CONTACT_URL and contact.get('button'):
+        contact_block = {
+            'heading': str(contact.get('heading', ''))[:180],
+            'summary': str(contact.get('summary', ''))[:600],
+            'button': str(contact.get('button', ''))[:60],
+            'url': CONTACT_URL,
+            'phone': str(contact.get('phone', ''))[:40],
+            'sales_email': str(contact.get('sales_email', ''))[:120],
+            'support_email': str(contact.get('support_email', ''))[:120],
+            'address': str(contact.get('address', ''))[:180],
+        }
+
     if not stories and not events and not spotlight:
         raise SystemExit('Draft has no stories, events, or spotlight')
 
@@ -237,6 +252,7 @@ def main():
             'events': events,
             'events_url': EVENTS_URL,
             'spotlight': spotlight,
+            'contact': contact_block,
         }
         drafts.insert(0, entry)
         write_json(DATA / 'drafts.json', {'drafts': drafts[:50]})
