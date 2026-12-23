@@ -35,6 +35,15 @@
   },
   "history": [
     {
+      "run_at": "2026-12-23T00:47:47+00:00",
+      "status": "sent",
+      "subject": "Capital planning gaps, AI-ready data, and IWMS centralization for campuses",
+      "stories": 3,
+      "recipients": 1,
+      "draft_id": "agent-20261223003807-3deae77f8e",
+      "mode": "PREVIEW EMAIL"
+    },
+    {
       "run_at": "2026-12-23T00:38:07+00:00",
       "status": "success",
       "subject": "Capital planning gaps, AI-ready data, and IWMS centralization for campuses",
@@ -61,5 +70,11 @@
       "skipped": null,
       "tokens": null
     }
-  ]
+  ],
+  "last_send": {
+    "draft_id": "agent-20261223003807-3deae77f8e",
+    "at": "2026-12-23T00:47:47+00:00",
+    "recipients": 1,
+    "subject": "Capital planning gaps, AI-ready data, and IWMS centralization for campuses"
+  }
 }
