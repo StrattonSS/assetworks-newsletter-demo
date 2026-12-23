@@ -43,7 +43,7 @@ The desk can send a rendered draft to one or more email addresses for a demo. Ea
 
 1. Create a free Brevo account and verify a sender address under **Settings → Senders & IPs → Senders**. Without a verified sender, the API rejects the send. With no verified domain, use your own email address as the sender.
 2. Create an API key under **Settings → SMTP & API → API Keys**.
-3. Set `BREVO_API_KEY` and `EMAIL_FROM` (the verified sender). `EMAIL_FROM_NAME` is optional and defaults to AssetWorks Facilities. Put them in `.env` for the local server, or in **Settings → Secrets and variables → Actions** for GitHub Pages (add `BREVO_API_KEY`, `EMAIL_FROM`, and `EMAIL_FROM_NAME`).
+3. Set `BREVO_API_KEY`. `EMAIL_FROM` (the verified sender) is optional: when it is missing, `send.py` uses the first active verified sender from the Brevo account. `EMAIL_FROM_NAME` is optional and defaults to AssetWorks Facilities. Put them in `.env` for the local server, or in **Settings → Secrets and variables → Actions** for GitHub Pages. The send workflow also has an optional sender input.
 4. Select **Send email** on a draft card, type the addresses, and select **Send email**. With the local server, the email uses the draft on the page, including saved edits. On GitHub Pages, the page cannot send email: select **Copy draft ID and addresses**, then run **Actions → Send newsletter preview → Run workflow**.
 5. From the command line: `python send.py --draft <draft id> --to "a@example.com, b@example.com"`. The send is recorded in the run history.
 

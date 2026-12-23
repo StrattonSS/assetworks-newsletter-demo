@@ -6,7 +6,7 @@ and each address gets a copy of the rendered draft. Nothing is sent to a custome
 Brevo free plan: 300 emails a day. The sender address must be verified in Brevo.
 Environment variables (or .env):
     BREVO_API_KEY   API key from https://app.brevo.com/settings/keys/api
-    EMAIL_FROM      Verified sender email address
+    EMAIL_FROM      Verified sender email address (optional; found in the Brevo account if missing)
     EMAIL_FROM_NAME Optional sender name (default: AssetWorks Facilities)
 """
 import argparse, html, json, os, pathlib, re, sys, urllib.error, urllib.request
@@ -18,6 +18,7 @@ ROOT = pathlib.Path(__file__).parent
 DATA = ROOT / 'docs' / 'data'
 ENV_FILE = ROOT / '.env'
 BREVO_URL = 'https://api.brevo.com/v3/smtp/email'
+BREVO_SENDERS_URL = 'https://api.brevo.com/v3/senders'
 MAX_RECIPIENTS = 20
 EMAIL_RE = re.compile(r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$')
 OFFICIAL_BLOG = re.compile(r'^https://www\.goassetworks\.com/blog(?:/.*)?$')
@@ -256,8 +257,8 @@ def render_email(draft):
     return subject, preheader, html_doc, '\n'.join(lines)
 
 
-def _post(url, headers, data):
-    request = urllib.request.Request(url, data=data, headers=headers, method='POST')
+def _request(method, url, headers, data=None):
+    request = urllib.request.Request(url, data=data, headers=headers, method=method)
     try:
         with urllib.request.urlopen(request, timeout=30) as response:
             return response.status, response.read().decode('utf8', 'replace')
@@ -265,15 +266,44 @@ def _post(url, headers, data):
         return exc.code, exc.read().decode('utf8', 'replace')
 
 
-def send_email(draft, recipients, transport=None, api_key=None, sender=None, sender_name=None):
+def _post(url, headers, data):
+    return _request('POST', url, headers, data)
+
+
+def _get(url, headers):
+    return _request('GET', url, headers)
+
+
+def resolve_sender(api_key, sender=None, sender_name=None, getter=None):
+    """Return (email, name). Use EMAIL_FROM, or the first active Brevo sender."""
+    email = (sender if sender is not None else os.getenv('EMAIL_FROM', '')).strip()
+    name = (sender_name if sender_name is not None else os.getenv('EMAIL_FROM_NAME', '')).strip()
+    if email:
+        if not EMAIL_RE.match(email):
+            raise RuntimeError('EMAIL_FROM is not a valid email address. Set it to a verified Brevo sender.')
+        return email, name or 'AssetWorks Facilities'
+    fetch = getter or _get
+    status, body = fetch(BREVO_SENDERS_URL, {'api-key': api_key, 'accept': 'application/json'})
+    if status != 200:
+        raise RuntimeError('EMAIL_FROM is missing, and the Brevo sender list could not be read (HTTP %s). Set EMAIL_FROM to a verified sender.' % status)
+    try:
+        data = json.loads(body)
+    except ValueError:
+        raise RuntimeError('EMAIL_FROM is missing, and the Brevo sender list reply was not JSON. Set EMAIL_FROM to a verified sender.')
+    senders = data.get('senders') if isinstance(data, dict) else None
+    choices = [s for s in (senders or []) if isinstance(s, dict) and EMAIL_RE.match(str(s.get('email', ''))) and s.get('active', True)]
+    if not choices:
+        raise RuntimeError('No verified sender was found in Brevo. Verify a sender under Senders & IPs, then set EMAIL_FROM.')
+    chosen = choices[0]
+    return chosen['email'].strip(), name or (str(chosen.get('name') or '').strip() or 'AssetWorks Facilities')
+
+
+def send_email(draft, recipients, transport=None, api_key=None, sender=None, sender_name=None, getter=None):
     """Send one separate email per recipient. Returns send details."""
     api_key = (api_key if api_key is not None else os.getenv('BREVO_API_KEY', '')).strip()
-    sender_email = (sender if sender is not None else os.getenv('EMAIL_FROM', '')).strip()
-    sender_name = (sender_name if sender_name is not None else os.getenv('EMAIL_FROM_NAME', '')).strip() or 'AssetWorks Facilities'
     if not api_key:
         raise RuntimeError('BREVO_API_KEY is missing. Add it to .env or the repository secrets.')
-    if not EMAIL_RE.match(sender_email):
-        raise RuntimeError('EMAIL_FROM is missing or not a valid sender email. Add a verified Brevo sender to .env or the repository secrets.')
+    sender_email, sender_name = resolve_sender(api_key, sender=sender, sender_name=sender_name, getter=getter)
     clean = normalize_draft(draft)
     addresses = parse_recipients(recipients)
     subject, preheader, html_doc, text_doc = render_email(clean)

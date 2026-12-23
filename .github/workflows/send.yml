@@ -11,6 +11,10 @@ on:
         description: 'Email addresses, separated by commas'
         required: true
         type: string
+      sender:
+        description: 'Optional sender email. Leave blank to use EMAIL_FROM or the first verified Brevo sender.'
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -35,7 +39,7 @@ jobs:
       - name: Send preview email
         env:
           BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
-          EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
+          EMAIL_FROM: ${{ inputs.sender || secrets.EMAIL_FROM }}
           EMAIL_FROM_NAME: ${{ secrets.EMAIL_FROM_NAME }}
           DRAFT_ID: ${{ inputs.draft_id }}
           RECIPIENTS: ${{ inputs.recipients }}
