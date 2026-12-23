@@ -1,21 +1,30 @@
 """Serverless desk API for the public Editorial Desk (Vercel Python function).
 
 Routes:
-    GET  /api/desk?action=health   Check the access code and report what is ready.
-    GET  /api/desk?action=state    Read the shared reviewer decisions and edits.
-    POST /api/desk                 JSON body with "action": "state", "decision", "run", "send", or "compile".
+    GET  /api/desk?action=health   Public status, or signed-in capabilities with a Bearer token.
+    GET  /api/desk?action=state    Read the shared reviewer decisions and edits (signed in).
+    POST /api/desk                 JSON body with "action": "login", "state", "decision", "run", "send", or "compile".
+
+All actions except health and login need a signed login token in the
+Authorization: Bearer <token> header. Tokens come from action=login and
+last SESSION_TTL_HOURS (default 12).
 
 Shared reviewer edits, story order, approvals, and schedules live in
 state/desk.json in the GitHub repo. They are read and written through the
 GitHub Contents API, so every connected reviewer sees the same desk state.
 The scheduled sender workflow reads the same file and sends due drafts.
 
-Every request needs the shared access code in the X-Desk-Code header.
-Secrets come from environment variables. Nothing secret reaches the browser.
+Every action except health and login needs a signed session token in the
+Authorization: Bearer <token> header. Secrets come from environment variables.
+Nothing secret reaches the browser.
 
 Environment variables:
-    ACCESS_CODE       Shared code reviewers type in the desk (required)
-    GITHUB_TOKEN      Fine-grained token with Actions read/write (for "run")
+    DESK_USERNAME     Account username (or use DESK_USERS JSON map)
+    DESK_PASSWORD     Account password, or DESK_PASSWORD_HASH (PBKDF2; recommended)
+    DESK_USERS        Optional JSON map of username to password or PBKDF2 hash
+    SESSION_SECRET    Random secret that signs login tokens (recommended)
+    SESSION_TTL_HOURS Token lifetime in hours (default 12)
+    GITHUB_TOKEN      Fine-grained token with Actions + Contents read/write
     GITHUB_REPO       Default: StrattonSS/assetworks-newsletter-demo
     GITHUB_REF        Default: main
     GITHUB_WORKFLOW   Default: newsletter.yml
@@ -27,7 +36,7 @@ Environment variables:
 This file is self-contained on purpose, so the Vercel function has no local
 imports. The email rendering mirrors send.py.
 """
-import base64, copy, datetime, hmac, html, json, os, re, urllib.error, urllib.parse, urllib.request
+import base64, copy, datetime, hashlib, hmac, html, json, os, re, time, urllib.error, urllib.parse, urllib.request
 from http.server import BaseHTTPRequestHandler
 from urllib.parse import parse_qs, urlparse
 
@@ -698,6 +707,141 @@ def dispatch_compile(selections, notes='', poster=None):
     return {'ok': True, 'message': 'Combining the picks on GitHub. It takes about 1 to 2 minutes. The new draft shows here when it is done.'}
 
 
+HASH_PREFIX = 'pbkdf2_sha256'
+DEFAULT_ITERATIONS = 210000
+
+
+class AuthError(Exception):
+    pass
+
+
+def _b64u(raw):
+    return base64.urlsafe_b64encode(raw).rstrip(b'=').decode('ascii')
+
+
+def _unb64u(text):
+    return base64.urlsafe_b64decode(text + '=' * (-len(text) % 4))
+
+
+def hash_password(password, iterations=DEFAULT_ITERATIONS, salt=None):
+    password = str(password or '')
+    salt = salt if salt is not None else os.urandom(16)
+    digest = hashlib.pbkdf2_hmac('sha256', password.encode('utf8'), salt, int(iterations))
+    return '%s$%d$%s$%s' % (HASH_PREFIX, int(iterations), _b64u(salt), _b64u(digest))
+
+
+def verify_password(secret, password):
+    secret = str(secret or '')
+    password = str(password or '')
+    if secret.startswith(HASH_PREFIX + '$'):
+        try:
+            _, iterations, salt_text, digest_text = secret.split('$', 3)
+            expected = _unb64u(digest_text)
+            actual = hashlib.pbkdf2_hmac('sha256', password.encode('utf8'), _unb64u(salt_text), int(iterations))
+        except (ValueError, TypeError):
+            return False
+        return hmac.compare_digest(actual, expected)
+    return hmac.compare_digest(password.encode('utf8'), secret.encode('utf8'))
+
+
+def load_users():
+    users = {}
+    raw = os.getenv('DESK_USERS', '').strip()
+    if raw:
+        try:
+            parsed = json.loads(raw)
+        except ValueError:
+            parsed = None
+        if isinstance(parsed, dict):
+            for name, secret in parsed.items():
+                name = str(name).strip()
+                if name and isinstance(secret, str) and secret.strip():
+                    users[name] = secret.strip()
+    single_user = os.getenv('DESK_USERNAME', '').strip()
+    single_secret = os.getenv('DESK_PASSWORD_HASH', '').strip() or os.getenv('DESK_PASSWORD', '').strip()
+    if single_user and single_secret:
+        users.setdefault(single_user, single_secret)
+    return users
+
+
+def auth_configured():
+    return bool(load_users())
+
+
+def verify_login(username, password):
+    users = load_users()
+    username = str(username or '').strip()
+    password = str(password or '')
+    if not users or not username or not password:
+        return False
+    secret = users.get(username)
+    if secret is None:
+        verify_password(hash_password('not-a-real-password', salt=b'0123456789abcdef'), password)
+        return False
+    return verify_password(secret, password)
+
+
+def signing_key():
+    secret = os.getenv('SESSION_SECRET', '').strip()
+    if not secret:
+        raw = json.dumps({'users': sorted(load_users().items())}, sort_keys=True)
+        secret = 'desk-fallback:' + raw
+    return hashlib.sha256(secret.encode('utf8')).digest()
+
+
+def ttl_seconds():
+    try:
+        hours = float(os.getenv('SESSION_TTL_HOURS', '12') or '12')
+    except ValueError:
+        hours = 12
+    hours = max(0.1, min(hours, 168))
+    return int(hours * 3600)
+
+
+def make_token(username, now=None):
+    now = int(time.time() if now is None else now)
+    payload = {'sub': str(username), 'iat': now, 'exp': now + ttl_seconds()}
+    body = _b64u(json.dumps(payload, separators=(',', ':'), sort_keys=True).encode('utf8'))
+    sig = _b64u(hmac.new(signing_key(), body.encode('ascii'), hashlib.sha256).digest())
+    return body + '.' + sig
+
+
+def verify_token(token, now=None):
+    token = str(token or '').strip()
+    if not token or '.' not in token:
+        raise AuthError('Sign in to use the desk.')
+    body, sig = token.split('.', 1)
+    expected = _b64u(hmac.new(signing_key(), body.encode('ascii'), hashlib.sha256).digest())
+    if not hmac.compare_digest(sig.encode('ascii'), expected.encode('ascii')):
+        raise AuthError('Your session is not valid. Sign in again.')
+    try:
+        payload = json.loads(_unb64u(body).decode('utf8'))
+    except (ValueError, TypeError):
+        raise AuthError('Your session is not valid. Sign in again.')
+    if not isinstance(payload, dict) or not payload.get('sub'):
+        raise AuthError('Your session is not valid. Sign in again.')
+    now = int(time.time() if now is None else now)
+    try:
+        exp = int(payload.get('exp') or 0)
+    except (TypeError, ValueError):
+        exp = 0
+    if exp <= now:
+        raise AuthError('Your session expired. Sign in again.')
+    if str(payload['sub']) not in load_users():
+        raise AuthError('This account is no longer active. Sign in again.')
+    return str(payload['sub'])
+
+
+def authenticate(header):
+    value = str(header or '').strip()
+    if not value:
+        raise AuthError('Sign in to use the desk.')
+    parts = value.split(None, 1)
+    if len(parts) != 2 or parts[0].lower() != 'bearer':
+        raise AuthError('Sign in to use the desk.')
+    return verify_token(parts[1])
+
+
 def origin_allowed(origin):
     """Allow the GitHub Pages site and local test pages only."""
     origin = str(origin or '').strip()
@@ -711,29 +855,48 @@ def origin_allowed(origin):
     return bool(re.match(r'^http://(127\.0\.0\.1|localhost)(:\d+)?$', origin))
 
 
-def code_error(given):
-    expected = os.getenv('ACCESS_CODE', '').strip()
-    if not expected:
-        return 'The access code is not set on the backend. Add ACCESS_CODE in Vercel and redeploy.'
-    given = str(given or '').strip()
-    if not given or not hmac.compare_digest(given.encode('utf8'), expected.encode('utf8')):
-        return 'The access code is not correct.'
-    return ''
-
-
-def capabilities():
-    has_model = bool(os.getenv('GROQ_API_KEY') or os.getenv('OPENROUTER_API_KEY'))
-    email_ready = bool(os.getenv('BREVO_API_KEY', '').strip())
-    token_ready = bool(os.getenv('GITHUB_TOKEN', '').strip())
+def public_health():
     return {
         'ok': True,
         'mode': 'remote',
+        'login_required': True,
+        'login_ready': auth_configured(),
+    }
+
+
+def capabilities(username=None):
+    has_model = bool(os.getenv('GROQ_API_KEY') or os.getenv('OPENROUTER_API_KEY'))
+    email_ready = bool(os.getenv('BREVO_API_KEY', '').strip())
+    token_ready = bool(os.getenv('GITHUB_TOKEN', '').strip())
+    out = {
+        'ok': True,
+        'mode': 'remote',
+        'authenticated': bool(username),
+        'username': str(username or ''),
         'run_ready': token_ready,
         'compile_ready': token_ready,
         'state_ready': token_ready,
         'schedule_ready': token_ready,
         'email_ready': email_ready,
         'ai_ready': has_model,
+    }
+    return out
+
+
+def handle_login(username, password):
+    if not auth_configured():
+        raise AuthError('The desk login is not set up on the backend. Add DESK_USERNAME and DESK_PASSWORD (or DESK_PASSWORD_HASH) in Vercel and redeploy.')
+    if not verify_login(username, password):
+        time.sleep(0.25)
+        raise AuthError('The username or password is not correct.')
+    username = str(username).strip()
+    token = make_token(username)
+    return {
+        'ok': True,
+        'token': token,
+        'username': username,
+        'expires_in': ttl_seconds(),
+        'capabilities': capabilities(username),
     }
 
 
@@ -748,7 +911,7 @@ class handler(BaseHTTPRequestHandler):
         if origin_allowed(origin):
             self.send_header('Access-Control-Allow-Origin', origin)
             self.send_header('Vary', 'Origin')
-            self.send_header('Access-Control-Allow-Headers', 'Content-Type, X-Desk-Code')
+            self.send_header('Access-Control-Allow-Headers', 'Content-Type, Authorization')
             self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
 
     def _json(self, code, payload):
@@ -774,9 +937,14 @@ class handler(BaseHTTPRequestHandler):
         if action not in ('health', 'state'):
             self._json(404, {'ok': False, 'error': 'Unknown action'})
             return
-        error = code_error(self.headers.get('X-Desk-Code'))
-        if error:
-            self._json(401, {'ok': False, 'error': error})
+        header = self.headers.get('Authorization', '')
+        if action == 'health' and not header:
+            self._json(200, public_health())
+            return
+        try:
+            username = authenticate(header)
+        except AuthError as exc:
+            self._json(401, {'ok': False, 'error': str(exc), 'login_required': True})
             return
         if action == 'state':
             try:
@@ -784,13 +952,9 @@ class handler(BaseHTTPRequestHandler):
             except Exception as exc:
                 self._json(400, {'ok': False, 'error': str(exc)[:400]})
             return
-        self._json(200, capabilities())
+        self._json(200, capabilities(username))
 
     def do_POST(self):
-        error = code_error(self.headers.get('X-Desk-Code'))
-        if error:
-            self._json(401, {'ok': False, 'error': error})
-            return
         try:
             length = int(self.headers.get('Content-Length') or 0)
             if length <= 0 or length > MAX_BODY:
@@ -799,6 +963,17 @@ class handler(BaseHTTPRequestHandler):
             if not isinstance(payload, dict):
                 raise ValueError('Invalid request')
             action = str(payload.get('action') or '').strip()
+            if action == 'login':
+                try:
+                    self._json(200, handle_login(payload.get('username'), payload.get('password')))
+                except AuthError as exc:
+                    self._json(401, {'ok': False, 'error': str(exc), 'login_required': True})
+                return
+            try:
+                authenticate(self.headers.get('Authorization', ''))
+            except AuthError as exc:
+                self._json(401, {'ok': False, 'error': str(exc), 'login_required': True})
+                return
             if action == 'run':
                 self._json(200, dispatch_run())
                 return

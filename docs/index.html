@@ -29,7 +29,7 @@
     <section id="connect-panel" class="connect-panel" aria-label="Desk API connection" hidden>
       <div class="connect-head">
         <p class="step-label">Live actions</p>
-        <p class="connect-help">Connect this page to your desk API to share edits, approvals, and schedules with your team, and to use <strong>Run agent now</strong> and <strong>Send email</strong> here. The API URL and access code are saved in this browser only.</p>
+        <p class="connect-help">Sign in to the desk API with your account to share edits, approvals, and schedules with your team, and to use <strong>Run agent now</strong>, <strong>Send email</strong>, and <strong>Build combined draft</strong>. Your password is not saved. This browser keeps only the session token and account name.</p>
       </div>
       <div class="connect-fields">
         <div class="connect-field">
@@ -37,16 +37,20 @@
           <input id="api-url" type="url" inputmode="url" placeholder="https://your-project.vercel.app" autocomplete="off" spellcheck="false">
         </div>
         <div class="connect-field">
-          <label for="api-code">Access code</label>
-          <input id="api-code" type="password" autocomplete="off">
+          <label for="api-username">Username</label>
+          <input id="api-username" type="text" autocomplete="username" spellcheck="false">
         </div>
-        <button type="button" id="api-save" class="btn btn-small">Connect</button>
+        <div class="connect-field">
+          <label for="api-password">Password</label>
+          <input id="api-password" type="password" autocomplete="current-password">
+        </div>
+        <button type="button" id="api-save" class="btn btn-small">Sign in</button>
         <button type="button" id="api-hide" class="link-btn" hidden>Hide</button>
         <p id="api-msg" class="run-msg connect-msg" role="status"></p>
       </div>
     </section>
 
-    <p id="connect-note" class="connect-note" hidden>Live actions are connected. <button type="button" id="api-change" class="link-btn">Change connection</button></p>
+    <p id="connect-note" class="connect-note" hidden>Live actions are connected. <span id="connect-user"></span> <button type="button" id="api-change" class="link-btn">Change account</button> <button type="button" id="api-signout" class="link-btn">Sign out</button></p>
 
     <section class="overview" aria-label="Summary">
       <div class="stat">
@@ -141,7 +145,7 @@
     </section>
 
     <p class="footnote">
-      With the desk API connected, edits, story order, approvals, and schedules are saved for the whole team. Without a connection, changes stay in this browser only.
+      When signed in to the desk API, edits, story order, approvals, and schedules are saved for the whole team. Anyone can view the page and the automatic updates without signing in. Without a sign-in, manual changes stay in this browser only.
       The agent runs every day on GitHub Actions and publishes a new draft to this page from blog posts, upcoming events, and a product spotlight. That gives the team 7 drafts a week to pick from, and the weekly issue builder combines chosen highlights into one draft. Scheduled sends go to the reviewer addresses you enter, through Brevo, within about 5 to 15 minutes after the scheduled time. This demo does not send to a customer list.
       <button type="button" id="reset-btn" class="link-btn">Reset demo data</button>
     </p>

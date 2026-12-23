@@ -38,7 +38,7 @@
   var localEmailReady = false;
   var localServer = false;
   var apiMode = 'static';
-  var apiConfig = load(API_CONFIG_KEY, { apiUrl: '', code: '' });
+  var apiConfig = load(API_CONFIG_KEY, { apiUrl: '', token: '', username: '' });
   var apiRunReady = false;
   var apiConnectMsg = '';
   var apiConnectTone = '';
@@ -79,10 +79,13 @@
   var runAgentMsgEl = document.getElementById('run-agent-msg');
   var connectPanelEl = document.getElementById('connect-panel');
   var apiUrlEl = document.getElementById('api-url');
-  var apiCodeEl = document.getElementById('api-code');
+  var apiUsernameEl = document.getElementById('api-username');
+  var apiPasswordEl = document.getElementById('api-password');
   var apiSaveEl = document.getElementById('api-save');
   var apiHideEl = document.getElementById('api-hide');
   var apiChangeEl = document.getElementById('api-change');
+  var apiSignoutEl = document.getElementById('api-signout');
+  var connectUserEl = document.getElementById('connect-user');
   var connectNoteEl = document.getElementById('connect-note');
   var apiMsgEl = document.getElementById('api-msg');
   var compileTrayEl = document.getElementById('compile-tray');
@@ -124,37 +127,95 @@
     var showPanel = !localServer && !autoConnecting && (!connectedRemote || connectOpen);
     connectPanelEl.hidden = !showPanel;
     if (connectNoteEl) connectNoteEl.hidden = !(connectedRemote && !connectOpen && !localServer);
+    if (connectUserEl) connectUserEl.textContent = apiConfig.username ? 'Signed in as ' + apiConfig.username + '.' : '';
     if (apiHideEl) apiHideEl.hidden = !(connectedRemote && connectOpen);
     if (!apiMsgEl) return;
     apiMsgEl.textContent = apiConnectMsg;
     apiMsgEl.className = 'run-msg' + (apiConnectTone ? ' ' + apiConnectTone : '');
   }
 
-  function connectRemote(url, code) {
+  function authHeaders(extra) {
+    var headers = Object.assign({}, extra || {});
+    if (apiConfig.token) headers.Authorization = 'Bearer ' + apiConfig.token;
+    return headers;
+  }
+
+  function applyRemoteSession(js, base, token, username) {
+    var caps = js && js.capabilities && typeof js.capabilities === 'object' ? js.capabilities : (js || {});
+    apiConfig = { apiUrl: base, token: token, username: username || js.username || '' };
+    save(API_CONFIG_KEY, apiConfig);
+    apiMode = 'remote';
+    localApi = true;
+    localServer = false;
+    localEmailReady = !!caps.email_ready;
+    localAiReady = false;
+    apiRunReady = !!caps.run_ready;
+    apiConnectMsg = '';
+    apiConnectTone = '';
+    connectOpen = false;
+    autoConnecting = false;
+    render();
+    renderConnect();
+    loadDesk();
+  }
+
+  function loginRemote(url, username, password) {
     var base = trimUrl(url);
-    return fetch(base + '/api/desk?action=health', { cache: 'no-store', headers: { 'X-Desk-Code': code } })
-      .then(function (res) {
-        return res.json().catch(function () {
-          return { ok: false, error: 'The API URL did not return JSON (HTTP ' + res.status + '). Check the URL.' };
-        });
-      }).then(function (js) {
-        if (!js || !js.ok) throw new Error((js && js.error) || 'Could not connect to the desk API.');
-        apiConfig = { apiUrl: base, code: code };
-        save(API_CONFIG_KEY, apiConfig);
-        apiMode = 'remote';
-        localApi = true;
-        localServer = false;
-        localEmailReady = !!js.email_ready;
-        localAiReady = false;
-        apiRunReady = !!js.run_ready;
-        apiConnectMsg = 'Connected. Shared edits, approvals, schedules, Run agent now, and Send email are ready.';
-        apiConnectTone = 'ok';
-        connectOpen = false;
-        autoConnecting = false;
-        render();
-        loadDesk();
-        return js;
+    return fetch(base + '/api/desk', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'login', username: username, password: password })
+    }).then(function (res) {
+      return res.json().catch(function () {
+        return { ok: false, error: 'The API URL did not return JSON (HTTP ' + res.status + '). Check the URL.' };
       });
+    }).then(function (js) {
+      if (!js || !js.ok || !js.token) throw new Error((js && js.error) || 'Could not sign in.');
+      applyRemoteSession(js, base, js.token, js.username || username);
+      return js;
+    });
+  }
+
+  function resumeRemote(url, token) {
+    var base = trimUrl(url);
+    return fetch(base + '/api/desk?action=health', {
+      cache: 'no-store',
+      headers: { Authorization: 'Bearer ' + token }
+    }).then(function (res) {
+      return res.json().catch(function () {
+        return { ok: false, error: 'The API URL did not return JSON (HTTP ' + res.status + '). Check the URL.' };
+      });
+    }).then(function (js) {
+      if (js && js.ok && js.authenticated) {
+        applyRemoteSession(js, base, token, js.username || apiConfig.username || '');
+        return js;
+      }
+      throw new Error((js && js.error) || 'Sign in again.');
+    });
+  }
+
+  function signOutRemote(message) {
+    apiConfig = { apiUrl: apiConfig.apiUrl || '', token: '', username: '' };
+    save(API_CONFIG_KEY, apiConfig);
+    apiMode = 'static';
+    localApi = false;
+    apiRunReady = false;
+    localEmailReady = false;
+    connectOpen = false;
+    apiConnectMsg = message || 'Signed out.';
+    apiConnectTone = message ? 'error' : 'hint';
+    if (apiUsernameEl) apiUsernameEl.value = '';
+    if (apiPasswordEl) apiPasswordEl.value = '';
+    loadData();
+    renderConnect();
+    renderSync();
+  }
+
+  function expireSession(res) {
+    if (apiMode === 'remote' && localApi) {
+      signOutRemote('Your session ended. Sign in again.');
+    }
+    return res;
   }
 
   function deskPost(action, payload) {
@@ -162,8 +223,11 @@
     if (apiMode === 'remote') {
       return fetch(trimUrl(apiConfig.apiUrl) + '/api/desk', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Desk-Code': apiConfig.code },
+        headers: authHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify(body)
+      }).then(function (res) {
+        if (res.status === 401) return expireSession(res);
+        return res;
       });
     }
     return fetch('api/' + action, {
@@ -470,7 +534,7 @@
       if (localApi) {
         message = 'Team save is on. Edits, approvals, story order, and schedules are saved for everyone connected to this desk.';
       } else {
-        message = 'Not connected. Edits and schedules stay in this browser only. Connect the desk API to save them for the team.';
+        message = 'Not signed in. Edits and schedules stay in this browser only. Sign in to the desk API to save them for the team.';
       }
       tone = 'hint';
     }
@@ -744,7 +808,7 @@
     compileTone = '';
     if (!info.selections.length) return;
     if (!localApi) {
-      compileMsg = 'Connect the desk API above to build a combined draft.';
+      compileMsg = 'Sign in above to build a combined draft.';
       compileTone = 'error';
       render();
       return;
@@ -814,7 +878,7 @@
         : runAgentMsg;
       var tone = runAgentTone;
       if (!localApi && !message) {
-        message = 'Connect the desk API above to run the agent here, or open the workflow page on GitHub.';
+        message = 'Sign in above to run the agent here, or open the workflow page on GitHub.';
         tone = 'hint';
       }
       runAgentMsgEl.textContent = message;
@@ -1257,7 +1321,7 @@
         }, 'Copy draft ID and addresses');
         appendAll(box,
           el('p', { class: 'hint' },
-            'To send from this page, connect the desk API above with your API URL and access code. Or run the workflow on GitHub: Actions \u2192 Send newsletter preview \u2192 Run workflow. Paste the draft ID and addresses. The email uses the saved draft on GitHub.'),
+            'To send from this page, sign in above with your account. Or run the workflow on GitHub: Actions \u2192 Send newsletter preview \u2192 Run workflow. Paste the draft ID and addresses. The email uses the saved draft on GitHub.'),
           el('div', { class: 'actions' }, copyBtn)
         );
       }
@@ -1369,7 +1433,7 @@
         d.notes ? el('p', { class: 'meta' }, 'Notes: ' + d.notes) : null
       );
       if (!localApi) {
-        appendAll(area, el('p', { class: 'error' }, 'Connect the desk API above to schedule a real send.'));
+        appendAll(area, el('p', { class: 'error' }, 'Sign in above to schedule a real send.'));
         return area;
       }
       area.append(el('div', { class: 'actions' },
@@ -1438,7 +1502,7 @@
     } else if (d.status === 'ready_for_delivery') {
       addPreviewRow(false);
       appendAll(area,
-        el('p', null, 'Scheduled time reached. Connect the desk API to send scheduled drafts.'),
+        el('p', null, 'Scheduled time reached. Sign in to the desk API to send scheduled drafts.'),
         d.notes ? el('p', { class: 'meta' }, 'Notes: ' + d.notes) : null
       );
     } else {
@@ -1939,7 +2003,7 @@
       runAgentTone = '';
       if (!localApi) {
         if (runAgentLinkEl) runAgentLinkEl.hidden = false;
-        runAgentMsg = 'Connect the desk API above to run the agent here, or open the workflow page on GitHub.';
+        runAgentMsg = 'Sign in above to run the agent here, or open the workflow page on GitHub.';
         runAgentTone = 'hint';
         renderRunAgent();
         return;
@@ -2109,12 +2173,14 @@
   function init() {
     if (!decisions || typeof decisions !== 'object' || Array.isArray(decisions)) decisions = {};
     if (!Array.isArray(imports)) imports = [];
-    if (!apiConfig || typeof apiConfig !== 'object') apiConfig = { apiUrl: '', code: '' };
+    if (!apiConfig || typeof apiConfig !== 'object') apiConfig = { apiUrl: '', token: '', username: '' };
+    if (!apiConfig.token) apiConfig = { apiUrl: apiConfig.apiUrl || '', token: '', username: apiConfig.username || '' };
     if (apiUrlEl) apiUrlEl.value = apiConfig.apiUrl || '';
-    if (apiCodeEl) apiCodeEl.value = apiConfig.code || '';
+    if (apiUsernameEl) apiUsernameEl.value = apiConfig.username || '';
+    if (apiPasswordEl) apiPasswordEl.value = '';
     normalizePicks();
     if (compileNotesEl) compileNotesEl.value = picks.notes;
-    autoConnecting = !!(apiConfig.apiUrl && apiConfig.code);
+    autoConnecting = !!(apiConfig.apiUrl && apiConfig.token);
     render();
     renderConnect();
 
@@ -2137,13 +2203,15 @@
         loadDesk();
       }
     }).catch(function () {
-      /* No local server. Try a saved remote desk API, or show the connect panel. */
-      if (apiConfig.apiUrl && apiConfig.code) {
-        apiConnectMsg = 'Connecting...';
+      /* No local server. Resume a saved signed-in session, or show the sign-in panel. */
+      if (apiConfig.apiUrl && apiConfig.token) {
+        apiConnectMsg = 'Checking your session...';
         apiConnectTone = 'hint';
         renderConnect();
-        connectRemote(apiConfig.apiUrl, apiConfig.code).catch(function (err) {
-          apiConnectMsg = err.message || String(err);
+        resumeRemote(apiConfig.apiUrl, apiConfig.token).catch(function (err) {
+          apiConfig.token = '';
+          save(API_CONFIG_KEY, apiConfig);
+          apiConnectMsg = err.message || 'Sign in again.';
           apiConnectTone = 'error';
         }).then(function () {
           autoConnecting = false;
@@ -2158,8 +2226,17 @@
     if (apiChangeEl) {
       apiChangeEl.addEventListener('click', function () {
         connectOpen = true;
+        if (apiUrlEl) apiUrlEl.value = apiConfig.apiUrl || apiUrlEl.value;
+        if (apiUsernameEl) apiUsernameEl.value = apiConfig.username || apiUsernameEl.value;
+        if (apiPasswordEl) apiPasswordEl.value = '';
         renderConnect();
-        if (apiUrlEl) apiUrlEl.focus();
+        if (apiUsernameEl) apiUsernameEl.focus();
+      });
+    }
+
+    if (apiSignoutEl) {
+      apiSignoutEl.addEventListener('click', function () {
+        signOutRemote('Signed out.');
       });
     }
 
@@ -2183,19 +2260,22 @@
     if (apiSaveEl) {
       apiSaveEl.addEventListener('click', function () {
         var url = apiUrlEl ? trimUrl(apiUrlEl.value) : '';
-        var code = apiCodeEl ? apiCodeEl.value.trim() : '';
+        var username = apiUsernameEl ? apiUsernameEl.value.trim() : '';
+        var password = apiPasswordEl ? apiPasswordEl.value : '';
         if (!url) { apiConnectMsg = 'Add the API URL from Vercel.'; apiConnectTone = 'error'; renderConnect(); return; }
         if (!validApiUrl(url)) { apiConnectMsg = 'Use the https URL of your Vercel project, for example https://your-project.vercel.app'; apiConnectTone = 'error'; renderConnect(); return; }
-        if (!code) { apiConnectMsg = 'Add the access code.'; apiConnectTone = 'error'; renderConnect(); return; }
-        apiConnectMsg = 'Connecting...';
+        if (!username) { apiConnectMsg = 'Add your username.'; apiConnectTone = 'error'; renderConnect(); return; }
+        if (!password) { apiConnectMsg = 'Add your password.'; apiConnectTone = 'error'; renderConnect(); return; }
+        apiConnectMsg = 'Signing in...';
         apiConnectTone = 'hint';
         renderConnect();
         apiSaveEl.disabled = true;
-        connectRemote(url, code).catch(function (err) {
+        loginRemote(url, username, password).catch(function (err) {
           apiConnectMsg = err.message || String(err);
           apiConnectTone = 'error';
         }).then(function () {
           apiSaveEl.disabled = false;
+          if (apiPasswordEl) apiPasswordEl.value = '';
           renderConnect();
         });
       });

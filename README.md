@@ -29,7 +29,7 @@ The daily drafts collect in **Ready for review**. To build one combined draft fr
 2. The **Weekly issue builder** box shows your picks and counts. Add optional notes for the AI, for example a theme.
 3. Select **Build combined draft**. The AI keeps exactly the picked stories and their official links, writes a new subject, preheader, and intro, and rewrites the story copy so the issue reads as one newsletter. The result is a new draft (`compiled-...`) at the top of **Ready for review** for normal approval. Your picks are cleared after it succeeds.
 4. **Local demo server:** `server.py` calls `compile.py` directly (`POST /api/compile`). You need `GROQ_API_KEY` or `OPENROUTER_API_KEY`.
-5. **Public site:** connect the desk API (see "Host the desk API for the public site"). **Build combined draft** starts the **Compile weekly newsletter** workflow (`compile.yml`) on GitHub with your picks. The workflow runs `compile.py` with the repository model secrets, commits the new draft, and the page shows it when it is ready. It takes about 1 to 2 minutes.
+5. **Public site:** sign in to the desk API (see "Host the desk API for the public site"). **Build combined draft** starts the **Compile weekly newsletter** workflow (`compile.yml`) on GitHub with your picks. The workflow runs `compile.py` with the repository model secrets, commits the new draft, and the page shows it when it is ready. It takes about 1 to 2 minutes.
 6. **Run it by hand or from the command line:** run **Actions → Compile weekly newsletter → Run workflow** and paste `selections` JSON, or run `python compile.py --selections-file picks.json --notes "optional notes"`. The selections format is a JSON list of groups: `[{"draft_id": "agent-...", "stories": ["https://www.goassetworks.com/blog/..."], "spotlight": false, "events": false}]`.
 
 `compile.py` fails closed on a bad model reply or when both model routes fail. It keeps the official URLs, the picked story order, the selected events, and the selected product. It does not change `state/seen.json`.
@@ -67,7 +67,7 @@ No customer list is used. This is a demo sender for reviewers.
 
 ## Share edits and schedule sends
 
-Connect the desk API (see below) to turn on team saves and real scheduled sends.
+Sign in to the desk API (see below) to turn on team saves and real scheduled sends. The public page and automatic updates (new drafts, run history, sent status) stay open to anyone. Only manual actions need an account.
 
 - **Shared state:** Edits, story order, approvals, review notes, schedules, and recipients are saved in `state/desk.json` in the GitHub repo through the GitHub Contents API. Every connected reviewer reads the same state. The page refreshes shared state every 15 seconds, so a change saved by one reviewer appears for the others.
 - **Edits and order apply to sends:** **Send email** and the scheduled sender load the draft from the repo and apply the shared edits and story order before rendering the email. Browser-only changes in an unconnected page do not apply to a send.
@@ -77,7 +77,7 @@ Connect the desk API (see below) to turn on team saves and real scheduled sends.
 - **Local server:** The same shared state lives in `state/desk.json` on disk. When `BREVO_API_KEY` is set, `server.py` also checks for due drafts every 20 seconds. Run `python scheduler.py --local` to check once by hand.
 - **GitHub timing:** GitHub Actions cron runs can start a few minutes late, so a send can go out about 5 to 15 minutes after the scheduled time. Select **Run workflow** on **Send scheduled newsletters** to check right away.
 
-**Demo limits for production:** The repo is public, so `state/desk.json` (including scheduled recipient addresses) is visible on GitHub even though the desk API needs the access code. Use reviewer or test addresses only in this demo. Before a real pilot, move state to a private store (for example Vercel KV or Upstash Redis), use a verified sending domain, and add legal footer and unsubscribe controls. A crash right after Brevo accepts an email and before the GitHub state write can cause a resend on the next check; retries write through the API to reduce this risk.
+**Demo limits for production:** The repo is public, so `state/desk.json` (including scheduled recipient addresses) is visible on GitHub even though the desk API needs a signed-in account. Use reviewer or test addresses only in this demo. Before a real pilot, move state to a private store (for example Vercel KV or Upstash Redis), use a verified sending domain, and add legal footer and unsubscribe controls. A crash right after Brevo accepts an email and before the GitHub state write can cause a resend on the next check; retries write through the API to reduce this risk.
 
 ## Run the demo site locally
 
@@ -97,18 +97,22 @@ Get keys from https://console.groq.com/keys and https://openrouter.ai/settings/k
 
 ## Host the desk API for the public site
 
-GitHub Pages serves files only. To make shared saves, scheduled sends, **Run agent now**, **Send email**, and **Build combined draft** work on the public site, deploy the small API in `api/desk.py` on Vercel. The API holds the secrets. The browser holds only the API URL and the shared access code.
+GitHub Pages serves files only. To make shared saves, scheduled sends, **Run agent now**, **Send email**, and **Build combined draft** work on the public site, deploy the small API in `api/desk.py` on Vercel. The API holds the secrets and requires an account login. The browser holds the API URL, account name, and a signed session token; it does not store the password.
 
 1. Create a Vercel account and import this repository as a project. Use the **Other** framework preset; there is no build step. `api/desk.py` becomes `/api/desk`.
 2. Add these environment variables in Vercel for **Production**:
-   - `ACCESS_CODE`: a shared code that reviewers type in the desk.
+   - `DESK_USERNAME`: the account username reviewers type in the desk.
+   - `DESK_PASSWORD`: the account password. For a safer setup, use `DESK_PASSWORD_HASH` instead: run `python desk_auth.py hash "your-password"` and paste the printed hash into `DESK_PASSWORD_HASH` (leave `DESK_PASSWORD` out).
+   - `SESSION_SECRET`: a long random string that signs login tokens. If you leave it out, the API derives a key from the account settings; setting it is recommended. Changing it signs everyone out.
+   - `SESSION_TTL_HOURS` (optional): how long a sign-in lasts, default 12.
+   - `DESK_USERS` (optional): a JSON map of several accounts, for example `{"alex":"pbkdf2_sha256$...","sam":"pbkdf2_sha256$..."}`. Each value can be a password hash or plain text password. This adds to the single account and does not replace it.
    - `GITHUB_TOKEN`: a GitHub fine-grained token for this repository with **Actions: Read and write** (starts workflows) and **Contents: Read and write** (reads drafts and saves `state/desk.json`). Both are required for team saves, scheduling, and sends.
    - `BREVO_API_KEY`, `EMAIL_FROM` (verified sender), `EMAIL_FROM_NAME` (optional): used by **Send email**.
    - `GROQ_API_KEY`, `OPENROUTER_API_KEY` (optional; the remote page does not use the revision button yet).
 3. Redeploy after you change environment variables.
-4. Open https://strattonss.github.io/assetworks-newsletter-demo/. In **Live actions**, type the Vercel URL (for example `https://your-project.vercel.app`) and the access code, then select **Connect**. The browser saves both. **Run agent now** starts the `newsletter.yml` workflow and waits for the new draft. **Send email** sends the draft with the shared edits and story order through Brevo. Edits, approvals, and schedules save for the whole team.
+4. Open https://strattonss.github.io/assetworks-newsletter-demo/. In **Live actions**, type the Vercel URL (for example `https://your-project.vercel.app`), your username and password, then select **Sign in**. The browser saves the session token and account name. **Run agent now** starts the `newsletter.yml` workflow and waits for the new draft. **Send email** sends the draft with the shared edits and story order through Brevo. Edits, approvals, and schedules save for the whole team. **Sign out** clears the token from the browser.
 
-The API checks the access code on every call. It allows browser calls only from the GitHub Pages site and local test pages (set `DESK_ORIGIN` to allow one more origin). The send endpoint and scheduled sender accept only official AssetWorks links and up to 20 recipients. The local `server.py` page hides the connect panel and uses the local API instead.
+The API checks the signed session token on every action except public health and login. Tokens expire after `SESSION_TTL_HOURS` (default 12), and changing the account password or `SESSION_SECRET` ends old sessions. It allows browser calls only from the GitHub Pages site and local test pages (set `DESK_ORIGIN` to allow one more origin). The send endpoint and scheduled sender accept only official AssetWorks links and up to 20 recipients. Without a token, the page still shows the published drafts, agent status, and run history; it cannot run the agent, save edits, compile, schedule, or send. The local `server.py` page stays on `127.0.0.1` and does not need a login.
 
 ## Set up the scheduled demo
 
