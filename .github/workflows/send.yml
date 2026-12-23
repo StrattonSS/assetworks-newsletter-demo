@@ -1,0 +1,53 @@
+name: Send newsletter preview
+
+on:
+  workflow_dispatch:
+    inputs:
+      draft_id:
+        description: 'Draft ID from the editorial desk'
+        required: true
+        type: string
+      recipients:
+        description: 'Email addresses, separated by commas'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: newsletter-send
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Send preview email
+        env:
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
+          EMAIL_FROM_NAME: ${{ secrets.EMAIL_FROM_NAME }}
+          DRAFT_ID: ${{ inputs.draft_id }}
+          RECIPIENTS: ${{ inputs.recipients }}
+        run: python send.py --draft "$DRAFT_ID" --to "$RECIPIENTS"
+
+      - name: Commit send record
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data
+          if ! git diff --cached --quiet; then
+            git commit -m "Record preview email send"
+            git push
+          fi

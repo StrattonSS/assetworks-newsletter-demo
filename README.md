@@ -31,6 +31,18 @@ If the blog is down, the agent uses the last saved article list in `state/candid
 
 `revise.py` keeps the same story IDs, official URLs, and events. It can rewrite the product spotlight text but keeps the same product. It fails closed on a bad model reply or when both model routes fail, and it does not change `state/seen.json`.
 
+## Send a preview email
+
+The desk can send a rendered draft to one or more email addresses for a demo. Each address gets its own copy. The limit is 20 addresses per send. Sending uses [Brevo](https://www.brevo.com/) (free plan: 300 emails a day) through its email API.
+
+1. Create a free Brevo account and verify a sender address under **Settings → Senders & IPs → Senders**. Without a verified sender, the API rejects the send. With no verified domain, use your own email address as the sender.
+2. Create an API key under **Settings → SMTP & API → API Keys**.
+3. Set `BREVO_API_KEY` and `EMAIL_FROM` (the verified sender). `EMAIL_FROM_NAME` is optional and defaults to AssetWorks Facilities. Put them in `.env` for the local server, or in **Settings → Secrets and variables → Actions** for GitHub Pages (add `BREVO_API_KEY`, `EMAIL_FROM`, and `EMAIL_FROM_NAME`).
+4. Select **Send email** on a draft card, type the addresses, and select **Send email**. With the local server, the email uses the draft on the page, including saved edits. On GitHub Pages, the page cannot send email: select **Copy draft ID and addresses**, then run **Actions → Send newsletter preview → Run workflow**.
+5. From the command line: `python send.py --draft <draft id> --to "a@example.com, b@example.com"`. The send is recorded in the run history.
+
+No customer list is used. This is a demo sender for reviewers.
+
 ## Run the demo site locally
 
     python agent.py --demo
@@ -75,4 +87,4 @@ The model chooses when to call `get_candidates` and `get_article`, which article
 
 ## Limitations
 
-This is a prototype demo. The call-to-action contact details are copied from https://www.goassetworks.com/contact-us; update them in `agent.py` (`CONTACT`) when AssetWorks changes them. The events section uses the events listed on the official events page above "Past Events"; the agent does not filter them by date, so check dates before approval. Event links can go to partner sites such as APPA. The GitHub Pages dashboard is static: review decisions, edits, schedules, and manual imports stay in the visitor's browser (localStorage) and are not shared between users. On GitHub Pages, an agent revision needs the manual **Revise newsletter draft** workflow; the live revision button works only on the local `server.py` demo. Edits made in the browser are not written back to `docs/data/drafts.json`. The "Schedule" step marks a draft `ready_for_delivery`; it does not send email. The agent uses HTML extraction from the official blog; production should use a CMS API/feed. Free hosted API capacity is not guaranteed and may change. API keys must be protected. Review generated claims before approval.
+This is a prototype demo. The call-to-action contact details are copied from https://www.goassetworks.com/contact-us; update them in `agent.py` (`CONTACT`) when AssetWorks changes them. The events section uses the events listed on the official events page above "Past Events"; the agent does not filter them by date, so check dates before approval. Event links can go to partner sites such as APPA. The GitHub Pages dashboard is static: review decisions, edits, schedules, and manual imports stay in the visitor's browser (localStorage) and are not shared between users. On GitHub Pages, an agent revision needs the manual **Revise newsletter draft** workflow; the live revision button works only on the local `server.py` demo. Edits made in the browser are not written back to `docs/data/drafts.json`. The "Schedule" step marks a draft `ready_for_delivery`; it does not send email by itself. Use **Send email** for a demo preview send. The agent uses HTML extraction from the official blog; production should use a CMS API/feed. Free hosted API capacity is not guaranteed and may change. API keys must be protected. Review generated claims before approval.

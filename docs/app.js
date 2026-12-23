@@ -21,8 +21,14 @@
   var editing = {};
   var revising = {};
   var revErrors = {};
+  var sendingOpen = {};
+  var sending = {};
+  var sendErrors = {};
+  var sendResults = {};
+  var sendDrafts = {};
   var localApi = false;
   var localAiReady = false;
+  var localEmailReady = false;
 
   var statusBarEl = document.getElementById('status-bar');
   var pipelineEl = document.getElementById('pipeline');
@@ -460,7 +466,15 @@
           type: 'button',
           class: 'btn outline',
           onclick: function () { openEmail(d); }
-        }, 'Preview email')
+        }, 'Preview email'),
+        el('button', {
+          type: 'button',
+          class: 'btn secondary',
+          onclick: function () {
+            sendingOpen[d.id] = !sendingOpen[d.id];
+            render();
+          }
+        }, sendingOpen[d.id] ? 'Close send' : 'Send email')
       );
       if (includeEdit) {
         row.append(el('button', {
@@ -557,6 +571,75 @@
           }
         }, 'Cancel')
       ));
+    }
+
+    function addSendBox() {
+      if (!sendingOpen[d.id]) return;
+      var box = el('div', { class: 'send-box' },
+        el('p', { class: 'send-title' }, 'Send this preview by email')
+      );
+
+      if (sending[d.id]) {
+        box.append(el('p', { class: 'send-status' },
+          el('span', { class: 'spinner', 'aria-hidden': 'true' }),
+          'Sending the preview. This takes a few seconds.'
+        ));
+        appendAll(area, box);
+        return;
+      }
+
+      if (sendResults[d.id]) {
+        box.append(el('p', { class: 'send-success', role: 'status' }, sendResults[d.id]));
+      }
+
+      var toIn = el('textarea', { id: 'send-to-' + d.id, placeholder: 'name@example.com, another@example.com' });
+      toIn.value = sendDrafts[d.id] || '';
+      toIn.addEventListener('input', function () { sendDrafts[d.id] = toIn.value; });
+      appendAll(box,
+        el('label', { for: 'send-to-' + d.id }, 'Email addresses'),
+        toIn,
+        el('p', { class: 'hint' }, 'Separate addresses with commas or new lines. Each address gets its own copy. Up to 20 addresses. Demo use only.')
+      );
+      if (sendErrors[d.id]) box.append(el('p', { class: 'error' }, sendErrors[d.id]));
+
+      if (localApi) {
+        if (localEmailReady) {
+          appendAll(box,
+            el('div', { class: 'actions' },
+              el('button', {
+                type: 'button',
+                class: 'btn',
+                onclick: function () { sendPreview(d, toIn.value); }
+              }, 'Send email')
+            ),
+            el('p', { class: 'hint' }, 'The email uses this draft, including your saved edits.')
+          );
+        } else {
+          appendAll(box, el('p', { class: 'error' },
+            'No email key found. Add BREVO_API_KEY and EMAIL_FROM to .env and restart server.py.'));
+        }
+      } else {
+        var copyBtn = el('button', {
+          type: 'button',
+          class: 'btn outline',
+          onclick: function () {
+            var payload = 'Draft ID: ' + d.id + '\nRecipients: ' + (toIn.value.trim() || '[add email addresses]');
+            var done = function () { copyBtn.textContent = 'Copied'; };
+            var failed = function () { copyBtn.textContent = 'Copy failed. Select the fields above.'; };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(payload).then(done, failed);
+            } else {
+              failed();
+            }
+          }
+        }, 'Copy draft ID and addresses');
+        appendAll(box,
+          el('p', { class: 'hint' },
+            'The public site cannot send email. Run the workflow on GitHub: Actions \u2192 Send newsletter preview \u2192 Run workflow. Paste the draft ID and addresses. The email uses the saved draft on GitHub.'),
+          el('div', { class: 'actions' }, copyBtn)
+        );
+      }
+      appendAll(area, box);
     }
 
     function addReviseBox() {
@@ -696,7 +779,39 @@
       appendAll(area,el('p', { class: 'hint' }, 'Unknown draft status: ' + d.status));
     }
 
+    addSendBox();
     return area;
+  }
+
+  function sendPreview(d, raw) {
+    var to = String(raw || '').trim();
+    if (!to) {
+      sendErrors[d.id] = 'Add at least one email address.';
+      render();
+      return;
+    }
+    delete sendErrors[d.id];
+    delete sendResults[d.id];
+    sending[d.id] = true;
+    render();
+    fetch('api/send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ draft_id: d.id, to: to, draft: d })
+    }).then(function (res) {
+      return res.json().catch(function () { return { ok: false, error: 'HTTP ' + res.status }; });
+    }).then(function (js) {
+      if (!js || !js.ok) throw new Error((js && js.error) || 'Unknown error');
+      sending[d.id] = false;
+      var list = Array.isArray(js.sent_to) ? js.sent_to.join(', ') : '';
+      sendResults[d.id] = 'Sent to ' + js.count + (js.count === 1 ? ' address' : ' addresses') + (list ? ': ' + list : '') + '.';
+      sendDrafts[d.id] = '';
+      render();
+    }).catch(function (err) {
+      sending[d.id] = false;
+      sendErrors[d.id] = err.message || String(err);
+      render();
+    });
   }
 
   function askAgent(d) {
@@ -744,14 +859,16 @@
     success: 'Draft published',
     no_new_posts: 'No new posts',
     failed: 'Run failed',
-    revised: 'Draft revised'
+    revised: 'Draft revised',
+    sent: 'Preview sent'
   };
 
   var RUN_CLASSES = {
     success: 'run-ok',
     no_new_posts: 'run-idle',
     failed: 'run-bad',
-    revised: 'run-ok'
+    revised: 'run-ok',
+    sent: 'run-ok'
   };
 
   function renderAgent() {
@@ -865,6 +982,7 @@
       if (h.stories) meta.push(h.stories + (h.stories === 1 ? ' story' : ' stories'));
       if (h.events) meta.push(h.events + (h.events === 1 ? ' event' : ' events'));
       if (h.spotlight) meta.push('Spotlight: ' + h.spotlight);
+      if (h.recipients) meta.push(h.recipients + (h.recipients === 1 ? ' recipient' : ' recipients'));
       if (h.archive_fallback) meta.push('archive picks');
       if (h.checked !== null && h.checked !== undefined) meta.push(h.checked + ' posts checked');
       if (h.skipped) meta.push(h.skipped + ' skipped');
@@ -1097,6 +1215,11 @@
     editing = {};
     revising = {};
     revErrors = {};
+    sendingOpen = {};
+    sending = {};
+    sendErrors = {};
+    sendResults = {};
+    sendDrafts = {};
     save(DECISIONS_KEY, decisions);
     save(IMPORTS_KEY, imports);
     render();
@@ -1161,6 +1284,7 @@
       if (js && js.ok && js.mode === 'local') {
         localApi = true;
         localAiReady = !!js.ai_ready;
+        localEmailReady = !!js.email_ready;
         render();
       }
     }).catch(function () {

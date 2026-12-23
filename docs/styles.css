@@ -728,6 +728,62 @@ a { color: var(--burgundy); }
   * { transition: none !important; }
 }
 
+/* Send preview box */
+
+.send-box {
+  margin-top: 16px;
+  padding: 14px 16px;
+  background: #f4f7fa;
+  border: 1px solid #cdd8e0;
+  border-radius: 8px;
+}
+
+.send-title {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--slate);
+}
+
+.send-box label {
+  margin-top: 0;
+}
+
+.send-box textarea {
+  min-height: 64px;
+}
+
+.send-box .hint {
+  margin-bottom: 10px;
+}
+
+.send-box .error {
+  margin-bottom: 10px;
+}
+
+.send-success {
+  margin: 0 0 10px;
+  padding: 8px 11px;
+  background: #eef6f0;
+  border: 1px solid #c6dfcd;
+  border-radius: 6px;
+  font-family: "Open Sans", "Segoe UI", system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ok);
+  overflow-wrap: anywhere;
+}
+
+.send-status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  font-family: "Open Sans", "Segoe UI", system-ui, sans-serif;
+  font-size: 13px;
+  color: var(--slate-soft);
+}
+
 /* Card actions */
 
 .card-actions {
