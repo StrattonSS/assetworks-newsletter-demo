@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.env
+output/last_run.json
+state/desk.json

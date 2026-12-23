@@ -6,6 +6,7 @@ The GitHub Pages site has no server. There, the page shows the manual workflow s
 import http.server, json, os, pathlib, subprocess, sys, threading
 from urllib.parse import urlparse
 
+import desk_store, scheduler
 from compile import compile_draft
 from revise import load_env_file, revise_draft
 from send import find_draft, send_email
@@ -46,6 +47,25 @@ def email_ready():
     return bool(os.getenv('BREVO_API_KEY') and os.getenv('EMAIL_FROM'))
 
 
+def start_scheduler():
+    """Send due scheduled drafts locally every 20 seconds when Brevo is configured."""
+    if not os.getenv('BREVO_API_KEY', '').strip():
+        return
+    def loop():
+        import time
+        while True:
+            try:
+                for item in scheduler.run_local():
+                    if item.get('status') == 'sent':
+                        print('Sent scheduled draft', item.get('draft_id'))
+                    else:
+                        print('Scheduled send failed for', item.get('draft_id'), ':', item.get('error', ''))
+            except Exception as exc:
+                print('Scheduled sender error:', str(exc)[:200])
+            time.sleep(20)
+    threading.Thread(target=loop, daemon=True).start()
+
+
 class Handler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(DOCS), **kwargs)
@@ -63,15 +83,21 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        if urlparse(self.path).path == '/api/health':
+        path = urlparse(self.path).path
+        if path == '/api/health':
             has_keys = bool(os.getenv('GROQ_API_KEY') or os.getenv('OPENROUTER_API_KEY'))
-            self.send_json(200, {'ok': True, 'mode': 'local', 'ai_ready': has_keys, 'email_ready': email_ready()})
+            self.send_json(200, {'ok': True, 'mode': 'local', 'ai_ready': has_keys, 'email_ready': email_ready(),
+                                 'state_ready': True, 'schedule_ready': True})
+            return
+        if path == '/api/state':
+            state = desk_store.load_state()
+            self.send_json(200, {'ok': True, 'updated_at': state['updated_at'], 'decisions': state['decisions']})
             return
         super().do_GET()
 
     def do_POST(self):
         path = urlparse(self.path).path
-        if path not in ('/api/revise', '/api/send', '/api/run', '/api/compile'):
+        if path not in ('/api/revise', '/api/send', '/api/run', '/api/compile', '/api/state', '/api/decision'):
             self.send_json(404, {'ok': False, 'error': 'Unknown path'})
             return
         if path == '/api/run':
@@ -88,11 +114,25 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             payload = json.loads(self.rfile.read(length).decode('utf8'))
             if not isinstance(payload, dict):
                 raise ValueError('Invalid request')
+            if path == '/api/state':
+                state = desk_store.load_state()
+                self.send_json(200, {'ok': True, 'updated_at': state['updated_at'], 'decisions': state['decisions']})
+                return
+            if path == '/api/decision':
+                draft_id = str(payload.get('draft_id') or '')
+                draft = find_draft(draft_id)
+                state = desk_store.load_state()
+                merged = desk_store.merge_decision(state['decisions'].get(draft_id), payload.get('patch'))
+                state['decisions'][draft_id] = merged
+                saved = desk_store.save_state(state)
+                self.send_json(200, {'ok': True, 'updated_at': saved['updated_at'], 'decisions': saved['decisions']})
+                return
             if path == '/api/send':
                 draft_id = str(payload.get('draft_id') or '')
-                override = payload.get('draft') if isinstance(payload.get('draft'), dict) else None
-                draft = override if override is not None else find_draft(draft_id)
-                result = send_email(draft, payload.get('to'))
+                draft = find_draft(draft_id)
+                state = desk_store.load_state()
+                effective = desk_store.apply_decision(draft, state['decisions'].get(draft_id))
+                result = send_email(effective, payload.get('to'))
                 self.send_json(200, {
                     'ok': True,
                     'count': result['count'],
@@ -132,6 +172,7 @@ def main():
     print('Local editorial desk: http://%s:%d' % (HOST, port))
     print('AI keys found:', bool(os.getenv('GROQ_API_KEY') or os.getenv('OPENROUTER_API_KEY')))
     print('Email keys found:', email_ready())
+    start_scheduler()
     try:
         server.serve_forever()
     except KeyboardInterrupt:

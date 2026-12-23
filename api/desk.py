@@ -2,7 +2,13 @@
 
 Routes:
     GET  /api/desk?action=health   Check the access code and report what is ready.
-    POST /api/desk                 JSON body with "action": "run", "send", or "compile".
+    GET  /api/desk?action=state    Read the shared reviewer decisions and edits.
+    POST /api/desk                 JSON body with "action": "state", "decision", "run", "send", or "compile".
+
+Shared reviewer edits, story order, approvals, and schedules live in
+state/desk.json in the GitHub repo. They are read and written through the
+GitHub Contents API, so every connected reviewer sees the same desk state.
+The scheduled sender workflow reads the same file and sends due drafts.
 
 Every request needs the shared access code in the X-Desk-Code header.
 Secrets come from environment variables. Nothing secret reaches the browser.
@@ -21,7 +27,7 @@ Environment variables:
 This file is self-contained on purpose, so the Vercel function has no local
 imports. The email rendering mirrors send.py.
 """
-import hmac, html, json, os, re, urllib.error, urllib.parse, urllib.request
+import base64, copy, datetime, hmac, html, json, os, re, urllib.error, urllib.parse, urllib.request
 from http.server import BaseHTTPRequestHandler
 from urllib.parse import parse_qs, urlparse
 
@@ -48,6 +54,10 @@ EMAIL_RE = re.compile(r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$')
 OFFICIAL_BLOG = re.compile(r'^https://www\.goassetworks\.com/blog(?:/.*)?$')
 OFFICIAL_SITE = 'https://www.goassetworks.com/'
 DEFAULT_ORIGINS = ('https://strattonss.github.io',)
+STATE_PATH = 'state/desk.json'
+DRAFTS_PATH = 'docs/data/drafts.json'
+ALLOWED_STATUSES = ('pending', 'approved', 'rejected', 'scheduled')
+SEND_FIELDS = ('sent_at', 'sent_count', 'sent_to', 'send_error', 'failed_at')
 
 
 def clean_text(value, limit=2000):
@@ -339,6 +349,290 @@ def send_email(draft, recipients, transport=None, api_key=None, sender=None, sen
     return {'ok': True, 'sent_to': [s['email'] for s in sent], 'count': len(sent), 'subject': subject}
 
 
+def _now_iso():
+    return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')
+
+
+def parse_iso(value):
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError('Choose a send date and time.')
+    try:
+        parsed = datetime.datetime.fromisoformat(value.strip().replace('Z', '+00:00'))
+    except ValueError:
+        raise ValueError('The send date and time is not valid.')
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=datetime.timezone.utc)
+    return parsed.astimezone(datetime.timezone.utc).isoformat(timespec='seconds').replace('+00:00', 'Z')
+
+
+def _parse_dt(value):
+    try:
+        return datetime.datetime.fromisoformat(str(value).strip().replace('Z', '+00:00'))
+    except (TypeError, ValueError):
+        return None
+
+
+def clean_edits(raw):
+    if raw is None:
+        return None
+    if not isinstance(raw, dict):
+        raise ValueError('Invalid edits')
+    out = {
+        'subject': clean_text(raw.get('subject'), 180),
+        'preheader': clean_text(raw.get('preheader'), 300),
+        'intro': clean_text(raw.get('intro'), 1600),
+        'stories': [],
+    }
+    if not out['subject']:
+        raise ValueError('Edits need a subject.')
+    if not out['intro']:
+        raise ValueError('Edits need an intro.')
+    stories = raw.get('stories')
+    if stories is None:
+        stories = []
+    if not isinstance(stories, list) or len(stories) > 5:
+        raise ValueError('Invalid edits for stories')
+    for s in stories:
+        if not isinstance(s, dict):
+            raise ValueError('Invalid edited story')
+        heading = clean_text(s.get('heading'), 180)
+        summary = clean_text(s.get('summary'), 1200)
+        if not heading or not summary:
+            raise ValueError('Each edited story needs a heading and a summary.')
+        out['stories'].append({'heading': heading, 'summary': summary})
+    return out
+
+
+def clean_order(raw):
+    if raw is None:
+        return None
+    if not isinstance(raw, list) or len(raw) > 5:
+        raise ValueError('Invalid story order')
+    out = []
+    for url in raw:
+        if not isinstance(url, str) or not url.strip().startswith(('https://', 'http://')):
+            raise ValueError('Invalid story URL in order')
+        url = url.strip()[:500]
+        if url not in out:
+            out.append(url)
+    return out or None
+
+
+def clean_patch(patch):
+    if not isinstance(patch, dict):
+        raise ValueError('Invalid decision')
+    clean = {}
+    if 'status' in patch:
+        status = str(patch.get('status') or '')
+        if status not in ALLOWED_STATUSES:
+            raise ValueError('Invalid review status')
+        clean['status'] = status
+    if 'notes' in patch:
+        notes = patch.get('notes')
+        if notes is None:
+            notes = ''
+        if not isinstance(notes, str):
+            raise ValueError('Notes must be text')
+        clean['notes'] = clean_text(notes, 2000)
+    if 'edits' in patch:
+        clean['edits'] = None if patch.get('edits') is None else clean_edits(patch.get('edits'))
+    if 'edits_at' in patch:
+        clean['edits_at'] = parse_iso(patch.get('edits_at')) if patch.get('edits_at') else None
+    if 'order' in patch:
+        clean['order'] = clean_order(patch.get('order'))
+    if 'scheduled' in patch:
+        clean['scheduled'] = parse_iso(patch.get('scheduled')) if patch.get('scheduled') else None
+    if 'recipients' in patch:
+        raw = patch.get('recipients')
+        clean['recipients'] = parse_recipients(raw) if raw not in (None, '', []) else None
+    if not clean:
+        raise ValueError('Nothing to save')
+    return clean
+
+
+def merge_decision(existing, patch, now=None):
+    existing = dict(existing) if isinstance(existing, dict) else {}
+    clean = clean_patch(patch)
+    merged = dict(existing)
+    for key, value in clean.items():
+        if key == 'edits' and value is None:
+            merged.pop('edits', None)
+            merged.pop('edits_at', None)
+        elif key == 'edits_at' and value is None:
+            merged.pop('edits_at', None)
+        elif value is None and key in ('order', 'scheduled', 'recipients'):
+            merged.pop(key, None)
+        else:
+            merged[key] = value
+    if 'status' in clean:
+        if merged.get('status') in ('pending', 'approved', 'rejected'):
+            if 'scheduled' not in clean:
+                merged.pop('scheduled', None)
+            if 'recipients' not in clean:
+                merged.pop('recipients', None)
+        for key in SEND_FIELDS:
+            merged.pop(key, None)
+    if merged.get('status') == 'scheduled':
+        if not merged.get('scheduled'):
+            raise ValueError('Choose a send date and time.')
+        if not merged.get('recipients'):
+            raise ValueError('Add at least one email address for the scheduled send.')
+    merged['at'] = now or _now_iso()
+    return merged
+
+
+def apply_decision(draft, decision):
+    """Apply shared reviewer edits and story order to a draft before sending."""
+    out = copy.deepcopy(draft) if isinstance(draft, dict) else {}
+    decision = decision if isinstance(decision, dict) else {}
+    stories = out.get('stories') if isinstance(out.get('stories'), list) else []
+    stories = [dict(s) for s in stories if isinstance(s, dict)]
+    out['stories'] = stories
+    revised_at = _parse_dt(out.get('revised_at') or '')
+    edits_at = _parse_dt(decision.get('edits_at') or '')
+    stale = bool(revised_at and edits_at and edits_at < revised_at)
+    edits = decision.get('edits') if isinstance(decision.get('edits'), dict) and not stale else None
+    if edits:
+        if isinstance(edits.get('subject'), str) and edits['subject'].strip():
+            out['subject'] = edits['subject'][:180]
+        if isinstance(edits.get('preheader'), str):
+            out['preheader'] = edits['preheader'][:300]
+        if isinstance(edits.get('intro'), str) and edits['intro'].strip():
+            out['intro'] = edits['intro'][:1600]
+        if isinstance(edits.get('stories'), list):
+            for i, es in enumerate(edits['stories']):
+                if i >= len(stories) or not isinstance(es, dict):
+                    continue
+                if isinstance(es.get('heading'), str) and es['heading'].strip():
+                    stories[i]['heading'] = es['heading'][:180]
+                if isinstance(es.get('summary'), str) and es['summary'].strip():
+                    stories[i]['summary'] = es['summary'][:1200]
+    order = decision.get('order')
+    if isinstance(order, list) and order and len(stories) > 1:
+        by_url = {}
+        for s in stories:
+            by_url.setdefault(str(s.get('url', '')), s)
+        ordered = []
+        used = set()
+        for url in order:
+            if isinstance(url, str) and url in by_url and url not in used:
+                ordered.append(by_url[url])
+                used.add(url)
+        for s in stories:
+            url = str(s.get('url', ''))
+            if url not in used:
+                ordered.append(s)
+                used.add(url)
+        if len(ordered) == len(stories):
+            out['stories'] = ordered
+    return out
+
+
+def github_settings():
+    token = os.getenv('GITHUB_TOKEN', '').strip()
+    if not token:
+        raise RuntimeError('The backend has no GitHub token. Add GITHUB_TOKEN in Vercel and redeploy.')
+    repo = os.getenv('GITHUB_REPO', 'StrattonSS/assetworks-newsletter-demo').strip() or 'StrattonSS/assetworks-newsletter-demo'
+    ref = os.getenv('GITHUB_REF', 'main').strip() or 'main'
+    api = os.getenv('GITHUB_API_URL', GITHUB_API).strip().rstrip('/') or GITHUB_API
+    return token, repo, ref, api
+
+
+def github_headers(token):
+    return {
+        'Authorization': 'Bearer ' + token,
+        'Accept': 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+        'content-type': 'application/json',
+        'User-Agent': 'assetworks-editorial-desk',
+    }
+
+
+def github_read_json(path, getter=None):
+    """Return (obj, sha). obj is None when the file does not exist yet."""
+    token, repo, ref, api = github_settings()
+    url = '%s/repos/%s/contents/%s?ref=%s' % (api, repo, urllib.parse.quote(path, safe='/'), urllib.parse.quote(ref, safe=''))
+    status, body = (getter or _get)(url, github_headers(token))
+    if status == 404:
+        return None, None
+    if status == 401:
+        raise RuntimeError('GitHub rejected the token (HTTP 401). Check GITHUB_TOKEN in Vercel.')
+    if status != 200:
+        raise RuntimeError('GitHub could not read the shared desk state (HTTP %s). Check GITHUB_TOKEN Contents read permission.' % status)
+    try:
+        doc = json.loads(body)
+        raw = base64.b64decode(doc.get('content') or '')
+        return json.loads(raw.decode('utf8') or '{}'), doc.get('sha')
+    except (ValueError, TypeError):
+        raise RuntimeError('GitHub returned invalid JSON for the shared desk state.')
+
+
+def github_write_json(path, obj, sha, message, poster=None):
+    token, repo, ref, api = github_settings()
+    url = '%s/repos/%s/contents/%s' % (api, repo, urllib.parse.quote(path, safe='/'))
+    content = json.dumps(obj, indent=2, ensure_ascii=False) + '\n'
+    payload = {
+        'message': message,
+        'content': base64.b64encode(content.encode('utf8')).decode('ascii'),
+        'branch': ref,
+    }
+    if sha:
+        payload['sha'] = sha
+    status, body = (poster or _post)(url, github_headers(token), json.dumps(payload).encode('utf8'))
+    if status in (200, 201):
+        return status, body, True
+    if status in (409, 422):
+        return status, body, False
+    if status in (401, 403):
+        raise RuntimeError('GitHub rejected the shared desk save (HTTP %s). Give GITHUB_TOKEN Contents read and write permission.' % status)
+    raise RuntimeError('GitHub could not save the shared desk state (HTTP %s). %s' % (status, body[:160]))
+
+
+def read_state(getter=None):
+    state, _ = github_read_json(STATE_PATH, getter=getter)
+    if not isinstance(state, dict):
+        state = {}
+    decisions = state.get('decisions') if isinstance(state.get('decisions'), dict) else {}
+    return {'ok': True, 'updated_at': str(state.get('updated_at') or ''), 'decisions': decisions}
+
+
+def save_decision(draft_id, patch, getter=None, poster=None, now=None):
+    draft_id = clean_text(draft_id, 120)
+    if not draft_id:
+        raise ValueError('Draft ID is missing.')
+    clean_patch(patch)
+    drafts_doc, _ = github_read_json(DRAFTS_PATH, getter=getter)
+    drafts = drafts_doc.get('drafts', []) if isinstance(drafts_doc, dict) else []
+    if not any(isinstance(d, dict) and d.get('id') == draft_id for d in drafts):
+        raise ValueError('Draft not found. Reload the page and try again.')
+    for _ in range(5):
+        state, sha = github_read_json(STATE_PATH, getter=getter)
+        if not isinstance(state, dict):
+            state = {}
+        decisions = state.get('decisions') if isinstance(state.get('decisions'), dict) else {}
+        merged = merge_decision(decisions.get(draft_id), patch, now=now)
+        decisions[draft_id] = merged
+        payload = {'updated_at': now or _now_iso(), 'decisions': decisions}
+        status, body, ok = github_write_json(STATE_PATH, payload, sha, 'Save reviewer decision', poster=poster)
+        if ok:
+            return {'ok': True, 'updated_at': payload['updated_at'], 'decisions': decisions}
+    raise RuntimeError('Another reviewer saved at the same time. Try again.')
+
+
+def fetch_effective_draft(draft_id, getter=None):
+    draft_id = clean_text(draft_id, 120)
+    if not draft_id:
+        raise ValueError('Draft ID is missing.')
+    drafts_doc, _ = github_read_json(DRAFTS_PATH, getter=getter)
+    drafts = drafts_doc.get('drafts', []) if isinstance(drafts_doc, dict) else []
+    draft = next((d for d in drafts if isinstance(d, dict) and d.get('id') == draft_id), None)
+    if draft is None:
+        raise ValueError('Draft not found. Reload the page and try again.')
+    state, _ = github_read_json(STATE_PATH, getter=getter)
+    decisions = state.get('decisions') if isinstance(state, dict) and isinstance(state.get('decisions'), dict) else {}
+    return apply_decision(draft, decisions.get(draft_id))
+
+
 def dispatch_workflow(workflow, inputs=None, poster=None):
     """Start a workflow on GitHub. Returns None on success, or raises."""
     token = os.getenv('GITHUB_TOKEN', '').strip()
@@ -436,6 +730,8 @@ def capabilities():
         'mode': 'remote',
         'run_ready': token_ready,
         'compile_ready': token_ready,
+        'state_ready': token_ready,
+        'schedule_ready': token_ready,
         'email_ready': email_ready,
         'ai_ready': has_model,
     }
@@ -475,12 +771,18 @@ class handler(BaseHTTPRequestHandler):
     def do_GET(self):
         query = parse_qs(urlparse(self.path).query)
         action = (query.get('action') or ['health'])[0] or 'health'
-        if action != 'health':
+        if action not in ('health', 'state'):
             self._json(404, {'ok': False, 'error': 'Unknown action'})
             return
         error = code_error(self.headers.get('X-Desk-Code'))
         if error:
             self._json(401, {'ok': False, 'error': error})
+            return
+        if action == 'state':
+            try:
+                self._json(200, read_state())
+            except Exception as exc:
+                self._json(400, {'ok': False, 'error': str(exc)[:400]})
             return
         self._json(200, capabilities())
 
@@ -503,10 +805,14 @@ class handler(BaseHTTPRequestHandler):
             if action == 'compile':
                 self._json(200, dispatch_compile(payload.get('selections'), payload.get('notes')))
                 return
+            if action == 'state':
+                self._json(200, read_state())
+                return
+            if action == 'decision':
+                self._json(200, save_decision(payload.get('draft_id'), payload.get('patch')))
+                return
             if action == 'send':
-                draft = payload.get('draft') if isinstance(payload.get('draft'), dict) else None
-                if draft is None:
-                    raise ValueError('Draft data is missing. Reload the page and try again.')
+                draft = fetch_effective_draft(payload.get('draft_id'))
                 result = send_email(draft, payload.get('to'))
                 self._json(200, {
                     'ok': True,

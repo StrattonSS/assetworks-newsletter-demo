@@ -29,7 +29,7 @@
     <section id="connect-panel" class="connect-panel" aria-label="Desk API connection" hidden>
       <div class="connect-head">
         <p class="step-label">Live actions</p>
-        <p class="connect-help">Connect this page to your desk API to use <strong>Run agent now</strong> and <strong>Send email</strong> here. The API URL and access code are saved in this browser only.</p>
+        <p class="connect-help">Connect this page to your desk API to share edits, approvals, and schedules with your team, and to use <strong>Run agent now</strong> and <strong>Send email</strong> here. The API URL and access code are saved in this browser only.</p>
       </div>
       <div class="connect-fields">
         <div class="connect-field">
@@ -57,7 +57,7 @@
       <div class="stat">
         <p class="stat-label">Approved &amp; scheduled</p>
         <p class="stat-value" id="stat-scheduled">0</p>
-        <p class="stat-note">Drafts held for a send time</p>
+        <p class="stat-note">Drafts approved, scheduled, or sent</p>
       </div>
       <div class="stat stat-status">
         <p class="stat-label">Agent status</p>
@@ -70,6 +70,8 @@
         </div>
       </div>
     </section>
+
+    <p id="sync-note" class="sync-note" role="status"></p>
 
     <section id="review" class="board-section" aria-labelledby="review-title">
       <div class="section-head review-head">
@@ -103,7 +105,7 @@
         <div>
           <p class="step-label">Step 2</p>
           <h2 id="scheduled-title">Approved &amp; scheduled</h2>
-          <p class="section-hint">Approved drafts that wait for a send time, and scheduled sends.</p>
+          <p class="section-hint">Approved drafts, scheduled sends, and sent emails. The scheduled sender runs every 5 minutes on GitHub Actions.</p>
         </div>
         <span id="scheduled-count" class="count-pill">0 drafts</span>
       </div>
@@ -139,8 +141,8 @@
     </section>
 
     <p class="footnote">
-      Demo mode: edits, review decisions, and schedules are saved in this browser only and are not shared with other visitors.
-      The agent runs every day on GitHub Actions and publishes a new draft to this page from blog posts, upcoming events, and a product spotlight. That gives the team 7 drafts a week to pick from, and the weekly issue builder combines chosen highlights into one draft.
+      With the desk API connected, edits, story order, approvals, and schedules are saved for the whole team. Without a connection, changes stay in this browser only.
+      The agent runs every day on GitHub Actions and publishes a new draft to this page from blog posts, upcoming events, and a product spotlight. That gives the team 7 drafts a week to pick from, and the weekly issue builder combines chosen highlights into one draft. Scheduled sends go to the reviewer addresses you enter, through Brevo, within about 5 to 15 minutes after the scheduled time. This demo does not send to a customer list.
       <button type="button" id="reset-btn" class="link-btn">Reset demo data</button>
     </p>
   </main>

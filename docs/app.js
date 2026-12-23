@@ -13,12 +13,17 @@
     approved: 'Approved',
     rejected: 'Revisions requested',
     scheduled: 'Scheduled',
+    send_failed: 'Send failed',
+    sent: 'Sent',
     ready_for_delivery: 'Ready for delivery'
   };
 
   var remoteDrafts = [];
   var remoteStatus = null;
-  var decisions = load(DECISIONS_KEY, {});
+  var localDecisions = load(DECISIONS_KEY, {});
+  var decisions = localDecisions;
+  var syncMsg = '';
+  var syncTone = '';
   var imports = load(IMPORTS_KEY, []);
   var editing = {};
   var revising = {};
@@ -86,6 +91,7 @@
   var compileBuildEl = document.getElementById('compile-build');
   var compileClearEl = document.getElementById('compile-clear');
   var compileMsgEl = document.getElementById('compile-msg');
+  var syncNoteEl = document.getElementById('sync-note');
 
   function load(key, fallback) {
     try {
@@ -141,11 +147,12 @@
         localEmailReady = !!js.email_ready;
         localAiReady = false;
         apiRunReady = !!js.run_ready;
-        apiConnectMsg = 'Connected. Run agent now and Send email are ready.';
+        apiConnectMsg = 'Connected. Shared edits, approvals, schedules, Run agent now, and Send email are ready.';
         apiConnectTone = 'ok';
         connectOpen = false;
         autoConnecting = false;
         render();
+        loadDesk();
         return js;
       });
   }
@@ -389,6 +396,10 @@
           status: status,
           notes: notes,
           scheduled: decision.scheduled !== undefined ? decision.scheduled : (d.scheduled || null),
+          recipients: Array.isArray(decision.recipients) ? decision.recipients : (Array.isArray(d.recipients) ? d.recipients : []),
+          sent_at: text(decision.sent_at),
+          sent_count: typeof decision.sent_count === 'number' ? decision.sent_count : 0,
+          send_error: text(decision.send_error),
           revision: typeof d.revision === 'number' && d.revision > 0 ? d.revision : 0,
           revised_at: revisedAt,
           last_notes: revisedAfterRequest ? notes : text(d.last_notes),
@@ -405,10 +416,66 @@
     return merged;
   }
 
-  function setDecision(id, patch) {
+  function normalizeDecisions(raw) {
+    var out = {};
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+    Object.keys(raw).forEach(function (id) {
+      var value = raw[id];
+      if (value && typeof value === 'object' && !Array.isArray(value)) out[id] = value;
+    });
+    return out;
+  }
+
+  function persistDecision(id, patch) {
+    var hadBefore = Object.prototype.hasOwnProperty.call(decisions, id);
+    var before = hadBefore ? Object.assign({}, decisions[id]) : null;
     decisions[id] = Object.assign({}, decisions[id] || {}, { at: new Date().toISOString() }, patch);
-    save(DECISIONS_KEY, decisions);
+    if (!localApi) {
+      localDecisions[id] = decisions[id];
+      save(DECISIONS_KEY, localDecisions);
+      render();
+      return Promise.resolve(true);
+    }
+    syncMsg = 'Saving...';
+    syncTone = 'hint';
     render();
+    return deskPost('decision', { draft_id: id, patch: patch }).then(function (res) {
+      return res.json().catch(function () { return { ok: false, error: 'HTTP ' + res.status }; });
+    }).then(function (js) {
+      if (!js || !js.ok) throw new Error((js && js.error) || 'Unknown error');
+      decisions = normalizeDecisions(js.decisions);
+      syncMsg = 'Saved for the team at ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '.';
+      syncTone = 'ok';
+      render();
+      return true;
+    }).catch(function (err) {
+      if (hadBefore) decisions[id] = before;
+      else delete decisions[id];
+      syncMsg = 'Could not save the change: ' + (err.message || String(err));
+      syncTone = 'error';
+      render();
+      return false;
+    });
+  }
+
+  function setDecision(id, patch) {
+    return persistDecision(id, patch);
+  }
+
+  function renderSync() {
+    if (!syncNoteEl) return;
+    var message = syncMsg;
+    var tone = syncTone;
+    if (!message) {
+      if (localApi) {
+        message = 'Team save is on. Edits, approvals, story order, and schedules are saved for everyone connected to this desk.';
+      } else {
+        message = 'Not connected. Edits and schedules stay in this browser only. Connect the desk API to save them for the team.';
+      }
+      tone = 'hint';
+    }
+    syncNoteEl.textContent = message;
+    syncNoteEl.className = 'sync-note' + (tone ? ' ' + tone : '');
   }
 
   function clearDropMarks() {
@@ -418,12 +485,7 @@
   }
 
   function setOrder(draftId, urls) {
-    var current = Object.assign({}, decisions[draftId] || {});
-    if (Array.isArray(urls) && urls.length) current.order = urls;
-    else delete current.order;
-    decisions[draftId] = current;
-    save(DECISIONS_KEY, decisions);
-    render();
+    return persistDecision(draftId, { order: Array.isArray(urls) && urls.length ? urls : null });
   }
 
   function orderUrls(d) {
@@ -1066,7 +1128,7 @@
       introIn.value = d.intro;
 
       appendAll(area,
-        el('p', { class: 'edit-hint' }, 'Change the text, then save. Your edits stay in this browser and show up in the email preview.'),
+        el('p', { class: 'edit-hint' }, localApi ? 'Change the text, then save. Your edits are saved for the team and show up in the email preview and sends.' : 'Change the text, then save. Without a connected desk API, edits stay in this browser only.'),
         el('label', { for: 'edit-subject-' + d.id }, 'Subject'),
         subjectIn,
         el('label', { for: 'edit-preheader-' + d.id }, 'Preheader'),
@@ -1295,31 +1357,45 @@
     } else if (d.status === 'approved') {
       addPreviewRow(false);
       var when = el('input', { type: 'datetime-local', id: 'when-' + d.id, required: true });
+      var whenTo = el('input', { type: 'text', id: 'when-to-' + d.id, required: true, placeholder: 'name@example.com, another@example.com' });
+      whenTo.value = Array.isArray(d.recipients) ? d.recipients.join(', ') : '';
       appendAll(area,
         el('label', { for: 'when-' + d.id }, 'Send date and time (your local time)'),
         when,
+        el('label', { for: 'when-to-' + d.id }, 'Send to email addresses'),
+        whenTo,
+        el('p', { class: 'hint' }, 'Separate addresses with commas. Up to 20 addresses. The sender checks for due drafts every 5 minutes and sends the email with the saved edits and story order.'),
         errorEl,
-        el('div', { class: 'actions' },
-          el('button', {
-            type: 'button',
-            class: 'btn',
-            onclick: function () {
-              errorEl.hidden = true;
-              if (!when.value) { fail('Choose a date and time.'); return; }
-              var date = new Date(when.value);
-              if (isNaN(date.getTime())) { fail('Choose a valid date and time.'); return; }
-              if (date.getTime() <= Date.now()) { fail('Choose a future time.'); return; }
-              setDecision(d.id, { status: 'scheduled', scheduled: date.toISOString() });
-            }
-          }, 'Schedule')
-        ),
         d.notes ? el('p', { class: 'meta' }, 'Notes: ' + d.notes) : null
       );
+      if (!localApi) {
+        appendAll(area, el('p', { class: 'error' }, 'Connect the desk API above to schedule a real send.'));
+        return area;
+      }
+      area.append(el('div', { class: 'actions' },
+        el('button', {
+          type: 'button',
+          class: 'btn',
+          onclick: function () {
+            errorEl.hidden = true;
+            if (!when.value) { fail('Choose a date and time.'); return; }
+            var date = new Date(when.value);
+            if (isNaN(date.getTime())) { fail('Choose a valid date and time.'); return; }
+            if (date.getTime() <= Date.now()) { fail('Choose a future time.'); return; }
+            var to = whenTo.value.trim();
+            if (!to) { fail('Add at least one email address for the scheduled send.'); return; }
+            setDecision(d.id, { status: 'scheduled', scheduled: date.toISOString(), recipients: to });
+          }
+        }, 'Schedule')
+      ));
     } else if (d.status === 'scheduled') {
       addPreviewRow(false);
+      var toList = Array.isArray(d.recipients) ? d.recipients.join(', ') : '';
       appendAll(area,
         el('p', null, 'Scheduled for ' + formatDate(d.scheduled) + ' (your local time).'),
         el('p', { class: 'meta' }, 'UTC: ' + d.scheduled),
+        el('p', { class: 'meta' }, 'Will send to: ' + (toList || 'No recipients set.')),
+        el('p', { class: 'hint' }, 'The scheduled sender checks every 5 minutes. This card changes to Sent after the email goes out.'),
         d.notes ? el('p', { class: 'meta' }, 'Notes: ' + d.notes) : null,
         el('div', { class: 'actions' },
           el('button', {
@@ -1329,10 +1405,40 @@
           }, 'Cancel schedule')
         )
       );
+    } else if (d.status === 'send_failed') {
+      addPreviewRow(false);
+      var failedTo = Array.isArray(d.recipients) ? d.recipients.join(', ') : '';
+      appendAll(area,
+        el('p', { class: 'error' }, 'The scheduled send failed: ' + (d.send_error || 'Unknown error') + ' No email was sent for a failed first attempt; check the run history if some addresses were reached.'),
+        el('p', null, 'Was scheduled for ' + formatDate(d.scheduled) + ' (your local time).'),
+        failedTo ? el('p', { class: 'meta' }, 'Recipients: ' + failedTo) : null,
+        d.notes ? el('p', { class: 'meta' }, 'Notes: ' + d.notes) : null,
+        el('div', { class: 'actions' },
+          el('button', {
+            type: 'button',
+            class: 'btn',
+            onclick: function () { setDecision(d.id, { status: 'scheduled' }); }
+          }, 'Retry scheduled send'),
+          el('button', {
+            type: 'button',
+            class: 'btn secondary',
+            onclick: function () { setDecision(d.id, { status: 'approved', scheduled: null }); }
+          }, 'Cancel schedule')
+        )
+      );
+    } else if (d.status === 'sent') {
+      addPreviewRow(false);
+      var sentTo = Array.isArray(d.recipients) && d.recipients.length ? d.recipients.join(', ') : '';
+      appendAll(area,
+        el('p', null, 'Sent ' + (d.sent_at ? formatDate(d.sent_at) : '') + ' to ' + (d.sent_count || 0) + ((d.sent_count || 0) === 1 ? ' address' : ' addresses') + '.'),
+        sentTo ? el('p', { class: 'meta' }, 'Recipients from the schedule: ' + sentTo) : null,
+        d.sent_at ? el('p', { class: 'meta' }, 'UTC: ' + d.sent_at) : null,
+        d.notes ? el('p', { class: 'meta' }, 'Notes: ' + d.notes) : null
+      );
     } else if (d.status === 'ready_for_delivery') {
       addPreviewRow(false);
       appendAll(area,
-        el('p', null, 'Scheduled time reached. Ready for delivery. No email was sent.'),
+        el('p', null, 'Scheduled time reached. Connect the desk API to send scheduled drafts.'),
         d.notes ? el('p', { class: 'meta' }, 'Notes: ' + d.notes) : null
       );
     } else {
@@ -1354,7 +1460,7 @@
     delete sendResults[d.id];
     sending[d.id] = true;
     render();
-    deskPost('send', { draft_id: d.id, to: to, draft: d }).then(function (res) {
+    deskPost('send', { draft_id: d.id, to: to }).then(function (res) {
       return res.json().catch(function () { return { ok: false, error: 'HTTP ' + res.status }; });
     }).then(function (js) {
       if (!js || !js.ok) throw new Error((js && js.error) || 'Unknown error');
@@ -1406,9 +1512,12 @@
   }
 
   function scheduledRank(d) {
-    if (d.status === 'ready_for_delivery') return 0;
-    if (d.status === 'scheduled') return 1;
-    return 2;
+    if (d.status === 'scheduled') return 0;
+    if (d.status === 'send_failed') return 1;
+    if (d.status === 'approved') return 2;
+    if (d.status === 'sent') return 3;
+    if (d.status === 'ready_for_delivery') return 4;
+    return 5;
   }
 
   var RUN_LABELS = {
@@ -1416,7 +1525,8 @@
     no_new_posts: 'No new posts',
     failed: 'Run failed',
     revised: 'Draft revised',
-    sent: 'Preview sent',
+    sent: 'Email sent',
+    send_failed: 'Scheduled send failed',
     compiled: 'Combined draft built',
     compile_failed: 'Combine failed'
   };
@@ -1427,6 +1537,7 @@
     failed: 'run-bad',
     revised: 'run-ok',
     sent: 'run-ok',
+    send_failed: 'run-bad',
     compiled: 'run-ok',
     compile_failed: 'run-bad'
   };
@@ -1685,7 +1796,7 @@
       return d.status === 'pending' || d.status === 'rejected';
     });
     var scheduled = drafts.filter(function (d) {
-      return d.status === 'approved' || d.status === 'scheduled' || d.status === 'ready_for_delivery';
+      return d.status === 'approved' || d.status === 'scheduled' || d.status === 'send_failed' || d.status === 'sent' || d.status === 'ready_for_delivery';
     });
     scheduled.sort(function (a, b) {
       var rank = scheduledRank(a) - scheduledRank(b);
@@ -1693,11 +1804,15 @@
       if (a.status === 'scheduled' && b.status === 'scheduled') {
         return String(a.scheduled || '').localeCompare(String(b.scheduled || ''));
       }
+      if (a.status === 'sent' && b.status === 'sent') {
+        return String(b.sent_at || '').localeCompare(String(a.sent_at || ''));
+      }
       return String(b.created_at).localeCompare(String(a.created_at));
     });
 
     statReviewEl.textContent = String(review.length);
     statScheduledEl.textContent = String(scheduled.length);
+    renderSync();
     renderRunAgent();
     renderStatus();
     renderAgent();
@@ -1883,7 +1998,8 @@
   }
 
   resetBtnEl.addEventListener('click', function () {
-    decisions = {};
+    localDecisions = {};
+    if (!localApi) decisions = {};
     imports = [];
     editing = {};
     revising = {};
@@ -1896,10 +2012,11 @@
     picks = { stories: {}, spotlight: {}, events: {}, notes: '' };
     compileMsg = '';
     compileTone = '';
-    save(DECISIONS_KEY, decisions);
+    save(DECISIONS_KEY, localDecisions);
     save(IMPORTS_KEY, imports);
     savePicks();
-    render();
+    if (localApi) loadDesk();
+    else render();
   });
 
   emailCloseEl.addEventListener('click', closeEmail);
@@ -1911,6 +2028,7 @@
   });
 
   function tick() {
+    if (localApi) return;
     var now = Date.now();
     var changed = false;
     allDrafts().forEach(function (d) {
@@ -1935,6 +2053,46 @@
     });
   }
 
+  function loadDesk() {
+    if (localApi) {
+      return deskPost('state', {}).then(function (res) {
+        return res.json().catch(function () { return { ok: false, error: 'HTTP ' + res.status }; });
+      }).then(function (js) {
+        if (!js || !js.ok) throw new Error((js && js.error) || 'Could not load the shared desk state.');
+        decisions = normalizeDecisions(js.decisions);
+        render();
+      }).catch(function (err) {
+        syncMsg = 'Could not load the shared desk state: ' + (err.message || String(err));
+        syncTone = 'error';
+        render();
+      });
+    }
+    return loadJson('data/desk.json').catch(function () { return null; }).then(function (doc) {
+      if (localApi) return;
+      var shared = doc && doc.decisions ? normalizeDecisions(doc.decisions) : {};
+      decisions = Object.assign({}, shared, normalizeDecisions(localDecisions));
+      render();
+    });
+  }
+
+  function refreshShared() {
+    if (!localApi || document.hidden) return;
+    if (runningAgent || compiling) return;
+    if (Object.keys(editing).some(function (k) { return editing[k]; })) return;
+    if (Object.keys(sendingOpen).some(function (k) { return sendingOpen[k]; })) return;
+    if (Object.keys(revising).some(function (k) { return revising[k]; })) return;
+    deskPost('state', {}).then(function (res) {
+      return res.json().catch(function () { return null; });
+    }).then(function (js) {
+      if (!js || !js.ok || !js.decisions) return;
+      var next = normalizeDecisions(js.decisions);
+      if (JSON.stringify(next) !== JSON.stringify(decisions)) {
+        decisions = next;
+        render();
+      }
+    }).catch(function () {});
+  }
+
   function loadData() {
     return Promise.all([
       loadJson(DATA_URL).catch(function () { return null; }),
@@ -1944,6 +2102,7 @@
       remoteStatus = results[1];
       remoteDrafts = dataDoc && Array.isArray(dataDoc.drafts) ? dataDoc.drafts : [];
       render();
+      return loadDesk();
     });
   }
 
@@ -1975,6 +2134,7 @@
         apiRunReady = localAiReady;
         render();
         renderConnect();
+        loadDesk();
       }
     }).catch(function () {
       /* No local server. Try a saved remote desk API, or show the connect panel. */
@@ -2042,6 +2202,7 @@
     }
 
     window.setInterval(tick, 5000);
+    window.setInterval(refreshShared, 15000);
   }
 
   init();

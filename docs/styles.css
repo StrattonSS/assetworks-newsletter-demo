@@ -214,6 +214,17 @@ a { color: var(--burgundy); }
   color: var(--muted);
 }
 
+.sync-note {
+  margin: 14px 0 0;
+  font-family: "Open Sans", "Segoe UI", system-ui, sans-serif;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.sync-note.ok { color: var(--ok); font-weight: 600; }
+.sync-note.error { color: var(--burgundy); font-weight: 600; }
+
 .connect-panel + .overview,
 .connect-note + .overview {
   margin-top: 16px;
@@ -874,6 +885,8 @@ a { color: var(--burgundy); }
 .badge.approved { background: var(--ok-bg); color: var(--ok); }
 .badge.rejected { background: #f9e2e8; color: var(--burgundy); }
 .badge.scheduled { background: var(--burgundy); color: var(--white); }
+.badge.sent { background: var(--ok-bg); color: var(--ok); }
+.badge.send_failed { background: #f9e2e8; color: var(--burgundy); }
 .badge.ready_for_delivery { background: var(--slate); color: var(--white); }
 
 .tag {
