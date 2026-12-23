@@ -48,6 +48,7 @@
   var compileMsg = '';
   var compileTone = '';
   var compilePollTimer = null;
+  var dragState = null;
 
   var statusBarEl = document.getElementById('status-bar');
   var pipelineEl = document.getElementById('pipeline');
@@ -341,6 +342,32 @@
           }
         }
 
+        var originalUrls = stories.map(function (s) { return s.url; });
+        var order = decision.order;
+        var reordered = false;
+        if (Array.isArray(order) && order.length && stories.length > 1) {
+          var byUrl = {};
+          stories.forEach(function (s) { byUrl[s.url] = s; });
+          var ordered = [];
+          var used = {};
+          order.forEach(function (url) {
+            if (typeof url === 'string' && byUrl[url] && !used[url]) {
+              ordered.push(byUrl[url]);
+              used[url] = true;
+            }
+          });
+          stories.forEach(function (s) {
+            if (!used[s.url]) {
+              ordered.push(s);
+              used[s.url] = true;
+            }
+          });
+          if (ordered.length === stories.length) {
+            reordered = ordered.some(function (s, i) { return s.url !== originalUrls[i]; });
+            stories = ordered;
+          }
+        }
+
         var status = decision.status || d.status || 'pending';
         var notes = typeof decision.notes === 'string' ? decision.notes : text(d.notes);
         var revisedAfterRequest = !!(revisedAt && d.revision && (status === 'rejected') &&
@@ -366,6 +393,7 @@
           revised_at: revisedAt,
           last_notes: revisedAfterRequest ? notes : text(d.last_notes),
           change_summary: text(d.change_summary),
+          reordered: reordered,
           compiled_from: Array.isArray(d.compiled_from) ? d.compiled_from.filter(function (x) { return x && typeof x === 'object'; }) : [],
           edited: !!edits,
           edited_at: edits ? editsAt : ''
@@ -381,6 +409,46 @@
     decisions[id] = Object.assign({}, decisions[id] || {}, { at: new Date().toISOString() }, patch);
     save(DECISIONS_KEY, decisions);
     render();
+  }
+
+  function clearDropMarks() {
+    document.querySelectorAll('.story.drop-before, .story.drop-after').forEach(function (node) {
+      node.classList.remove('drop-before', 'drop-after');
+    });
+  }
+
+  function setOrder(draftId, urls) {
+    var current = Object.assign({}, decisions[draftId] || {});
+    if (Array.isArray(urls) && urls.length) current.order = urls;
+    else delete current.order;
+    decisions[draftId] = current;
+    save(DECISIONS_KEY, decisions);
+    render();
+  }
+
+  function orderUrls(d) {
+    return d.stories.map(function (s) { return s.url; });
+  }
+
+  function moveStoryStep(d, index, delta) {
+    var urls = orderUrls(d);
+    var target = index + delta;
+    if (target < 0 || target >= urls.length) return;
+    var moved = urls.splice(index, 1)[0];
+    urls.splice(target, 0, moved);
+    setOrder(d.id, urls);
+  }
+
+  function reorderStory(d, fromUrl, toUrl, before) {
+    var urls = orderUrls(d);
+    var from = urls.indexOf(fromUrl);
+    if (from === -1 || fromUrl === toUrl || urls.indexOf(toUrl) === -1) return;
+    urls.splice(from, 1);
+    var at = urls.indexOf(toUrl);
+    if (!before) at += 1;
+    urls.splice(at, 0, fromUrl);
+    dragState = null;
+    setOrder(d.id, urls);
   }
 
   function normalizePicks() {
@@ -432,13 +500,11 @@
       var d = byId[id];
       if (!d) return;
       var group = { draft_id: id, stories: [], spotlight: false, events: false };
-      var urls = Array.isArray(picks.stories[id]) ? picks.stories[id] : [];
-      urls.forEach(function (url) {
-        if (seenUrls[url]) return;
-        var found = d.stories.some(function (s) { return s.url === url; });
-        if (!found) return;
-        seenUrls[url] = true;
-        group.stories.push(url);
+      var pickedList = Array.isArray(picks.stories[id]) ? picks.stories[id] : [];
+      d.stories.forEach(function (s) {
+        if (pickedList.indexOf(s.url) === -1 || seenUrls[s.url]) return;
+        seenUrls[s.url] = true;
+        group.stories.push(s.url);
         storyCount += 1;
       });
       if (picks.spotlight[id] && d.spotlight && d.spotlight.url) {
@@ -728,10 +794,70 @@
           togglePickStory(d.id, s.url);
         })));
     }
+    var tools = null;
+    if (d && d.stories && d.stories.length > 1) {
+      var handle = el('span', {
+        class: 'drag-handle',
+        draggable: 'true',
+        title: 'Drag to reorder',
+        'aria-label': 'Drag to reorder story ' + (index + 1)
+      }, '\u22ee\u22ee');
+      handle.addEventListener('dragstart', function (ev) {
+        dragState = { draftId: d.id, url: s.url };
+        if (ev.dataTransfer) {
+          ev.dataTransfer.effectAllowed = 'move';
+          ev.dataTransfer.setData('text/plain', s.url);
+        }
+        story.classList.add('dragging');
+      });
+      handle.addEventListener('dragend', function () {
+        dragState = null;
+        story.classList.remove('dragging');
+        clearDropMarks();
+      });
+      story.addEventListener('dragover', function (ev) {
+        if (!dragState || dragState.draftId !== d.id || dragState.url === s.url) return;
+        ev.preventDefault();
+        if (ev.dataTransfer) ev.dataTransfer.dropEffect = 'move';
+        var rect = story.getBoundingClientRect();
+        var before = ev.clientY < rect.top + rect.height / 2;
+        story.classList.toggle('drop-before', before);
+        story.classList.toggle('drop-after', !before);
+      });
+      story.addEventListener('dragleave', function (ev) {
+        if (ev.relatedTarget && story.contains(ev.relatedTarget)) return;
+        story.classList.remove('drop-before', 'drop-after');
+      });
+      story.addEventListener('drop', function (ev) {
+        if (!dragState || dragState.draftId !== d.id || dragState.url === s.url) return;
+        ev.preventDefault();
+        var rect = story.getBoundingClientRect();
+        var before = ev.clientY < rect.top + rect.height / 2;
+        var fromUrl = dragState.url;
+        clearDropMarks();
+        reorderStory(d, fromUrl, s.url, before);
+      });
+      tools = el('span', { class: 'story-tools' },
+        el('button', {
+          type: 'button', class: 'order-btn', title: 'Move up',
+          'aria-label': 'Move story ' + (index + 1) + ' up',
+          disabled: index === 0,
+          onclick: function () { moveStoryStep(d, index, -1); }
+        }, '\u2191'),
+        el('button', {
+          type: 'button', class: 'order-btn', title: 'Move down',
+          'aria-label': 'Move story ' + (index + 1) + ' down',
+          disabled: index === d.stories.length - 1,
+          onclick: function () { moveStoryStep(d, index, 1); }
+        }, '\u2193'),
+        handle
+      );
+    }
     appendAll(story,
       el('div', { class: 'story-head' },
         el('span', { class: 'story-num', 'aria-hidden': 'true' }, String(index + 1)),
-        el('h4', null, s.heading)
+        el('h4', null, s.heading),
+        tools
       ),
       el('p', null, s.summary)
     );
@@ -851,7 +977,8 @@
           d.revision > 0 ? el('span', { class: 'tag rev-tag' }, 'Agent revision ' + d.revision) : null,
           d.compiled_from && d.compiled_from.length
             ? el('span', { class: 'tag' }, 'Combined from ' + d.compiled_from.length + (d.compiled_from.length === 1 ? ' draft' : ' drafts'))
-            : null
+            : null,
+          d.reordered ? el('span', { class: 'tag' }, 'Reordered by reviewer') : null
         ),
         d.created_at ? el('span', { class: 'card-date' }, 'Created ' + formatDate(d.created_at)) : null
       ),
@@ -919,6 +1046,13 @@
             }
           }, 'Undo edits'));
         }
+      }
+      if (d.reordered) {
+        row.append(el('button', {
+          type: 'button',
+          class: 'btn secondary',
+          onclick: function () { setOrder(d.id, null); }
+        }, 'Reset order'));
       }
       appendAll(area,row);
     }

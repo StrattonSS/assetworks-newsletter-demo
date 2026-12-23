@@ -36,6 +36,8 @@ The daily drafts collect in **Ready for review**. To build one combined draft fr
 
 ## Edit, revise, and ask the agent to rewrite
 
+- **Reorder stories:** On any draft card with two or more stories, drag a story by its handle (the dotted grip at the right of the heading) and drop it above or below another story. The arrow buttons move a story up or down without dragging. The new order is saved in this browser, shows a **Reordered by reviewer** tag, and applies to the card, the email preview, **Send email**, and the order of highlights picked for a combined draft. Select **Reset order** on the card to return to the agent order.
+
 - **Edit before approve:** On a draft in **Ready for review**, select **Edit draft**. Change the subject, preheader, intro, or any story heading and summary. Select **Save changes**. The edits show in the card and in the email preview. **Undo edits** restores the agent text. Upcoming events and the product spotlight are official data; use reviewer notes to ask the agent to rewrite the spotlight.
 - **Request revisions:** Write notes, then select **Request revisions**. Notes are required. The draft stays in review with a **Revisions requested** badge.
 - **Let the agent revise (local demo server):** Run `python server.py` (not a plain static server), open the page, and select **Let the agent revise now**. The agent reads your notes and the source articles, rewrites the draft, and the card shows version 2 with the notes and a short list of changes. Keys come from the environment or from a `.env` file in the project root (`GROQ_API_KEY`, `OPENROUTER_API_KEY`).
