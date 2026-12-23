@@ -336,6 +336,7 @@ def send_email(draft, recipients, transport=None, api_key=None, sender=None, sen
 
 
 def find_draft(draft_id):
+    draft_id = str(draft_id or '').strip()
     doc = read_json(DATA / 'drafts.json', {'drafts': []})
     drafts = doc.get('drafts', []) if isinstance(doc, dict) else []
     for d in drafts:
