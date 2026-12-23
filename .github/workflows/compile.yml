@@ -52,5 +52,6 @@ jobs:
           git add docs/data
           if ! git diff --cached --quiet; then
             git commit -m "Compile weekly newsletter draft"
+            git pull --rebase origin main
             git push
           fi
