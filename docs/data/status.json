@@ -35,6 +35,16 @@
   },
   "history": [
     {
+      "run_at": "2026-12-23T19:53:24+00:00",
+      "status": "compiled",
+      "subject": "Unify Campus Operations: IWMS, CMMS, and AiM Solutions",
+      "stories": 3,
+      "mode": "WEEKLY COMPILE",
+      "model": "Groq: openai/gpt-oss-120b",
+      "draft_id": "compiled-20261223195324-b980954901",
+      "tokens": 5297
+    },
+    {
       "run_at": "2026-12-23T00:47:47+00:00",
       "status": "sent",
       "subject": "Capital planning gaps, AI-ready data, and IWMS centralization for campuses",
@@ -76,5 +86,14 @@
     "at": "2026-12-23T00:47:47+00:00",
     "recipients": 1,
     "subject": "Capital planning gaps, AI-ready data, and IWMS centralization for campuses"
+  },
+  "last_compile": {
+    "at": "2026-12-23T19:53:24+00:00",
+    "status": "success",
+    "draft_id": "compiled-20261223195324-b980954901",
+    "drafts": 2,
+    "stories": 3,
+    "spotlight": true,
+    "model": "Groq: openai/gpt-oss-120b"
   }
 }

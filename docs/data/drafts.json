@@ -1,6 +1,107 @@
 {
   "drafts": [
     {
+      "id": "compiled-20261223195324-b980954901",
+      "created_at": "2026-12-23T19:53:24+00:00",
+      "mode": "WEEKLY COMPILE",
+      "subject": "Unify Campus Operations: IWMS, CMMS, and AiM Solutions",
+      "preheader": "Explore how integrated platforms and maintenance tools can streamline facilities, space, and asset management on campus.",
+      "intro": "This week’s issue helps higher‑education facilities leaders understand the power of an Integrated Workplace Management System, decide when a standalone CMMS is right, compare the two approaches, and see AiM Operations & Maintenance in action.",
+      "stories": [
+        {
+          "heading": "Why an IWMS Is the Key to Unified Campus Facilities Management",
+          "summary": "University facilities teams often juggle separate systems for space, work orders, and assets, which slows decision‑making and leaves leaders with outdated data. An Integrated Workplace Management System (IWMS) brings those functions together so teams can act faster and make more accurate capital decisions.",
+          "reason": "Shows how integrated systems solve a common operational pain point for campus facilities teams.",
+          "cta": "Read the article",
+          "url": "https://www.goassetworks.com/blog/how-an-iwms-centralizes-university-facilities-operations",
+          "source_title": "How an IWMS Centralizes University Facilities Operations",
+          "published": "2021-06-09"
+        },
+        {
+          "heading": "Understanding CMMS: A Campus Guide to Streamlined Maintenance",
+          "summary": "When work requests arrive by email, phone, or spreadsheet, campuses lose visibility into open, overdue, or recurring issues. A Computerized Maintenance Management System (CMMS) consolidates requests, work orders, preventive maintenance, and asset history into a single platform, helping you decide if a standalone solution meets your needs.",
+          "reason": "Newest post on the blog and a plain-language guide for campuses that still track maintenance work in spreadsheets.",
+          "cta": "Read the full article",
+          "url": "https://www.goassetworks.com/blog/what-is-a-cmms-and-does-a-university-need-one",
+          "source_title": "What Is a CMMS, and Does a University Need One?",
+          "published": "2026-12-14"
+        },
+        {
+          "heading": "CMMS vs. IWMS: Choosing the Right Scope for Your Campus",
+          "summary": "If work orders, rooms, and equipment are managed in separate tools, the decision comes down to scope. A CMMS handles maintenance and work orders, while an IWMS links that work to space management, asset records, and campus‑wide reporting, helping you pick the best fit.",
+          "reason": "A newer post that builds on the first story and helps readers compare a CMMS with a full IWMS.",
+          "cta": "Read the full article",
+          "url": "https://www.goassetworks.com/blog/cmms-vs.-iwms-which-does-a-college-campus-need",
+          "source_title": "CMMS vs. IWMS: Which Does a College Campus Need?",
+          "published": "2026-12-07"
+        }
+      ],
+      "events": [
+        {
+          "title": "ERAPPA Regional Conference 2026",
+          "date": "Sept. 20 - Sept. 23, 2026",
+          "location": "Providence, RI",
+          "description": "ERAPPA 2026 brings together educational facilities professionals across the Northeast for an annual conference focused on innovation, leadership, and best practices in campus facilities management.",
+          "url": "https://www.erappa.org/education/erappa-annual-conferences/"
+        },
+        {
+          "title": "CAPPA Regional Conference 2026",
+          "date": "Sept. 27 - Sept. 30, 2026",
+          "location": "Branson, MO",
+          "description": "CAPPA 2026 brings together educational facilities professionals from across APPA's Central Region for an annual conference focused on professional development, leadership, and community.",
+          "url": "https://www.appa.org/events/cappa-2026-regional-conference"
+        },
+        {
+          "title": "MAPPA Annual Conference 2026",
+          "date": "Sept. 27 - Sept. 30, 2026",
+          "location": "Indianapolis, IN",
+          "description": "The MAPPA 2026 Annual Conference is the Midwest region's premier gathering for educational facilities professionals to connect, collaborate, and share forward-looking solutions around strategic planning, sustainability, workforce development, and capital renewal in campus facilities management.",
+          "url": "https://mappa.appa.org/mappa-conference-2026/"
+        }
+      ],
+      "events_url": "https://www.goassetworks.com/events",
+      "spotlight": {
+        "heading": "Simplify Campus Maintenance with AiM Operations & Maintenance",
+        "summary": "AiM Operations & Maintenance unifies maintenance, assets, and inventory in one system, reducing inventory carrying costs, improving asset availability, and cutting equipment downtime. Integrated timekeeping, labor tracking, materials management, purchasing, contracts, invoicing, and accounting eliminate double data entry and lower overall maintenance costs.",
+        "reason": "Fits this issue's CMMS and IWMS stories and shows what the platform looks like in practice.",
+        "cta": "Explore AiM Operations",
+        "product": "AiM Operations & Maintenance",
+        "url": "https://www.goassetworks.com/aim-operations-maintenance"
+      },
+      "contact": {
+        "heading": "Let’s talk about your campus",
+        "summary": "Interested in learning more about how AssetWorks can help your higher education institution? Schedule discovery with one of our experts.",
+        "button": "Let’s talk",
+        "url": "https://www.goassetworks.com/contact-us",
+        "phone": "(800) 659-9001",
+        "sales_email": "facilitysales@assetworks.com",
+        "support_email": "facilitysupport@assetworks.com",
+        "address": "1000 Central Pkwy N #269, San Antonio, TX 78232"
+      },
+      "compiled_from": [
+        {
+          "draft_id": "agent-20261223003807-3deae77f8e",
+          "subject": "Capital planning gaps, AI-ready data, and IWMS centralization for campuses",
+          "story_urls": [
+            "https://www.goassetworks.com/blog/how-an-iwms-centralizes-university-facilities-operations"
+          ],
+          "spotlight": false,
+          "events": false
+        },
+        {
+          "draft_id": "agent-20261222201250-ab4b44304e",
+          "subject": "CMMS vs. IWMS: Choosing the Right Facilities Platform for Your Campus",
+          "story_urls": [
+            "https://www.goassetworks.com/blog/what-is-a-cmms-and-does-a-university-need-one",
+            "https://www.goassetworks.com/blog/cmms-vs.-iwms-which-does-a-college-campus-need"
+          ],
+          "spotlight": true,
+          "events": true
+        }
+      ],
+      "change_summary": "Combined three related articles on IWMS, CMMS, and their comparison into a single issue and added a product spotlight on AiM Operations & Maintenance, preserving original IDs and core facts while rewriting headings and summaries for flow."
+    },
+    {
       "id": "agent-20261223003807-3deae77f8e",
       "created_at": "2026-12-23T00:38:07+00:00",
       "mode": "LIVE CLOUD WITH FREE FALLBACK",
