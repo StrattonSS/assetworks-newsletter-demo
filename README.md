@@ -31,6 +31,12 @@ If the blog is down, the agent uses the last saved article list in `state/candid
 
 `revise.py` keeps the same story IDs, official URLs, and events. It can rewrite the product spotlight text but keeps the same product. It fails closed on a bad model reply or when both model routes fail, and it does not change `state/seen.json`.
 
+## Run the agent now
+
+- **Local demo server:** Select **Run agent now** in the Agent status tile. `server.py` runs `agent.py --live` and `publish.py`, then the page shows the new draft. You need `GROQ_API_KEY` or `OPENROUTER_API_KEY` in `.env` or the environment.
+- **GitHub Pages:** The public page cannot run the model. Select **Run agent now** to see the hint, then run **Actions → Newsletter agent → Run workflow**. The new draft appears after the workflow commits and Pages updates.
+- **Each run gives a new option:** before drafting, the agent reads the existing drafts and asks the model to pick a different set of articles and a product that was not featured recently. If the reply repeats the same story set or a recent product, the agent retries up to 3 times, then fails closed. `publish.py` also skips a draft when its story set already exists. Run the agent 5 times in one day and you get 5 different drafts.
+
 ## Send a preview email
 
 The desk can send a rendered draft to one or more email addresses for a demo. Each address gets its own copy. The limit is 20 addresses per send. Sending uses [Brevo](https://www.brevo.com/) (free plan: 300 emails a day) through its email API.
@@ -81,7 +87,7 @@ The model chooses when to call `get_candidates` and `get_article`, which article
 - **Primary:** GroqCloud `openai/gpt-oss-120b`.
 - **Fallback:** OpenRouter `openrouter/free` (free-only model router, no paid fallback).
 - On a Groq error, missing key, timeout, rate limit, invalid response, or service failure, the gateway immediately attempts OpenRouter for that model call. The rest of that agent run stays on OpenRouter after a switch.
-- If both routes fail, the agent **fails closed** without publishing a newsletter. The gateway limits total model calls to 16 (configurable with `MAX_MODEL_CALLS`).
+- If both routes fail, the agent **fails closed** without publishing a newsletter. The gateway limits total model calls to 32 (configurable with `MAX_MODEL_CALLS`).
 - `provider_trace` logs the attempted provider, returned model ID, errors, and usage metadata. OpenRouter's free router may select a different model per request, so the model used is recorded.
 - To guarantee zero **model API charges**, the fallback uses only `openrouter/free`. Do not add paid model IDs or paid fallbacks. Groq must remain on its free plan.
 

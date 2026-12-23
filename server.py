@@ -3,7 +3,7 @@
 Run: python server.py      (then open http://127.0.0.1:8780)
 The GitHub Pages site has no server. There, the page shows the manual workflow steps instead.
 """
-import http.server, json, os, pathlib, sys
+import http.server, json, os, pathlib, subprocess, sys, threading
 from urllib.parse import urlparse
 
 from revise import load_env_file, revise_draft
@@ -13,6 +13,32 @@ ROOT = pathlib.Path(__file__).parent
 DOCS = ROOT / 'docs'
 HOST, PORT = '127.0.0.1', 8780
 MAX_BODY = 80000
+ROOT_DIR = pathlib.Path(__file__).parent
+RUN_LOCK = threading.Lock()
+
+
+def run_agent_now():
+    """Run the live agent, then publish its draft. Returns the publish message."""
+    if not RUN_LOCK.acquire(blocking=False):
+        raise RuntimeError('An agent run is already in progress. Wait for it to finish.')
+    try:
+        env = dict(os.environ)
+        proc = subprocess.run([sys.executable, 'agent.py', '--live'], cwd=str(ROOT_DIR),
+                              capture_output=True, text=True, timeout=300, env=env)
+        if proc.returncode != 0:
+            lines = (proc.stderr or proc.stdout or '').strip().splitlines()
+            raise RuntimeError(lines[-1][:300] if lines else 'The agent run failed.')
+        pub = subprocess.run([sys.executable, 'publish.py'], cwd=str(ROOT_DIR),
+                             capture_output=True, text=True, timeout=60, env=env)
+        if pub.returncode != 0:
+            lines = (pub.stderr or pub.stdout or '').strip().splitlines()
+            raise RuntimeError(lines[-1][:300] if lines else 'Publishing the draft failed.')
+        lines = (pub.stdout or '').strip().splitlines()
+        return lines[-1][:300] if lines else 'Agent run complete.'
+    except subprocess.TimeoutExpired:
+        raise RuntimeError('The agent run took too long and was stopped.')
+    finally:
+        RUN_LOCK.release()
 
 
 def email_ready():
@@ -44,8 +70,15 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def do_POST(self):
         path = urlparse(self.path).path
-        if path not in ('/api/revise', '/api/send'):
+        if path not in ('/api/revise', '/api/send', '/api/run'):
             self.send_json(404, {'ok': False, 'error': 'Unknown path'})
+            return
+        if path == '/api/run':
+            try:
+                message = run_agent_now()
+                self.send_json(200, {'ok': True, 'message': message})
+            except Exception as exc:
+                self.send_json(400, {'ok': False, 'error': str(exc)[:400]})
             return
         try:
             length = int(self.headers.get('Content-Length') or 0)

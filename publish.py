@@ -230,15 +230,13 @@ def main():
         'chosen': [{'title': s['source_title'] or s['heading'], 'url': s['url']} for s in stories],
     }
 
-    spot_url = spotlight['url'] if spotlight else ''
     existing = any(
         sorted(str(x.get('url', '')) for x in d.get('stories', [])) == urls
-        and str((d.get('spotlight') or {}).get('url', '')) == spot_url
-        for d in drafts if isinstance(d, dict)
+        for d in drafts if isinstance(d, dict) and isinstance(d.get('stories'), list)
     )
     draft_id = ''
     if existing:
-        print('Same stories and product spotlight are already on the demo site. No new draft added.')
+        print('The same set of stories is already on the demo site. No new draft added.')
     else:
         draft_id = 'agent-' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d%H%M%S') + '-' + fingerprint
         entry = {

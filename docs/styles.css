@@ -164,6 +164,36 @@ a { color: var(--burgundy); }
   color: var(--muted);
 }
 
+.run-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 10px;
+}
+
+.btn-small {
+  margin: 0;
+  padding: 7px 14px;
+  font-size: 13px;
+}
+
+.btn[disabled] {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.run-msg {
+  max-width: 460px;
+  font-family: "Open Sans", "Segoe UI", system-ui, sans-serif;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.run-msg.ok { color: var(--ok); font-weight: 600; }
+.run-msg.error { color: var(--burgundy); font-weight: 600; }
+
 .status-bar {
   display: flex;
   align-items: flex-start;

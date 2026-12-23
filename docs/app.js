@@ -29,6 +29,9 @@
   var localApi = false;
   var localAiReady = false;
   var localEmailReady = false;
+  var runningAgent = false;
+  var runAgentMsg = '';
+  var runAgentTone = '';
 
   var statusBarEl = document.getElementById('status-bar');
   var pipelineEl = document.getElementById('pipeline');
@@ -49,6 +52,8 @@
   var resetBtnEl = document.getElementById('reset-btn');
   var statReviewEl = document.getElementById('stat-review');
   var statScheduledEl = document.getElementById('stat-scheduled');
+  var runAgentBtnEl = document.getElementById('run-agent-btn');
+  var runAgentMsgEl = document.getElementById('run-agent-msg');
 
   function load(key, fallback) {
     try {
@@ -282,6 +287,18 @@
     decisions[id] = Object.assign({}, decisions[id] || {}, { at: new Date().toISOString() }, patch);
     save(DECISIONS_KEY, decisions);
     render();
+  }
+
+  function renderRunAgent() {
+    if (!runAgentBtnEl) return;
+    runAgentBtnEl.textContent = runningAgent ? 'Running agent...' : 'Run agent now';
+    runAgentBtnEl.disabled = !!runningAgent;
+    if (runAgentMsgEl) {
+      runAgentMsgEl.textContent = runningAgent
+        ? 'Reading official posts, events, and products. This takes about 30-60 seconds.'
+        : runAgentMsg;
+      runAgentMsgEl.className = 'run-msg' + (runAgentTone ? ' ' + runAgentTone : '');
+    }
   }
 
   function renderStatus() {
@@ -1138,6 +1155,7 @@
 
     statReviewEl.textContent = String(review.length);
     statScheduledEl.textContent = String(scheduled.length);
+    renderRunAgent();
     renderStatus();
     renderAgent();
     renderHistory();
@@ -1208,6 +1226,44 @@
         importErrorEl.textContent = 'Import failed: ' + err.message;
         importErrorEl.hidden = false;
       }
+    });
+  }
+
+  if (runAgentBtnEl) {
+    runAgentBtnEl.addEventListener('click', function () {
+      if (runningAgent) return;
+      runAgentMsg = '';
+      runAgentTone = '';
+      if (!localApi) {
+        runAgentMsg = 'The public site cannot run the model. Run Actions \u2192 Newsletter agent \u2192 Run workflow. The new draft appears here after the page updates.';
+        runAgentTone = 'hint';
+        renderRunAgent();
+        return;
+      }
+      if (!localAiReady) {
+        runAgentMsg = 'No model key found. Add GROQ_API_KEY or OPENROUTER_API_KEY to .env and restart server.py.';
+        runAgentTone = 'error';
+        renderRunAgent();
+        return;
+      }
+      runningAgent = true;
+      renderRunAgent();
+      fetch('api/run', { method: 'POST' }).then(function (res) {
+        return res.json().catch(function () { return { ok: false, error: 'HTTP ' + res.status }; });
+      }).then(function (js) {
+        if (!js || !js.ok) throw new Error((js && js.error) || 'Unknown error');
+        return loadData().then(function () {
+          runningAgent = false;
+          runAgentMsg = js.message || 'Agent run complete.';
+          runAgentTone = 'ok';
+          render();
+        });
+      }).catch(function (err) {
+        runningAgent = false;
+        runAgentMsg = err.message || String(err);
+        runAgentTone = 'error';
+        render();
+      });
     });
   }
 

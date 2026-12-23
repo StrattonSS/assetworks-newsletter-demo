@@ -315,7 +315,24 @@ def parse_reply(content):
         return json.loads(m.group(0))
 
 
-def agent(items, events_list, products_list, seen, recent):
+def existing_drafts():
+    """Summaries of drafts already on the desk, newest first, for uniqueness checks."""
+    doc = read_json(ROOT / 'docs' / 'data' / 'drafts.json', {'drafts': []})
+    drafts = doc.get('drafts', []) if isinstance(doc, dict) else []
+    out = []
+    for d in drafts:
+        if not isinstance(d, dict):
+            continue
+        stories = [s for s in d.get('stories', []) if isinstance(s, dict)] if isinstance(d.get('stories'), list) else []
+        out.append({
+            'subject': str(d.get('subject', '')),
+            'stories': [{'title': str(s.get('source_title') or s.get('heading', '')), 'url': str(s.get('url', ''))} for s in stories],
+            'spotlight': str((d.get('spotlight') or {}).get('product', '')) if isinstance(d.get('spotlight'), dict) else '',
+        })
+    return out
+
+
+def agent(items, events_list, products_list, seen, recent, recent_drafts=None, hint=''):
     tools = [
         {'type': 'function', 'function': {'name': name, 'description': desc, 'parameters': schema}}
         for name, desc, schema in [
@@ -348,11 +365,17 @@ def agent(items, events_list, products_list, seen, recent):
         'using only facts from the product description. '
         'reason is 1 short sentence for the internal reviewer that says why this product is a useful highlight now. '
         'cta is 2-5 words, for example "Explore AiM Operations". '
+        'Each run must give a new newsletter option. Do not reuse the exact set of stories from any draft in recent_drafts. Pick different stories and a different lead story when other articles are available. '
         'Do not write URLs; the app adds the official link to each story and the product. No sending.'
     )
+    user_msg = 'Produce this week\'s newsletter draft using the available tools. Recently featured product URLs: ' + json.dumps(recent)
+    if recent_drafts:
+        user_msg += '\nDo not repeat the same story set as any of these recent drafts:\n' + json.dumps(recent_drafts[-15:], ensure_ascii=False)
+    if hint:
+        user_msg += '\nYour last reply was rejected: ' + hint
     messages = [
         {'role': 'system', 'content': sysmsg},
-        {'role': 'user', 'content': 'Produce this week\'s newsletter draft using the available tools. Recently featured product URLs: ' + json.dumps(recent)},
+        {'role': 'user', 'content': user_msg},
     ]
     trace = []
     for _ in range(10):
@@ -495,6 +518,31 @@ def validate_draft(d, items, events_list, products_list, seen):
     }
 
 
+def generate_draft(items, events_list, products_list, seen, recent, existing, generator=None):
+    """Ask the model for a draft that is not a repeat of an existing draft.
+
+    Retries up to 3 times when the story set or the product spotlight repeats.
+    """
+    used_sets = {tuple(sorted(s['url'] for s in d['stories'])) for d in existing if d['stories']}
+    run = generator or agent
+    trace_all = []
+    hint = ''
+    problem = ''
+    for _ in range(3):
+        reply, trace = run(items, events_list, products_list, seen, recent, existing, hint)
+        trace_all.extend(trace)
+        draft = validate_draft(reply, items, events_list, products_list, seen)
+        story_set = tuple(sorted(s['url'] for s in draft['stories']))
+        if story_set in used_sets:
+            problem = 'The stories repeated the same set of articles as an existing draft.'
+        elif draft['spotlight']['url'] in recent:
+            problem = 'The product spotlight was featured in a recent draft.'
+        else:
+            return draft, trace_all
+        hint = problem + ' Choose a different set of articles and a different product.'
+    raise RuntimeError('Could not build a unique draft after 3 tries: ' + problem)
+
+
 def render_newsletter(d):
     esc = html.escape
     story_html = ''.join(
@@ -572,9 +620,9 @@ def main():
         recent = recent_spotlights()
         fresh = [i for i in all_items if i['url'] not in seen]
         mode = 'LIVE CLOUD WITH FREE FALLBACK'
-        d, trace = agent(all_items, events_list, products_list, seen, recent)
-
-    draft = validate_draft(d, all_items, events_list, products_list, seen)
+        draft, trace = generate_draft(all_items, events_list, products_list, seen, recent, existing_drafts())
+    if demo:
+        draft = validate_draft(d, all_items, events_list, products_list, seen)
 
     OUT.mkdir(exist_ok=True)
     (OUT / 'newsletter.html').write_text(render_newsletter(draft), encoding='utf8')

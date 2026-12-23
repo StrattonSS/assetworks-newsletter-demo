@@ -29,7 +29,7 @@ class Gateway:
         self.transport=transport or self._http
         self.events=[]
         self.active='groq'
-        self.max_calls=int(os.getenv('MAX_MODEL_CALLS','16'))
+        self.max_calls=int(os.getenv('MAX_MODEL_CALLS','32'))
         self.calls=0
     @staticmethod
     def _http(url, key, body):
