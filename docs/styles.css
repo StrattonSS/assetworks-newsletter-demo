@@ -207,7 +207,15 @@ a { color: var(--burgundy); }
   max-width: none;
 }
 
-.connect-panel + .overview {
+.connect-note {
+  margin: 18px 0 0;
+  font-family: "Open Sans", "Segoe UI", system-ui, sans-serif;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.connect-panel + .overview,
+.connect-note + .overview {
   margin-top: 16px;
 }
 

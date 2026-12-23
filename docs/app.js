@@ -36,6 +36,8 @@
   var apiRunReady = false;
   var apiConnectMsg = '';
   var apiConnectTone = '';
+  var connectOpen = false;
+  var autoConnecting = false;
   var runPollTimer = null;
   var runningAgent = false;
   var runAgentMsg = '';
@@ -67,6 +69,9 @@
   var apiUrlEl = document.getElementById('api-url');
   var apiCodeEl = document.getElementById('api-code');
   var apiSaveEl = document.getElementById('api-save');
+  var apiHideEl = document.getElementById('api-hide');
+  var apiChangeEl = document.getElementById('api-change');
+  var connectNoteEl = document.getElementById('connect-note');
   var apiMsgEl = document.getElementById('api-msg');
 
   function load(key, fallback) {
@@ -96,7 +101,11 @@
 
   function renderConnect() {
     if (!connectPanelEl) return;
-    connectPanelEl.hidden = localServer;
+    var connectedRemote = apiMode === 'remote' && localApi;
+    var showPanel = !localServer && !autoConnecting && (!connectedRemote || connectOpen);
+    connectPanelEl.hidden = !showPanel;
+    if (connectNoteEl) connectNoteEl.hidden = !(connectedRemote && !connectOpen && !localServer);
+    if (apiHideEl) apiHideEl.hidden = !(connectedRemote && connectOpen);
     if (!apiMsgEl) return;
     apiMsgEl.textContent = apiConnectMsg;
     apiMsgEl.className = 'run-msg' + (apiConnectTone ? ' ' + apiConnectTone : '');
@@ -121,6 +130,8 @@
         apiRunReady = !!js.run_ready;
         apiConnectMsg = 'Connected. Run agent now and Send email are ready.';
         apiConnectTone = 'ok';
+        connectOpen = false;
+        autoConnecting = false;
         render();
         return js;
       });
@@ -1483,6 +1494,7 @@
     if (!apiConfig || typeof apiConfig !== 'object') apiConfig = { apiUrl: '', code: '' };
     if (apiUrlEl) apiUrlEl.value = apiConfig.apiUrl || '';
     if (apiCodeEl) apiCodeEl.value = apiConfig.code || '';
+    autoConnecting = !!(apiConfig.apiUrl && apiConfig.code);
     render();
     renderConnect();
 
@@ -1493,6 +1505,7 @@
       return res.json();
     }).then(function (js) {
       if (js && js.ok && js.mode === 'local') {
+        autoConnecting = false;
         localServer = true;
         apiMode = 'local';
         localApi = true;
@@ -1503,8 +1516,7 @@
         renderConnect();
       }
     }).catch(function () {
-      /* No local server. Show the connect panel and try a saved remote desk API. */
-      renderConnect();
+      /* No local server. Try a saved remote desk API, or show the connect panel. */
       if (apiConfig.apiUrl && apiConfig.code) {
         apiConnectMsg = 'Connecting...';
         apiConnectTone = 'hint';
@@ -1513,10 +1525,29 @@
           apiConnectMsg = err.message || String(err);
           apiConnectTone = 'error';
         }).then(function () {
+          autoConnecting = false;
           renderConnect();
         });
+      } else {
+        autoConnecting = false;
+        renderConnect();
       }
     });
+
+    if (apiChangeEl) {
+      apiChangeEl.addEventListener('click', function () {
+        connectOpen = true;
+        renderConnect();
+        if (apiUrlEl) apiUrlEl.focus();
+      });
+    }
+
+    if (apiHideEl) {
+      apiHideEl.addEventListener('click', function () {
+        connectOpen = false;
+        renderConnect();
+      });
+    }
 
     if (apiSaveEl) {
       apiSaveEl.addEventListener('click', function () {
