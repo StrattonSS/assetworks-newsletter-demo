@@ -42,7 +42,8 @@
         <div id="status-bar" class="status-bar" role="status"></div>
         <p class="stat-note">Runs every Monday on GitHub Actions</p>
         <div class="run-row">
-          <button type="button" id="run-agent-btn" class="btn btn-small">Run agent now</button>
+          <button type="button" id="run-agent-btn" class="btn btn-small" hidden>Run agent now</button>
+          <a id="run-agent-link" class="btn btn-small" href="https://github.com/StrattonSS/assetworks-newsletter-demo/actions/workflows/newsletter.yml" target="_blank" rel="noopener" hidden>Run agent on GitHub ↗</a>
           <span id="run-agent-msg" class="run-msg" role="status"></span>
         </div>
       </div>

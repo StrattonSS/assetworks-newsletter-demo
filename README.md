@@ -34,7 +34,7 @@ If the blog is down, the agent uses the last saved article list in `state/candid
 ## Run the agent now
 
 - **Local demo server:** Select **Run agent now** in the Agent status tile. `server.py` runs `agent.py --live` and `publish.py`, then the page shows the new draft. You need `GROQ_API_KEY` or `OPENROUTER_API_KEY` in `.env` or the environment.
-- **GitHub Pages:** The public page cannot run the model. Select **Run agent now** to see the hint, then run **Actions → Newsletter agent → Run workflow**. The new draft appears after the workflow commits and Pages updates.
+- **GitHub Pages:** The public page has no server and cannot run the model. The status tile shows **Run agent on GitHub ↗** instead. It opens the **Newsletter agent** workflow page on GitHub; select **Run workflow** there. The new draft appears after the workflow commits and Pages updates.
 - **Each run gives a new option:** before drafting, the agent reads the existing drafts and asks the model to pick a different set of articles and a product that was not featured recently. If the reply repeats the same story set or a recent product, the agent retries up to 3 times, then fails closed. `publish.py` also skips a draft when its story set already exists. Run the agent 5 times in one day and you get 5 different drafts.
 
 ## Send a preview email

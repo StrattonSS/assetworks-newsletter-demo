@@ -53,6 +53,7 @@
   var statReviewEl = document.getElementById('stat-review');
   var statScheduledEl = document.getElementById('stat-scheduled');
   var runAgentBtnEl = document.getElementById('run-agent-btn');
+  var runAgentLinkEl = document.getElementById('run-agent-link');
   var runAgentMsgEl = document.getElementById('run-agent-msg');
 
   function load(key, fallback) {
@@ -291,13 +292,21 @@
 
   function renderRunAgent() {
     if (!runAgentBtnEl) return;
+    runAgentBtnEl.hidden = !localApi;
+    if (runAgentLinkEl) runAgentLinkEl.hidden = localApi;
     runAgentBtnEl.textContent = runningAgent ? 'Running agent...' : 'Run agent now';
     runAgentBtnEl.disabled = !!runningAgent;
     if (runAgentMsgEl) {
-      runAgentMsgEl.textContent = runningAgent
+      var message = runningAgent
         ? 'Reading official posts, events, and products. This takes about 30-60 seconds.'
         : runAgentMsg;
-      runAgentMsgEl.className = 'run-msg' + (runAgentTone ? ' ' + runAgentTone : '');
+      var tone = runAgentTone;
+      if (!localApi && !message) {
+        message = 'Opens the workflow page on GitHub. Select Run workflow. The new draft appears here after it finishes.';
+        tone = 'hint';
+      }
+      runAgentMsgEl.textContent = message;
+      runAgentMsgEl.className = 'run-msg' + (tone ? ' ' + tone : '');
     }
   }
 
@@ -1235,7 +1244,8 @@
       runAgentMsg = '';
       runAgentTone = '';
       if (!localApi) {
-        runAgentMsg = 'The public site cannot run the model. Run Actions \u2192 Newsletter agent \u2192 Run workflow. The new draft appears here after the page updates.';
+        if (runAgentLinkEl) runAgentLinkEl.hidden = false;
+        runAgentMsg = 'Opens the workflow page on GitHub. Select Run workflow. The new draft appears here after it finishes.';
         runAgentTone = 'hint';
         renderRunAgent();
         return;
