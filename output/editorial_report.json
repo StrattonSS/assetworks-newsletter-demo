@@ -3,29 +3,39 @@
   "model": "Groq: openai/gpt-oss-120b; fallback: openrouter/free",
   "status": "PENDING MARKETING APPROVAL",
   "draft": {
-    "subject": "Energy savings, unified platforms, and campus data",
-    "preheader": "Energy software insights, a USC case study, conference picks, and a product spotlight.",
-    "intro": "This week's newsletter covers reducing energy costs without large capital projects, a case study on replacing fragmented facilities software at the University of South Carolina, three upcoming regional conferences for educational facilities leaders, and a spotlight on AiM Space Management.",
+    "subject": "Capital planning gaps, IWMS adoption lessons, and CMMS basics for campuses",
+    "preheader": "Three campus facilities reads plus upcoming regional conferences and a capital planning spotlight",
+    "intro": "This week we look at why capital planning software often falls short at large universities, what stalls IWMS adoption on campus, and whether your university needs a CMMS. Plus, upcoming regional facilities conferences and a spotlight on AiM Capital Planning and Project Management.",
     "stories": [
       {
-        "heading": "What Is Energy Utility Software for Higher Ed? | AssetWorks",
-        "summary": "A 2019 QA Education report says universities could save up to $2.2 billion on energy bills by 2035 through upgrades and energy-efficient technology. The article explains that utility management software helps higher education institutions reduce energy consumption without large capital projects.",
-        "reason": "Chosen because it is an unseen, timely article on reducing energy costs without large capital projects.",
-        "cta": "Read the Article",
-        "url": "https://www.goassetworks.com/blog/what-is-utility-management-software-and-do-colleges-and-universities-need-it",
-        "source_title": "What Is Energy Utility Software for Higher Ed? | AssetWorks",
-        "published": "2021-08-11",
-        "from_archive": false
+        "heading": "Why Capital Planning Software Fails at Large Universities",
+        "summary": "Colleges and universities fund capital investment in existing buildings at only 73.5% of what's needed to prevent renewal backlog growth, per Gordian's 2026 report. The article explains why capital planning software often fails due to annual budget resets, multi-year project timelines, and board-level scrutiny.",
+        "reason": "archive pick — addresses capital planning gaps that matter to campus facilities leaders now.",
+        "cta": "Read the full article",
+        "url": "https://www.goassetworks.com/blog/why-capital-planning-software-fails-large-universities",
+        "source_title": "Why Capital Planning Software Fails at Large Universities",
+        "published": "2026-11-17",
+        "from_archive": true
       },
       {
-        "heading": "How USC Replaced Fragmented Facilities Software with AssetWorks",
-        "summary": "For R1 research universities, facilities technology problems typically appear as fragmentation rather than one broken tool. At the University of South Carolina, a work order system implemented in 1993 was at the heart of the fragmentation.",
-        "reason": "Chosen as an unseen case study showing how fragmentation across legacy systems can be replaced with a unified platform.",
-        "cta": "Read the Case Study",
-        "url": "https://www.goassetworks.com/blog/how-the-usc-replaced-fragmented-facilities-software-with-assetworks",
-        "source_title": "How USC Replaced Fragmented Facilities Software with AssetWorks",
-        "published": "2020-10-22",
-        "from_archive": false
+        "heading": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
+        "summary": "Many campuses still track work in spreadsheets and rely on paper a year after IWMS go-live. The article identifies three common stalling points: decentralized operations, unreliable data, and change management challenges.",
+        "reason": "archive pick — offers practical lessons on IWMS adoption hurdles for facilities leaders.",
+        "cta": "Read the full article",
+        "url": "https://www.goassetworks.com/blog/why-universities-struggle-with-iwms-adoption",
+        "source_title": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
+        "published": "2026-11-17",
+        "from_archive": true
+      },
+      {
+        "heading": "What Is a CMMS, and Does a University Need One?",
+        "summary": "When work requests arrive by email, phone, and spreadsheet, no one on campus can see what's open, overdue, or failing again. A CMMS tracks requests, work orders, preventive maintenance, and asset history in one system, and the guide helps universities decide if they need one.",
+        "reason": "archive pick — explains CMMS fundamentals and fit for campus maintenance teams.",
+        "cta": "Read the full article",
+        "url": "https://www.goassetworks.com/blog/what-is-a-cmms-and-does-a-university-need-one",
+        "source_title": "What Is a CMMS, and Does a University Need One?",
+        "published": "2026-12-14",
+        "from_archive": true
       }
     ],
     "events": [
@@ -52,12 +62,12 @@
       }
     ],
     "spotlight": {
-      "heading": "AiM Space Management",
-      "summary": "AiM Space Management provides accurate data to pinpoint the total cost of owned and leased space across an organization. It supports metrics to compare your organization to similar institutions based on established standards, measure space, and track utilization enterprise-wide.",
-      "reason": "Chosen because it delivers space cost data and utilization metrics useful for campus facilities leaders planning and justifying space.",
-      "cta": "Explore Space Management",
-      "product": "AiM Space Management",
-      "url": "https://www.goassetworks.com/aim-space-management"
+      "heading": "AiM Capital Planning and Project Management",
+      "summary": "AiM Capital Planning and Project Management helps organizations increase fiscal controls and improve financial accountability for capital projects. It aligns capital planning with facilities maintenance, improves access to shared data, reduces costs, and promotes transparency across the organization.",
+      "reason": "pairs with the capital planning story and offers a tool to strengthen fiscal controls on campus projects.",
+      "cta": "Explore AiM Capital Planning",
+      "product": "AiM Capital Planning and Project Management",
+      "url": "https://www.goassetworks.com/aim-capital-planning-and-project-management"
     },
     "contact": {
       "heading": "Let’s talk about your campus",
@@ -77,7 +87,33 @@
       "arguments": {}
     },
     {
+      "tool": "get_events",
+      "arguments": {}
+    },
+    {
       "tool": "get_article",
+      "arguments": {
+        "id": "3"
+      }
+    },
+    {
+      "tool": "get_article",
+      "arguments": {
+        "id": "1"
+      }
+    },
+    {
+      "tool": "get_products",
+      "arguments": {}
+    },
+    {
+      "tool": "get_article",
+      "arguments": {
+        "id": "4"
+      }
+    },
+    {
+      "tool": "get_product",
       "arguments": {
         "id": "5"
       }
@@ -89,29 +125,9 @@
       }
     },
     {
-      "tool": "get_products",
-      "arguments": {}
-    },
-    {
-      "tool": "get_events",
-      "arguments": {}
-    },
-    {
-      "tool": "get_product",
+      "tool": "get_article",
       "arguments": {
-        "id": "4"
-      }
-    },
-    {
-      "tool": "get_product",
-      "arguments": {
-        "id": "9"
-      }
-    },
-    {
-      "tool": "get_product",
-      "arguments": {
-        "id": "2"
+        "id": "6"
       }
     }
   ],
@@ -122,15 +138,15 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.170589782,
-        "prompt_tokens": 1416,
-        "prompt_time": 0.032827713,
-        "completion_tokens": 146,
-        "completion_time": 0.196075881,
-        "total_tokens": 1562,
-        "total_time": 0.228903594,
+        "queue_time": 0.072489801,
+        "prompt_tokens": 1556,
+        "prompt_time": 0.079978406,
+        "completion_tokens": 174,
+        "completion_time": 0.223346281,
+        "total_tokens": 1730,
+        "total_time": 0.303324687,
         "completion_tokens_details": {
-          "reasoning_tokens": 127
+          "reasoning_tokens": 155
         }
       }
     },
@@ -140,15 +156,18 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.22141027,
-        "prompt_tokens": 1749,
-        "prompt_time": 0.040541669,
-        "completion_tokens": 387,
-        "completion_time": 0.501468859,
-        "total_tokens": 2136,
-        "total_time": 0.542010528,
+        "queue_time": 0.069940799,
+        "prompt_tokens": 1889,
+        "prompt_time": 0.009842165,
+        "completion_tokens": 406,
+        "completion_time": 0.571743287,
+        "total_tokens": 2295,
+        "total_time": 0.581585452,
+        "prompt_tokens_details": {
+          "cached_tokens": 1536
+        },
         "completion_tokens_details": {
-          "reasoning_tokens": 366
+          "reasoning_tokens": 392
         }
       }
     },
@@ -158,15 +177,39 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.205833515,
-        "prompt_tokens": 2285,
-        "prompt_time": 0.055872303,
-        "completion_tokens": 147,
-        "completion_time": 0.211161892,
-        "total_tokens": 2432,
-        "total_time": 0.267034195,
+        "queue_time": 0.06986058,
+        "prompt_tokens": 2509,
+        "prompt_time": 0.0191633,
+        "completion_tokens": 736,
+        "completion_time": 1.028800267,
+        "total_tokens": 3245,
+        "total_time": 1.047963567,
+        "prompt_tokens_details": {
+          "cached_tokens": 1792
+        },
         "completion_tokens_details": {
-          "reasoning_tokens": 129
+          "reasoning_tokens": 715
+        }
+      }
+    },
+    {
+      "provider": "groq",
+      "model_requested": "openai/gpt-oss-120b",
+      "model_returned": "openai/gpt-oss-120b",
+      "status": "success",
+      "usage": {
+        "queue_time": 0.2214901,
+        "prompt_tokens": 3023,
+        "prompt_time": 0.060758478,
+        "completion_tokens": 725,
+        "completion_time": 0.84836451,
+        "total_tokens": 3748,
+        "total_time": 0.909122988,
+        "prompt_tokens_details": {
+          "cached_tokens": 512
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 707
         }
       }
     },
@@ -174,7 +217,7 @@
       "provider": "groq",
       "status": "failed",
       "http_status": null,
-      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 5881, Requested 3101. Please try again in 7.365s. Need more tokens? Upgrade to Dev Tier today at ht"
+      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 6706, Requested 3731. Please try again in 18.2775s. Need more tokens? Upgrade to Dev Tier today at "
     },
     {
       "provider": "openrouter",
@@ -182,9 +225,9 @@
       "model_returned": "liquid/lfm-3-1.7b:free",
       "status": "success",
       "usage": {
-        "prompt_tokens": 2963,
-        "completion_tokens": 81,
-        "total_tokens": 3044,
+        "prompt_tokens": 3742,
+        "completion_tokens": 900,
+        "total_tokens": 4642,
         "cost": 0,
         "is_byok": false,
         "prompt_tokens_details": {
@@ -199,65 +242,7 @@
           "upstream_inference_completions_cost": 0
         },
         "completion_tokens_details": {
-          "reasoning_tokens": 70,
-          "image_tokens": 0,
-          "audio_tokens": 0
-        }
-      }
-    },
-    {
-      "provider": "openrouter",
-      "model_requested": "openrouter/free",
-      "model_returned": "nvidia/nemotron-3.5-lightning:free",
-      "status": "success",
-      "usage": {
-        "prompt_tokens": 4033,
-        "completion_tokens": 29,
-        "total_tokens": 4062,
-        "cost": 0,
-        "is_byok": false,
-        "prompt_tokens_details": {
-          "cached_tokens": 0,
-          "cache_write_tokens": 0,
-          "audio_tokens": 0,
-          "video_tokens": 0
-        },
-        "cost_details": {
-          "upstream_inference_cost": 0,
-          "upstream_inference_prompt_cost": 0,
-          "upstream_inference_completions_cost": 0
-        },
-        "completion_tokens_details": {
-          "reasoning_tokens": 14,
-          "image_tokens": 0,
-          "audio_tokens": 0
-        }
-      }
-    },
-    {
-      "provider": "openrouter",
-      "model_requested": "openrouter/free",
-      "model_returned": "liquid/lfm-3-1.7b:free",
-      "status": "success",
-      "usage": {
-        "prompt_tokens": 4340,
-        "completion_tokens": 2262,
-        "total_tokens": 6602,
-        "cost": 0,
-        "is_byok": false,
-        "prompt_tokens_details": {
-          "cached_tokens": 2816,
-          "cache_write_tokens": 0,
-          "audio_tokens": 0,
-          "video_tokens": 0
-        },
-        "cost_details": {
-          "upstream_inference_cost": 0,
-          "upstream_inference_prompt_cost": 0,
-          "upstream_inference_completions_cost": 0
-        },
-        "completion_tokens_details": {
-          "reasoning_tokens": 2211,
+          "reasoning_tokens": 889,
           "image_tokens": 0,
           "audio_tokens": 0
         }
@@ -269,9 +254,9 @@
       "model_returned": "recursive/flint-v1.1:free",
       "status": "success",
       "usage": {
-        "prompt_tokens": 5305,
-        "completion_tokens": 11317,
-        "total_tokens": 16622,
+        "prompt_tokens": 4223,
+        "completion_tokens": 1233,
+        "total_tokens": 5456,
         "cost": 0,
         "is_byok": false,
         "prompt_tokens_details": {
@@ -286,7 +271,65 @@
           "upstream_inference_completions_cost": 0
         },
         "completion_tokens_details": {
-          "reasoning_tokens": 12153,
+          "reasoning_tokens": 1100,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "provider": "openrouter",
+      "model_requested": "openrouter/free",
+      "model_returned": "particle-ai/particle-1:free",
+      "status": "success",
+      "usage": {
+        "prompt_tokens": 5748,
+        "completion_tokens": 202,
+        "total_tokens": 5950,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 256,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 135,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "provider": "openrouter",
+      "model_requested": "openrouter/free",
+      "model_returned": "nvidia/nemotron-3.5-super-vl:free",
+      "status": "success",
+      "usage": {
+        "prompt_tokens": 7018,
+        "completion_tokens": 1538,
+        "total_tokens": 8556,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 925,
           "image_tokens": 0,
           "audio_tokens": 0
         }
@@ -294,9 +337,9 @@
     }
   ],
   "candidates_checked": 8,
-  "skipped_seen": 6,
-  "unseen": 2,
-  "archive_fallback": false,
+  "skipped_seen": 8,
+  "unseen": 0,
+  "archive_fallback": true,
   "events_checked": 7,
   "products_checked": 30,
   "candidates": [

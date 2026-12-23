@@ -1,35 +1,54 @@
 {
-  "last_run": "2026-12-23T22:35:36+00:00",
+  "last_run": "2026-12-23T22:39:00+00:00",
   "status": "success",
-  "subject": "Energy savings, unified platforms, and campus data",
-  "stories": 2,
+  "subject": "Capital planning gaps, IWMS adoption lessons, and CMMS basics for campuses",
+  "stories": 3,
   "mode": "LIVE CLOUD WITH FREE FALLBACK",
-  "model": "OpenRouter: recursive/flint-v1.1:free",
-  "draft_id": "agent-20261223223536-00915f706d",
+  "model": "OpenRouter: nvidia/nemotron-3.5-super-vl:free",
+  "draft_id": "agent-20261223223900-3d78d415c8",
   "work": {
     "checked": 8,
-    "skipped": 6,
-    "unseen": 2,
-    "stories": 2,
+    "skipped": 8,
+    "unseen": 0,
+    "stories": 3,
     "events": 3,
-    "spotlight": "AiM Space Management",
-    "archive_fallback": false,
-    "tool_calls": 8,
-    "model_calls": 8,
-    "tokens": 36460,
+    "spotlight": "AiM Capital Planning and Project Management",
+    "archive_fallback": true,
+    "tool_calls": 9,
+    "model_calls": 9,
+    "tokens": 35622,
     "fallback_used": false,
     "chosen": [
       {
-        "title": "What Is Energy Utility Software for Higher Ed? | AssetWorks",
-        "url": "https://www.goassetworks.com/blog/what-is-utility-management-software-and-do-colleges-and-universities-need-it"
+        "title": "Why Capital Planning Software Fails at Large Universities",
+        "url": "https://www.goassetworks.com/blog/why-capital-planning-software-fails-large-universities"
       },
       {
-        "title": "How USC Replaced Fragmented Facilities Software with AssetWorks",
-        "url": "https://www.goassetworks.com/blog/how-the-usc-replaced-fragmented-facilities-software-with-assetworks"
+        "title": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
+        "url": "https://www.goassetworks.com/blog/why-universities-struggle-with-iwms-adoption"
+      },
+      {
+        "title": "What Is a CMMS, and Does a University Need One?",
+        "url": "https://www.goassetworks.com/blog/what-is-a-cmms-and-does-a-university-need-one"
       }
     ]
   },
   "history": [
+    {
+      "run_at": "2026-12-23T22:39:00+00:00",
+      "status": "success",
+      "subject": "Capital planning gaps, IWMS adoption lessons, and CMMS basics for campuses",
+      "stories": 3,
+      "events": 3,
+      "spotlight": "AiM Capital Planning and Project Management",
+      "archive_fallback": true,
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "model": "OpenRouter: nvidia/nemotron-3.5-super-vl:free",
+      "draft_id": "agent-20261223223900-3d78d415c8",
+      "checked": 8,
+      "skipped": 8,
+      "tokens": 35622
+    },
     {
       "run_at": "2026-12-23T22:35:36+00:00",
       "status": "success",

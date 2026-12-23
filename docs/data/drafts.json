@@ -1,6 +1,88 @@
 {
   "drafts": [
     {
+      "id": "agent-20261223223900-3d78d415c8",
+      "created_at": "2026-12-23T22:39:00+00:00",
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "subject": "Capital planning gaps, IWMS adoption lessons, and CMMS basics for campuses",
+      "preheader": "Three campus facilities reads plus upcoming regional conferences and a capital planning spotlight",
+      "intro": "This week we look at why capital planning software often falls short at large universities, what stalls IWMS adoption on campus, and whether your university needs a CMMS. Plus, upcoming regional facilities conferences and a spotlight on AiM Capital Planning and Project Management.",
+      "stories": [
+        {
+          "heading": "Why Capital Planning Software Fails at Large Universities",
+          "summary": "Colleges and universities fund capital investment in existing buildings at only 73.5% of what's needed to prevent renewal backlog growth, per Gordian's 2026 report. The article explains why capital planning software often fails due to annual budget resets, multi-year project timelines, and board-level scrutiny.",
+          "reason": "archive pick — addresses capital planning gaps that matter to campus facilities leaders now.",
+          "cta": "Read the full article",
+          "url": "https://www.goassetworks.com/blog/why-capital-planning-software-fails-large-universities",
+          "source_title": "Why Capital Planning Software Fails at Large Universities",
+          "published": "2026-11-17",
+          "from_archive": true
+        },
+        {
+          "heading": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
+          "summary": "Many campuses still track work in spreadsheets and rely on paper a year after IWMS go-live. The article identifies three common stalling points: decentralized operations, unreliable data, and change management challenges.",
+          "reason": "archive pick — offers practical lessons on IWMS adoption hurdles for facilities leaders.",
+          "cta": "Read the full article",
+          "url": "https://www.goassetworks.com/blog/why-universities-struggle-with-iwms-adoption",
+          "source_title": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
+          "published": "2026-11-17",
+          "from_archive": true
+        },
+        {
+          "heading": "What Is a CMMS, and Does a University Need One?",
+          "summary": "When work requests arrive by email, phone, and spreadsheet, no one on campus can see what's open, overdue, or failing again. A CMMS tracks requests, work orders, preventive maintenance, and asset history in one system, and the guide helps universities decide if they need one.",
+          "reason": "archive pick — explains CMMS fundamentals and fit for campus maintenance teams.",
+          "cta": "Read the full article",
+          "url": "https://www.goassetworks.com/blog/what-is-a-cmms-and-does-a-university-need-one",
+          "source_title": "What Is a CMMS, and Does a University Need One?",
+          "published": "2026-12-14",
+          "from_archive": true
+        }
+      ],
+      "events": [
+        {
+          "title": "ERAPPA Regional Conference 2026",
+          "date": "Sept. 20 - Sept. 23, 2026",
+          "location": "Providence, RI",
+          "description": "ERAPPA 2026 brings together educational facilities professionals across the Northeast for an annual conference focused on innovation, leadership, and best practices in campus facilities management.",
+          "url": "https://www.erappa.org/education/erappa-annual-conferences/"
+        },
+        {
+          "title": "CAPPA Regional Conference 2026",
+          "date": "Sept. 27 - Sept. 30, 2026",
+          "location": "Branson, MO",
+          "description": "CAPPA 2026 brings together educational facilities professionals from across APPA's Central Region for an annual conference focused on professional development, leadership, and community.",
+          "url": "https://www.appa.org/events/cappa-2026-regional-conference"
+        },
+        {
+          "title": "MAPPA Annual Conference 2026",
+          "date": "Sept. 27 - Sept. 30, 2026",
+          "location": "Indianapolis, IN",
+          "description": "The MAPPA 2026 Annual Conference is the Midwest region's premier gathering for educational facilities professionals to connect, collaborate, and share forward-looking solutions around strategic planning, sustainability, workforce development, and capital renewal in campus facilities management.",
+          "url": "https://mappa.appa.org/mappa-conference-2026/"
+        }
+      ],
+      "events_url": "https://www.goassetworks.com/events",
+      "spotlight": {
+        "heading": "AiM Capital Planning and Project Management",
+        "summary": "AiM Capital Planning and Project Management helps organizations increase fiscal controls and improve financial accountability for capital projects. It aligns capital planning with facilities maintenance, improves access to shared data, reduces costs, and promotes transparency across the organization.",
+        "reason": "pairs with the capital planning story and offers a tool to strengthen fiscal controls on campus projects.",
+        "cta": "Explore AiM Capital Planning",
+        "product": "AiM Capital Planning and Project Management",
+        "url": "https://www.goassetworks.com/aim-capital-planning-and-project-management"
+      },
+      "contact": {
+        "heading": "Let’s talk about your campus",
+        "summary": "Interested in learning more about how AssetWorks can help your higher education institution? Schedule discovery with one of our experts.",
+        "button": "Let’s talk",
+        "url": "https://www.goassetworks.com/contact-us",
+        "phone": "(800) 659-9001",
+        "sales_email": "facilitysales@assetworks.com",
+        "support_email": "facilitysupport@assetworks.com",
+        "address": "1000 Central Pkwy N #269, San Antonio, TX 78232"
+      }
+    },
+    {
       "id": "agent-20261223223536-00915f706d",
       "created_at": "2026-12-23T22:35:36+00:00",
       "mode": "LIVE CLOUD WITH FREE FALLBACK",
