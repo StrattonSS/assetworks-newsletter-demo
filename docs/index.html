@@ -96,19 +96,8 @@
       </div>
     </section>
 
-    <details class="panel import-panel">
-      <summary>Import an AI-generated newsletter</summary>
-      <p class="hint">Paste the contents of <code>output/editorial_report.json</code>. The draft is added to this browser only.</p>
-      <form id="import-form">
-        <label for="import-json">editorial_report.json contents</label>
-        <textarea id="import-json" required placeholder="Paste agent JSON here"></textarea>
-        <p id="import-error" class="error" hidden></p>
-        <button type="submit" class="btn">Import draft</button>
-      </form>
-    </details>
-
     <p class="footnote">
-      Demo mode: edits, review decisions, schedules, and imports are saved in this browser only and are not shared with other visitors.
+      Demo mode: edits, review decisions, and schedules are saved in this browser only and are not shared with other visitors.
       The agent runs every Monday on GitHub Actions and publishes a new draft to this page from blog posts, upcoming events, and a product spotlight.
       <button type="button" id="reset-btn" class="link-btn">Reset demo data</button>
     </p>

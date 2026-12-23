@@ -903,12 +903,6 @@ textarea {
   resize: vertical;
 }
 
-#import-json {
-  min-height: 140px;
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 13px;
-}
-
 textarea:focus,
 input[type="text"]:focus,
 input[type="datetime-local"]:focus {
@@ -1529,21 +1523,7 @@ body.modal-open { overflow: hidden; }
   color: var(--muted);
 }
 
-/* Import panel and footnote */
-
-.import-panel {
-  margin-top: 34px;
-  padding: 16px 22px 18px;
-}
-
-.import-panel summary {
-  cursor: pointer;
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--slate);
-}
-
-.import-panel[open] summary { margin-bottom: 14px; }
+/* Footnote */
 
 .footnote {
   margin: 22px 0 0;

@@ -1189,25 +1189,27 @@
     };
   }
 
-  importFormEl.addEventListener('submit', function (event) {
-    event.preventDefault();
-    importErrorEl.hidden = true;
-    try {
-      var draft = parseReport(importJsonEl.value);
-      var entry = Object.assign({
-        id: 'local-' + Date.now(),
-        created_at: new Date().toISOString(),
-        mode: 'MANUAL IMPORT'
-      }, draft);
-      imports.unshift(entry);
-      save(IMPORTS_KEY, imports);
-      importJsonEl.value = '';
-      render();
-    } catch (err) {
-      importErrorEl.textContent = 'Import failed: ' + err.message;
-      importErrorEl.hidden = false;
-    }
-  });
+  if (importFormEl && importJsonEl && importErrorEl) {
+    importFormEl.addEventListener('submit', function (event) {
+      event.preventDefault();
+      importErrorEl.hidden = true;
+      try {
+        var draft = parseReport(importJsonEl.value);
+        var entry = Object.assign({
+          id: 'local-' + Date.now(),
+          created_at: new Date().toISOString(),
+          mode: 'MANUAL IMPORT'
+        }, draft);
+        imports.unshift(entry);
+        save(IMPORTS_KEY, imports);
+        importJsonEl.value = '';
+        render();
+      } catch (err) {
+        importErrorEl.textContent = 'Import failed: ' + err.message;
+        importErrorEl.hidden = false;
+      }
+    });
+  }
 
   resetBtnEl.addEventListener('click', function () {
     decisions = {};
