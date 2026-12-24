@@ -1,14 +1,10 @@
 {
-  "updated_at": "2026-12-24T14:22:24+00:00",
+  "updated_at": "2026-12-24T14:22:26+00:00",
   "decisions": {
     "agent-20261223223900-3d78d415c8": {
       "notes": "",
-      "at": "2026-12-24T14:22:24+00:00",
-      "status": "scheduled",
-      "scheduled": "2026-12-25T14:22:23Z",
-      "recipients": [
-        "facilitysupport@assetworks.com"
-      ]
+      "at": "2026-12-24T14:22:26+00:00",
+      "status": "approved"
     }
   }
 }
