@@ -1,6 +1,88 @@
 {
   "drafts": [
     {
+      "id": "agent-20261224181851-774d60bb17",
+      "created_at": "2026-12-24T18:18:51+00:00",
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "subject": "Campus Facilities Insights: Trends, Data, ROI, and O&M Solutions",
+      "preheader": "Explore how SIGs, data case studies, ROI webinars, and AiM Operations & Maintenance drive campus success.",
+      "intro": "This week's newsletter highlights three timely stories on collaborative product development, a high‑impact data case study, and a ROI webinar, followed by a spotlight on AiM Operations & Maintenance, a holistic solution for campus maintenance.",
+      "stories": [
+        {
+          "heading": "The Real Value Behind Special Interest Groups (SIGs) at AssetWorks Facilities",
+          "summary": "This blog post explains how AssetWorks Facilities leverages Special Interest Groups to drive product innovation and solve real-world campus challenges, featuring insights from a University of South Carolina graduate. It highlights collaboration between the brand and customers to deliver practical solutions.",
+          "reason": "Showcases collaborative product development that directly benefits campus facilities teams.",
+          "cta": "Explore SIGs",
+          "url": "https://www.goassetworks.com/blog/the-real-value-behind-special-interest-groups-sigs-at-assetworks-facilites",
+          "source": "Blog",
+          "source_title": "The Real Value Behind Special Interest Groups (SIGs) at AssetWorks Facilities",
+          "published": "2025-10-07"
+        },
+        {
+          "heading": "Shining a Light on Facilities Data",
+          "summary": "This case study reveals how the University of Florida secured $140 million in public investments by effectively managing facilities data, demonstrating the financial impact of strong data practices. It offers a framework for other campuses to achieve similar funding success.",
+          "reason": "Highlights the financial benefits of robust facilities data management for campus leaders.",
+          "cta": "Read the case study",
+          "url": "https://www.goassetworks.com/hubfs/Asset%20Works/Prospecting%20Assets/University%20of%20Florida%20X%20AssetWorks_f.pdf",
+          "source": "Case study",
+          "source_title": "Shining a Light on Facilities Data",
+          "published": ""
+        },
+        {
+          "heading": "How Organizations Are Achieving ROI With Modern Facilities Management Software",
+          "summary": "This YouTube webinar outlines how modern facilities management software drives measurable ROI through automation, standardized workflows, and key performance indicators, covering use cases across campus operations. Viewers learn to track cost reductions and communicate ROI to leadership.",
+          "reason": "Provides actionable insights on ROI measurement for campus facilities leaders.",
+          "cta": "Watch the webinar",
+          "url": "https://www.youtube.com/watch?v=WD1bJf_cXv8",
+          "source": "YouTube",
+          "source_title": "How Organizations Are Achieving ROI With Modern Facilities Management Software",
+          "published": "2026-02-12"
+        }
+      ],
+      "events": [
+        {
+          "title": "ERAPPA Regional Conference 2026",
+          "date": "Sept. 20 - Sept. 23, 2026",
+          "location": "Providence, RI",
+          "description": "ERAPPA 2026 brings together educational facilities professionals across the Northeast for an annual conference focused on innovation, leadership, and best practices in campus facilities management.",
+          "url": "https://www.erappa.org/education/erappa-annual-conferences/"
+        },
+        {
+          "title": "CAPPA Regional Conference 2026",
+          "date": "Sept. 27 - Sept. 30, 2026",
+          "location": "Branson, MO",
+          "description": "CAPPA 2026 brings together educational facilities professionals from across APPA's Central Region for an annual conference focused on professional development, leadership, and community.",
+          "url": "https://www.appa.org/events/cappa-2026-regional-conference"
+        },
+        {
+          "title": "MAPPA Annual Conference 2026",
+          "date": "Sept. 27 - Sept. 30, 2026",
+          "location": "Indianapolis, IN",
+          "description": "The MAPPA 2026 Annual Conference is the Midwest region's premier gathering for educational facilities professionals to connect, collaborate, and share forward-looking solutions around strategic planning, sustainability, workforce development, and capital renewal in campus facilities management.",
+          "url": "https://mappa.appa.org/mappa-conference-2026/"
+        }
+      ],
+      "events_url": "https://www.goassetworks.com/events",
+      "spotlight": {
+        "heading": "AiM Operations & Maintenance",
+        "summary": "AiM Operations & Maintenance centralizes maintenance, assets, and inventory, boosting visibility, cutting inventory costs, increasing asset availability, and reducing equipment downtime. It unifies timekeeping, labor tracking, materials, purchasing, contracts, invoicing, and accounting in one system.",
+        "reason": "Provides a holistic O&M solution that streamlines campus maintenance and cuts costs.",
+        "cta": "Explore AiM O&M",
+        "product": "AiM Operations & Maintenance",
+        "url": "https://www.goassetworks.com/aim-operations-maintenance"
+      },
+      "contact": {
+        "heading": "Let’s talk about your campus",
+        "summary": "Interested in learning more about how AssetWorks can help your higher education institution? Schedule discovery with one of our experts.",
+        "button": "Let’s talk",
+        "url": "https://www.goassetworks.com/contact-us",
+        "phone": "(800) 659-9001",
+        "sales_email": "facilitysales@assetworks.com",
+        "support_email": "facilitysupport@assetworks.com",
+        "address": "1000 Central Pkwy N #269, San Antonio, TX 78232"
+      }
+    },
+    {
       "id": "agent-20261224173357-517040a9b3",
       "created_at": "2026-12-24T17:33:57+00:00",
       "mode": "LIVE CLOUD WITH FREE FALLBACK",

@@ -1,12 +1,12 @@
 {
-  "ran_at": "2026-12-24T17:33:57+00:00",
+  "ran_at": "2026-12-24T18:18:51+00:00",
   "status": "ok",
   "mode": "live",
   "candidates_checked": 65,
-  "skipped_seen": 8,
-  "unseen": 57,
+  "skipped_seen": 11,
+  "unseen": 54,
   "stories": 3,
   "events": 3,
-  "spotlight": "AiM IQ",
+  "spotlight": "AiM Operations & Maintenance",
   "archive_fallback": false
 }

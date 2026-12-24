@@ -1,39 +1,54 @@
 {
-  "last_run": "2026-12-24T17:33:57+00:00",
+  "last_run": "2026-12-24T18:18:51+00:00",
   "status": "success",
-  "subject": "2026 Facilities Management: Trends, Accessibility Deadline, and AiM IQ Insights",
+  "subject": "Campus Facilities Insights: Trends, Data, ROI, and O&M Solutions",
   "stories": 3,
   "mode": "LIVE CLOUD WITH FREE FALLBACK",
-  "model": "OpenRouter: liquid/lfm-3-1.7b:free",
-  "draft_id": "agent-20261224173357-517040a9b3",
+  "model": "OpenRouter: nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+  "draft_id": "agent-20261224181851-774d60bb17",
   "work": {
     "checked": 65,
-    "skipped": 8,
-    "unseen": 57,
+    "skipped": 11,
+    "unseen": 54,
     "stories": 3,
     "events": 3,
-    "spotlight": "AiM IQ",
+    "spotlight": "AiM Operations & Maintenance",
     "archive_fallback": false,
     "tool_calls": 8,
-    "model_calls": 12,
-    "tokens": 80930,
+    "model_calls": 11,
+    "tokens": 82682,
     "fallback_used": false,
     "chosen": [
       {
-        "title": "What Are 5 Facilities Management Trends to Watch in 2026?",
-        "url": "https://www.goassetworks.com/blog/5-facilities-management-trends-to-watch-in-2026"
+        "title": "The Real Value Behind Special Interest Groups (SIGs) at AssetWorks Facilities",
+        "url": "https://www.goassetworks.com/blog/the-real-value-behind-special-interest-groups-sigs-at-assetworks-facilites"
       },
       {
-        "title": "The DOJ’s 2026 Accessibility Deadline: What Facilities Teams Need to Know",
-        "url": "https://www.goassetworks.com/blog/the-dojs-2026-digital-accessibility-deadline-what-it-means-for-your-facilities-software"
+        "title": "Shining a Light on Facilities Data",
+        "url": "https://www.goassetworks.com/hubfs/Asset%20Works/Prospecting%20Assets/University%20of%20Florida%20X%20AssetWorks_f.pdf"
       },
       {
-        "title": "From Manual to Connected Facilities",
-        "url": "https://www.goassetworks.com/hubfs/University%20of%20South%20Carolina(USC)%20x%20AssetWorks%20Case%20Study%20(2).pdf"
+        "title": "How Organizations Are Achieving ROI With Modern Facilities Management Software",
+        "url": "https://www.youtube.com/watch?v=WD1bJf_cXv8"
       }
     ]
   },
   "history": [
+    {
+      "run_at": "2026-12-24T18:18:51+00:00",
+      "status": "success",
+      "subject": "Campus Facilities Insights: Trends, Data, ROI, and O&M Solutions",
+      "stories": 3,
+      "events": 3,
+      "spotlight": "AiM Operations & Maintenance",
+      "archive_fallback": false,
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "model": "OpenRouter: nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "draft_id": "agent-20261224181851-774d60bb17",
+      "checked": 65,
+      "skipped": 11,
+      "tokens": 82682
+    },
     {
       "run_at": "2026-12-24T17:33:57+00:00",
       "status": "success",

@@ -3,41 +3,41 @@
   "model": "Groq: openai/gpt-oss-120b; fallback: openrouter/free",
   "status": "PENDING MARKETING APPROVAL",
   "draft": {
-    "subject": "2026 Facilities Management: Trends, Accessibility Deadline, and AiM IQ Insights",
-    "preheader": "Stay ahead with the top 2026 trends, the DOJ digital accessibility deadline, and smart data tools.",
-    "intro": "This newsletter highlights the top facilities management trends for 2026, the federal digital accessibility deadline, and how AiM IQ turns data into action. We also share USC's connected facilities case study and upcoming regional conferences.",
+    "subject": "Campus Facilities Insights: Trends, Data, ROI, and O&M Solutions",
+    "preheader": "Explore how SIGs, data case studies, ROI webinars, and AiM Operations & Maintenance drive campus success.",
+    "intro": "This week's newsletter highlights three timely stories on collaborative product development, a high‑impact data case study, and a ROI webinar, followed by a spotlight on AiM Operations & Maintenance, a holistic solution for campus maintenance.",
     "stories": [
       {
-        "heading": "What Are 5 Facilities Management Trends to Watch in 2026?",
-        "summary": "The facilities management industry is entering a new era driven by smarter technology, evolving workforce expectations, and stronger sustainability commitments. Campuses must address rising costs and seize emerging opportunities before 2026.",
-        "reason": "Published March 2026 and outlines current trends, making it timely for higher-ed facilities leaders.",
-        "cta": "View 2026 Trends",
-        "url": "https://www.goassetworks.com/blog/5-facilities-management-trends-to-watch-in-2026",
+        "heading": "The Real Value Behind Special Interest Groups (SIGs) at AssetWorks Facilities",
+        "summary": "This blog post explains how AssetWorks Facilities leverages Special Interest Groups to drive product innovation and solve real-world campus challenges, featuring insights from a University of South Carolina graduate. It highlights collaboration between the brand and customers to deliver practical solutions.",
+        "reason": "Showcases collaborative product development that directly benefits campus facilities teams.",
+        "cta": "Explore SIGs",
+        "url": "https://www.goassetworks.com/blog/the-real-value-behind-special-interest-groups-sigs-at-assetworks-facilites",
         "source": "Blog",
-        "source_title": "What Are 5 Facilities Management Trends to Watch in 2026?",
-        "published": "2026-03-23",
+        "source_title": "The Real Value Behind Special Interest Groups (SIGs) at AssetWorks Facilities",
+        "published": "2025-10-07",
         "from_archive": false
       },
       {
-        "heading": "The DOJ's 2026 Accessibility Deadline: What Facilities Teams Need to Know",
-        "summary": "The Department of Justice's 2026 accessibility deadline targets digital accessibility rather than physical infrastructure, requiring updated software and systems by spring 2026. Facilities teams should prioritize compliant online solutions.",
-        "reason": "Approaching the April 2026 deadline; ensures legal compliance and avoids penalties.",
-        "cta": "Learn Deadline Details",
-        "url": "https://www.goassetworks.com/blog/the-dojs-2026-digital-accessibility-deadline-what-it-means-for-your-facilities-software",
-        "source": "Blog",
-        "source_title": "The DOJ’s 2026 Accessibility Deadline: What Facilities Teams Need to Know",
-        "published": "2025-12-30",
-        "from_archive": false
-      },
-      {
-        "heading": "From Manual to Connected Facilities",
-        "summary": "USC replaced a 30-year-old legacy system with a single connected platform, illustrating the power of unified technology for campus operations. The case demonstrates clear efficiency gains after migration.",
-        "reason": "Real-world case study showing successful legacy replacement, offering actionable steps for campuses.",
-        "cta": "Read USC Case Study",
-        "url": "https://www.goassetworks.com/hubfs/University%20of%20South%20Carolina(USC)%20x%20AssetWorks%20Case%20Study%20(2).pdf",
+        "heading": "Shining a Light on Facilities Data",
+        "summary": "This case study reveals how the University of Florida secured $140 million in public investments by effectively managing facilities data, demonstrating the financial impact of strong data practices. It offers a framework for other campuses to achieve similar funding success.",
+        "reason": "Highlights the financial benefits of robust facilities data management for campus leaders.",
+        "cta": "Read the case study",
+        "url": "https://www.goassetworks.com/hubfs/Asset%20Works/Prospecting%20Assets/University%20of%20Florida%20X%20AssetWorks_f.pdf",
         "source": "Case study",
-        "source_title": "From Manual to Connected Facilities",
+        "source_title": "Shining a Light on Facilities Data",
         "published": "",
+        "from_archive": false
+      },
+      {
+        "heading": "How Organizations Are Achieving ROI With Modern Facilities Management Software",
+        "summary": "This YouTube webinar outlines how modern facilities management software drives measurable ROI through automation, standardized workflows, and key performance indicators, covering use cases across campus operations. Viewers learn to track cost reductions and communicate ROI to leadership.",
+        "reason": "Provides actionable insights on ROI measurement for campus facilities leaders.",
+        "cta": "Watch the webinar",
+        "url": "https://www.youtube.com/watch?v=WD1bJf_cXv8",
+        "source": "YouTube",
+        "source_title": "How Organizations Are Achieving ROI With Modern Facilities Management Software",
+        "published": "2026-02-12",
         "from_archive": false
       }
     ],
@@ -65,12 +65,12 @@
       }
     ],
     "spotlight": {
-      "heading": "AiM IQ",
-      "summary": "AiM IQ is a business intelligence solution that turns raw data into actionable insights for real estate and facility professionals. It delivers configurable reports, interactive charts, and live data refresh without a data warehouse.",
-      "reason": "Data-driven decision making is critical now; AiM IQ equips leaders to spot trends and benchmarks quickly.",
-      "cta": "Explore AiM IQ",
-      "product": "AiM IQ",
-      "url": "https://www.goassetworks.com/aim-iq"
+      "heading": "AiM Operations & Maintenance",
+      "summary": "AiM Operations & Maintenance centralizes maintenance, assets, and inventory, boosting visibility, cutting inventory costs, increasing asset availability, and reducing equipment downtime. It unifies timekeeping, labor tracking, materials, purchasing, contracts, invoicing, and accounting in one system.",
+      "reason": "Provides a holistic O&M solution that streamlines campus maintenance and cuts costs.",
+      "cta": "Explore AiM O&M",
+      "product": "AiM Operations & Maintenance",
+      "url": "https://www.goassetworks.com/aim-operations-maintenance"
     },
     "contact": {
       "heading": "Let’s talk about your campus",
@@ -90,29 +90,9 @@
       "arguments": {}
     },
     {
-      "tool": "get_products",
-      "arguments": {}
-    },
-    {
-      "tool": "get_events",
-      "arguments": {}
-    },
-    {
       "tool": "get_article",
       "arguments": {
-        "id": "5"
-      }
-    },
-    {
-      "tool": "get_article",
-      "arguments": {
-        "id": "6"
-      }
-    },
-    {
-      "tool": "get_article",
-      "arguments": {
-        "id": "19"
+        "id": "7"
       }
     },
     {
@@ -122,9 +102,29 @@
       }
     },
     {
+      "tool": "get_article",
+      "arguments": {
+        "id": "61"
+      }
+    },
+    {
+      "tool": "get_article",
+      "arguments": {
+        "id": "24"
+      }
+    },
+    {
+      "tool": "get_events",
+      "arguments": {}
+    },
+    {
+      "tool": "get_products",
+      "arguments": {}
+    },
+    {
       "tool": "get_product",
       "arguments": {
-        "id": "23"
+        "id": "3"
       }
     }
   ],
@@ -135,36 +135,15 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.181117025,
-        "prompt_tokens": 2095,
-        "prompt_time": 0.052044369,
-        "completion_tokens": 141,
-        "completion_time": 0.190008188,
-        "total_tokens": 2236,
-        "total_time": 0.242052557,
+        "queue_time": 0.168590531,
+        "prompt_tokens": 2307,
+        "prompt_time": 0.056763617,
+        "completion_tokens": 170,
+        "completion_time": 0.280479285,
+        "total_tokens": 2477,
+        "total_time": 0.337242902,
         "completion_tokens_details": {
-          "reasoning_tokens": 122
-        }
-      }
-    },
-    {
-      "provider": "groq",
-      "model_requested": "openai/gpt-oss-120b",
-      "model_returned": "openai/gpt-oss-120b",
-      "status": "success",
-      "usage": {
-        "queue_time": 0.178890521,
-        "prompt_tokens": 5455,
-        "prompt_time": 0.007885134,
-        "completion_tokens": 338,
-        "completion_time": 0.547477779,
-        "total_tokens": 5793,
-        "total_time": 0.555362913,
-        "prompt_tokens_details": {
-          "cached_tokens": 5120
-        },
-        "completion_tokens_details": {
-          "reasoning_tokens": 317
+          "reasoning_tokens": 151
         }
       }
     },
@@ -172,17 +151,17 @@
       "provider": "groq",
       "status": "failed",
       "http_status": null,
-      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 2737, Requested 6104. Please try again in 6.3075s. Need more tokens? Upgrade to Dev Tier today at h"
+      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 2402, Requested 5834. Please try again in 1.77s. Need more tokens? Upgrade to Dev Tier today at htt"
     },
     {
       "provider": "openrouter",
       "model_requested": "openrouter/free",
-      "model_returned": "recursive/flint-v1.1:free",
+      "model_returned": "liquid/lfm-3-1.7b:free",
       "status": "success",
       "usage": {
-        "prompt_tokens": 5718,
-        "completion_tokens": 286,
-        "total_tokens": 6004,
+        "prompt_tokens": 5608,
+        "completion_tokens": 288,
+        "total_tokens": 5896,
         "cost": 0,
         "is_byok": false,
         "prompt_tokens_details": {
@@ -197,152 +176,7 @@
           "upstream_inference_completions_cost": 0
         },
         "completion_tokens_details": {
-          "reasoning_tokens": 179,
-          "image_tokens": 0,
-          "audio_tokens": 0
-        }
-      }
-    },
-    {
-      "provider": "openrouter",
-      "model_requested": "openrouter/free",
-      "model_returned": "nvidia/nemotron-3.5-lightning:free",
-      "status": "success",
-      "usage": {
-        "prompt_tokens": 8082,
-        "completion_tokens": 27,
-        "total_tokens": 8109,
-        "cost": 0,
-        "is_byok": false,
-        "prompt_tokens_details": {
-          "cached_tokens": 0,
-          "cache_write_tokens": 0,
-          "audio_tokens": 0,
-          "video_tokens": 0
-        },
-        "cost_details": {
-          "upstream_inference_cost": 0,
-          "upstream_inference_prompt_cost": 0,
-          "upstream_inference_completions_cost": 0
-        },
-        "completion_tokens_details": {
-          "reasoning_tokens": 12,
-          "image_tokens": 0,
-          "audio_tokens": 0
-        }
-      }
-    },
-    {
-      "provider": "openrouter",
-      "model_requested": "openrouter/free",
-      "model_returned": "liquid/lfm-3-1.7b:free",
-      "status": "success",
-      "usage": {
-        "prompt_tokens": 8119,
-        "completion_tokens": 3031,
-        "total_tokens": 11150,
-        "cost": 0,
-        "is_byok": false,
-        "prompt_tokens_details": {
-          "cached_tokens": 0,
-          "cache_write_tokens": 0,
-          "audio_tokens": 0,
-          "video_tokens": 0
-        },
-        "cost_details": {
-          "upstream_inference_cost": 0,
-          "upstream_inference_prompt_cost": 0,
-          "upstream_inference_completions_cost": 0
-        },
-        "completion_tokens_details": {
-          "reasoning_tokens": 3014,
-          "image_tokens": 0,
-          "audio_tokens": 0
-        }
-      }
-    },
-    {
-      "provider": "openrouter",
-      "model_requested": "openrouter/free",
-      "model_returned": "liquid/lfm-3-1.7b:free",
-      "status": "success",
-      "usage": {
-        "prompt_tokens": 2235,
-        "completion_tokens": 818,
-        "total_tokens": 3053,
-        "cost": 0,
-        "is_byok": false,
-        "prompt_tokens_details": {
-          "cached_tokens": 0,
-          "cache_write_tokens": 0,
-          "audio_tokens": 0,
-          "video_tokens": 0
-        },
-        "cost_details": {
-          "upstream_inference_cost": 0,
-          "upstream_inference_prompt_cost": 0,
-          "upstream_inference_completions_cost": 0
-        },
-        "completion_tokens_details": {
-          "reasoning_tokens": 806,
-          "image_tokens": 0,
-          "audio_tokens": 0
-        }
-      }
-    },
-    {
-      "provider": "openrouter",
-      "model_requested": "openrouter/free",
-      "model_returned": "liquid/lfm-3-1.7b:free",
-      "status": "success",
-      "usage": {
-        "prompt_tokens": 5411,
-        "completion_tokens": 390,
-        "total_tokens": 5801,
-        "cost": 0,
-        "is_byok": false,
-        "prompt_tokens_details": {
-          "cached_tokens": 2048,
-          "cache_write_tokens": 0,
-          "audio_tokens": 0,
-          "video_tokens": 0
-        },
-        "cost_details": {
-          "upstream_inference_cost": 0,
-          "upstream_inference_prompt_cost": 0,
-          "upstream_inference_completions_cost": 0
-        },
-        "completion_tokens_details": {
-          "reasoning_tokens": 379,
-          "image_tokens": 0,
-          "audio_tokens": 0
-        }
-      }
-    },
-    {
-      "provider": "openrouter",
-      "model_requested": "openrouter/free",
-      "model_returned": "liquid/lfm-3-1.7b:free",
-      "status": "success",
-      "usage": {
-        "prompt_tokens": 6168,
-        "completion_tokens": 1251,
-        "total_tokens": 7419,
-        "cost": 0,
-        "is_byok": false,
-        "prompt_tokens_details": {
-          "cached_tokens": 5376,
-          "cache_write_tokens": 0,
-          "audio_tokens": 0,
-          "video_tokens": 0
-        },
-        "cost_details": {
-          "upstream_inference_cost": 0,
-          "upstream_inference_prompt_cost": 0,
-          "upstream_inference_completions_cost": 0
-        },
-        "completion_tokens_details": {
-          "reasoning_tokens": 1240,
+          "reasoning_tokens": 277,
           "image_tokens": 0,
           "audio_tokens": 0
         }
@@ -354,9 +188,9 @@
       "model_returned": "recursive/flint-v1.1:free",
       "status": "success",
       "usage": {
-        "prompt_tokens": 6596,
-        "completion_tokens": 506,
-        "total_tokens": 7102,
+        "prompt_tokens": 6083,
+        "completion_tokens": 1110,
+        "total_tokens": 7193,
         "cost": 0,
         "is_byok": false,
         "prompt_tokens_details": {
@@ -371,7 +205,7 @@
           "upstream_inference_completions_cost": 0
         },
         "completion_tokens_details": {
-          "reasoning_tokens": 387,
+          "reasoning_tokens": 869,
           "image_tokens": 0,
           "audio_tokens": 0
         }
@@ -380,16 +214,16 @@
     {
       "provider": "openrouter",
       "model_requested": "openrouter/free",
-      "model_returned": "particle-ai/particle-1:free",
+      "model_returned": "recursive/flint-v1.1:free",
       "status": "success",
       "usage": {
-        "prompt_tokens": 8409,
-        "completion_tokens": 237,
-        "total_tokens": 8646,
+        "prompt_tokens": 7662,
+        "completion_tokens": 2946,
+        "total_tokens": 10608,
         "cost": 0,
         "is_byok": false,
         "prompt_tokens_details": {
-          "cached_tokens": 256,
+          "cached_tokens": 0,
           "cache_write_tokens": 0,
           "audio_tokens": 0,
           "video_tokens": 0
@@ -400,7 +234,7 @@
           "upstream_inference_completions_cost": 0
         },
         "completion_tokens_details": {
-          "reasoning_tokens": 200,
+          "reasoning_tokens": 2921,
           "image_tokens": 0,
           "audio_tokens": 0
         }
@@ -412,9 +246,9 @@
       "model_returned": "liquid/lfm-3-1.7b:free",
       "status": "success",
       "usage": {
-        "prompt_tokens": 8441,
-        "completion_tokens": 7176,
-        "total_tokens": 15617,
+        "prompt_tokens": 8283,
+        "completion_tokens": 8192,
+        "total_tokens": 16475,
         "cost": 0,
         "is_byok": false,
         "prompt_tokens_details": {
@@ -429,7 +263,152 @@
           "upstream_inference_completions_cost": 0
         },
         "completion_tokens_details": {
-          "reasoning_tokens": 6619,
+          "reasoning_tokens": 8192,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "provider": "openrouter",
+      "model_requested": "openrouter/free",
+      "model_returned": "liquid/lfm-3-1.7b:free",
+      "status": "success",
+      "usage": {
+        "prompt_tokens": 2458,
+        "completion_tokens": 894,
+        "total_tokens": 3352,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 882,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "provider": "openrouter",
+      "model_requested": "openrouter/free",
+      "model_returned": "nvidia/nemotron-3.5-super-vl:free",
+      "status": "success",
+      "usage": {
+        "prompt_tokens": 5989,
+        "completion_tokens": 777,
+        "total_tokens": 6766,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 683,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "provider": "openrouter",
+      "model_requested": "openrouter/free",
+      "model_returned": "liquid/lfm-3-1.7b:free",
+      "status": "success",
+      "usage": {
+        "prompt_tokens": 6636,
+        "completion_tokens": 905,
+        "total_tokens": 7541,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 2304,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 883,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "provider": "openrouter",
+      "model_requested": "openrouter/free",
+      "model_returned": "nvidia/nemotron-3.5-super-vl:free",
+      "status": "success",
+      "usage": {
+        "prompt_tokens": 8575,
+        "completion_tokens": 463,
+        "total_tokens": 9038,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 4336,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 439,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "provider": "openrouter",
+      "model_requested": "openrouter/free",
+      "model_returned": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "status": "success",
+      "usage": {
+        "prompt_tokens": 8594,
+        "completion_tokens": 4742,
+        "total_tokens": 13336,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 4150,
           "image_tokens": 0,
           "audio_tokens": 0
         }
@@ -445,8 +424,8 @@
     "ACE training": 19,
     "YouTube": 5
   },
-  "skipped_seen": 8,
-  "unseen": 57,
+  "skipped_seen": 11,
+  "unseen": 54,
   "archive_fallback": false,
   "events_checked": 8,
   "products_checked": 30,
