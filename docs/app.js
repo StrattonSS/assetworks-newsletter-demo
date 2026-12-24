@@ -43,9 +43,6 @@
   var apiRunReady = false;
   var apiConnectMsg = '';
   var apiConnectTone = '';
-  var demoLogin = null;
-  var demoUser = '';
-  var demoPass = '';
   var connectOpen = false;
   var autoConnecting = false;
   var runPollTimer = null;
@@ -79,7 +76,6 @@
   var statReviewEl = document.getElementById('stat-review');
   var statScheduledEl = document.getElementById('stat-scheduled');
   var runAgentBtnEl = document.getElementById('run-agent-btn');
-  var runAgentLinkEl = document.getElementById('run-agent-link');
   var runAgentMsgEl = document.getElementById('run-agent-msg');
   var connectPanelEl = document.getElementById('connect-panel');
   var apiUrlFieldEl = document.getElementById('api-url-field');
@@ -94,10 +90,6 @@
   var connectUserEl = document.getElementById('connect-user');
   var connectNoteEl = document.getElementById('connect-note');
   var apiMsgEl = document.getElementById('api-msg');
-  var apiDemoEl = document.getElementById('api-demo');
-  var apiDemoUserEl = document.getElementById('api-demo-user');
-  var apiDemoPassEl = document.getElementById('api-demo-pass');
-  var apiDemoFillEl = document.getElementById('api-demo-fill');
   var compileTrayEl = document.getElementById('compile-tray');
   var compileSummaryEl = document.getElementById('compile-summary');
   var compileNotesEl = document.getElementById('compile-notes');
@@ -139,38 +131,9 @@
     if (connectNoteEl) connectNoteEl.hidden = !(connectedRemote && !connectOpen && !localServer);
     if (connectUserEl) connectUserEl.textContent = apiConfig.username ? 'Signed in as ' + apiConfig.username + '.' : '';
     if (apiHideEl) apiHideEl.hidden = !(connectedRemote && connectOpen);
-    if (apiDemoEl) {
-      apiDemoEl.hidden = !(demoLogin === true && showPanel);
-      if (apiDemoUserEl) apiDemoUserEl.textContent = demoUser;
-      if (apiDemoPassEl) apiDemoPassEl.textContent = demoPass;
-    }
     if (!apiMsgEl) return;
     apiMsgEl.textContent = apiConnectMsg;
     apiMsgEl.className = 'run-msg' + (apiConnectTone ? ' ' + apiConnectTone : '');
-  }
-
-  function probeDemoLogin(url) {
-    var base = trimUrl(url);
-    if (!base || !validApiUrl(base)) {
-      demoLogin = null;
-      renderConnect();
-      return;
-    }
-    fetch(base + '/api/desk?action=health', { cache: 'no-store' }).then(function (res) {
-      return res.json().catch(function () { return null; });
-    }).then(function (js) {
-      if (js && js.demo_login) {
-        demoLogin = true;
-        demoUser = text(js.demo_username);
-        demoPass = text(js.demo_password);
-      } else {
-        demoLogin = false;
-      }
-    }).catch(function () {
-      demoLogin = null;
-    }).then(function () {
-      renderConnect();
-    });
   }
 
   function authHeaders(extra) {
@@ -906,7 +869,6 @@
   function renderRunAgent() {
     if (!runAgentBtnEl) return;
     runAgentBtnEl.hidden = !localApi;
-    if (runAgentLinkEl) runAgentLinkEl.hidden = localApi;
     runAgentBtnEl.textContent = runningAgent ? 'Running agent...' : 'Run agent now';
     runAgentBtnEl.disabled = !!runningAgent;
     if (runAgentMsgEl) {
@@ -917,7 +879,7 @@
         : runAgentMsg;
       var tone = runAgentTone;
       if (!localApi && !message) {
-        message = 'Sign in above to run the agent here, or open the workflow page on GitHub.';
+        message = 'Sign in above to run the agent manually.';
         tone = 'hint';
       }
       runAgentMsgEl.textContent = message;
@@ -2041,8 +2003,7 @@
       runAgentMsg = '';
       runAgentTone = '';
       if (!localApi) {
-        if (runAgentLinkEl) runAgentLinkEl.hidden = false;
-        runAgentMsg = 'Sign in above to run the agent here, or open the workflow page on GitHub.';
+        runAgentMsg = 'Sign in above to run the agent manually.';
         runAgentTone = 'hint';
         renderRunAgent();
         return;
@@ -2216,22 +2177,13 @@
     if (!apiConfig.token) apiConfig = { apiUrl: apiConfig.apiUrl || '', token: '', username: apiConfig.username || '' };
     if (apiUrlEl) apiUrlEl.value = apiConfig.apiUrl || DEFAULT_API_URL;
     if (apiUrlEl) {
-      apiUrlEl.addEventListener('change', function () { probeDemoLogin(apiUrlEl.value); });
-      probeDemoLogin(apiUrlEl.value);
+      apiUrlEl.addEventListener('change', function () { renderConnect(); });
     }
     if (apiUrlChangeEl && apiUrlFieldEl) {
       apiUrlChangeEl.addEventListener('click', function () {
         apiUrlFieldEl.hidden = false;
         apiUrlChangeEl.parentNode.hidden = true;
         if (apiUrlEl) apiUrlEl.focus();
-      });
-    }
-    if (apiDemoFillEl) {
-      apiDemoFillEl.addEventListener('click', function () {
-        if (!demoLogin) return;
-        if (apiUsernameEl) apiUsernameEl.value = demoUser;
-        if (apiPasswordEl) apiPasswordEl.value = demoPass;
-        if (apiSaveEl) apiSaveEl.focus();
       });
     }
     if (apiUsernameEl) apiUsernameEl.value = apiConfig.username || '';
@@ -2285,7 +2237,6 @@
       apiChangeEl.addEventListener('click', function () {
         connectOpen = true;
         if (apiUrlEl) apiUrlEl.value = apiConfig.apiUrl || apiUrlEl.value || DEFAULT_API_URL;
-        probeDemoLogin(apiUrlEl ? apiUrlEl.value : '');
         if (apiUsernameEl) apiUsernameEl.value = apiConfig.username || apiUsernameEl.value;
         if (apiPasswordEl) apiPasswordEl.value = '';
         renderConnect();

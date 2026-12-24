@@ -874,17 +874,12 @@ def origin_allowed(origin):
 
 
 def public_health():
-    out = {
+    return {
         'ok': True,
         'mode': 'remote',
         'login_required': True,
         'login_ready': auth_configured(),
-        'demo_login': demo_login_active(),
     }
-    if demo_login_active():
-        out['demo_username'] = DEMO_USERNAME
-        out['demo_password'] = DEMO_PASSWORD
-    return out
 
 
 def capabilities(username=None):
@@ -902,7 +897,6 @@ def capabilities(username=None):
         'schedule_ready': token_ready,
         'email_ready': email_ready,
         'ai_ready': has_model,
-        'demo_login': demo_login_active(),
     }
     return out
 
