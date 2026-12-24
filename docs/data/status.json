@@ -1,39 +1,54 @@
 {
-  "last_run": "2026-12-24T17:14:57+00:00",
-  "status": "failed",
-  "subject": "",
-  "stories": 0,
-  "mode": "",
-  "model": "",
-  "draft_id": "",
+  "last_run": "2026-12-24T17:33:57+00:00",
+  "status": "success",
+  "subject": "2026 Facilities Management: Trends, Accessibility Deadline, and AiM IQ Insights",
+  "stories": 3,
+  "mode": "LIVE CLOUD WITH FREE FALLBACK",
+  "model": "OpenRouter: liquid/lfm-3-1.7b:free",
+  "draft_id": "agent-20261224173357-517040a9b3",
   "work": {
-    "checked": 8,
+    "checked": 65,
     "skipped": 8,
-    "unseen": 0,
+    "unseen": 57,
     "stories": 3,
     "events": 3,
-    "spotlight": "ReADY Request",
-    "archive_fallback": true,
-    "tool_calls": 12,
-    "model_calls": 11,
-    "tokens": 60652,
+    "spotlight": "AiM IQ",
+    "archive_fallback": false,
+    "tool_calls": 8,
+    "model_calls": 12,
+    "tokens": 80930,
     "fallback_used": false,
     "chosen": [
       {
-        "title": "What Is a CMMS, and Does a University Need One?",
-        "url": "https://www.goassetworks.com/blog/what-is-a-cmms-and-does-a-university-need-one"
+        "title": "What Are 5 Facilities Management Trends to Watch in 2026?",
+        "url": "https://www.goassetworks.com/blog/5-facilities-management-trends-to-watch-in-2026"
       },
       {
-        "title": "Is Your Campus Facilities Data Ready for AI? A Framework for Higher Ed",
-        "url": "https://www.goassetworks.com/blog/is-your-campus-facilities-data-ready-for-ai-a-guide-for-higher-ed"
+        "title": "The DOJ’s 2026 Accessibility Deadline: What Facilities Teams Need to Know",
+        "url": "https://www.goassetworks.com/blog/the-dojs-2026-digital-accessibility-deadline-what-it-means-for-your-facilities-software"
       },
       {
-        "title": "How an IWMS Centralizes University Facilities Operations",
-        "url": "https://www.goassetworks.com/blog/how-an-iwms-centralizes-university-facilities-operations"
+        "title": "From Manual to Connected Facilities",
+        "url": "https://www.goassetworks.com/hubfs/University%20of%20South%20Carolina(USC)%20x%20AssetWorks%20Case%20Study%20(2).pdf"
       }
     ]
   },
   "history": [
+    {
+      "run_at": "2026-12-24T17:33:57+00:00",
+      "status": "success",
+      "subject": "2026 Facilities Management: Trends, Accessibility Deadline, and AiM IQ Insights",
+      "stories": 3,
+      "events": 3,
+      "spotlight": "AiM IQ",
+      "archive_fallback": false,
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "model": "OpenRouter: liquid/lfm-3-1.7b:free",
+      "draft_id": "agent-20261224173357-517040a9b3",
+      "checked": 65,
+      "skipped": 8,
+      "tokens": 80930
+    },
     {
       "run_at": "2026-12-24T17:14:57+00:00",
       "status": "failed",

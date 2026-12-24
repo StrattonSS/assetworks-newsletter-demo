@@ -1,12 +1,12 @@
 {
-  "ran_at": "2026-12-24T14:48:29+00:00",
+  "ran_at": "2026-12-24T17:33:57+00:00",
   "status": "ok",
   "mode": "live",
-  "candidates_checked": 8,
+  "candidates_checked": 65,
   "skipped_seen": 8,
-  "unseen": 0,
+  "unseen": 57,
   "stories": 3,
   "events": 3,
-  "spotlight": "ReADY Request",
-  "archive_fallback": true
+  "spotlight": "AiM IQ",
+  "archive_fallback": false
 }
