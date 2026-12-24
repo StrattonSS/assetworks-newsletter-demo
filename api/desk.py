@@ -62,7 +62,11 @@ GITHUB_API = 'https://api.github.com'
 MAX_RECIPIENTS = 20
 MAX_BODY = 90000
 EMAIL_RE = re.compile(r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$')
-OFFICIAL_BLOG = re.compile(r'^https://www\.goassetworks\.com/blog(?:/.*)?$')
+OFFICIAL_STORY = re.compile(
+    r'^https://www\.goassetworks\.com/(?:blog(?:/[^\s?#]*)?|hubfs/[^\s?#]+\.pdf)'
+    r'|^https://fac\.goassetworks\.com/(?:assetworld|ace)[^\s]*'
+    r'|^https://www\.youtube\.com/watch\?v=[A-Za-z0-9_-]{6,}(?:&[^\s]+)?'
+)
 OFFICIAL_SITE = 'https://www.goassetworks.com/'
 DEFAULT_ORIGINS = ('https://strattonss.github.io', 'https://assetworks-newsletter-demo.vercel.app')
 DEFAULT_ORIGIN_PATTERNS = (r'^https://assetworks-newsletter-demo(?:-[a-z0-9-]+)?\.vercel\.app$',)
@@ -130,7 +134,7 @@ def normalize_draft(raw):
             continue
         heading = clean_text(s.get('heading'), 180)
         summary = clean_text(s.get('summary'), 1200)
-        url = safe_url(s.get('url'), OFFICIAL_BLOG)
+        url = safe_url(s.get('url'), OFFICIAL_STORY)
         if not heading or not summary:
             continue
         if not url:

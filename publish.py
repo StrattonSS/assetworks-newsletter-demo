@@ -146,6 +146,7 @@ def main():
             'reason': str(s.get('reason', ''))[:400],
             'cta': str(s.get('cta', ''))[:80],
             'url': str(s.get('url', '')),
+            'source': str(s.get('source', ''))[:40],
             'source_title': str(s.get('source_title', ''))[:180],
             'published': str(s.get('published') or '')[:10],
         })

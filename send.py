@@ -11,7 +11,7 @@ Environment variables (or .env):
 """
 import argparse, html, json, os, pathlib, re, sys, urllib.error, urllib.request
 
-from agent import CONTACT, CONTACT_URL, EVENTS_URL
+from agent import CONTACT, CONTACT_URL, EVENTS_URL, is_story_url
 from publish import add_history, now_iso, read_json, write_json
 
 ROOT = pathlib.Path(__file__).parent
@@ -21,7 +21,6 @@ BREVO_URL = 'https://api.brevo.com/v3/smtp/email'
 BREVO_SENDERS_URL = 'https://api.brevo.com/v3/senders'
 MAX_RECIPIENTS = 20
 EMAIL_RE = re.compile(r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$')
-OFFICIAL_BLOG = re.compile(r'^https://www\.goassetworks\.com/blog(?:/.*)?$')
 OFFICIAL_SITE = 'https://www.goassetworks.com/'
 
 
@@ -99,10 +98,10 @@ def normalize_draft(raw):
             continue
         heading = clean_text(s.get('heading'), 180)
         summary = clean_text(s.get('summary'), 1200)
-        url = safe_url(s.get('url'), OFFICIAL_BLOG)
+        url = safe_url(s.get('url'))
         if not heading or not summary:
             continue
-        if not url:
+        if not url or not is_story_url(url):
             raise ValueError('Unapproved story URL')
         stories.append({
             'heading': heading,

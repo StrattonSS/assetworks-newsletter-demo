@@ -37,6 +37,8 @@ def clean_text(value, limit):
 
 
 def source_text(url):
+    if not isinstance(url, str) or not url.startswith(BASE + '/blog/'):
+        return ''
     try:
         page = fetch(url)
     except Exception:
@@ -154,6 +156,7 @@ def validate_reply(data, draft):
             'reason': reason,
             'cta': cta,
             'url': old.get('url', ''),
+            'source': old.get('source', ''),
             'source_title': old.get('source_title', ''),
             'published': old.get('published', ''),
         }

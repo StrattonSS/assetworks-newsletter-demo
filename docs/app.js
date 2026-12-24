@@ -282,7 +282,7 @@
     }
   }
 
-  function isValidBlogUrl(value) {
+  function isValidStoryUrl(value) {
     if (typeof value !== 'string') return false;
     var u;
     try {
@@ -290,9 +290,27 @@
     } catch (err) {
       return false;
     }
-    return u.protocol === 'https:' &&
-      u.hostname === 'www.goassetworks.com' &&
-      (u.pathname === '/blog' || u.pathname.indexOf('/blog/') === 0);
+    if (u.protocol !== 'https:') return false;
+    if (u.hostname === 'www.goassetworks.com') {
+      return u.pathname === '/blog' || u.pathname.indexOf('/blog/') === 0 ||
+        (u.pathname.indexOf('/hubfs/') === 0 && /\.pdf$/i.test(u.pathname));
+    }
+    if (u.hostname === 'fac.goassetworks.com') {
+      return u.pathname.indexOf('/assetworld') === 0 || u.pathname.indexOf('/ace') === 0;
+    }
+    if (u.hostname === 'www.youtube.com') {
+      return u.pathname === '/watch' && /^[A-Za-z0-9_-]{6,}$/.test(u.searchParams.get('v') || '');
+    }
+    return false;
+  }
+
+  function storyLinkLabel(url) {
+    if (typeof url !== 'string') return 'Read the full article';
+    if (url.indexOf('youtube.com/watch') >= 0) return 'Watch the video';
+    if (/\.pdf(?:$|[?#])/i.test(url)) return 'Open the PDF';
+    if (url.indexOf('fac.goassetworks.com/assetworld') >= 0) return 'View session details';
+    if (url.indexOf('fac.goassetworks.com/ace') >= 0) return 'View training details';
+    return 'Read the full article';
   }
 
   function formatDate(iso) {
@@ -320,6 +338,7 @@
       reason: text(s.reason),
       cta: text(s.cta),
       url: text(s.url),
+      source: text(s.source),
       source_title: text(s.source_title),
       published: text(s.published),
       from_archive: s.from_archive === true
@@ -998,9 +1017,10 @@
     }
     var meta = el('div', { class: 'story-meta' });
     if (s.from_archive) meta.append(el('span', { class: 'archive-tag' }, 'From the archive'));
+    if (s.source && s.source !== 'Blog') meta.append(el('span', { class: 'source-tag' }, s.source));
     if (s.published) meta.append(el('span', null, 'Published ' + formatDay(s.published)));
-    if (isValidBlogUrl(s.url)) {
-      meta.append(el('a', { href: s.url, target: '_blank', rel: 'noopener' }, 'Read the full article \u2197'));
+    if (isValidStoryUrl(s.url)) {
+      meta.append(el('a', { href: s.url, target: '_blank', rel: 'noopener' }, storyLinkLabel(s.url) + ' \u2197'));
     }
     if (meta.childNodes.length) story.append(meta);
     return story;
@@ -1618,9 +1638,9 @@
         el('h3', null, s.heading || ''),
         el('p', null, s.summary || '')
       );
-      if (isValidBlogUrl(s.url)) {
+      if (isValidStoryUrl(s.url)) {
         block.append(el('a', { class: 'email-cta', href: s.url, target: '_blank', rel: 'noopener' },
-          (s.cta || 'Read the full article') + ' \u2192'));
+          (s.cta || storyLinkLabel(s.url)) + ' \u2192'));
       }
       frame.append(block);
     });
@@ -1791,7 +1811,7 @@
 
     var cleaned = d.stories.map(function (s) {
       if (!s || typeof s !== 'object' || Array.isArray(s)) throw new Error('Invalid story');
-      if (!isValidBlogUrl(s.url)) throw new Error('Only official blog URLs allowed');
+      if (!isValidStoryUrl(s.url)) throw new Error('Only official AssetWorks or YouTube links allowed');
       ['heading', 'summary'].forEach(function (key) {
         if (typeof s[key] !== 'string' || !s[key].trim()) throw new Error('Missing story ' + key);
       });
@@ -1801,6 +1821,7 @@
         reason: typeof s.reason === 'string' ? s.reason.slice(0, 400) : '',
         cta: typeof s.cta === 'string' ? s.cta.slice(0, 80) : '',
         url: s.url,
+        source: typeof s.source === 'string' ? s.source.slice(0, 40) : '',
         source_title: typeof s.source_title === 'string' ? s.source_title.slice(0, 180) : '',
         published: typeof s.published === 'string' ? s.published.slice(0, 10) : ''
       };

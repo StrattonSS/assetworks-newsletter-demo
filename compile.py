@@ -26,6 +26,7 @@ def _story_copy(s):
         'reason': str(s.get('reason', ''))[:400],
         'cta': str(s.get('cta', ''))[:80] or 'Read the full article',
         'url': str(s.get('url', '')),
+        'source': str(s.get('source', ''))[:40],
         'source_title': str(s.get('source_title', ''))[:180],
         'published': str(s.get('published') or '')[:10],
     }
@@ -224,6 +225,7 @@ def validate_reply(data, selection):
             'reason': reason,
             'cta': cta,
             'url': old.get('url', ''),
+            'source': old.get('source', ''),
             'source_title': old.get('source_title', ''),
             'published': old.get('published', ''),
         }

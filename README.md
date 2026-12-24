@@ -2,24 +2,29 @@
 
 **Python 3.10+**, standard library only. No local LLM installation required.
 
-A scheduled agent drafts a complete daily marketing newsletter option from official AssetWorks sources: blog articles, upcoming events, and one product spotlight. That gives the team 7 drafts a week to pick from. A static editorial dashboard lets a reviewer edit, approve, request revisions, and schedule each draft. It also lets the team tick highlights from several drafts and build one combined weekly issue. Nothing is sent to customers.
+A scheduled agent drafts a complete daily marketing newsletter option from official AssetWorks sources: blog articles, case studies, Learning Center resources, AssetWorld sessions, ACE training, YouTube videos and Office Hours, upcoming events, and one product spotlight. That gives the team 7 drafts a week to pick from. A static editorial dashboard lets a reviewer edit, approve, request revisions, and schedule each draft. It also lets the team tick highlights from several drafts and build one combined weekly issue. Nothing is sent to customers.
 
 ## How it works
 
 1. **GitHub Actions** runs `agent.py --live` every day at 12:00 UTC and on manual start. Seven daily runs give the team 7 drafts to choose from each week.
-2. The agent reads three official pages:
-   - https://www.goassetworks.com/blog for articles, sorted by publish date (newest first).
-   - https://www.goassetworks.com/events for upcoming events (the Past Events section is ignored).
-   - https://www.goassetworks.com/our-products for products with official descriptions and links.
-3. The free models choose 2-3 stories, 0-3 upcoming events, and one product spotlight, and write the subject, preheader, intro, story summaries, and spotlight text.
-4. **No new posts?** The agent still builds the full newsletter. It fills the stories with recent posts from the archive (marked "From the archive"), keeps the upcoming events section, and rotates in a product spotlight that was not featured recently.
+2. The agent reads these official sources:
+   - https://www.goassetworks.com/blog (pages 1 to 3, up to 18 articles, newest first) for blog posts.
+   - https://www.goassetworks.com/success-stories and https://www.goassetworks.com/case-studies for case studies (USC, University of Florida, ReADY Request, Caltech, Appalachian State).
+   - https://www.goassetworks.com/blog/tag/... for Learning Center content types: case studies, infographics, webinars, ebooks, videos, and templates.
+   - https://fac.goassetworks.com/assetworld and https://fac.goassetworks.com/assetworld-breakouts for AssetWorld 2027 sessions (18 sessions). AssetWorld also appears in upcoming events.
+   - https://fac.goassetworks.com/ace and https://fac.goassetworks.com/ace-faq for ACE training tracks and FAQ answers (including pricing).
+   - The official AssetWorks YouTube channel (https://www.youtube.com/@AssetWorks) and its Office Hours playlist. Only Facilities and higher education videos pass the filter; Fleet and Parks videos are skipped.
+   - https://www.goassetworks.com/events for upcoming events (the Past Events section is ignored) plus AssetWorld.
+   - https://www.goassetworks.com/our-products for products with official descriptions and links (about 30 products).
+3. The free models choose 2-3 stories from any story source, 0-3 upcoming events, and one product spotlight, and write the subject, preheader, intro, story summaries, and spotlight text. Each story keeps its source label (Blog, Case study, Learning Center, AssetWorld, ACE training, or YouTube) on the desk.
+4. **No new posts?** The agent still builds the full newsletter. It fills the stories with recent items from the archive across all sources (marked "From the archive"), keeps the upcoming events section, and rotates in a product spotlight that was not featured recently.
 5. `publish.py` adds the draft to `docs/data/drafts.json`, records used article URLs in `state/seen.json`, recent products in `state/spotlights.json`, and writes the run result to `docs/data/status.json`.
 6. The workflow commits those data files. **GitHub Pages** serves the static dashboard from `docs/`.
 7. A reviewer opens the Pages URL, can edit the draft, approve, request revisions, or schedule it. Review decisions and edits are saved in that browser only.
 
 Every draft also has a fixed call-to-action block. The **Let's talk** button opens the form at https://www.goassetworks.com/contact-us. It shows the official phone number, sales email, support email, and office address from that page. The block is not written by the model.
 
-If the blog is down, the agent uses the last saved article list in `state/candidates.json`. If the events or products pages fail, it uses their last saved copies or a built-in list of eight official products. If both model routes fail, the agent fails closed and records `failed`. No draft is published on failure.
+If the blog is down, the agent uses the last saved article list in `state/candidates.json`. The case studies, Learning Center items, AssetWorld sessions, ACE training items, videos, and the AssetWorld event are cached in `state/sources.json`; if a source fails, the agent uses the saved copy or skips that source and keeps building from the rest. If the events or products pages fail, it uses their last saved copies or a built-in list of eight official products. If both model routes fail, the agent fails closed and records `failed`. No draft is published on failure.
 
 ## Build one combined weekly issue from the drafts
 
@@ -142,7 +147,7 @@ GitHub can start scheduled runs a few minutes after the cron time. That is norma
 
 ## Agentic design
 
-The model chooses when to call `get_candidates` and `get_article`, which articles to feature, and how to draft and order the stories. The app validates source IDs and official URLs, renders newsletter HTML, and logs both tool calls and provider events in `output/editorial_report.json`.
+The model chooses when to call `get_candidates` and `get_article`, which items to feature from the blog, case studies, Learning Center, AssetWorld, ACE training, and YouTube sources, which events and product to include, and how to draft and order the stories. The app validates source IDs and official URLs (AssetWorks pages, the AssetWorks YouTube channel, and official case study PDFs), renders newsletter HTML, and logs both tool calls and provider events in `output/editorial_report.json`.
 
 ## Automatic failover
 
