@@ -57,24 +57,26 @@
   var dragState = null;
 
   var statusBarEl = document.getElementById('status-bar');
-  var pipelineEl = document.getElementById('pipeline');
-  var agentMetaEl = document.getElementById('agent-meta');
-  var historyListEl = document.getElementById('history-list');
-  var historyCountEl = document.getElementById('history-count');
   var emailModalEl = document.getElementById('email-modal');
   var emailPreviewEl = document.getElementById('email-preview');
   var emailCloseEl = document.getElementById('email-close');
   var lastFocus = null;
   var reviewListEl = document.getElementById('review-list');
   var scheduledListEl = document.getElementById('scheduled-list');
+  var sentListEl = document.getElementById('sent-list');
   var reviewCountEl = document.getElementById('review-count');
   var scheduledCountEl = document.getElementById('scheduled-count');
+  var sentCountEl = document.getElementById('sent-count');
   var importFormEl = document.getElementById('import-form');
   var importJsonEl = document.getElementById('import-json');
   var importErrorEl = document.getElementById('import-error');
   var resetBtnEl = document.getElementById('reset-btn');
   var statReviewEl = document.getElementById('stat-review');
   var statScheduledEl = document.getElementById('stat-scheduled');
+  var statSentEl = document.getElementById('stat-sent');
+  var failBannerEl = document.getElementById('fail-banner');
+  var failTitleEl = document.getElementById('fail-title');
+  var failListEl = document.getElementById('fail-list');
   var runAgentBtnEl = document.getElementById('run-agent-btn');
   var runAgentMsgEl = document.getElementById('run-agent-msg');
   var connectPanelEl = document.getElementById('connect-panel');
@@ -1580,159 +1582,8 @@
     if (d.status === 'scheduled') return 0;
     if (d.status === 'send_failed') return 1;
     if (d.status === 'approved') return 2;
-    if (d.status === 'sent') return 3;
-    if (d.status === 'ready_for_delivery') return 4;
-    return 5;
-  }
-
-  var RUN_LABELS = {
-    success: 'Draft published',
-    no_new_posts: 'No new posts',
-    failed: 'Run failed',
-    revised: 'Draft revised',
-    sent: 'Email sent',
-    send_failed: 'Scheduled send failed',
-    compiled: 'Combined draft built',
-    compile_failed: 'Combine failed'
-  };
-
-  var RUN_CLASSES = {
-    success: 'run-ok',
-    no_new_posts: 'run-idle',
-    failed: 'run-bad',
-    revised: 'run-ok',
-    sent: 'run-ok',
-    send_failed: 'run-bad',
-    compiled: 'run-ok',
-    compile_failed: 'run-bad'
-  };
-
-  function renderAgent() {
-    var s = remoteStatus || {};
-    var work = s.work && typeof s.work === 'object' ? s.work : {};
-    var status = s.status || 'never';
-    var steps = [
-      {
-        title: 'Find new posts',
-        detail: work.checked !== null && work.checked !== undefined
-          ? work.checked + ' official posts checked'
-          : 'Scans the AssetWorks blog'
-      },
-      {
-        title: 'Skip seen posts',
-        detail: work.skipped !== null && work.skipped !== undefined
-          ? work.skipped + ' skipped, ' + (work.unseen !== null && work.unseen !== undefined ? work.unseen : '?') + ' new'
-          : 'Skips posts already featured'
-      },
-      {
-        title: 'Write the draft',
-        detail: work.stories
-          ? work.stories + (work.stories === 1 ? ' story drafted' : ' stories drafted')
-          : 'Free models only, fail closed'
-      },
-      {
-        title: 'Human review',
-        detail: 'You edit, approve, or request changes'
-      },
-      {
-        title: 'Schedule & hold',
-        detail: 'No email is sent without approval'
-      }
-    ];
-
-    pipelineEl.replaceChildren();
-    steps.forEach(function (step, index) {
-      var active = index < 3 && status !== 'never';
-      pipelineEl.append(el('li', { class: 'step' + (active ? ' step-active' : '') },
-        el('span', { class: 'step-num', 'aria-hidden': 'true' }, String(index + 1)),
-        el('span', { class: 'step-text' },
-          el('span', { class: 'step-title' }, step.title),
-          el('span', { class: 'step-detail' }, step.detail)
-        )
-      ));
-    });
-
-    agentMetaEl.replaceChildren();
-    if (status === 'never') {
-      agentMetaEl.append(el('p', { class: 'hint' }, 'No agent run has happened yet. The next run will fill in these numbers.'));
-      return;
-    }
-
-    var facts = [];
-    if (s.model) facts.push(['Model', s.model]);
-    if (s.mode) facts.push(['Mode', s.mode]);
-    if (work.events !== null && work.events !== undefined) {
-      facts.push(['Events', work.events + (work.events === 1 ? ' event' : ' events')]);
-    }
-    if (work.spotlight) facts.push(['Spotlight', work.spotlight]);
-    if (work.tool_calls !== null && work.tool_calls !== undefined) {
-      var calls = work.tool_calls + ' tool calls';
-      if (work.model_calls !== null && work.model_calls !== undefined) calls += ' \u00b7 ' + work.model_calls + ' model calls';
-      facts.push(['Agent steps', calls]);
-    }
-    if (work.tokens !== null && work.tokens !== undefined) facts.push(['Tokens used', String(work.tokens)]);
-    if (work.fallback_used === true) facts.push(['Route', 'Primary failed; free fallback answered']);
-    else if (work.fallback_used === false) facts.push(['Route', 'Primary model answered']);
-    if (s.last_revision && s.last_revision.at) {
-      facts.push(['Last revision', formatDate(s.last_revision.at) + (s.last_revision.model ? ' \u00b7 ' + s.last_revision.model : '')]);
-    }
-    facts.forEach(function (fact) {
-      agentMetaEl.append(el('p', { class: 'fact' },
-        el('span', { class: 'fact-label' }, fact[0]),
-        el('span', { class: 'fact-value' }, fact[1])
-      ));
-    });
-  }
-
-  function historyItems(s) {
-    if (Array.isArray(s.history) && s.history.length) return s.history;
-    if (s.last_run && s.status && s.status !== 'never') {
-      return [{
-        run_at: s.last_run,
-        status: s.status,
-        subject: s.subject || '',
-        stories: s.stories || 0,
-        model: s.model || '',
-        checked: null,
-        skipped: null,
-        tokens: null
-      }];
-    }
-    return [];
-  }
-
-  function renderHistory() {
-    var s = remoteStatus || {};
-    var items = historyItems(s);
-    historyListEl.replaceChildren();
-    historyCountEl.textContent = items.length
-      ? 'Last ' + items.length + (items.length === 1 ? ' run' : ' runs')
-      : '';
-    if (!items.length) {
-      historyListEl.append(el('li', { class: 'history-empty' }, 'No runs recorded yet.'));
-      return;
-    }
-
-    items.forEach(function (h) {
-      var meta = [];
-      if (h.stories) meta.push(h.stories + (h.stories === 1 ? ' story' : ' stories'));
-      if (h.events) meta.push(h.events + (h.events === 1 ? ' event' : ' events'));
-      if (h.spotlight) meta.push('Spotlight: ' + h.spotlight);
-      if (h.recipients) meta.push(h.recipients + (h.recipients === 1 ? ' recipient' : ' recipients'));
-      if (h.archive_fallback) meta.push('archive picks');
-      if (h.checked !== null && h.checked !== undefined) meta.push(h.checked + ' posts checked');
-      if (h.skipped) meta.push(h.skipped + ' skipped');
-      if (h.tokens) meta.push(h.tokens + ' tokens');
-      if (h.model) meta.push(h.model);
-      historyListEl.append(el('li', { class: 'history-item' },
-        el('div', { class: 'history-top' },
-          el('span', { class: 'run-badge ' + (RUN_CLASSES[h.status] || 'run-idle') }, RUN_LABELS[h.status] || h.status),
-          el('span', { class: 'history-time' }, formatDate(h.run_at || h.last_run || ''))
-        ),
-        h.subject ? el('p', { class: 'history-subject' }, h.subject) : null,
-        meta.length ? el('p', { class: 'history-meta' }, meta.join(' \u00b7 ')) : null
-      ));
-    });
+    if (d.status === 'ready_for_delivery') return 3;
+    return 4;
   }
 
   function buildEmail(d) {
@@ -1855,13 +1706,39 @@
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
 
+  function renderFailBanner(failed) {
+    if (!failBannerEl) return;
+    failBannerEl.hidden = !failed.length;
+    if (!failed.length) {
+      failListEl.replaceChildren();
+      return;
+    }
+    failTitleEl.textContent = failed.length === 1
+      ? '1 scheduled email failed to send'
+      : failed.length + ' scheduled emails failed to send';
+    failListEl.replaceChildren();
+    failed.forEach(function (d) {
+      failListEl.append(el('div', { class: 'fail-row' },
+        el('p', { class: 'fail-text' },
+          el('strong', null, d.subject || 'Untitled draft'),
+          d.send_error ? ' \u2014 ' + d.send_error : ''
+        ),
+        el('button', {
+          type: 'button',
+          class: 'btn btn-small',
+          onclick: function () { setDecision(d.id, { status: 'scheduled' }); }
+        }, 'Retry scheduled send')
+      ));
+    });
+  }
+
   function render() {
     var drafts = allDrafts();
     var review = drafts.filter(function (d) {
       return d.status === 'pending' || d.status === 'rejected';
     });
     var scheduled = drafts.filter(function (d) {
-      return d.status === 'approved' || d.status === 'scheduled' || d.status === 'send_failed' || d.status === 'sent' || d.status === 'ready_for_delivery';
+      return d.status === 'approved' || d.status === 'scheduled' || d.status === 'send_failed' || d.status === 'ready_for_delivery';
     });
     scheduled.sort(function (a, b) {
       var rank = scheduledRank(a) - scheduledRank(b);
@@ -1869,24 +1746,30 @@
       if (a.status === 'scheduled' && b.status === 'scheduled') {
         return String(a.scheduled || '').localeCompare(String(b.scheduled || ''));
       }
-      if (a.status === 'sent' && b.status === 'sent') {
-        return String(b.sent_at || '').localeCompare(String(a.sent_at || ''));
-      }
       return String(b.created_at).localeCompare(String(a.created_at));
     });
+    var sent = drafts.filter(function (d) { return d.status === 'sent'; });
+    sent.sort(function (a, b) {
+      return String(b.sent_at || '').localeCompare(String(a.sent_at || ''));
+    });
+    sent = sent.slice(0, 25);
+    var failed = drafts.filter(function (d) { return d.status === 'send_failed'; });
 
     statReviewEl.textContent = String(review.length);
     statScheduledEl.textContent = String(scheduled.length);
+    if (statSentEl) statSentEl.textContent = String(sent.length);
+    renderFailBanner(failed);
     renderSync();
     renderRunAgent();
     renderStatus();
-    renderAgent();
-    renderHistory();
     renderCompileTray();
     renderSection(reviewListEl, reviewCountEl, review,
       'No drafts are waiting for review. New agent drafts will appear here.', true);
     renderSection(scheduledListEl, scheduledCountEl, scheduled,
       'No approved or scheduled drafts yet. Approve a draft to move it here.', false);
+    renderSection(sentListEl, sentCountEl, sent,
+      'No sent emails yet. A scheduled draft moves here after the email goes out.', false);
+    sentCountEl.textContent = sent.length + ' sent';
   }
 
   function parseReport(raw) {

@@ -16,7 +16,7 @@
       <nav class="topnav" aria-label="Page sections">
         <a href="#review">Review</a>
         <a href="#scheduled">Scheduled</a>
-        <a href="#how">How it works</a>
+        <a href="#sent">Sent</a>
       </nav>
     </div>
     <div class="wrap hero">
@@ -53,6 +53,11 @@
 
     <p id="connect-note" class="connect-note" hidden>Live actions are connected. <span id="connect-user"></span> <button type="button" id="api-change" class="link-btn">Change account</button> <button type="button" id="api-signout" class="link-btn">Sign out</button></p>
 
+    <section id="fail-banner" class="fail-banner" role="alert" aria-labelledby="fail-title" hidden>
+      <p id="fail-title" class="fail-title">Scheduled send failed</p>
+      <div id="fail-list" class="fail-list"></div>
+    </section>
+
     <section class="overview" aria-label="Summary">
       <div class="stat">
         <p class="stat-label">Waiting for review</p>
@@ -62,7 +67,12 @@
       <div class="stat">
         <p class="stat-label">Approved &amp; scheduled</p>
         <p class="stat-value" id="stat-scheduled">0</p>
-        <p class="stat-note">Drafts approved, scheduled, or sent</p>
+        <p class="stat-note">Drafts approved or scheduled</p>
+      </div>
+      <div class="stat">
+        <p class="stat-label">Sent</p>
+        <p class="stat-value" id="stat-sent">0</p>
+        <p class="stat-note">Last 25 sent emails</p>
       </div>
       <div class="stat stat-status">
         <p class="stat-label">Agent status</p>
@@ -109,39 +119,23 @@
         <div>
           <p class="step-label">Step 2</p>
           <h2 id="scheduled-title">Approved &amp; scheduled</h2>
-          <p class="section-hint">Approved drafts, scheduled sends, and sent emails. The scheduled sender runs on GitHub Actions within a few minutes of the send time.</p>
+          <p class="section-hint">Approved drafts and scheduled sends. The scheduled sender runs on GitHub Actions within a few minutes of the send time. Sent emails move to Recently sent.</p>
         </div>
         <span id="scheduled-count" class="count-pill">0 drafts</span>
       </div>
       <div id="scheduled-list" class="card-grid"></div>
     </section>
 
-    <section id="how" class="board-section" aria-labelledby="how-title">
+    <section id="sent" class="board-section" aria-labelledby="sent-title">
       <div class="section-head">
         <div>
-          <p class="step-label">Behind the scenes</p>
-          <h2 id="how-title">How this works</h2>
-          <p class="section-hint">The agent runs on GitHub Actions. You stay in control of what goes out.</p>
+          <p class="step-label">Sent archive</p>
+          <h2 id="sent-title">Recently sent</h2>
+          <p class="section-hint">The last 25 weekly newsletters that went out, newest first. That is about 6 months of weekly sends.</p>
         </div>
+        <span id="sent-count" class="count-pill">0 sent</span>
       </div>
-      <div class="insight-grid">
-        <section class="panel agent-panel" aria-labelledby="agent-title">
-          <div class="panel-head">
-            <h3 id="agent-title">How the agent works</h3>
-            <span class="panel-note">Every day</span>
-          </div>
-          <ol id="pipeline" class="pipeline"></ol>
-          <div id="agent-meta" class="agent-meta"></div>
-        </section>
-
-        <section class="panel history-panel" aria-labelledby="history-title">
-          <div class="panel-head">
-            <h3 id="history-title">Run history</h3>
-            <span id="history-count" class="panel-note"></span>
-          </div>
-          <ul id="history-list" class="history-list"></ul>
-        </section>
-      </div>
+      <div id="sent-list" class="card-grid"></div>
     </section>
 
     <p class="footnote">
