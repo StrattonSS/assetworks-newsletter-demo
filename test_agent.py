@@ -1,0 +1,120 @@
+"""Tests for agent.py date filter, freshness, feedback, mix, and duplicate guards."""
+import datetime
+import unittest
+
+import agent
+
+
+def story(sid, heading, summary):
+    return {'id': str(sid), 'heading': heading, 'summary': summary, 'reason': 'Useful for campus teams.', 'cta': 'Read the full article'}
+
+
+def reply(ids, spot='1'):
+    return {
+        'subject': 'Campus facilities update',
+        'preheader': 'News and events for higher education facilities teams',
+        'intro': 'This issue covers practical facilities topics for campus leaders.',
+        'stories': [story(i, 'Story heading ' + str(i), 'This summary has enough words to pass the minimum word count for a story summary in the draft.') for i in ids],
+        'events': ['1'],
+        'spotlight': {'id': str(spot), 'heading': 'Spotlight heading', 'summary': 'This product summary has enough words to pass the minimum word count for a spotlight.', 'reason': 'Useful highlight.', 'cta': 'Explore the product'},
+    }
+
+
+def base_fixtures():
+    items = [
+        {'id': '1', 'title': 'New campus maintenance guide', 'url': 'https://www.goassetworks.com/blog/maintenance-guide', 'source': 'Blog', 'excerpt': 'Facts.'},
+        {'id': '2', 'title': 'ReADY Request service request case study', 'url': 'https://www.goassetworks.com/hubfs/ready-case-study.pdf', 'source': 'Case study', 'excerpt': 'Facts.'},
+        {'id': '3', 'title': 'Campus energy management trends 2027', 'url': 'https://www.goassetworks.com/blog/energy-trends', 'source': 'Blog', 'excerpt': 'Facts.'},
+    ]
+    events_list = [{'id': '1', 'title': 'AssetWorld 2027', 'date': 'April 6 - 9, 2027', 'location': 'Kansas City, MO', 'description': 'Conference.', 'url': 'https://fac.goassetworks.com/assetworld-registration'}]
+    products_list = [{'id': '1', 'name': 'AiM IQ', 'description': 'Business intelligence for facilities.', 'url': 'https://www.goassetworks.com/aim-iq'}]
+    return items, events_list, products_list
+
+
+class DateTests(unittest.TestCase):
+    def test_parse_event_dates_formats(self):
+        self.assertEqual(agent.parse_event_dates('Sept. 20 - Sept. 23, 2026'), ('2026-09-20', '2026-09-23'))
+        self.assertEqual(agent.parse_event_dates('April 6 - 9, 2027'), ('2027-04-06', '2027-04-09'))
+        self.assertEqual(agent.parse_event_dates('October 12-14, 2026'), ('2026-10-12', '2026-10-14'))
+        self.assertEqual(agent.parse_event_dates('June 2, 2026'), ('2026-06-02', '2026-06-02'))
+        self.assertEqual(agent.parse_event_dates('TBD'), (None, None))
+
+    def test_keep_upcoming_drops_past_events(self):
+        today = datetime.date(2026, 12, 24)
+        events = [
+            {'title': 'Past', 'date': 'Sept. 20 - Sept. 23, 2026'},
+            {'title': 'Future', 'date': 'April 6 - 9, 2027'},
+            {'title': 'Undated', 'date': 'Dates coming soon'},
+        ]
+        kept = agent._keep_upcoming(events, today)
+        self.assertEqual([e['title'] for e in kept], ['Future', 'Undated'])
+
+    def test_freshness(self):
+        today = datetime.date(2026, 12, 24)
+        self.assertEqual(agent.freshness('2026-12-10', today), {'days_old': 14, 'fresh': True})
+        self.assertEqual(agent.freshness('2026-09-01', today), {'days_old': 114, 'fresh': False})
+        self.assertEqual(agent.freshness(None, today), {'days_old': None, 'fresh': False})
+
+
+class DraftGuardTests(unittest.TestCase):
+    def test_story_mix_rejects_single_source_then_retries(self):
+        items, events_list, products_list = base_fixtures()
+        calls = []
+
+        def fake(items_, events_, products_, seen, recent, existing, hint='', feedback=None, steering=''):
+            calls.append(hint)
+            if len(calls) == 1:
+                return reply(['1', '3']), []
+            return reply(['1', '2']), []
+
+        draft, _ = agent.generate_draft(items, events_list, products_list, set(), [], [], generator=fake)
+        self.assertEqual(len(calls), 2)
+        self.assertIn('same source', calls[1])
+        self.assertEqual([s['url'] for s in draft['stories']], [items[0]['url'], items[1]['url']])
+
+    def test_near_duplicate_rejected_then_retries(self):
+        items, events_list, products_list = base_fixtures()
+        existing = [{'subject': 'Old', 'stories': [{'title': 'Campus energy management trends 2027', 'heading': 'A look at campus energy', 'url': 'https://www.goassetworks.com/blog/old-energy'}], 'spotlight': ''}]
+        calls = []
+
+        def fake(items_, events_, products_, seen, recent, existing_, hint='', feedback=None, steering=''):
+            calls.append(hint)
+            if len(calls) == 1:
+                return reply(['3', '2']), []
+            return reply(['1', '2']), []
+
+        draft, _ = agent.generate_draft(items, events_list, products_list, set(), [], existing, generator=fake)
+        self.assertEqual(len(calls), 2)
+        self.assertIn('too close', calls[1])
+        self.assertEqual(len(draft['stories']), 2)
+
+    def test_validate_draft_ignores_model_urls(self):
+        items, events_list, products_list = base_fixtures()
+        data = reply(['1', '2'])
+        data['stories'][0]['url'] = 'https://evil.example/phish'
+        data['spotlight']['url'] = 'https://evil.example/product'
+        draft = agent.validate_draft(data, items, events_list, products_list, set())
+        self.assertEqual(draft['stories'][0]['url'], items[0]['url'])
+        self.assertNotIn('evil.example', str(draft))
+        self.assertEqual(draft['spotlight']['url'], products_list[0]['url'])
+
+
+class SourceHealthTests(unittest.TestCase):
+    def test_source_health_order_and_status(self):
+        agent.SOURCE_HEALTH.clear()
+        agent._health('videos', 'cache', 5, 'timeout')
+        agent._health('blog', 'live', 18)
+        health = agent.source_health()
+        self.assertEqual([h['key'] for h in health], ['blog', 'videos'])
+        self.assertEqual(health[0]['source'], 'Blog')
+        self.assertEqual(health[1]['status'], 'cache')
+        self.assertEqual(health[1]['count'], 5)
+
+    def test_feedback_context_reads_desk(self):
+        context = agent.feedback_context()
+        self.assertIn('reviewer', context)
+        self.assertIn('engagement', context)
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)

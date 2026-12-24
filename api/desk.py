@@ -30,6 +30,8 @@ Environment variables:
     GITHUB_REF        Default: main
     GITHUB_WORKFLOW   Default: newsletter.yml
     GITHUB_COMPILE_WORKFLOW  Default: compile.yml
+    GITHUB_REVISE_WORKFLOW   Default: revise.yml
+    REQUIRED_APPROVALS       Distinct reviewers needed to approve a draft (1 to 3, default 1)
     TICK_KEY          Shared key for GET /api/desk?action=tick (external cron trigger)
     BREVO_API_KEY     Brevo API key (for "send")
     EMAIL_FROM        Verified Brevo sender email (optional; found in the account if missing)
@@ -438,6 +440,72 @@ def clean_order(raw):
     return out or None
 
 
+def clean_feedback(raw):
+    """Validate reviewer feedback: a rating (up or down) and an optional note."""
+    if raw is None:
+        return None
+    if not isinstance(raw, dict):
+        raise ValueError('Invalid feedback')
+    rating = str(raw.get('rating') or '').strip().lower()
+    if rating not in ('up', 'down'):
+        raise ValueError('Feedback rating must be up or down.')
+    out = {'rating': rating, 'note': clean_text(raw.get('note'), 500)}
+    if isinstance(raw.get('by'), str) and raw['by'].strip():
+        out['by'] = clean_text(raw.get('by'), 120)
+    if isinstance(raw.get('at'), str) and raw['at'].strip():
+        try:
+            out['at'] = parse_iso(raw['at'])
+        except ValueError:
+            pass
+    return out
+
+
+def _clean_count(value, label):
+    if value is None or value == '':
+        return 0
+    if isinstance(value, bool):
+        raise ValueError('Invalid ' + label)
+    try:
+        number = int(value)
+    except (TypeError, ValueError):
+        raise ValueError(label + ' must be a whole number.')
+    if number < 0 or number > 1000000:
+        raise ValueError(label + ' must be between 0 and 1000000.')
+    return number
+
+
+def clean_engagement(raw):
+    """Validate a sent-issue engagement snapshot: opens, clicks, best story, note."""
+    if raw is None:
+        return None
+    if not isinstance(raw, dict):
+        raise ValueError('Invalid engagement')
+    out = {
+        'opens': _clean_count(raw.get('opens'), 'Opens'),
+        'clicks': _clean_count(raw.get('clicks'), 'Clicks'),
+        'top_story': clean_text(raw.get('top_story'), 300),
+        'note': clean_text(raw.get('note'), 500),
+    }
+    if isinstance(raw.get('by'), str) and raw['by'].strip():
+        out['by'] = clean_text(raw['by'], 120)
+    if isinstance(raw.get('at'), str) and raw['at'].strip():
+        try:
+            out['at'] = parse_iso(raw['at'])
+        except ValueError:
+            pass
+    return out
+
+
+def required_approvals():
+    """How many distinct reviewers must approve a draft before it can send."""
+    raw = os.getenv('REQUIRED_APPROVALS', '1')
+    try:
+        value = int(str(raw).strip() or '1')
+    except (TypeError, ValueError):
+        value = 1
+    return max(1, min(value, 3))
+
+
 def clean_patch(patch):
     if not isinstance(patch, dict):
         raise ValueError('Invalid decision')
@@ -465,39 +533,127 @@ def clean_patch(patch):
     if 'recipients' in patch:
         raw = patch.get('recipients')
         clean['recipients'] = parse_recipients(raw) if raw not in (None, '', []) else None
+    if 'feedback' in patch:
+        clean['feedback'] = clean_feedback(patch.get('feedback'))
+    if 'engagement' in patch:
+        clean['engagement'] = clean_engagement(patch.get('engagement'))
     if not clean:
         raise ValueError('Nothing to save')
     return clean
 
 
-def merge_decision(existing, patch, now=None):
+def merge_decision(existing, patch, now=None, approver=None, required=None):
+    """Apply a clean patch to one decision. Raises ValueError on bad state.
+
+    Two-person approval: when required is 2 or more, status becomes approved only
+    after that many distinct reviewers approve. Every change appends to history.
+    """
     existing = dict(existing) if isinstance(existing, dict) else {}
     clean = clean_patch(patch)
+    required = 1 if required is None else max(1, min(int(required), 3))
+    approver_name = clean_text(approver, 120) or 'reviewer'
     merged = dict(existing)
+    prev_status = existing.get('status') or 'pending'
+    at = now or _now_iso()
+    approvals = [a for a in (existing.get('approvals') if isinstance(existing.get('approvals'), list) else [])
+                 if isinstance(a, dict) and a.get('by')]
     for key, value in clean.items():
         if key == 'edits' and value is None:
             merged.pop('edits', None)
             merged.pop('edits_at', None)
         elif key == 'edits_at' and value is None:
             merged.pop('edits_at', None)
-        elif value is None and key in ('order', 'scheduled', 'recipients'):
+        elif value is None and key in ('order', 'scheduled', 'recipients', 'feedback', 'engagement'):
             merged.pop(key, None)
+        elif key == 'feedback' and isinstance(value, dict):
+            fb = dict(value)
+            fb.setdefault('by', approver_name)
+            fb.setdefault('at', at)
+            merged['feedback'] = fb
+        elif key == 'engagement' and isinstance(value, dict):
+            eg = dict(value)
+            eg.setdefault('by', approver_name)
+            eg.setdefault('at', at)
+            merged['engagement'] = eg
         else:
             merged[key] = value
+    action = ''
+    detail = ''
     if 'status' in clean:
-        if merged.get('status') in ('pending', 'approved', 'rejected'):
+        target = clean['status']
+        if target in ('pending', 'approved', 'rejected'):
             if 'scheduled' not in clean:
                 merged.pop('scheduled', None)
             if 'recipients' not in clean:
                 merged.pop('recipients', None)
         for key in SEND_FIELDS:
             merged.pop(key, None)
-    if merged.get('status') == 'scheduled':
-        if not merged.get('scheduled'):
-            raise ValueError('Choose a send date and time.')
-        if not merged.get('recipients'):
-            raise ValueError('Add at least one email address for the scheduled send.')
-    merged['at'] = now or _now_iso()
+        if target == 'approved':
+            if not any(str(a.get('by')) == approver_name for a in approvals):
+                approvals.append({'by': approver_name, 'at': at})
+                if len(approvals) >= required:
+                    merged['status'] = 'approved'
+                    action = 'Approved'
+                    detail = ('%d of %d approvals' % (len(approvals), required)) if required > 1 else ''
+                else:
+                    merged['status'] = prev_status if prev_status in ('pending', 'rejected') else 'pending'
+                    action = 'Approval recorded'
+                    detail = '%d of %d approvals' % (len(approvals), required)
+            else:
+                if len(approvals) >= required:
+                    merged['status'] = 'approved'
+                else:
+                    merged['status'] = prev_status if prev_status in ('pending', 'rejected') else 'pending'
+            merged['approvals'] = approvals
+        elif target in ('rejected', 'pending'):
+            merged.pop('approvals', None)
+            approvals = []
+            action = 'Rejected' if target == 'rejected' else 'Moved to review'
+        elif target == 'scheduled':
+            if required > 1 and len(approvals) < required:
+                raise ValueError('This draft needs %d approvals before it can be scheduled.' % required)
+            merged['approvals'] = approvals
+            if prev_status == 'send_failed':
+                action = 'Retry scheduled send'
+            else:
+                action = 'Scheduled'
+                detail = str(clean.get('scheduled') or merged.get('scheduled') or '')
+    if merged.get('status') == 'scheduled' or 'scheduled' in clean or 'recipients' in clean:
+        if merged.get('status') == 'scheduled':
+            if not merged.get('scheduled'):
+                raise ValueError('Choose a send date and time.')
+            if not merged.get('recipients'):
+                raise ValueError('Add at least one email address for the scheduled send.')
+    if not action:
+        if 'feedback' in clean:
+            if clean['feedback'] is None:
+                action = 'Reviewer feedback removed'
+            else:
+                action = 'Reviewer feedback added'
+                detail = 'Good pick' if clean['feedback'].get('rating') == 'up' else 'Not useful'
+        elif 'engagement' in clean:
+            if clean['engagement'] is None:
+                action = 'Engagement removed'
+            else:
+                action = 'Engagement logged'
+                detail = '%d opens, %d clicks' % (clean['engagement'].get('opens', 0), clean['engagement'].get('clicks', 0))
+        elif 'edits' in clean:
+            action = 'Edited draft' if clean['edits'] is not None else 'Edits cleared'
+        elif 'order' in clean:
+            action = 'Reordered stories' if clean['order'] else 'Reset story order'
+        elif any(k in clean for k in ('scheduled', 'recipients')):
+            action = 'Schedule updated'
+            detail = str(clean.get('scheduled') or merged.get('scheduled') or '')
+        elif 'status' in clean:
+            action = ''
+        else:
+            action = 'Updated'
+    merged['at'] = at
+    if action:
+        history = [h for h in (existing.get('history') if isinstance(existing.get('history'), list) else [])
+                   if isinstance(h, dict)]
+        history.append({'at': at, 'by': approver_name, 'action': action, 'detail': detail})
+        merged['history'] = history[-20:]
     return merged
 
 
@@ -618,11 +774,13 @@ def read_state(getter=None):
     return {'ok': True, 'updated_at': str(state.get('updated_at') or ''), 'decisions': decisions}
 
 
-def save_decision(draft_id, patch, getter=None, poster=None, now=None):
+def save_decision(draft_id, patch, getter=None, poster=None, now=None, approver=None, required=None):
     draft_id = clean_text(draft_id, 120)
     if not draft_id:
         raise ValueError('Draft ID is missing.')
     clean_patch(patch)
+    if required is None:
+        required = required_approvals()
     drafts_doc, _ = github_read_json(DRAFTS_PATH, getter=getter)
     drafts = drafts_doc.get('drafts', []) if isinstance(drafts_doc, dict) else []
     if not any(isinstance(d, dict) and d.get('id') == draft_id for d in drafts):
@@ -632,7 +790,7 @@ def save_decision(draft_id, patch, getter=None, poster=None, now=None):
         if not isinstance(state, dict):
             state = {}
         decisions = state.get('decisions') if isinstance(state.get('decisions'), dict) else {}
-        merged = merge_decision(decisions.get(draft_id), patch, now=now)
+        merged = merge_decision(decisions.get(draft_id), patch, now=now, approver=approver, required=required)
         decisions[draft_id] = merged
         payload = {'updated_at': now or _now_iso(), 'decisions': decisions}
         status, body, ok = github_write_json(STATE_PATH, payload, sha, 'Save reviewer decision', poster=poster)
@@ -757,11 +915,25 @@ def handle_tick(key):
     return 200, {'ok': True, 'due': due, 'started': started}
 
 
-def dispatch_run(poster=None):
-    """Start the newsletter agent workflow on GitHub. Returns a status message."""
+def dispatch_run(poster=None, steering=''):
+    """Start the newsletter agent workflow on GitHub, with an optional steering note."""
     workflow = os.getenv('GITHUB_WORKFLOW', 'newsletter.yml').strip() or 'newsletter.yml'
-    dispatch_workflow(workflow, poster=poster)
+    note = clean_text(steering, 500)
+    dispatch_workflow(workflow, {'steering': note} if note else None, poster=poster)
     return {'ok': True, 'message': 'Agent run started on GitHub. It takes about 1 to 2 minutes. The new draft shows here when it is done.'}
+
+
+def dispatch_revise(draft_id, notes, poster=None):
+    """Start the revise workflow on GitHub with reviewer notes. Returns a status message."""
+    draft_id = clean_text(draft_id, 120)
+    if not re.fullmatch(r'[A-Za-z0-9._-]{1,120}', draft_id or ''):
+        raise ValueError('Invalid draft ID')
+    note_text = clean_text(notes, 2000)
+    if not note_text:
+        raise ValueError('Add notes so the agent knows what to change.')
+    workflow = os.getenv('GITHUB_REVISE_WORKFLOW', 'revise.yml').strip() or 'revise.yml'
+    dispatch_workflow(workflow, {'draft_id': draft_id, 'notes': note_text}, poster=poster)
+    return {'ok': True, 'message': 'The agent is revising the draft on GitHub. It takes about 1 to 2 minutes. The updated draft shows here when it is done.'}
 
 
 def dispatch_compile(selections, notes='', poster=None):
@@ -978,8 +1150,10 @@ def capabilities(username=None):
         'username': str(username or ''),
         'run_ready': token_ready,
         'compile_ready': token_ready,
+        'revise_ready': token_ready,
         'state_ready': token_ready,
         'schedule_ready': token_ready,
+        'required_approvals': required_approvals(),
         'email_ready': email_ready,
         'ai_ready': has_model,
     }
@@ -1080,12 +1254,15 @@ class handler(BaseHTTPRequestHandler):
                     self._json(401, {'ok': False, 'error': str(exc), 'login_required': True})
                 return
             try:
-                authenticate(self.headers.get('Authorization', ''))
+                username = authenticate(self.headers.get('Authorization', ''))
             except AuthError as exc:
                 self._json(401, {'ok': False, 'error': str(exc), 'login_required': True})
                 return
             if action == 'run':
-                self._json(200, dispatch_run())
+                self._json(200, dispatch_run(steering=payload.get('steering')))
+                return
+            if action == 'revise':
+                self._json(200, dispatch_revise(payload.get('draft_id'), payload.get('notes')))
                 return
             if action == 'compile':
                 self._json(200, dispatch_compile(payload.get('selections'), payload.get('notes')))
@@ -1094,7 +1271,7 @@ class handler(BaseHTTPRequestHandler):
                 self._json(200, state_response())
                 return
             if action == 'decision':
-                saved = save_decision(payload.get('draft_id'), payload.get('patch'))
+                saved = save_decision(payload.get('draft_id'), payload.get('patch'), approver=username)
                 kick_due_scheduler(saved)
                 self._json(200, saved)
                 return

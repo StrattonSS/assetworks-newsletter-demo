@@ -53,6 +53,11 @@
 
     <p id="connect-note" class="connect-note" hidden>Live actions are connected. <span id="connect-user"></span> <button type="button" id="api-change" class="link-btn">Change account</button> <button type="button" id="api-signout" class="link-btn">Sign out</button></p>
 
+    <section id="alert-banner" class="fail-banner alert-banner" role="alert" aria-labelledby="alert-title" hidden>
+      <p id="alert-title" class="fail-title">Agent run alert</p>
+      <div id="alert-list" class="fail-list"></div>
+    </section>
+
     <section id="fail-banner" class="fail-banner" role="alert" aria-labelledby="fail-title" hidden>
       <p id="fail-title" class="fail-title">Scheduled send failed</p>
       <div id="fail-list" class="fail-list"></div>
@@ -82,10 +87,20 @@
           <button type="button" id="run-agent-btn" class="btn btn-small" hidden>Run agent now</button>
           <span id="run-agent-msg" class="run-msg" role="status"></span>
         </div>
+        <label class="steering-label" for="steering-note">Steering note for the next run (optional)</label>
+        <textarea id="steering-note" class="steering-note" placeholder="For example: focus on energy and capital planning this week"></textarea>
       </div>
     </section>
 
     <p id="sync-note" class="sync-note" role="status"></p>
+
+    <section id="source-health" class="source-health" aria-labelledby="source-health-title" hidden>
+      <div class="source-health-head">
+        <p class="step-label">Source health</p>
+        <h2 id="source-health-title">Official sources in the last run</h2>
+      </div>
+      <div id="source-health-list" class="source-health-list"></div>
+    </section>
 
     <section id="review" class="board-section" aria-labelledby="review-title">
       <div class="section-head review-head">

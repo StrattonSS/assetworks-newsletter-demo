@@ -1,5 +1,5 @@
 """Publish the latest agent draft as static data for the GitHub Pages demo."""
-import datetime, hashlib, json, pathlib, sys
+import datetime, hashlib, json, os, pathlib, re, sys, urllib.error, urllib.request
 
 ROOT = pathlib.Path(__file__).parent
 OUT = ROOT / 'output'
@@ -73,20 +73,168 @@ def model_label(route, report):
     return str(model) if model else ''
 
 
-def record_failure():
+def _run_url():
+    server = os.getenv('GITHUB_SERVER_URL', '').strip()
+    repo = os.getenv('GITHUB_REPOSITORY', '').strip()
+    run_id = os.getenv('GITHUB_RUN_ID', '').strip()
+    if server and repo and run_id:
+        return '%s/%s/actions/runs/%s' % (server, repo, run_id)
+    return ''
+
+
+def _default_link_fetch(url):
+    headers = {'User-Agent': 'Mozilla/5.0'}
+    try:
+        req = urllib.request.Request(url, headers=headers, method='HEAD')
+        try:
+            with urllib.request.urlopen(req, timeout=12) as resp:
+                return resp.status, ''
+        except urllib.error.HTTPError as exc:
+            if exc.code not in (403, 405):
+                return exc.code, ''
+        req = urllib.request.Request(url, headers=headers, method='GET')
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            return resp.status, ''
+    except urllib.error.HTTPError as exc:
+        return exc.code, ''
+    except Exception as exc:
+        return None, str(exc)[:200]
+
+
+def check_links(urls, fetcher=None):
+    """Check that each official link responds. A fetcher returns (status, error)."""
+    fetch = fetcher or _default_link_fetch
+    out = []
+    seen = set()
+    for url in urls or []:
+        url = str(url or '').strip()
+        if not url or url in seen:
+            continue
+        seen.add(url)
+        try:
+            status, error = fetch(url)
+        except Exception as exc:
+            status, error = None, str(exc)[:200]
+        ok = isinstance(status, int) and 200 <= status < 400
+        out.append({
+            'url': url,
+            'ok': ok,
+            'status': status if isinstance(status, int) else None,
+            'error': str(error or '')[:200],
+        })
+    return out
+
+
+def _numeric_claims(text):
+    claims = []
+    pattern = r'\$\s?\d[\d,]*(?:\.\d+)?|\b\d+(?:\.\d+)?\s?%|\b\d[\d,]*(?:\.\d+)?\b'
+    for m in re.finditer(pattern, str(text or '')):
+        raw = m.group(0)
+        value = re.sub(r'[^\d.]', '', raw)
+        if not value:
+            continue
+        is_money = '$' in raw
+        is_pct = '%' in raw
+        if not is_money and not is_pct and re.fullmatch(r'(?:19|20)\d{2}', value):
+            continue
+        try:
+            number = float(value)
+        except ValueError:
+            continue
+        if not (is_money or is_pct) and number < 100:
+            continue
+        if value not in claims:
+            claims.append(value)
+    return claims
+
+
+def check_claims(draft, candidates):
+    """Flag numbers in the draft copy that do not appear in its source excerpt."""
+    if not isinstance(draft, dict):
+        return []
+    by_url = {}
+    corpus_all = []
+    for item in candidates or []:
+        if not isinstance(item, dict):
+            continue
+        excerpt = str(item.get('excerpt') or '')
+        if excerpt:
+            corpus_all.append(excerpt)
+        if item.get('url'):
+            by_url[str(item['url'])] = excerpt
+
+    def has(value, corpus):
+        norm = re.sub(r'(?<=\d),(?=\d)', '', str(corpus or ''))
+        return bool(re.search(r'(?<![\d.])' + re.escape(value) + r'(?![\d.])', norm))
+
+    warnings = []
+
+    def add(field, text, corpus):
+        if not corpus:
+            return
+        for claim in _numeric_claims(text):
+            if not has(claim, corpus):
+                item = {'field': field, 'claim': claim}
+                if item not in warnings:
+                    warnings.append(item)
+
+    add('subject', draft.get('subject', ''), ' '.join(corpus_all))
+    add('intro', draft.get('intro', ''), ' '.join(corpus_all))
+    for i, s in enumerate(draft.get('stories', []) if isinstance(draft.get('stories'), list) else []):
+        if not isinstance(s, dict):
+            continue
+        corpus = by_url.get(str(s.get('url') or ''), '')
+        add('story %d heading' % (i + 1), s.get('heading', ''), corpus)
+        add('story %d summary' % (i + 1), s.get('summary', ''), corpus)
+    spot = draft.get('spotlight') if isinstance(draft.get('spotlight'), dict) else None
+    if spot:
+        corpus = by_url.get(str(spot.get('url') or ''), '')
+        add('spotlight summary', spot.get('summary', ''), corpus)
+    return warnings
+
+
+def record_failure(error=''):
     status = read_json(DATA / 'status.json', {})
     if not isinstance(status, dict):
         status = {}
     run_at = now_iso()
+    error = str(error or '').strip()[:300]
+    alert = {
+        'at': run_at,
+        'kind': 'agent_failed',
+        'message': error or 'Agent run failed. No draft was created.',
+        'run_url': _run_url(),
+    }
+    alerts = status.get('alerts') if isinstance(status.get('alerts'), list) else []
+    alerts.insert(0, alert)
+    status['alerts'] = alerts[:10]
+    status['last_error'] = error
     status.update({'last_run': run_at, 'status': 'failed', 'subject': '', 'stories': 0, 'mode': '', 'model': '', 'draft_id': ''})
-    add_history(status, {'run_at': run_at, 'status': 'failed', 'subject': '', 'stories': 0, 'mode': '', 'model': ''})
+    add_history(status, {'run_at': run_at, 'status': 'failed', 'subject': '', 'stories': 0, 'mode': '', 'model': '', 'error': error})
     write_json(DATA / 'status.json', status)
     print('Recorded failed agent run.')
 
 
+def _arg_value(flag):
+    if flag in sys.argv:
+        at = sys.argv.index(flag)
+        if at + 1 < len(sys.argv):
+            return sys.argv[at + 1]
+    return ''
+
+
 def main():
     if '--failed' in sys.argv:
-        record_failure()
+        error = _arg_value('--error')
+        path = _arg_value('--error-file')
+        if path and not error:
+            try:
+                lines = [ln.strip() for ln in pathlib.Path(path).read_text(encoding='utf8').splitlines() if ln.strip()]
+                if lines:
+                    error = lines[-1]
+            except OSError:
+                pass
+        record_failure(error)
         return
 
     drafts_doc = read_json(DATA / 'drafts.json', {'drafts': []})
@@ -236,6 +384,11 @@ def main():
         for d in drafts if isinstance(d, dict) and isinstance(d.get('stories'), list)
     )
     draft_id = ''
+    link_results = []
+    claims = []
+    email_checks = None
+    checked_at = ''
+    link_ok = True
     if existing:
         print('The same set of stories is already on the demo site. No new draft added.')
     else:
@@ -253,6 +406,59 @@ def main():
             'spotlight': spotlight,
             'contact': contact_block,
         }
+        link_targets = [s['url'] for s in stories] + ([spotlight['url']] if spotlight else [])
+        if os.getenv('LINK_CHECK', '').strip().lower() != 'off':
+            link_results = check_links(link_targets)
+        else:
+            link_results = [{'url': u, 'ok': True, 'status': None, 'error': 'skipped'} for u in link_targets]
+        link_ok = all(x['ok'] for x in link_results) if link_results else True
+        candidates = report.get('candidates') if isinstance(report, dict) else []
+        claims = check_claims(entry, candidates if isinstance(candidates, list) else [])
+        checked_at = now_iso()
+        entry['checks'] = {
+            'links': link_results,
+            'claims': claims,
+            'link_check_ok': link_ok,
+            'checked_at': checked_at,
+        }
+        if os.getenv('EMAIL_CHECK', '').strip().lower() != 'off':
+            try:
+                from send import check_email
+                email_checks = check_email(entry)
+            except Exception as exc:
+                email_checks = {'ok': False, 'checks': [{
+                    'id': 'email_check', 'label': 'Email check', 'ok': False,
+                    'level': 'warn', 'detail': 'Could not run the email check: ' + str(exc)[:160],
+                }]}
+        if email_checks is not None:
+            entry['email_checks'] = email_checks
+
+        def fail_checks(kind, message):
+            at = now_iso()
+            alerts = status.get('alerts') if isinstance(status.get('alerts'), list) else []
+            alerts.insert(0, {'at': at, 'kind': kind, 'message': message[:300], 'run_url': _run_url()})
+            status['alerts'] = alerts[:10]
+            status['last_error'] = message[:300]
+            status['last_run'] = at
+            status['status'] = 'failed'
+            add_history(status, {
+                'run_at': at, 'status': 'failed', 'subject': subject, 'stories': len(stories),
+                'mode': mode, 'model': label, 'error': message[:300],
+            })
+            write_json(DATA / 'status.json', status)
+            raise SystemExit(message)
+
+        if not link_ok:
+            bad = [x['url'] for x in link_results if not x['ok']]
+            fail_checks('link_check_failed', 'Link check failed: ' + ', '.join(bad))
+        if email_checks is not None and not email_checks.get('ok'):
+            bad = [c.get('label', '') for c in email_checks.get('checks', [])
+                   if not c.get('ok') and c.get('level') == 'error']
+            if not bad:
+                bad = [c.get('label', '') for c in email_checks.get('checks', []) if not c.get('ok')][:3]
+            if bad:
+                fail_checks('email_check_failed', 'Email check failed: ' + ', '.join(bad))
+
         drafts.insert(0, entry)
         write_json(DATA / 'drafts.json', {'drafts': drafts[:50]})
 
@@ -283,7 +489,17 @@ def main():
         'model': label,
         'draft_id': draft_id,
         'work': work,
+        'last_error': '',
     })
+    if isinstance(report.get('source_health'), list):
+        status['source_health'] = [dict(x, updated=run_at) if isinstance(x, dict) else x for x in report['source_health']]
+    if not existing:
+        status['last_checks'] = {
+            'link_check_ok': link_ok,
+            'claims': len(claims),
+            'email_ok': None if email_checks is None else bool(email_checks.get('ok')),
+            'checked_at': checked_at,
+        }
     add_history(status, {
         'run_at': run_at, 'status': 'success', 'subject': subject, 'stories': len(stories),
         'events': len(events), 'spotlight': work['spotlight'], 'archive_fallback': archive_fallback,

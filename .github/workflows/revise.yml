@@ -48,5 +48,6 @@ jobs:
           git add docs/data
           if ! git diff --cached --quiet; then
             git commit -m "Revise newsletter draft after review"
+            git pull --rebase --autostash -X theirs origin main
             git push
           fi

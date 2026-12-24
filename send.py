@@ -256,6 +256,60 @@ def render_email(draft):
     return subject, preheader, html_doc, '\n'.join(lines)
 
 
+def check_email(draft):
+    """Return inbox and accessibility checks for the rendered email."""
+    checks = []
+
+    def add(cid, label, ok, level, detail):
+        checks.append({'id': cid, 'label': label, 'ok': bool(ok), 'level': level, 'detail': detail})
+
+    clean = normalize_draft(draft)
+    subject, preheader, html_doc, text_doc = render_email(clean)
+    subj_len = len(subject)
+    add('subject_length', 'Subject length', 25 <= subj_len <= 70, 'warn', '%d characters (aim for 25-70).' % subj_len)
+    add('subject_case', 'Subject is not all caps', not (subject.isupper() and any(c.isalpha() for c in subject)), 'warn', subject[:80])
+    pre_len = len(preheader)
+    add('preheader', 'Preview text', 30 <= pre_len <= 140, 'warn', ('%d characters (aim for 30-140).' % pre_len) if pre_len else 'No preview text.')
+    intro_len = len(clean['intro'])
+    add('intro_length', 'Intro length', 40 <= intro_len <= 700, 'warn', '%d characters (aim for 40-700).' % intro_len)
+    story_count = len(clean['stories'])
+    add('story_count', 'Story count', 2 <= story_count <= 5, 'warn', '%d stories (aim for 2-5).' % story_count)
+    bad_story = any(not s.get('heading') or not s.get('summary') or not is_story_url(s.get('url', '')) for s in clean['stories'])
+    add('story_links', 'Every story has text and an official link', not bad_story and story_count > 0, 'error',
+        'All story links are official.' if not bad_story else 'A story is missing text or an official link.')
+    spot = clean.get('spotlight')
+    if spot:
+        spot_ok = bool(spot.get('heading') and spot.get('summary') and str(spot.get('url', '')).startswith(OFFICIAL_SITE) and str(spot.get('url', '')).startswith('https://'))
+        add('spotlight', 'Spotlight has text and an official link', spot_ok, 'error', spot.get('url', '') or 'Missing spotlight link.')
+    add('lang', 'HTML language is set', '<html lang=' in html_doc, 'error', 'lang="en" is set.' if '<html lang=' in html_doc else 'Missing html lang.')
+    add('viewport', 'Mobile viewport is set', 'name="viewport"' in html_doc, 'warn', 'Viewport meta tag present.' if 'name="viewport"' in html_doc else 'Missing viewport meta tag.')
+    add('title', 'HTML has a title', '<title>' in html_doc, 'warn', 'Title tag present.' if '<title>' in html_doc else 'Missing title tag.')
+    h1_count = len(re.findall(r'<h1[\s>]', html_doc, re.I))
+    add('single_h1', 'One main heading', h1_count == 1, 'warn', '%d h1 headings.' % h1_count)
+    img_tags = re.findall(r'<img\b[^>]*>', html_doc, re.I)
+    bad_img = [t for t in img_tags if not re.search(r'\balt\s*=', t, re.I)]
+    add('image_alt', 'Images have alt text', not bad_img, 'error', 'No images without alt text.' if not bad_img else '%d image(s) lack alt text.' % len(bad_img))
+    links = re.findall(r'<a\b([^>]*)>(.*?)</a>', html_doc, re.I | re.S)
+    bad_links = []
+    for attrs, inner in links:
+        href_m = re.search(r'href="([^"]*)"', attrs)
+        href = html.unescape(href_m.group(1)) if href_m else ''
+        label_text = re.sub(r'<[^>]*>', ' ', inner)
+        label_text = ' '.join(html.unescape(label_text).split())
+        if not href.startswith(('https://', 'http://', 'mailto:', 'tel:')):
+            bad_links.append('unsafe link')
+        elif not label_text:
+            bad_links.append('link without text')
+    add('link_text', 'Links have text and safe targets', not bad_links, 'error',
+        ('All %d links are safe and have text.' % len(links)) if not bad_links else ('%d problem link(s).' % len(bad_links)))
+    text_ok = '<' not in text_doc and 'http' in text_doc
+    add('plain_text', 'Plain-text version is clean', text_ok, 'error', 'Plain-text version has text and links.' if text_ok else 'Plain-text version is missing links or contains HTML.')
+    words = len(' '.join([subject, clean['intro']] + [s['heading'] + ' ' + s['summary'] for s in clean['stories']] + ([spot['heading'] + ' ' + spot['summary']] if spot else [])).split())
+    add('word_count', 'Total word count', 150 <= words <= 1000, 'warn', '%d words (aim for 150-1000).' % words)
+    ok = not any((not c['ok']) and c['level'] == 'error' for c in checks)
+    return {'ok': ok, 'checks': checks}
+
+
 def _request(method, url, headers, data=None):
     request = urllib.request.Request(url, data=data, headers=headers, method=method)
     try:

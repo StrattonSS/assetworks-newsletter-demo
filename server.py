@@ -19,12 +19,15 @@ ROOT_DIR = pathlib.Path(__file__).parent
 RUN_LOCK = threading.Lock()
 
 
-def run_agent_now():
+def run_agent_now(steering=''):
     """Run the live agent, then publish its draft. Returns the publish message."""
     if not RUN_LOCK.acquire(blocking=False):
         raise RuntimeError('An agent run is already in progress. Wait for it to finish.')
     try:
         env = dict(os.environ)
+        note = ' '.join(str(steering or '').split())[:500]
+        if note:
+            env['STEERING_NOTE'] = note
         proc = subprocess.run([sys.executable, 'agent.py', '--live'], cwd=str(ROOT_DIR),
                               capture_output=True, text=True, timeout=300, env=env)
         if proc.returncode != 0:
@@ -87,7 +90,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if path == '/api/health':
             has_keys = bool(os.getenv('GROQ_API_KEY') or os.getenv('OPENROUTER_API_KEY'))
             self.send_json(200, {'ok': True, 'mode': 'local', 'ai_ready': has_keys, 'email_ready': email_ready(),
-                                 'state_ready': True, 'schedule_ready': True})
+                                 'state_ready': True, 'schedule_ready': True,
+                                 'required_approvals': desk_store.required_approvals()})
             return
         if path == '/api/state':
             state = desk_store.load_state()
@@ -100,20 +104,21 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if path not in ('/api/revise', '/api/send', '/api/run', '/api/compile', '/api/state', '/api/decision'):
             self.send_json(404, {'ok': False, 'error': 'Unknown path'})
             return
-        if path == '/api/run':
-            try:
-                message = run_agent_now()
-                self.send_json(200, {'ok': True, 'message': message})
-            except Exception as exc:
-                self.send_json(400, {'ok': False, 'error': str(exc)[:400]})
-            return
         try:
             length = int(self.headers.get('Content-Length') or 0)
-            if length <= 0 or length > MAX_BODY:
+            if length > MAX_BODY:
                 raise ValueError('Invalid request size')
-            payload = json.loads(self.rfile.read(length).decode('utf8'))
-            if not isinstance(payload, dict):
-                raise ValueError('Invalid request')
+            payload = {}
+            if length > 0:
+                payload = json.loads(self.rfile.read(length).decode('utf8'))
+                if not isinstance(payload, dict):
+                    raise ValueError('Invalid request')
+            if path == '/api/run':
+                message = run_agent_now(str(payload.get('steering') or ''))
+                self.send_json(200, {'ok': True, 'message': message})
+                return
+            if length <= 0:
+                raise ValueError('Invalid request size')
             if path == '/api/state':
                 state = desk_store.load_state()
                 self.send_json(200, {'ok': True, 'updated_at': state['updated_at'], 'decisions': state['decisions']})
@@ -122,7 +127,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 draft_id = str(payload.get('draft_id') or '')
                 draft = find_draft(draft_id)
                 state = desk_store.load_state()
-                merged = desk_store.merge_decision(state['decisions'].get(draft_id), payload.get('patch'))
+                merged = desk_store.merge_decision(state['decisions'].get(draft_id), payload.get('patch'),
+                                                   approver=str(payload.get('by') or 'local reviewer')[:120],
+                                                   required=desk_store.required_approvals())
                 state['decisions'][draft_id] = merged
                 saved = desk_store.save_state(state)
                 self.send_json(200, {'ok': True, 'updated_at': saved['updated_at'], 'decisions': saved['decisions']})

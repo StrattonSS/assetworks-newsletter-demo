@@ -8,6 +8,7 @@
   var API_CONFIG_KEY = 'aw-editorial-api-v1';
   var DEFAULT_API_URL = 'https://assetworks-newsletter-demo.vercel.app';
   var PICKS_KEY = 'aw-editorial-picks-v1';
+  var STEERING_KEY = 'aw-editorial-steering-v1';
 
   var STATUS_LABELS = {
     pending: 'Pending review',
@@ -55,6 +56,10 @@
   var compileTone = '';
   var compilePollTimer = null;
   var dragState = null;
+  var requiredApprovals = 1;
+  var steeringNote = load(STEERING_KEY, '');
+  if (typeof steeringNote !== 'string') steeringNote = '';
+  var revPollTimer = null;
 
   var statusBarEl = document.getElementById('status-bar');
   var emailModalEl = document.getElementById('email-modal');
@@ -77,6 +82,12 @@
   var failBannerEl = document.getElementById('fail-banner');
   var failTitleEl = document.getElementById('fail-title');
   var failListEl = document.getElementById('fail-list');
+  var alertBannerEl = document.getElementById('alert-banner');
+  var alertTitleEl = document.getElementById('alert-title');
+  var alertListEl = document.getElementById('alert-list');
+  var sourceHealthEl = document.getElementById('source-health');
+  var sourceHealthListEl = document.getElementById('source-health-list');
+  var steeringNoteEl = document.getElementById('steering-note');
   var runAgentBtnEl = document.getElementById('run-agent-btn');
   var runAgentMsgEl = document.getElementById('run-agent-msg');
   var connectPanelEl = document.getElementById('connect-panel');
@@ -154,6 +165,7 @@
     localEmailReady = !!caps.email_ready;
     localAiReady = false;
     apiRunReady = !!caps.run_ready;
+    requiredApprovals = Number(caps.required_approvals) > 0 ? Number(caps.required_approvals) : 1;
     apiConnectMsg = '';
     apiConnectTone = '';
     connectOpen = false;
@@ -494,7 +506,13 @@
           reordered: reordered,
           compiled_from: Array.isArray(d.compiled_from) ? d.compiled_from.filter(function (x) { return x && typeof x === 'object'; }) : [],
           edited: !!edits,
-          edited_at: edits ? editsAt : ''
+          edited_at: edits ? editsAt : '',
+          approvals: Array.isArray(decision.approvals) ? decision.approvals.filter(function (a) { return a && typeof a === 'object'; }) : [],
+          feedback: decision.feedback && typeof decision.feedback === 'object' ? decision.feedback : null,
+          engagement: decision.engagement && typeof decision.engagement === 'object' ? decision.engagement : null,
+          history: Array.isArray(decision.history) ? decision.history.filter(function (h) { return h && typeof h === 'object'; }) : [],
+          checks: d.checks && typeof d.checks === 'object' ? d.checks : null,
+          email_checks: d.email_checks && typeof d.email_checks === 'object' ? d.email_checks : null
         };
       });
     merged.sort(function (a, b) {
@@ -1018,7 +1036,17 @@
     var meta = el('div', { class: 'story-meta' });
     if (s.from_archive) meta.append(el('span', { class: 'archive-tag' }, 'From the archive'));
     if (s.source && s.source !== 'Blog') meta.append(el('span', { class: 'source-tag' }, s.source));
-    if (s.published) meta.append(el('span', null, 'Published ' + formatDay(s.published)));
+    if (s.published) {
+      var ageText = '';
+      var pubTime = Date.parse(String(s.published) + 'T12:00:00Z');
+      if (!isNaN(pubTime)) {
+        var daysOld = Math.floor((Date.now() - pubTime) / 86400000);
+        if (daysOld >= 0) {
+          ageText = daysOld === 0 ? ' (today)' : daysOld === 1 ? ' (1 day ago)' : ' (' + daysOld + ' days ago)';
+        }
+      }
+      meta.append(el('span', null, 'Published ' + formatDay(s.published) + ageText));
+    }
     if (isValidStoryUrl(s.url)) {
       meta.append(el('a', { href: s.url, target: '_blank', rel: 'noopener' }, storyLinkLabel(s.url) + ' \u2197'));
     }
@@ -1115,6 +1143,23 @@
     return block;
   }
 
+  function renderHistory(d) {
+    if (!d.history || !d.history.length) return null;
+    var list = el('ul', { class: 'history-list' });
+    d.history.slice().reverse().forEach(function (h) {
+      list.append(el('li', null,
+        (h.at ? formatDate(h.at) : '') +
+        ' \u00b7 ' + (h.by || 'reviewer') +
+        ' \u00b7 ' + (h.action || 'Updated') +
+        (h.detail ? ': ' + h.detail : '')
+      ));
+    });
+    return el('details', { class: 'history-box' },
+      el('summary', null, 'Edit history (' + d.history.length + ')'),
+      list
+    );
+  }
+
   function renderCard(d, selectable) {
     var card = el('article', { class: 'card' });
 
@@ -1127,7 +1172,9 @@
           d.compiled_from && d.compiled_from.length
             ? el('span', { class: 'tag' }, 'Combined from ' + d.compiled_from.length + (d.compiled_from.length === 1 ? ' draft' : ' drafts'))
             : null,
-          d.reordered ? el('span', { class: 'tag' }, 'Reordered by reviewer') : null
+          d.reordered ? el('span', { class: 'tag' }, 'Reordered by reviewer') : null,
+          d.approvals.length ? el('span', { class: 'tag' }, 'Approvals ' + d.approvals.length + ' of ' + requiredApprovals) : null,
+          d.feedback ? el('span', { class: 'tag' }, 'Feedback: ' + (d.feedback.rating === 'up' ? 'Good pick' : 'Not useful')) : null
         ),
         d.created_at ? el('span', { class: 'card-date' }, 'Created ' + formatDate(d.created_at)) : null
       ),
@@ -1146,6 +1193,7 @@
       appendAll(card, storyList);
     }
     appendAll(card, renderEventsSection(d, selectable), renderSpotlightSection(d, selectable), renderContactSection(d));
+    appendAll(card, renderHistory(d));
 
     appendAll(card,renderActions(d));
     return card;
@@ -1384,6 +1432,18 @@
             'No model key found. Add GROQ_API_KEY or OPENROUTER_API_KEY to .env and restart server.py.'));
         }
         if (revErrors[d.id]) appendAll(box,el('p', { class: 'error' }, 'Revision failed: ' + revErrors[d.id]));
+      } else if (localApi && apiMode === 'remote' && apiRunReady) {
+        appendAll(box,
+          el('div', { class: 'actions' },
+            el('button', {
+              type: 'button',
+              class: 'btn',
+              onclick: function () { askAgent(d); }
+            }, 'Let the agent revise now')
+          ),
+          el('p', { class: 'hint' }, 'The agent reads your notes and the source items on GitHub, then updates this draft. This takes about 1 to 2 minutes.'),
+          revErrors[d.id] ? el('p', { class: 'error' }, 'Revision failed: ' + revErrors[d.id]) : null
+        );
       } else {
         var copyBtn = el('button', {
           type: 'button',
@@ -1401,34 +1461,132 @@
         }, 'Copy draft ID and notes');
         appendAll(box,
           el('p', { class: 'hint' },
-            'The public site cannot call the model. Run the workflow on GitHub: Actions \u2192 Revise newsletter draft \u2192 Run workflow. Paste the draft ID and your notes. The agent commits the revised draft, and this page shows it.'),
+            'Sign in above with your account to revise with one click. Or run the workflow on GitHub: Actions \u2192 Revise newsletter draft \u2192 Run workflow. Paste the draft ID and your notes. The agent commits the revised draft, and this page shows it.'),
           el('div', { class: 'actions' }, copyBtn)
         );
       }
       appendAll(area,box);
     }
 
+    function addFeedbackBox() {
+      var wrap = el('div', { class: 'feedback-box' });
+      var noteIn = el('input', { type: 'text', id: 'feedback-note-' + d.id, placeholder: 'Optional note for the agent' });
+      noteIn.value = d.feedback && typeof d.feedback.note === 'string' ? d.feedback.note : '';
+      function send(rating) {
+        setDecision(d.id, { feedback: { rating: rating, note: noteIn.value.trim(), by: apiConfig.username || 'local', at: new Date().toISOString() } });
+      }
+      var upActive = !!(d.feedback && d.feedback.rating === 'up');
+      var downActive = !!(d.feedback && d.feedback.rating === 'down');
+      var row = el('div', { class: 'feedback-row' },
+        el('span', { class: 'feedback-label' }, 'Feedback for the agent'),
+        noteIn,
+        el('button', { type: 'button', class: 'btn btn-small' + (upActive ? '' : ' secondary'), onclick: function () { send('up'); } }, 'Good pick'),
+        el('button', { type: 'button', class: 'btn btn-small' + (downActive ? '' : ' secondary'), onclick: function () { send('down'); } }, 'Not useful')
+      );
+      if (d.feedback) {
+        row.append(el('button', { type: 'button', class: 'btn btn-small secondary', onclick: function () { setDecision(d.id, { feedback: null }); } }, 'Clear feedback'));
+      }
+      wrap.append(row);
+      if (d.feedback && d.feedback.note) {
+        wrap.append(el('p', { class: 'feedback-note' }, 'Saved note: \u201c' + d.feedback.note + '\u201d' + (d.feedback.by ? ' \u2014 ' + d.feedback.by : '')));
+      }
+      area.append(wrap);
+    }
+
+    function addEngagementBox() {
+      if (d.status !== 'sent') return;
+      var eng = d.engagement || {};
+      var opensIn = el('input', { type: 'number', id: 'engagement-opens-' + d.id, min: '0', step: '1' });
+      opensIn.value = typeof eng.opens === 'number' ? String(eng.opens) : '';
+      var clicksIn = el('input', { type: 'number', id: 'engagement-clicks-' + d.id, min: '0', step: '1' });
+      clicksIn.value = typeof eng.clicks === 'number' ? String(eng.clicks) : '';
+      var storySel = el('select', { id: 'engagement-story-' + d.id });
+      storySel.append(el('option', { value: '' }, 'Choose the best story (optional)'));
+      d.stories.forEach(function (s) {
+        var name = s.source_title || s.heading || s.url;
+        storySel.append(el('option', { value: name }, name));
+      });
+      if (eng.top_story) storySel.value = eng.top_story;
+      var engNote = el('input', { type: 'text', id: 'engagement-note-' + d.id, placeholder: 'What worked or did not work' });
+      engNote.value = typeof eng.note === 'string' ? eng.note : '';
+      var box = el('div', { class: 'engagement-box' },
+        el('p', { class: 'engagement-title' }, 'Engagement snapshot'),
+        el('div', { class: 'engagement-grid' },
+          el('label', { for: 'engagement-opens-' + d.id }, 'Opens', opensIn),
+          el('label', { for: 'engagement-clicks-' + d.id }, 'Clicks', clicksIn),
+          el('label', { for: 'engagement-story-' + d.id }, 'Best story', storySel),
+          el('label', { for: 'engagement-note-' + d.id }, 'Note', engNote)
+        ),
+        el('div', { class: 'actions' },
+          el('button', {
+            type: 'button', class: 'btn btn-small',
+            onclick: function () {
+              var opens = parseInt(opensIn.value, 10);
+              var clicks = parseInt(clicksIn.value, 10);
+              setDecision(d.id, { engagement: {
+                opens: opens > 0 ? opens : 0,
+                clicks: clicks > 0 ? clicks : 0,
+                top_story: storySel.value || '',
+                note: engNote.value.trim(),
+                by: apiConfig.username || 'local',
+                at: new Date().toISOString()
+              } });
+            }
+          }, 'Save engagement')
+        )
+      );
+      if (d.engagement) {
+        box.append(el('p', { class: 'engagement-saved' },
+          'Saved: ' + (typeof eng.opens === 'number' ? eng.opens : 0) + ' opens, ' +
+          (typeof eng.clicks === 'number' ? eng.clicks : 0) + ' clicks' +
+          (eng.top_story ? '. Best story: ' + eng.top_story : '') +
+          (eng.note ? '. Note: ' + eng.note : '')));
+      }
+      area.append(box);
+    }
+
+    function approvalLine(prefix) {
+      if (!d.approvals.length) return null;
+      return el('p', { class: 'meta approvals-line' }, prefix + ': ' + d.approvals.map(function (a) {
+        return (a.by || 'reviewer') + (a.at ? ' (' + formatDate(a.at) + ')' : '');
+      }).join(', '));
+    }
+
     if (d.status === 'pending' || d.status === 'rejected') {
       addPreviewRow(true);
       if (editing[d.id]) {
         addEditForm();
+        addFeedbackBox();
         return area;
       }
       var notes = el('textarea', { id: 'notes-' + d.id, placeholder: 'Tell the agent what to change, for example: make the intro shorter and add the publish date' });
       notes.value = d.notes || '';
+      var mineApproved = d.approvals.some(function (a) { return (a.by || '') === (apiConfig.username || ''); });
+      var approveLabel = requiredApprovals <= 1 ? 'Approve' : (mineApproved ? 'Approved by you' : 'Approve (' + d.approvals.length + ' of ' + requiredApprovals + ')');
       appendAll(area,
         el('label', { for: 'notes-' + d.id }, 'Reviewer notes'),
         notes,
+        approvalLine('Approvals so far'),
         errorEl,
         el('div', { class: 'actions' },
           el('button', {
             type: 'button',
             class: 'btn',
+            disabled: requiredApprovals > 1 && mineApproved,
             onclick: function () {
               editing[d.id] = false;
-              setDecision(d.id, { status: 'approved', notes: notes.value });
+              setDecision(d.id, { status: 'approved', notes: notes.value }).then(function (ok) {
+                if (!ok) return;
+                var updated = decisions[d.id] || {};
+                var approvalsCount = Array.isArray(updated.approvals) ? updated.approvals.length : 0;
+                if (updated.status === 'pending' && approvalsCount < requiredApprovals) {
+                  syncMsg = 'Approval recorded (' + approvalsCount + ' of ' + requiredApprovals + '). It needs another reviewer.';
+                  syncTone = 'hint';
+                  render();
+                }
+              });
             }
-          }, 'Approve'),
+          }, approveLabel),
           el('button', {
             type: 'button',
             class: 'btn secondary',
@@ -1452,11 +1610,13 @@
         el('label', { for: 'when-to-' + d.id }, 'Send to email addresses'),
         whenTo,
         el('p', { class: 'hint' }, 'Separate addresses with commas. Up to 20 addresses. The sender checks for due drafts every few minutes, even when no page is open. The email uses the saved edits and story order.'),
+        approvalLine('Approved by'),
         errorEl,
         d.notes ? el('p', { class: 'meta' }, 'Notes: ' + d.notes) : null
       );
       if (!localApi) {
         appendAll(area, el('p', { class: 'error' }, 'Sign in above to schedule a real send.'));
+        addFeedbackBox();
         return area;
       }
       area.append(el('div', { class: 'actions' },
@@ -1483,6 +1643,7 @@
         el('p', { class: 'meta' }, 'UTC: ' + d.scheduled),
         el('p', { class: 'meta' }, 'Will send to: ' + (toList || 'No recipients set.')),
         el('p', { class: 'hint' }, 'The sender checks for due drafts every few minutes and starts soon after the due time. This card changes to Sent after the email goes out.'),
+        approvalLine('Approved by'),
         d.notes ? el('p', { class: 'meta' }, 'Notes: ' + d.notes) : null,
         el('div', { class: 'actions' },
           el('button', {
@@ -1499,6 +1660,7 @@
         el('p', { class: 'error' }, 'The scheduled send failed: ' + (d.send_error || 'Unknown error') + ' No email was sent for a failed first attempt; check the run history if some addresses were reached.'),
         el('p', null, 'Was scheduled for ' + formatDate(d.scheduled) + ' (your local time).'),
         failedTo ? el('p', { class: 'meta' }, 'Recipients: ' + failedTo) : null,
+        approvalLine('Approved by'),
         d.notes ? el('p', { class: 'meta' }, 'Notes: ' + d.notes) : null,
         el('div', { class: 'actions' },
           el('button', {
@@ -1520,8 +1682,10 @@
         el('p', null, 'Sent ' + (d.sent_at ? formatDate(d.sent_at) : '') + ' to ' + (d.sent_count || 0) + ((d.sent_count || 0) === 1 ? ' address' : ' addresses') + '.'),
         sentTo ? el('p', { class: 'meta' }, 'Recipients from the schedule: ' + sentTo) : null,
         d.sent_at ? el('p', { class: 'meta' }, 'UTC: ' + d.sent_at) : null,
+        approvalLine('Approved by'),
         d.notes ? el('p', { class: 'meta' }, 'Notes: ' + d.notes) : null
       );
+      addEngagementBox();
     } else if (d.status === 'ready_for_delivery') {
       addPreviewRow(false);
       appendAll(area,
@@ -1532,6 +1696,7 @@
       appendAll(area,el('p', { class: 'hint' }, 'Unknown draft status: ' + d.status));
     }
 
+    addFeedbackBox();
     addSendBox();
     return area;
   }
@@ -1563,10 +1728,66 @@
     });
   }
 
+  function waitForRevision(d, beforeRevisedAt, beforeRevAt) {
+    var tries = 0;
+    window.clearInterval(revPollTimer);
+    revPollTimer = window.setInterval(function () {
+      tries += 1;
+      Promise.all([
+        loadJson(DATA_URL).catch(function () { return null; }),
+        loadJson(STATUS_URL).catch(function () { return null; })
+      ]).then(function (results) {
+        var dataDoc = results[0];
+        var statusDoc = results[1];
+        var drafts = dataDoc && Array.isArray(dataDoc.drafts) ? dataDoc.drafts : [];
+        var found = null;
+        drafts.forEach(function (x) { if (x && x.id === d.id) found = x; });
+        var revisedAt = found ? String(found.revised_at || '') : '';
+        var lastRev = statusDoc && statusDoc.last_revision && typeof statusDoc.last_revision === 'object' ? statusDoc.last_revision : {};
+        var revAt = String(lastRev.at || '');
+        if ((revisedAt && revisedAt !== beforeRevisedAt) || (revAt && revAt !== beforeRevAt && lastRev.draft_id === d.id)) {
+          window.clearInterval(revPollTimer);
+          revPollTimer = null;
+          revising[d.id] = false;
+          syncMsg = 'The agent revised the draft. Review the updated draft in Ready for review.';
+          syncTone = 'ok';
+          loadData();
+          return;
+        }
+        if (tries >= 36) {
+          window.clearInterval(revPollTimer);
+          revPollTimer = null;
+          revising[d.id] = false;
+          revErrors[d.id] = 'The revision is still running on GitHub. Refresh the page in a minute.';
+          render();
+        }
+      });
+    }, 5000);
+  }
+
   function askAgent(d) {
     revising[d.id] = true;
     delete revErrors[d.id];
     render();
+    if (apiMode === 'remote') {
+      var beforeRevisedAt = '';
+      var beforeRevAt = '';
+      (remoteDrafts || []).forEach(function (x) { if (x && x.id === d.id) beforeRevisedAt = String(x.revised_at || ''); });
+      if (remoteStatus && remoteStatus.last_revision && remoteStatus.last_revision.draft_id === d.id) {
+        beforeRevAt = String(remoteStatus.last_revision.at || '');
+      }
+      deskPost('revise', { draft_id: d.id, notes: d.notes }).then(function (res) {
+        return res.json().catch(function () { return { ok: false, error: 'HTTP ' + res.status }; });
+      }).then(function (js) {
+        if (!js || !js.ok) throw new Error((js && js.error) || 'Unknown error');
+        waitForRevision(d, beforeRevisedAt, beforeRevAt);
+      }).catch(function (err) {
+        revising[d.id] = false;
+        revErrors[d.id] = err.message || String(err);
+        render();
+      });
+      return;
+    }
     fetch('api/revise', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -1711,8 +1932,61 @@
     );
   }
 
+  function renderChecksPanel(d) {
+    var panel = el('div', { class: 'checks-panel' });
+    function addRow(ok, label, detail) {
+      panel.append(el('p', { class: 'check-row ' + (ok ? 'ok' : 'warn') },
+        el('span', { class: 'check-dot', 'aria-hidden': 'true' }, ok ? '\u2713' : '!'),
+        el('span', { class: 'check-label' }, label),
+        detail ? el('span', { class: 'check-detail-inline' }, detail) : null
+      ));
+    }
+    panel.append(el('p', { class: 'checks-title' }, 'Inbox and accessibility check'));
+    var subject = d.subject || '';
+    addRow(subject.length >= 25 && subject.length <= 70, 'Subject length', subject.length + ' characters (aim for 25 to 70)');
+    addRow(subject.length > 0 && subject !== subject.toUpperCase(), 'Subject is not all caps', '');
+    var pre = d.preheader || '';
+    addRow(pre.length >= 30 && pre.length <= 140, 'Preview text', pre ? pre.length + ' characters (aim for 30 to 140)' : 'Missing preview text');
+    addRow(!!(d.intro && d.intro.trim()), 'Intro text', d.intro ? d.intro.split(/\s+/).length + ' words' : 'Missing intro');
+    var storyOk = d.stories.length >= 2 && d.stories.length <= 5 && d.stories.every(function (s) { return isValidStoryUrl(s.url) && s.summary && s.heading; });
+    addRow(storyOk, 'Stories and official links', d.stories.length + ' stories');
+    var spotOk = !d.spotlight || isValidHttpUrl(d.spotlight.url);
+    addRow(spotOk, 'Spotlight link', d.spotlight ? (d.spotlight.product || d.spotlight.heading || '') : 'No spotlight in this issue');
+    var eventsOk = d.events.every(function (e) { return e.title && e.date; });
+    addRow(eventsOk, 'Event dates', d.events.length ? d.events.length + ' events with a date' : 'No events in this issue');
+    var allText = [subject, pre, d.intro || ''].concat(d.stories.map(function (s) { return s.heading + ' ' + s.summary; })).join(' ');
+    var hasPlaceholder = /\b(TODO|TBD|lorem ipsum|\[insert[^\]]*\]|placeholder)\b/i.test(allText);
+    addRow(!hasPlaceholder, 'No placeholder text', hasPlaceholder ? 'Remove placeholder text before sending' : '');
+    if (d.email_checks && Array.isArray(d.email_checks.checks) && d.email_checks.checks.length) {
+      panel.append(el('p', { class: 'checks-subtitle' }, 'Server email check'));
+      d.email_checks.checks.forEach(function (c) {
+        addRow(!!c.ok, c.label || c.id || 'Check', c.detail || '');
+      });
+    }
+    panel.append(el('p', { class: 'checks-subtitle' }, 'Link and claim check'));
+    if (d.checks && Array.isArray(d.checks.links)) {
+      var broken = d.checks.links.filter(function (l) { return !l.ok; });
+      addRow(broken.length === 0, broken.length ? broken.length + ' broken link' + (broken.length === 1 ? '' : 's') : 'All links responded OK', d.checks.links.length + ' links checked');
+      broken.forEach(function (l) {
+        panel.append(el('p', { class: 'check-detail broken-link' }, l.url + (l.status ? ' (HTTP ' + l.status + ')' : (l.error ? ' (' + l.error + ')' : ''))));
+      });
+      var claims = Array.isArray(d.checks.claims) ? d.checks.claims : [];
+      if (claims.length) {
+        panel.append(el('p', { class: 'check-detail' }, 'Check these claims against the source:'));
+        claims.forEach(function (c) {
+          panel.append(el('p', { class: 'check-detail claim-warning' }, (c.field ? c.field + ': ' : '') + '\u201c' + c.claim + '\u201d'));
+        });
+      } else {
+        panel.append(el('p', { class: 'check-detail' }, 'No number claims flagged outside the source text.'));
+      }
+    } else {
+      panel.append(el('p', { class: 'check-detail' }, 'Link and claim check runs when the next draft is published.'));
+    }
+    return panel;
+  }
+
   function openEmail(d) {
-    emailPreviewEl.replaceChildren(buildEmail(d));
+    emailPreviewEl.replaceChildren(renderChecksPanel(d), buildEmail(d));
     lastFocus = document.activeElement;
     emailModalEl.hidden = false;
     document.body.classList.add('modal-open');
@@ -1752,6 +2026,60 @@
     });
   }
 
+  function renderAlerts() {
+    if (!alertBannerEl || !alertTitleEl || !alertListEl) return;
+    var alerts = remoteStatus && Array.isArray(remoteStatus.alerts)
+      ? remoteStatus.alerts.filter(function (a) { return a && typeof a === 'object'; })
+      : [];
+    if (!alerts.length) {
+      alertBannerEl.hidden = true;
+      alertListEl.replaceChildren();
+      return;
+    }
+    alertBannerEl.hidden = false;
+    alertTitleEl.textContent = alerts.length === 1 ? 'Agent run alert' : alerts.length + ' agent run alerts';
+    alertListEl.replaceChildren();
+    alerts.slice(0, 3).forEach(function (a) {
+      var kindLabel = a.kind === 'agent_failed' ? 'Agent run failed' : String(a.kind || 'Alert').replace(/_/g, ' ');
+      var row = el('div', { class: 'fail-row' },
+        el('p', { class: 'fail-text' },
+          el('strong', null, kindLabel),
+          a.at ? ' \u2014 ' + formatDate(a.at) : '',
+          a.message ? ': ' + a.message : ''
+        )
+      );
+      if (a.run_url && isValidHttpUrl(a.run_url)) {
+        row.append(el('a', { class: 'btn btn-small outline', href: a.run_url, target: '_blank', rel: 'noopener' }, 'Open run'));
+      }
+      alertListEl.append(row);
+    });
+  }
+
+  function renderSourceHealth() {
+    if (!sourceHealthEl || !sourceHealthListEl) return;
+    var list = remoteStatus && Array.isArray(remoteStatus.source_health)
+      ? remoteStatus.source_health.filter(function (s) { return s && typeof s === 'object'; })
+      : [];
+    if (!list.length) {
+      sourceHealthEl.hidden = true;
+      sourceHealthListEl.replaceChildren();
+      return;
+    }
+    sourceHealthEl.hidden = false;
+    sourceHealthListEl.replaceChildren();
+    var labels = { live: 'Live', cache: 'Saved copy', failed: 'Failed', empty: 'Empty' };
+    list.forEach(function (item) {
+      var status = String(item.status || '');
+      var row = el('div', { class: 'source-health-row' },
+        el('span', { class: 'source-health-name' }, item.source || item.key || 'Source'),
+        el('span', { class: 'source-health-pill ' + status }, labels[status] || status || 'Unknown'),
+        el('span', { class: 'source-health-count' }, (typeof item.count === 'number' ? item.count : 0) + ' items')
+      );
+      if (item.error) row.append(el('span', { class: 'source-health-error' }, item.error));
+      sourceHealthListEl.append(row);
+    });
+  }
+
   function render() {
     var drafts = allDrafts();
     var review = drafts.filter(function (d) {
@@ -1778,7 +2106,9 @@
     statReviewEl.textContent = String(review.length);
     statScheduledEl.textContent = String(scheduled.length);
     if (statSentEl) statSentEl.textContent = String(sent.length);
+    renderAlerts();
     renderFailBanner(failed);
+    renderSourceHealth();
     renderSync();
     renderRunAgent();
     renderStatus();
@@ -1920,9 +2250,10 @@
           return;
         }
         var before = runStamp(remoteStatus, remoteDrafts);
+        var steering = steeringNoteEl ? steeringNoteEl.value.trim() : '';
         runningAgent = true;
         renderRunAgent();
-        deskPost('run', {}).then(function (res) {
+        deskPost('run', { steering: steering }).then(function (res) {
           return res.json().catch(function () { return { ok: false, error: 'HTTP ' + res.status }; });
         }).then(function (js) {
           if (!js || !js.ok) throw new Error((js && js.error) || 'Unknown error');
@@ -1946,7 +2277,7 @@
       }
       runningAgent = true;
       renderRunAgent();
-      deskPost('run', {}).then(function (res) {
+      deskPost('run', { steering: steeringNoteEl ? steeringNoteEl.value.trim() : '' }).then(function (res) {
         return res.json().catch(function () { return { ok: false, error: 'HTTP ' + res.status }; });
       }).then(function (js) {
         if (!js || !js.ok) throw new Error((js && js.error) || 'Unknown error');
@@ -2094,6 +2425,13 @@
     if (apiPasswordEl) apiPasswordEl.value = '';
     normalizePicks();
     if (compileNotesEl) compileNotesEl.value = picks.notes;
+    if (steeringNoteEl) {
+      steeringNoteEl.value = steeringNote;
+      steeringNoteEl.addEventListener('input', function () {
+        steeringNote = steeringNoteEl.value;
+        save(STEERING_KEY, steeringNote);
+      });
+    }
     autoConnecting = !!(apiConfig.apiUrl && apiConfig.token);
     render();
     renderConnect();
@@ -2111,6 +2449,7 @@
         localApi = true;
         localAiReady = !!js.ai_ready;
         localEmailReady = !!js.email_ready;
+        requiredApprovals = Number(js.required_approvals) > 0 ? Number(js.required_approvals) : 1;
         apiRunReady = localAiReady;
         render();
         renderConnect();

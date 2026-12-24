@@ -4,6 +4,12 @@ on:
   schedule:
     - cron: '0 12 * * *'
   workflow_dispatch:
+    inputs:
+      steering:
+        description: 'Optional steering note for the agent'
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: write
@@ -29,14 +35,24 @@ jobs:
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-        run: python agent.py --live
+          STEERING_NOTE: ${{ inputs.steering }}
+        run: |
+          mkdir -p output
+          python agent.py --live 2> output/agent_error.txt
 
       - name: Publish draft to demo site
-        run: python publish.py
+        run: python publish.py 2> output/publish_error.txt
 
       - name: Record failed run
         if: failure()
-        run: python publish.py --failed
+        run: |
+          if [ -s output/agent_error.txt ]; then
+            python publish.py --failed --error-file output/agent_error.txt
+          elif [ -s output/publish_error.txt ]; then
+            python publish.py --failed --error-file output/publish_error.txt
+          else
+            python publish.py --failed
+          fi
 
       - name: Commit demo data
         if: always()

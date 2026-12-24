@@ -53,5 +53,6 @@ jobs:
           git add docs/data
           if ! git diff --cached --quiet; then
             git commit -m "Record preview email send"
+            git pull --rebase --autostash -X theirs origin main
             git push
           fi
