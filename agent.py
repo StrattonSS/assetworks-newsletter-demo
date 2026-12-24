@@ -714,8 +714,12 @@ def agent(items, events_list, products_list, seen, recent, recent_drafts=None, h
         {'role': 'user', 'content': user_msg},
     ]
     trace = []
+    tools_off = False
     for _ in range(16):
-        msg = model(messages, tools)
+        if len(trace) >= 8 and not tools_off:
+            tools_off = True
+            messages.append({'role': 'user', 'content': 'You have read enough. Stop calling tools and return the final JSON draft now.'})
+        msg = model(messages, [] if tools_off else tools)
         messages.append(msg)
         if not msg.get('tool_calls'):
             return parse_reply(msg.get('content')), trace
