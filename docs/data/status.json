@@ -1,11 +1,11 @@
 {
-  "last_run": "2026-12-24T18:18:51+00:00",
-  "status": "success",
-  "subject": "Campus Facilities Insights: Trends, Data, ROI, and O&M Solutions",
-  "stories": 3,
-  "mode": "LIVE CLOUD WITH FREE FALLBACK",
-  "model": "OpenRouter: nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
-  "draft_id": "agent-20261224181851-774d60bb17",
+  "last_run": "2026-12-24T19:31:57+00:00",
+  "status": "failed",
+  "subject": "",
+  "stories": 0,
+  "mode": "",
+  "model": "",
+  "draft_id": "",
   "work": {
     "checked": 65,
     "skipped": 11,
@@ -34,6 +34,15 @@
     ]
   },
   "history": [
+    {
+      "run_at": "2026-12-24T19:31:57+00:00",
+      "status": "failed",
+      "subject": "",
+      "stories": 0,
+      "mode": "",
+      "model": "",
+      "error": "FAILED CLOSED: Both configured routes unavailable: openrouter: HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"metadata"
+    },
     {
       "run_at": "2026-12-24T18:18:51+00:00",
       "status": "success",
@@ -168,18 +177,6 @@
       "checked": 8,
       "skipped": 3,
       "tokens": 38576
-    },
-    {
-      "run_at": "2026-12-22T20:12:50+00:00",
-      "status": "success",
-      "subject": "CMMS vs. IWMS: Choosing the Right Facilities Platform for Your Campus",
-      "stories": 3,
-      "mode": "LIVE CLOUD WITH FREE FALLBACK",
-      "model": "Groq: openai/gpt-oss-120b",
-      "draft_id": "agent-20261222201250-ab4b44304e",
-      "checked": null,
-      "skipped": null,
-      "tokens": null
     }
   ],
   "last_send": {
@@ -197,5 +194,14 @@
     "stories": 3,
     "spotlight": true,
     "model": "Groq: openai/gpt-oss-120b"
-  }
+  },
+  "alerts": [
+    {
+      "at": "2026-12-24T19:31:57+00:00",
+      "kind": "agent_failed",
+      "message": "FAILED CLOSED: Both configured routes unavailable: openrouter: HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"metadata",
+      "run_url": "https://github.com/StrattonSS/assetworks-newsletter-demo/actions/runs/51652729489"
+    }
+  ],
+  "last_error": "FAILED CLOSED: Both configured routes unavailable: openrouter: HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"metadata"
 }
