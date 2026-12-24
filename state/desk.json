@@ -1,12 +1,17 @@
 {
-  "updated_at": "2026-12-24T16:18:42+00:00",
+  "updated_at": "2026-12-24T16:20:17+00:00",
   "decisions": {
     "agent-20261223223900-3d78d415c8": {
       "notes": "",
       "at": "2026-12-24T16:18:42+00:00",
-      "status": "scheduled",
+      "status": "sent",
       "scheduled": "2026-12-24T16:20:00Z",
       "recipients": [
+        "bstratton0209@gmail.com"
+      ],
+      "sent_at": "2026-12-24T16:20:17+00:00",
+      "sent_count": 1,
+      "sent_to": [
         "bstratton0209@gmail.com"
       ]
     }
