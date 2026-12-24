@@ -35,6 +35,15 @@
   },
   "history": [
     {
+      "run_at": "2026-12-24T16:20:17+00:00",
+      "status": "sent",
+      "subject": "Capital planning gaps, IWMS adoption lessons, and CMMS basics for campuses",
+      "stories": 3,
+      "draft_id": "agent-20261223223900-3d78d415c8",
+      "mode": "SCHEDULED EMAIL",
+      "recipients": 1
+    },
+    {
       "run_at": "2026-12-24T14:55:25+00:00",
       "status": "send_failed",
       "subject": "Capital planning gaps, IWMS adoption lessons, and CMMS basics for campuses",
@@ -136,10 +145,11 @@
     }
   ],
   "last_send": {
-    "draft_id": "agent-20261223003807-3deae77f8e",
-    "at": "2026-12-23T00:47:47+00:00",
+    "draft_id": "agent-20261223223900-3d78d415c8",
+    "at": "2026-12-24T16:20:17+00:00",
     "recipients": 1,
-    "subject": "Capital planning gaps, AI-ready data, and IWMS centralization for campuses"
+    "subject": "Capital planning gaps, IWMS adoption lessons, and CMMS basics for campuses",
+    "mode": "SCHEDULED EMAIL"
   },
   "last_compile": {
     "at": "2026-12-23T19:53:24+00:00",
