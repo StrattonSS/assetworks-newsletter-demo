@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-24T19:31:57+00:00",
+  "last_run": "2026-12-24T19:33:17+00:00",
   "status": "failed",
   "subject": "",
   "stories": 0,
@@ -34,6 +34,15 @@
     ]
   },
   "history": [
+    {
+      "run_at": "2026-12-24T19:33:17+00:00",
+      "status": "failed",
+      "subject": "",
+      "stories": 0,
+      "mode": "",
+      "model": "",
+      "error": "| openrouter: HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"metadata\":{\"headers\":{\"X-RateLimit-Limit\":\"50\",\"X-RateLim"
+    },
     {
       "run_at": "2026-12-24T19:31:57+00:00",
       "status": "failed",
@@ -162,21 +171,6 @@
       "recipients": 1,
       "draft_id": "agent-20261223003807-3deae77f8e",
       "mode": "PREVIEW EMAIL"
-    },
-    {
-      "run_at": "2026-12-23T00:38:07+00:00",
-      "status": "success",
-      "subject": "Capital planning gaps, AI-ready data, and IWMS centralization for campuses",
-      "stories": 3,
-      "events": 3,
-      "spotlight": "AiM Energy Management",
-      "archive_fallback": false,
-      "mode": "LIVE CLOUD WITH FREE FALLBACK",
-      "model": "OpenRouter: nvidia/nemotron-3.5-super-vl:free",
-      "draft_id": "agent-20261223003807-3deae77f8e",
-      "checked": 8,
-      "skipped": 3,
-      "tokens": 38576
     }
   ],
   "last_send": {
@@ -197,11 +191,17 @@
   },
   "alerts": [
     {
+      "at": "2026-12-24T19:33:17+00:00",
+      "kind": "agent_failed",
+      "message": "| openrouter: HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"metadata\":{\"headers\":{\"X-RateLimit-Limit\":\"50\",\"X-RateLim",
+      "run_url": "https://github.com/StrattonSS/assetworks-newsletter-demo/actions/runs/51653621131"
+    },
+    {
       "at": "2026-12-24T19:31:57+00:00",
       "kind": "agent_failed",
       "message": "FAILED CLOSED: Both configured routes unavailable: openrouter: HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"metadata",
       "run_url": "https://github.com/StrattonSS/assetworks-newsletter-demo/actions/runs/51652729489"
     }
   ],
-  "last_error": "FAILED CLOSED: Both configured routes unavailable: openrouter: HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"metadata"
+  "last_error": "| openrouter: HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"metadata\":{\"headers\":{\"X-RateLimit-Limit\":\"50\",\"X-RateLim"
 }
