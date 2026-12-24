@@ -320,7 +320,7 @@ def resolve_sender(api_key, sender=None, sender_name=None, getter=None):
     fetch = getter or _get
     status, body = fetch(BREVO_SENDERS_URL, {'api-key': api_key, 'accept': 'application/json'})
     if status != 200:
-        raise RuntimeError('EMAIL_FROM is missing, and the Brevo sender list could not be read (HTTP %s). Set EMAIL_FROM in the backend settings.' % status)
+        raise RuntimeError('EMAIL_FROM is missing, and the Brevo sender list could not be read (HTTP %s). Check BREVO_API_KEY, or set EMAIL_FROM in the backend settings.' % status)
     try:
         data = json.loads(body)
     except ValueError:
