@@ -42,6 +42,9 @@
   var apiRunReady = false;
   var apiConnectMsg = '';
   var apiConnectTone = '';
+  var demoLogin = null;
+  var demoUser = '';
+  var demoPass = '';
   var connectOpen = false;
   var autoConnecting = false;
   var runPollTimer = null;
@@ -88,6 +91,10 @@
   var connectUserEl = document.getElementById('connect-user');
   var connectNoteEl = document.getElementById('connect-note');
   var apiMsgEl = document.getElementById('api-msg');
+  var apiDemoEl = document.getElementById('api-demo');
+  var apiDemoUserEl = document.getElementById('api-demo-user');
+  var apiDemoPassEl = document.getElementById('api-demo-pass');
+  var apiDemoFillEl = document.getElementById('api-demo-fill');
   var compileTrayEl = document.getElementById('compile-tray');
   var compileSummaryEl = document.getElementById('compile-summary');
   var compileNotesEl = document.getElementById('compile-notes');
@@ -129,9 +136,38 @@
     if (connectNoteEl) connectNoteEl.hidden = !(connectedRemote && !connectOpen && !localServer);
     if (connectUserEl) connectUserEl.textContent = apiConfig.username ? 'Signed in as ' + apiConfig.username + '.' : '';
     if (apiHideEl) apiHideEl.hidden = !(connectedRemote && connectOpen);
+    if (apiDemoEl) {
+      apiDemoEl.hidden = !(demoLogin === true && showPanel);
+      if (apiDemoUserEl) apiDemoUserEl.textContent = demoUser;
+      if (apiDemoPassEl) apiDemoPassEl.textContent = demoPass;
+    }
     if (!apiMsgEl) return;
     apiMsgEl.textContent = apiConnectMsg;
     apiMsgEl.className = 'run-msg' + (apiConnectTone ? ' ' + apiConnectTone : '');
+  }
+
+  function probeDemoLogin(url) {
+    var base = trimUrl(url);
+    if (!base || !validApiUrl(base)) {
+      demoLogin = null;
+      renderConnect();
+      return;
+    }
+    fetch(base + '/api/desk?action=health', { cache: 'no-store' }).then(function (res) {
+      return res.json().catch(function () { return null; });
+    }).then(function (js) {
+      if (js && js.demo_login) {
+        demoLogin = true;
+        demoUser = text(js.demo_username);
+        demoPass = text(js.demo_password);
+      } else {
+        demoLogin = false;
+      }
+    }).catch(function () {
+      demoLogin = null;
+    }).then(function () {
+      renderConnect();
+    });
   }
 
   function authHeaders(extra) {
@@ -2176,6 +2212,18 @@
     if (!apiConfig || typeof apiConfig !== 'object') apiConfig = { apiUrl: '', token: '', username: '' };
     if (!apiConfig.token) apiConfig = { apiUrl: apiConfig.apiUrl || '', token: '', username: apiConfig.username || '' };
     if (apiUrlEl) apiUrlEl.value = apiConfig.apiUrl || '';
+    if (apiUrlEl) {
+      apiUrlEl.addEventListener('change', function () { probeDemoLogin(apiUrlEl.value); });
+      if (apiUrlEl.value) probeDemoLogin(apiUrlEl.value);
+    }
+    if (apiDemoFillEl) {
+      apiDemoFillEl.addEventListener('click', function () {
+        if (!demoLogin) return;
+        if (apiUsernameEl) apiUsernameEl.value = demoUser;
+        if (apiPasswordEl) apiPasswordEl.value = demoPass;
+        if (apiSaveEl) apiSaveEl.focus();
+      });
+    }
     if (apiUsernameEl) apiUsernameEl.value = apiConfig.username || '';
     if (apiPasswordEl) apiPasswordEl.value = '';
     normalizePicks();

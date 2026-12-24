@@ -17,6 +17,10 @@ import base64, hashlib, hmac, json, os, sys, time
 HASH_PREFIX = 'pbkdf2_sha256'
 DEFAULT_ITERATIONS = 210000
 
+# Built-in demo account. It works only while no account env vars are set.
+DEMO_USERNAME = 'facilitysupport@assetworks.com'
+DEMO_PASSWORD = 'admin'
+
 
 class AuthError(Exception):
     pass
@@ -55,8 +59,8 @@ def verify_password(secret, password):
     return hmac.compare_digest(password.encode('utf8'), secret.encode('utf8'))
 
 
-def load_users():
-    """Return {username: secret}. Empty dict means login is not configured."""
+def load_env_users():
+    """Return accounts from environment variables only."""
     users = {}
     raw = os.getenv('DESK_USERS', '').strip()
     if raw:
@@ -73,6 +77,19 @@ def load_users():
     single_secret = os.getenv('DESK_PASSWORD_HASH', '').strip() or os.getenv('DESK_PASSWORD', '').strip()
     if single_user and single_secret:
         users.setdefault(single_user, single_secret)
+    return users
+
+
+def demo_login_active():
+    """The demo account is on only when no real account is configured."""
+    return not bool(load_env_users())
+
+
+def load_users():
+    """Return {username: secret}. Includes the demo account when no env account is set."""
+    users = load_env_users()
+    if not users:
+        users[DEMO_USERNAME] = DEMO_PASSWORD
     return users
 
 

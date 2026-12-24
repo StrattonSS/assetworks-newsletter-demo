@@ -710,6 +710,10 @@ def dispatch_compile(selections, notes='', poster=None):
 HASH_PREFIX = 'pbkdf2_sha256'
 DEFAULT_ITERATIONS = 210000
 
+# Built-in demo account. It works only while no account env vars are set.
+DEMO_USERNAME = 'facilitysupport@assetworks.com'
+DEMO_PASSWORD = 'admin'
+
 
 class AuthError(Exception):
     pass
@@ -744,7 +748,8 @@ def verify_password(secret, password):
     return hmac.compare_digest(password.encode('utf8'), secret.encode('utf8'))
 
 
-def load_users():
+def load_env_users():
+    """Return accounts from environment variables only."""
     users = {}
     raw = os.getenv('DESK_USERS', '').strip()
     if raw:
@@ -761,6 +766,19 @@ def load_users():
     single_secret = os.getenv('DESK_PASSWORD_HASH', '').strip() or os.getenv('DESK_PASSWORD', '').strip()
     if single_user and single_secret:
         users.setdefault(single_user, single_secret)
+    return users
+
+
+def demo_login_active():
+    """The demo account is on only when no real account is configured."""
+    return not bool(load_env_users())
+
+
+def load_users():
+    """Return {username: secret}. Includes the demo account when no env account is set."""
+    users = load_env_users()
+    if not users:
+        users[DEMO_USERNAME] = DEMO_PASSWORD
     return users
 
 
@@ -856,12 +874,17 @@ def origin_allowed(origin):
 
 
 def public_health():
-    return {
+    out = {
         'ok': True,
         'mode': 'remote',
         'login_required': True,
         'login_ready': auth_configured(),
+        'demo_login': demo_login_active(),
     }
+    if demo_login_active():
+        out['demo_username'] = DEMO_USERNAME
+        out['demo_password'] = DEMO_PASSWORD
+    return out
 
 
 def capabilities(username=None):
@@ -879,6 +902,7 @@ def capabilities(username=None):
         'schedule_ready': token_ready,
         'email_ready': email_ready,
         'ai_ready': has_model,
+        'demo_login': demo_login_active(),
     }
     return out
 
