@@ -1,11 +1,11 @@
 {
-  "last_run": "2026-12-24T14:48:29+00:00",
-  "status": "success",
-  "subject": "Campus facilities data readiness, CMMS insights, and IWMS centralization",
-  "stories": 3,
-  "mode": "LIVE CLOUD WITH FREE FALLBACK",
-  "model": "OpenRouter: nvidia/nemotron-3.5-lightning:free",
-  "draft_id": "agent-20261224144829-6457a0f388",
+  "last_run": "2026-12-24T17:14:57+00:00",
+  "status": "failed",
+  "subject": "",
+  "stories": 0,
+  "mode": "",
+  "model": "",
+  "draft_id": "",
   "work": {
     "checked": 8,
     "skipped": 8,
@@ -34,6 +34,14 @@
     ]
   },
   "history": [
+    {
+      "run_at": "2026-12-24T17:14:57+00:00",
+      "status": "failed",
+      "subject": "",
+      "stories": 0,
+      "mode": "",
+      "model": ""
+    },
     {
       "run_at": "2026-12-24T16:20:17+00:00",
       "status": "sent",
