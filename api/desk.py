@@ -594,6 +594,8 @@ def github_write_json(path, obj, sha, message, poster=None):
         return status, body, False
     if status in (401, 403):
         raise RuntimeError('GitHub rejected the shared desk save (HTTP %s). Give GITHUB_TOKEN Contents read and write permission.' % status)
+    if status == 404:
+        raise RuntimeError('GitHub could not save the shared desk state (HTTP 404). The GITHUB_TOKEN in Vercel likely has no Contents write permission. Give it Contents read and write, then redeploy.')
     raise RuntimeError('GitHub could not save the shared desk state (HTTP %s). %s' % (status, body[:160]))
 
 
@@ -669,8 +671,10 @@ def dispatch_workflow(workflow, inputs=None, poster=None):
         raise RuntimeError('GitHub rejected the token (HTTP 401). Check GITHUB_TOKEN in Vercel.')
     if status == 403:
         raise RuntimeError('The GitHub token cannot start workflows (HTTP 403). Give it Actions read and write permission.')
-    if status in (404, 422):
-        raise RuntimeError('GitHub could not start the workflow (HTTP %s). Check GITHUB_REPO, GITHUB_REF, and GITHUB_WORKFLOW. %s' % (status, body[:160]))
+    if status == 404:
+        raise RuntimeError('GitHub could not start the workflow (HTTP 404). The GITHUB_TOKEN in Vercel likely has no Actions write permission. Give it Actions read and write, then redeploy.')
+    if status == 422:
+        raise RuntimeError('GitHub could not start the workflow (HTTP 422). Check GITHUB_REPO, GITHUB_REF, and GITHUB_WORKFLOW. %s' % body[:160])
     raise RuntimeError('GitHub returned HTTP %s: %s' % (status, body[:200]))
 
 
