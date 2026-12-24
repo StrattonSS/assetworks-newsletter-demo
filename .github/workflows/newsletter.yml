@@ -46,6 +46,6 @@ jobs:
           git add docs/data state output
           if ! git diff --cached --quiet; then
             git commit -m "Update newsletter demo data"
-            git pull --rebase --autostash origin main
+            git pull --rebase --autostash -X theirs origin main
             git push
           fi
