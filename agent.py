@@ -701,6 +701,7 @@ def agent(items, events_list, products_list, seen, recent, recent_drafts=None, h
         'reason is 1 short sentence for the internal reviewer that says why this product is a useful highlight now. '
         'cta is 2-5 words, for example "Explore AiM Operations". '
         'Each run must give a new newsletter option. Do not reuse the exact set of stories from any draft in recent_drafts. Pick different stories and a different lead story when other articles are available. '
+        'Work efficiently: call get_candidates once, call get_article for at most 4 items, call get_events once, call get_products once and get_product at most once, then return the final JSON. Do not repeat the same tool call. '
         'Do not write URLs; the app adds the official link to each story and the product. No sending.'
     )
     user_msg = 'Produce today\'s newsletter draft using the available tools. Recently featured product URLs: ' + json.dumps(recent)
@@ -713,7 +714,7 @@ def agent(items, events_list, products_list, seen, recent, recent_drafts=None, h
         {'role': 'user', 'content': user_msg},
     ]
     trace = []
-    for _ in range(10):
+    for _ in range(16):
         msg = model(messages, tools)
         messages.append(msg)
         if not msg.get('tool_calls'):
