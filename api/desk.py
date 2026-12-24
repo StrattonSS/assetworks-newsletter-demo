@@ -62,7 +62,8 @@ MAX_BODY = 90000
 EMAIL_RE = re.compile(r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$')
 OFFICIAL_BLOG = re.compile(r'^https://www\.goassetworks\.com/blog(?:/.*)?$')
 OFFICIAL_SITE = 'https://www.goassetworks.com/'
-DEFAULT_ORIGINS = ('https://strattonss.github.io',)
+DEFAULT_ORIGINS = ('https://strattonss.github.io', 'https://assetworks-newsletter-demo.vercel.app')
+DEFAULT_ORIGIN_PATTERNS = (r'^https://assetworks-newsletter-demo(?:-[a-z0-9-]+)?\.vercel\.app$',)
 STATE_PATH = 'state/desk.json'
 DRAFTS_PATH = 'docs/data/drafts.json'
 ALLOWED_STATUSES = ('pending', 'approved', 'rejected', 'scheduled')
@@ -916,11 +917,13 @@ def authenticate(header):
 
 
 def origin_allowed(origin):
-    """Allow the GitHub Pages site and local test pages only."""
+    """Allow the GitHub Pages site, the Vercel site, and local test pages only."""
     origin = str(origin or '').strip()
     if not origin:
         return False
     if origin in DEFAULT_ORIGINS:
+        return True
+    if any(re.match(pattern, origin) for pattern in DEFAULT_ORIGIN_PATTERNS):
         return True
     extra = os.getenv('DESK_ORIGIN', '').strip()
     if extra and origin == extra:

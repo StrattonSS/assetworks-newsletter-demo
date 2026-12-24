@@ -2291,6 +2291,16 @@
       });
     }
 
+    [apiUsernameEl, apiPasswordEl].forEach(function (input) {
+      if (!input) return;
+      input.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') {
+          ev.preventDefault();
+          if (apiSaveEl) apiSaveEl.click();
+        }
+      });
+    });
+
     window.setInterval(tick, 5000);
     window.setInterval(refreshShared, 15000);
   }
