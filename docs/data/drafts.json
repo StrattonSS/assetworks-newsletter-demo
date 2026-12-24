@@ -1,6 +1,88 @@
 {
   "drafts": [
     {
+      "id": "agent-20261224144829-6457a0f388",
+      "created_at": "2026-12-24T14:48:29+00:00",
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "subject": "Campus facilities data readiness, CMMS insights, and IWMS centralization",
+      "preheader": "This week: assess your AI data foundation, evaluate CMMS needs, and centralize operations with IWMS best practices.",
+      "intro": "Welcome back! As we approach a new academic term, three essential reads help you strengthen facilities data, streamline maintenance planning, and integrate campus operations.",
+      "stories": [
+        {
+          "heading": "What Is a CMMS, and Does a University Need One?",
+          "summary": "A CMMS centralizes maintenance requests, work orders, preventive schedules, and asset history into one system. The article explains how universities can evaluate whether a standalone CMMS meets their needs or if an integrated IWMS approach is required.",
+          "reason": "This timely guide helps facilities leaders assess their current maintenance tracking systems and determine if a CMMS upgrade is needed before year-end planning.",
+          "cta": "Explore AiM Operations",
+          "url": "https://www.goassetworks.com/blog/what-is-a-cmms-and-does-a-university-need-one",
+          "source_title": "What Is a CMMS, and Does a University Need One?",
+          "published": "2026-12-14",
+          "from_archive": true
+        },
+        {
+          "heading": "Is Your Campus Facilities Data Ready for AI? A Framework for Higher Ed",
+          "summary": "The article framework helps campuses assess if their facilities data is AI-ready, noting common issues like inconsistent naming and fragmented work order data. It provides a roadmap for improving data quality so AI tools can deliver meaningful insights for facilities decisions.",
+          "reason": "With AI increasingly discussed in campus planning, this framework gives facilities leaders practical steps to evaluate and improve their data foundation now.",
+          "cta": "Learn AiM IQ",
+          "url": "https://www.goassetworks.com/blog/is-your-campus-facilities-data-ready-for-ai-a-guide-for-higher-ed",
+          "source_title": "Is Your Campus Facilities Data Ready for AI? A Framework for Higher Ed",
+          "published": "2021-06-09",
+          "from_archive": true
+        },
+        {
+          "heading": "How an IWMS Centralizes University Facilities Operations",
+          "summary": "The article explains how disconnected systems for space, work orders, and assets create inefficiencies that delay decision-making. An IWMS integrates these functions so facilities teams spend less time gathering data and more time acting on it.",
+          "reason": "As campuses face pressure to optimize existing space and resources, this IWMS overview offers timely guidance on centralizing fragmented operations.",
+          "cta": "Explore AiM Operations",
+          "url": "https://www.goassetworks.com/blog/how-an-iwms-centralizes-university-facilities-operations",
+          "source_title": "How an IWMS Centralizes University Facilities Operations",
+          "published": "2021-06-09",
+          "from_archive": true
+        }
+      ],
+      "events": [
+        {
+          "title": "ERAPPA Regional Conference 2026",
+          "date": "Sept. 20 - Sept. 23, 2026",
+          "location": "Providence, RI",
+          "description": "ERAPPA 2026 brings together educational facilities professionals across the Northeast for an annual conference focused on innovation, leadership, and best practices in campus facilities management.",
+          "url": "https://www.erappa.org/education/erappa-annual-conferences/"
+        },
+        {
+          "title": "CAPPA Regional Conference 2026",
+          "date": "Sept. 27 - Sept. 30, 2026",
+          "location": "Branson, MO",
+          "description": "CAPPA 2026 brings together educational facilities professionals from across APPA's Central Region for an annual conference focused on professional development, leadership, and community.",
+          "url": "https://www.appa.org/events/cappa-2026-regional-conference"
+        },
+        {
+          "title": "HEFF 2026",
+          "date": "Nov. 8 - Nov. 10, 2026",
+          "location": "San Antonio, TX",
+          "description": "HEFF is a focused forum where higher education facilities leaders come together for peer-driven conversations around planning, design, construction, and campus operations.",
+          "url": "https://higheredfacilitiesforum.com/live/#about"
+        }
+      ],
+      "events_url": "https://www.goassetworks.com/events",
+      "spotlight": {
+        "heading": "ReADY Request",
+        "summary": "ReADY Request is an integrated facility service request solution that connects requesters, facilities departments, and field technicians in real-time. It speeds resolution by keeping everyone in the loop as work moves from planning through execution.",
+        "reason": "With campuses seeking to improve service request turnaround and community communication, this solution addresses a universal facilities challenge ahead of the new academic term.",
+        "cta": "Discover ReADY Request",
+        "product": "ReADY Request",
+        "url": "https://www.goassetworks.com/ready-request"
+      },
+      "contact": {
+        "heading": "Let’s talk about your campus",
+        "summary": "Interested in learning more about how AssetWorks can help your higher education institution? Schedule discovery with one of our experts.",
+        "button": "Let’s talk",
+        "url": "https://www.goassetworks.com/contact-us",
+        "phone": "(800) 659-9001",
+        "sales_email": "facilitysales@assetworks.com",
+        "support_email": "facilitysupport@assetworks.com",
+        "address": "1000 Central Pkwy N #269, San Antonio, TX 78232"
+      }
+    },
+    {
       "id": "agent-20261223223900-3d78d415c8",
       "created_at": "2026-12-23T22:39:00+00:00",
       "mode": "LIVE CLOUD WITH FREE FALLBACK",

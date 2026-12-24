@@ -3,38 +3,38 @@
   "model": "Groq: openai/gpt-oss-120b; fallback: openrouter/free",
   "status": "PENDING MARKETING APPROVAL",
   "draft": {
-    "subject": "Capital planning gaps, IWMS adoption lessons, and CMMS basics for campuses",
-    "preheader": "Three campus facilities reads plus upcoming regional conferences and a capital planning spotlight",
-    "intro": "This week we look at why capital planning software often falls short at large universities, what stalls IWMS adoption on campus, and whether your university needs a CMMS. Plus, upcoming regional facilities conferences and a spotlight on AiM Capital Planning and Project Management.",
+    "subject": "Campus facilities data readiness, CMMS insights, and IWMS centralization",
+    "preheader": "This week: assess your AI data foundation, evaluate CMMS needs, and centralize operations with IWMS best practices.",
+    "intro": "Welcome back! As we approach a new academic term, three essential reads help you strengthen facilities data, streamline maintenance planning, and integrate campus operations.",
     "stories": [
       {
-        "heading": "Why Capital Planning Software Fails at Large Universities",
-        "summary": "Colleges and universities fund capital investment in existing buildings at only 73.5% of what's needed to prevent renewal backlog growth, per Gordian's 2026 report. The article explains why capital planning software often fails due to annual budget resets, multi-year project timelines, and board-level scrutiny.",
-        "reason": "archive pick — addresses capital planning gaps that matter to campus facilities leaders now.",
-        "cta": "Read the full article",
-        "url": "https://www.goassetworks.com/blog/why-capital-planning-software-fails-large-universities",
-        "source_title": "Why Capital Planning Software Fails at Large Universities",
-        "published": "2026-11-17",
-        "from_archive": true
-      },
-      {
-        "heading": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
-        "summary": "Many campuses still track work in spreadsheets and rely on paper a year after IWMS go-live. The article identifies three common stalling points: decentralized operations, unreliable data, and change management challenges.",
-        "reason": "archive pick — offers practical lessons on IWMS adoption hurdles for facilities leaders.",
-        "cta": "Read the full article",
-        "url": "https://www.goassetworks.com/blog/why-universities-struggle-with-iwms-adoption",
-        "source_title": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
-        "published": "2026-11-17",
-        "from_archive": true
-      },
-      {
         "heading": "What Is a CMMS, and Does a University Need One?",
-        "summary": "When work requests arrive by email, phone, and spreadsheet, no one on campus can see what's open, overdue, or failing again. A CMMS tracks requests, work orders, preventive maintenance, and asset history in one system, and the guide helps universities decide if they need one.",
-        "reason": "archive pick — explains CMMS fundamentals and fit for campus maintenance teams.",
-        "cta": "Read the full article",
+        "summary": "A CMMS centralizes maintenance requests, work orders, preventive schedules, and asset history into one system. The article explains how universities can evaluate whether a standalone CMMS meets their needs or if an integrated IWMS approach is required.",
+        "reason": "This timely guide helps facilities leaders assess their current maintenance tracking systems and determine if a CMMS upgrade is needed before year-end planning.",
+        "cta": "Explore AiM Operations",
         "url": "https://www.goassetworks.com/blog/what-is-a-cmms-and-does-a-university-need-one",
         "source_title": "What Is a CMMS, and Does a University Need One?",
         "published": "2026-12-14",
+        "from_archive": true
+      },
+      {
+        "heading": "Is Your Campus Facilities Data Ready for AI? A Framework for Higher Ed",
+        "summary": "The article framework helps campuses assess if their facilities data is AI-ready, noting common issues like inconsistent naming and fragmented work order data. It provides a roadmap for improving data quality so AI tools can deliver meaningful insights for facilities decisions.",
+        "reason": "With AI increasingly discussed in campus planning, this framework gives facilities leaders practical steps to evaluate and improve their data foundation now.",
+        "cta": "Learn AiM IQ",
+        "url": "https://www.goassetworks.com/blog/is-your-campus-facilities-data-ready-for-ai-a-guide-for-higher-ed",
+        "source_title": "Is Your Campus Facilities Data Ready for AI? A Framework for Higher Ed",
+        "published": "2021-06-09",
+        "from_archive": true
+      },
+      {
+        "heading": "How an IWMS Centralizes University Facilities Operations",
+        "summary": "The article explains how disconnected systems for space, work orders, and assets create inefficiencies that delay decision-making. An IWMS integrates these functions so facilities teams spend less time gathering data and more time acting on it.",
+        "reason": "As campuses face pressure to optimize existing space and resources, this IWMS overview offers timely guidance on centralizing fragmented operations.",
+        "cta": "Explore AiM Operations",
+        "url": "https://www.goassetworks.com/blog/how-an-iwms-centralizes-university-facilities-operations",
+        "source_title": "How an IWMS Centralizes University Facilities Operations",
+        "published": "2021-06-09",
         "from_archive": true
       }
     ],
@@ -54,20 +54,20 @@
         "url": "https://www.appa.org/events/cappa-2026-regional-conference"
       },
       {
-        "title": "MAPPA Annual Conference 2026",
-        "date": "Sept. 27 - Sept. 30, 2026",
-        "location": "Indianapolis, IN",
-        "description": "The MAPPA 2026 Annual Conference is the Midwest region's premier gathering for educational facilities professionals to connect, collaborate, and share forward-looking solutions around strategic planning, sustainability, workforce development, and capital renewal in campus facilities management.",
-        "url": "https://mappa.appa.org/mappa-conference-2026/"
+        "title": "HEFF 2026",
+        "date": "Nov. 8 - Nov. 10, 2026",
+        "location": "San Antonio, TX",
+        "description": "HEFF is a focused forum where higher education facilities leaders come together for peer-driven conversations around planning, design, construction, and campus operations.",
+        "url": "https://higheredfacilitiesforum.com/live/#about"
       }
     ],
     "spotlight": {
-      "heading": "AiM Capital Planning and Project Management",
-      "summary": "AiM Capital Planning and Project Management helps organizations increase fiscal controls and improve financial accountability for capital projects. It aligns capital planning with facilities maintenance, improves access to shared data, reduces costs, and promotes transparency across the organization.",
-      "reason": "pairs with the capital planning story and offers a tool to strengthen fiscal controls on campus projects.",
-      "cta": "Explore AiM Capital Planning",
-      "product": "AiM Capital Planning and Project Management",
-      "url": "https://www.goassetworks.com/aim-capital-planning-and-project-management"
+      "heading": "ReADY Request",
+      "summary": "ReADY Request is an integrated facility service request solution that connects requesters, facilities departments, and field technicians in real-time. It speeds resolution by keeping everyone in the loop as work moves from planning through execution.",
+      "reason": "With campuses seeking to improve service request turnaround and community communication, this solution addresses a universal facilities challenge ahead of the new academic term.",
+      "cta": "Discover ReADY Request",
+      "product": "ReADY Request",
+      "url": "https://www.goassetworks.com/ready-request"
     },
     "contact": {
       "heading": "Let’s talk about your campus",
@@ -87,11 +87,39 @@
       "arguments": {}
     },
     {
+      "tool": "get_article",
+      "arguments": {
+        "id": "2"
+      }
+    },
+    {
+      "tool": "get_article",
+      "arguments": {
+        "id": "3"
+      }
+    },
+    {
+      "tool": "get_article",
+      "arguments": {
+        "id": "4"
+      }
+    },
+    {
+      "tool": "get_products",
+      "arguments": {}
+    },
+    {
+      "tool": "get_product",
+      "arguments": {
+        "id": "1"
+      }
+    },
+    {
       "tool": "get_events",
       "arguments": {}
     },
     {
-      "tool": "get_article",
+      "tool": "get_product",
       "arguments": {
         "id": "3"
       }
@@ -103,17 +131,7 @@
       }
     },
     {
-      "tool": "get_products",
-      "arguments": {}
-    },
-    {
       "tool": "get_article",
-      "arguments": {
-        "id": "4"
-      }
-    },
-    {
-      "tool": "get_product",
       "arguments": {
         "id": "5"
       }
@@ -121,13 +139,13 @@
     {
       "tool": "get_article",
       "arguments": {
-        "id": "8"
+        "id": "6"
       }
     },
     {
       "tool": "get_article",
       "arguments": {
-        "id": "6"
+        "id": "7"
       }
     }
   ],
@@ -138,15 +156,15 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.072489801,
-        "prompt_tokens": 1556,
-        "prompt_time": 0.079978406,
-        "completion_tokens": 174,
-        "completion_time": 0.223346281,
-        "total_tokens": 1730,
-        "total_time": 0.303324687,
+        "queue_time": 0.137868296,
+        "prompt_tokens": 1749,
+        "prompt_time": 0.043272671,
+        "completion_tokens": 150,
+        "completion_time": 0.210554678,
+        "total_tokens": 1899,
+        "total_time": 0.253827349,
         "completion_tokens_details": {
-          "reasoning_tokens": 155
+          "reasoning_tokens": 131
         }
       }
     },
@@ -156,18 +174,15 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.069940799,
-        "prompt_tokens": 1889,
-        "prompt_time": 0.009842165,
-        "completion_tokens": 406,
-        "completion_time": 0.571743287,
-        "total_tokens": 2295,
-        "total_time": 0.581585452,
-        "prompt_tokens_details": {
-          "cached_tokens": 1536
-        },
+        "queue_time": 0.138181258,
+        "prompt_tokens": 2082,
+        "prompt_time": 0.093898558,
+        "completion_tokens": 770,
+        "completion_time": 0.947284368,
+        "total_tokens": 2852,
+        "total_time": 1.041182926,
         "completion_tokens_details": {
-          "reasoning_tokens": 392
+          "reasoning_tokens": 749
         }
       }
     },
@@ -177,39 +192,15 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.06986058,
-        "prompt_tokens": 2509,
-        "prompt_time": 0.0191633,
-        "completion_tokens": 736,
-        "completion_time": 1.028800267,
-        "total_tokens": 3245,
-        "total_time": 1.047963567,
-        "prompt_tokens_details": {
-          "cached_tokens": 1792
-        },
+        "queue_time": 0.068113116,
+        "prompt_tokens": 2606,
+        "prompt_time": 0.09857428,
+        "completion_tokens": 526,
+        "completion_time": 0.726516361,
+        "total_tokens": 3132,
+        "total_time": 0.825090641,
         "completion_tokens_details": {
-          "reasoning_tokens": 715
-        }
-      }
-    },
-    {
-      "provider": "groq",
-      "model_requested": "openai/gpt-oss-120b",
-      "model_returned": "openai/gpt-oss-120b",
-      "status": "success",
-      "usage": {
-        "queue_time": 0.2214901,
-        "prompt_tokens": 3023,
-        "prompt_time": 0.060758478,
-        "completion_tokens": 725,
-        "completion_time": 0.84836451,
-        "total_tokens": 3748,
-        "total_time": 0.909122988,
-        "prompt_tokens_details": {
-          "cached_tokens": 512
-        },
-        "completion_tokens_details": {
-          "reasoning_tokens": 707
+          "reasoning_tokens": 508
         }
       }
     },
@@ -217,17 +208,17 @@
       "provider": "groq",
       "status": "failed",
       "http_status": null,
-      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 6706, Requested 3731. Please try again in 18.2775s. Need more tokens? Upgrade to Dev Tier today at "
+      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 7528, Requested 3270. Please try again in 20.985s. Need more tokens? Upgrade to Dev Tier today at h"
     },
     {
       "provider": "openrouter",
       "model_requested": "openrouter/free",
-      "model_returned": "liquid/lfm-3-1.7b:free",
+      "model_returned": "nvidia/nemotron-3.5-lightning:free",
       "status": "success",
       "usage": {
-        "prompt_tokens": 3742,
-        "completion_tokens": 900,
-        "total_tokens": 4642,
+        "prompt_tokens": 3565,
+        "completion_tokens": 51,
+        "total_tokens": 3616,
         "cost": 0,
         "is_byok": false,
         "prompt_tokens_details": {
@@ -242,7 +233,36 @@
           "upstream_inference_completions_cost": 0
         },
         "completion_tokens_details": {
-          "reasoning_tokens": 889,
+          "reasoning_tokens": 26,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "provider": "openrouter",
+      "model_requested": "openrouter/free",
+      "model_returned": "liquid/lfm-3-1.7b:free",
+      "status": "success",
+      "usage": {
+        "prompt_tokens": 3866,
+        "completion_tokens": 1018,
+        "total_tokens": 4884,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1007,
           "image_tokens": 0,
           "audio_tokens": 0
         }
@@ -254,9 +274,9 @@
       "model_returned": "recursive/flint-v1.1:free",
       "status": "success",
       "usage": {
-        "prompt_tokens": 4223,
-        "completion_tokens": 1233,
-        "total_tokens": 5456,
+        "prompt_tokens": 4274,
+        "completion_tokens": 11,
+        "total_tokens": 4285,
         "cost": 0,
         "is_byok": false,
         "prompt_tokens_details": {
@@ -271,7 +291,7 @@
           "upstream_inference_completions_cost": 0
         },
         "completion_tokens_details": {
-          "reasoning_tokens": 1100,
+          "reasoning_tokens": 0,
           "image_tokens": 0,
           "audio_tokens": 0
         }
@@ -280,41 +300,12 @@
     {
       "provider": "openrouter",
       "model_requested": "openrouter/free",
-      "model_returned": "particle-ai/particle-1:free",
+      "model_returned": "nvidia/nemotron-3.5-lightning:free",
       "status": "success",
       "usage": {
-        "prompt_tokens": 5748,
-        "completion_tokens": 202,
-        "total_tokens": 5950,
-        "cost": 0,
-        "is_byok": false,
-        "prompt_tokens_details": {
-          "cached_tokens": 256,
-          "cache_write_tokens": 0,
-          "audio_tokens": 0,
-          "video_tokens": 0
-        },
-        "cost_details": {
-          "upstream_inference_cost": 0,
-          "upstream_inference_prompt_cost": 0,
-          "upstream_inference_completions_cost": 0
-        },
-        "completion_tokens_details": {
-          "reasoning_tokens": 135,
-          "image_tokens": 0,
-          "audio_tokens": 0
-        }
-      }
-    },
-    {
-      "provider": "openrouter",
-      "model_requested": "openrouter/free",
-      "model_returned": "nvidia/nemotron-3.5-super-vl:free",
-      "status": "success",
-      "usage": {
-        "prompt_tokens": 7018,
-        "completion_tokens": 1538,
-        "total_tokens": 8556,
+        "prompt_tokens": 5395,
+        "completion_tokens": 2366,
+        "total_tokens": 7761,
         "cost": 0,
         "is_byok": false,
         "prompt_tokens_details": {
@@ -329,7 +320,94 @@
           "upstream_inference_completions_cost": 0
         },
         "completion_tokens_details": {
-          "reasoning_tokens": 925,
+          "reasoning_tokens": 2351,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "provider": "openrouter",
+      "model_requested": "openrouter/free",
+      "model_returned": "nvidia/nemotron-3.5-lightning:free",
+      "status": "success",
+      "usage": {
+        "prompt_tokens": 6081,
+        "completion_tokens": 3435,
+        "total_tokens": 9516,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 3411,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "provider": "openrouter",
+      "model_requested": "openrouter/free",
+      "model_returned": "recursive/flint-v1.1:free",
+      "status": "success",
+      "usage": {
+        "prompt_tokens": 5699,
+        "completion_tokens": 1515,
+        "total_tokens": 7214,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1278,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "provider": "openrouter",
+      "model_requested": "openrouter/free",
+      "model_returned": "nvidia/nemotron-3.5-lightning:free",
+      "status": "success",
+      "usage": {
+        "prompt_tokens": 8843,
+        "completion_tokens": 6650,
+        "total_tokens": 15493,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 2112,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 6052,
           "image_tokens": 0,
           "audio_tokens": 0
         }

@@ -1,39 +1,54 @@
 {
-  "last_run": "2026-12-23T22:39:00+00:00",
+  "last_run": "2026-12-24T14:48:29+00:00",
   "status": "success",
-  "subject": "Capital planning gaps, IWMS adoption lessons, and CMMS basics for campuses",
+  "subject": "Campus facilities data readiness, CMMS insights, and IWMS centralization",
   "stories": 3,
   "mode": "LIVE CLOUD WITH FREE FALLBACK",
-  "model": "OpenRouter: nvidia/nemotron-3.5-super-vl:free",
-  "draft_id": "agent-20261223223900-3d78d415c8",
+  "model": "OpenRouter: nvidia/nemotron-3.5-lightning:free",
+  "draft_id": "agent-20261224144829-6457a0f388",
   "work": {
     "checked": 8,
     "skipped": 8,
     "unseen": 0,
     "stories": 3,
     "events": 3,
-    "spotlight": "AiM Capital Planning and Project Management",
+    "spotlight": "ReADY Request",
     "archive_fallback": true,
-    "tool_calls": 9,
-    "model_calls": 9,
-    "tokens": 35622,
+    "tool_calls": 12,
+    "model_calls": 11,
+    "tokens": 60652,
     "fallback_used": false,
     "chosen": [
       {
-        "title": "Why Capital Planning Software Fails at Large Universities",
-        "url": "https://www.goassetworks.com/blog/why-capital-planning-software-fails-large-universities"
-      },
-      {
-        "title": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
-        "url": "https://www.goassetworks.com/blog/why-universities-struggle-with-iwms-adoption"
-      },
-      {
         "title": "What Is a CMMS, and Does a University Need One?",
         "url": "https://www.goassetworks.com/blog/what-is-a-cmms-and-does-a-university-need-one"
+      },
+      {
+        "title": "Is Your Campus Facilities Data Ready for AI? A Framework for Higher Ed",
+        "url": "https://www.goassetworks.com/blog/is-your-campus-facilities-data-ready-for-ai-a-guide-for-higher-ed"
+      },
+      {
+        "title": "How an IWMS Centralizes University Facilities Operations",
+        "url": "https://www.goassetworks.com/blog/how-an-iwms-centralizes-university-facilities-operations"
       }
     ]
   },
   "history": [
+    {
+      "run_at": "2026-12-24T14:48:29+00:00",
+      "status": "success",
+      "subject": "Campus facilities data readiness, CMMS insights, and IWMS centralization",
+      "stories": 3,
+      "events": 3,
+      "spotlight": "ReADY Request",
+      "archive_fallback": true,
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "model": "OpenRouter: nvidia/nemotron-3.5-lightning:free",
+      "draft_id": "agent-20261224144829-6457a0f388",
+      "checked": 8,
+      "skipped": 8,
+      "tokens": 60652
+    },
     {
       "run_at": "2026-12-23T22:39:00+00:00",
       "status": "success",
