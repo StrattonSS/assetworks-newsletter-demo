@@ -298,6 +298,10 @@ def _post(url, headers, data):
     return _request('POST', url, headers, data)
 
 
+def _put(url, headers, data):
+    return _request('PUT', url, headers, data)
+
+
 def _get(url, headers):
     return _request('GET', url, headers)
 
@@ -587,7 +591,7 @@ def github_write_json(path, obj, sha, message, poster=None):
     }
     if sha:
         payload['sha'] = sha
-    status, body = (poster or _post)(url, github_headers(token), json.dumps(payload).encode('utf8'))
+    status, body = (poster or _put)(url, github_headers(token), json.dumps(payload).encode('utf8'))
     if status in (200, 201):
         return status, body, True
     if status in (409, 422):
