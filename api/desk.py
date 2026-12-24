@@ -3,6 +3,7 @@
 Routes:
     GET  /api/desk?action=health   Public status, or signed-in capabilities with a Bearer token.
     GET  /api/desk?action=state    Read the shared reviewer decisions and edits (signed in).
+    GET  /api/desk?action=tick&key=...  External cron tick; starts the scheduler when a draft is due.
     POST /api/desk                 JSON body with "action": "login", "state", "decision", "run", "send", or "compile".
 
 All actions except health and login need a signed login token in the
@@ -29,6 +30,7 @@ Environment variables:
     GITHUB_REF        Default: main
     GITHUB_WORKFLOW   Default: newsletter.yml
     GITHUB_COMPILE_WORKFLOW  Default: compile.yml
+    TICK_KEY          Shared key for GET /api/desk?action=tick (external cron trigger)
     BREVO_API_KEY     Brevo API key (for "send")
     EMAIL_FROM        Verified Brevo sender email (optional; found in the account if missing)
     EMAIL_FROM_NAME   Optional sender name (default: AssetWorks Facilities)
@@ -730,6 +732,27 @@ def state_response():
     return state
 
 
+def tick_key_status(key):
+    """Return True for a good tick key, False for a bad key, None when TICK_KEY is not set."""
+    expected = os.getenv('TICK_KEY', '').strip()
+    if not expected:
+        return None
+    return hmac.compare_digest(str(key or ''), expected)
+
+
+def handle_tick(key):
+    """Handle one external cron tick. Starts the scheduler only when a scheduled draft is due."""
+    allowed = tick_key_status(key)
+    if allowed is None:
+        return 503, {'ok': False, 'error': 'Set TICK_KEY in Vercel and redeploy to turn on the scheduler tick.'}
+    if not allowed:
+        return 403, {'ok': False, 'error': 'The tick key is not correct.'}
+    state = read_state()
+    due = due_scheduled(state.get('decisions'))
+    started = kick_due_scheduler(state) if due else False
+    return 200, {'ok': True, 'due': due, 'started': started}
+
+
 def dispatch_run(poster=None):
     """Start the newsletter agent workflow on GitHub. Returns a status message."""
     workflow = os.getenv('GITHUB_WORKFLOW', 'newsletter.yml').strip() or 'newsletter.yml'
@@ -1010,6 +1033,13 @@ class handler(BaseHTTPRequestHandler):
     def do_GET(self):
         query = parse_qs(urlparse(self.path).query)
         action = (query.get('action') or ['health'])[0] or 'health'
+        if action == 'tick':
+            try:
+                code, body = handle_tick((query.get('key') or [''])[0])
+            except Exception as exc:
+                code, body = 500, {'ok': False, 'error': str(exc)[:200]}
+            self._json(code, body)
+            return
         if action not in ('health', 'state'):
             self._json(404, {'ok': False, 'error': 'Unknown action'})
             return
