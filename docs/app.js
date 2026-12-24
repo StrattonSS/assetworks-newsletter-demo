@@ -6,6 +6,7 @@
   var DECISIONS_KEY = 'aw-editorial-decisions-v1';
   var IMPORTS_KEY = 'aw-editorial-imports-v2';
   var API_CONFIG_KEY = 'aw-editorial-api-v1';
+  var DEFAULT_API_URL = 'https://assetworks-newsletter-demo.vercel.app';
   var PICKS_KEY = 'aw-editorial-picks-v1';
 
   var STATUS_LABELS = {
@@ -81,7 +82,9 @@
   var runAgentLinkEl = document.getElementById('run-agent-link');
   var runAgentMsgEl = document.getElementById('run-agent-msg');
   var connectPanelEl = document.getElementById('connect-panel');
+  var apiUrlFieldEl = document.getElementById('api-url-field');
   var apiUrlEl = document.getElementById('api-url');
+  var apiUrlChangeEl = document.getElementById('api-url-change');
   var apiUsernameEl = document.getElementById('api-username');
   var apiPasswordEl = document.getElementById('api-password');
   var apiSaveEl = document.getElementById('api-save');
@@ -2211,10 +2214,17 @@
     if (!Array.isArray(imports)) imports = [];
     if (!apiConfig || typeof apiConfig !== 'object') apiConfig = { apiUrl: '', token: '', username: '' };
     if (!apiConfig.token) apiConfig = { apiUrl: apiConfig.apiUrl || '', token: '', username: apiConfig.username || '' };
-    if (apiUrlEl) apiUrlEl.value = apiConfig.apiUrl || '';
+    if (apiUrlEl) apiUrlEl.value = apiConfig.apiUrl || DEFAULT_API_URL;
     if (apiUrlEl) {
       apiUrlEl.addEventListener('change', function () { probeDemoLogin(apiUrlEl.value); });
-      if (apiUrlEl.value) probeDemoLogin(apiUrlEl.value);
+      probeDemoLogin(apiUrlEl.value);
+    }
+    if (apiUrlChangeEl && apiUrlFieldEl) {
+      apiUrlChangeEl.addEventListener('click', function () {
+        apiUrlFieldEl.hidden = false;
+        apiUrlChangeEl.parentNode.hidden = true;
+        if (apiUrlEl) apiUrlEl.focus();
+      });
     }
     if (apiDemoFillEl) {
       apiDemoFillEl.addEventListener('click', function () {
@@ -2274,7 +2284,8 @@
     if (apiChangeEl) {
       apiChangeEl.addEventListener('click', function () {
         connectOpen = true;
-        if (apiUrlEl) apiUrlEl.value = apiConfig.apiUrl || apiUrlEl.value;
+        if (apiUrlEl) apiUrlEl.value = apiConfig.apiUrl || apiUrlEl.value || DEFAULT_API_URL;
+        probeDemoLogin(apiUrlEl ? apiUrlEl.value : '');
         if (apiUsernameEl) apiUsernameEl.value = apiConfig.username || apiUsernameEl.value;
         if (apiPasswordEl) apiPasswordEl.value = '';
         renderConnect();
@@ -2310,7 +2321,7 @@
         var url = apiUrlEl ? trimUrl(apiUrlEl.value) : '';
         var username = apiUsernameEl ? apiUsernameEl.value.trim() : '';
         var password = apiPasswordEl ? apiPasswordEl.value : '';
-        if (!url) { apiConnectMsg = 'Add the API URL from Vercel.'; apiConnectTone = 'error'; renderConnect(); return; }
+        if (!url) { apiConnectMsg = 'Add the desk API URL.'; apiConnectTone = 'error'; renderConnect(); return; }
         if (!validApiUrl(url)) { apiConnectMsg = 'Use the https URL of your Vercel project, for example https://your-project.vercel.app'; apiConnectTone = 'error'; renderConnect(); return; }
         if (!username) { apiConnectMsg = 'Add your username.'; apiConnectTone = 'error'; renderConnect(); return; }
         if (!password) { apiConnectMsg = 'Add your password.'; apiConnectTone = 'error'; renderConnect(); return; }
