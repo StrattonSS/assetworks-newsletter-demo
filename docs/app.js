@@ -2186,6 +2186,15 @@
 
     window.setInterval(tick, 5000);
     window.setInterval(refreshShared, 15000);
+
+    var backToTopEl = document.getElementById('back-to-top');
+    if (backToTopEl) {
+      var updateBackToTop = function () {
+        backToTopEl.hidden = window.scrollY < 400;
+      };
+      window.addEventListener('scroll', updateBackToTop, { passive: true });
+      updateBackToTop();
+    }
   }
 
   init();
