@@ -1429,7 +1429,7 @@
         when,
         el('label', { for: 'when-to-' + d.id }, 'Send to email addresses'),
         whenTo,
-        el('p', { class: 'hint' }, 'Separate addresses with commas. Up to 20 addresses. The sender checks for due drafts every 5 minutes and sends the email with the saved edits and story order.'),
+        el('p', { class: 'hint' }, 'Separate addresses with commas. Up to 20 addresses. Keep this page open near the send time for the fastest send. The email uses the saved edits and story order.'),
         errorEl,
         d.notes ? el('p', { class: 'meta' }, 'Notes: ' + d.notes) : null
       );
@@ -1460,7 +1460,7 @@
         el('p', null, 'Scheduled for ' + formatDate(d.scheduled) + ' (your local time).'),
         el('p', { class: 'meta' }, 'UTC: ' + d.scheduled),
         el('p', { class: 'meta' }, 'Will send to: ' + (toList || 'No recipients set.')),
-        el('p', { class: 'hint' }, 'The scheduled sender checks every 5 minutes. This card changes to Sent after the email goes out.'),
+        el('p', { class: 'hint' }, 'The sender starts when the time is due. Keep this page open near the send time. This card changes to Sent after the email goes out.'),
         d.notes ? el('p', { class: 'meta' }, 'Notes: ' + d.notes) : null,
         el('div', { class: 'actions' },
           el('button', {

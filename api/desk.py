@@ -682,6 +682,53 @@ def dispatch_workflow(workflow, inputs=None, poster=None):
     raise RuntimeError('GitHub returned HTTP %s: %s' % (status, body[:200]))
 
 
+_last_scheduler_dispatch = 0.0
+
+
+def due_scheduled(decisions, now=None):
+    """Return True when any scheduled decision has reached its send time."""
+    now_dt = now or datetime.datetime.now(datetime.timezone.utc)
+    if not isinstance(decisions, dict):
+        return False
+    for dec in decisions.values():
+        if not isinstance(dec, dict) or dec.get('status') != 'scheduled':
+            continue
+        try:
+            due = datetime.datetime.fromisoformat(str(dec.get('scheduled') or '').strip().replace('Z', '+00:00'))
+        except ValueError:
+            continue
+        if due.tzinfo is None:
+            due = due.replace(tzinfo=datetime.timezone.utc)
+        if due <= now_dt:
+            return True
+    return False
+
+
+def kick_due_scheduler(state):
+    """Start the scheduler workflow when a scheduled draft is due. Best effort, at most once a minute."""
+    global _last_scheduler_dispatch
+    try:
+        decisions = state.get('decisions') if isinstance(state, dict) else {}
+        if not due_scheduled(decisions):
+            return False
+        now = time.monotonic()
+        if _last_scheduler_dispatch and now - _last_scheduler_dispatch < 60:
+            return False
+        _last_scheduler_dispatch = now
+        workflow = os.getenv('GITHUB_SCHEDULER_WORKFLOW', 'scheduler.yml').strip() or 'scheduler.yml'
+        dispatch_workflow(workflow)
+        return True
+    except Exception:
+        return False
+
+
+def state_response():
+    """Read shared state and start the scheduler when a scheduled send is due."""
+    state = read_state()
+    kick_due_scheduler(state)
+    return state
+
+
 def dispatch_run(poster=None):
     """Start the newsletter agent workflow on GitHub. Returns a status message."""
     workflow = os.getenv('GITHUB_WORKFLOW', 'newsletter.yml').strip() or 'newsletter.yml'
@@ -974,7 +1021,7 @@ class handler(BaseHTTPRequestHandler):
             return
         if action == 'state':
             try:
-                self._json(200, read_state())
+                self._json(200, state_response())
             except Exception as exc:
                 self._json(400, {'ok': False, 'error': str(exc)[:400]})
             return
@@ -1007,10 +1054,12 @@ class handler(BaseHTTPRequestHandler):
                 self._json(200, dispatch_compile(payload.get('selections'), payload.get('notes')))
                 return
             if action == 'state':
-                self._json(200, read_state())
+                self._json(200, state_response())
                 return
             if action == 'decision':
-                self._json(200, save_decision(payload.get('draft_id'), payload.get('patch')))
+                saved = save_decision(payload.get('draft_id'), payload.get('patch'))
+                kick_due_scheduler(saved)
+                self._json(200, saved)
                 return
             if action == 'send':
                 draft = fetch_effective_draft(payload.get('draft_id'))
