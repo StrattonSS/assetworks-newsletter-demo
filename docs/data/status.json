@@ -35,6 +35,15 @@
   },
   "history": [
     {
+      "run_at": "2026-12-24T14:55:25+00:00",
+      "status": "send_failed",
+      "subject": "Capital planning gaps, IWMS adoption lessons, and CMMS basics for campuses",
+      "stories": 3,
+      "draft_id": "agent-20261223223900-3d78d415c8",
+      "mode": "SCHEDULED EMAIL",
+      "error": "EMAIL_FROM is missing, and the Brevo sender list could not be read (HTTP 403). Set EMAIL_FROM to a verified sender."
+    },
+    {
       "run_at": "2026-12-24T14:48:29+00:00",
       "status": "success",
       "subject": "Campus facilities data readiness, CMMS insights, and IWMS centralization",
