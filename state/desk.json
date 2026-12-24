@@ -1,16 +1,14 @@
 {
-  "updated_at": "2026-12-24T14:55:25+00:00",
+  "updated_at": "2026-12-24T16:18:28+00:00",
   "decisions": {
     "agent-20261223223900-3d78d415c8": {
       "notes": "",
-      "at": "2026-12-24T14:54:45+00:00",
-      "status": "send_failed",
+      "at": "2026-12-24T16:18:28+00:00",
+      "status": "scheduled",
       "scheduled": "2026-12-24T14:55:00Z",
       "recipients": [
         "bstratton0209@gmail.com"
-      ],
-      "send_error": "EMAIL_FROM is missing, and the Brevo sender list could not be read (HTTP 403). Set EMAIL_FROM to a verified sender.",
-      "failed_at": "2026-12-24T14:55:25+00:00"
+      ]
     }
   }
 }
