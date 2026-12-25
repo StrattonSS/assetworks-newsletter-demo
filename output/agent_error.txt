@@ -1,1 +1,1 @@
-FAILED CLOSED: All configured routes unavailable: cloudflare: cloudflare returned an empty reply | openrouter: model request timed out after 45s
+FAILED CLOSED: All configured routes unavailable: openrouter: model request timed out after 45s

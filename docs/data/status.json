@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-25T21:16:14+00:00",
+  "last_run": "2026-12-25T21:20:05+00:00",
   "status": "failed",
   "subject": "",
   "stories": 0,
@@ -30,6 +30,15 @@
     ]
   },
   "history": [
+    {
+      "run_at": "2026-12-25T21:20:05+00:00",
+      "status": "failed",
+      "subject": "",
+      "stories": 0,
+      "mode": "",
+      "model": "",
+      "error": "FAILED CLOSED: All configured routes unavailable: openrouter: model request timed out after 45s"
+    },
     {
       "run_at": "2026-12-25T21:16:14+00:00",
       "status": "failed",
@@ -166,21 +175,6 @@
       "checked": 65,
       "skipped": 11,
       "tokens": 82682
-    },
-    {
-      "run_at": "2026-12-24T17:33:57+00:00",
-      "status": "success",
-      "subject": "2026 Facilities Management: Trends, Accessibility Deadline, and AiM IQ Insights",
-      "stories": 3,
-      "events": 3,
-      "spotlight": "AiM IQ",
-      "archive_fallback": false,
-      "mode": "LIVE CLOUD WITH FREE FALLBACK",
-      "model": "OpenRouter: liquid/lfm-3-1.7b:free",
-      "draft_id": "agent-20261224173357-517040a9b3",
-      "checked": 65,
-      "skipped": 8,
-      "tokens": 80930
     }
   ],
   "last_send": {
@@ -201,13 +195,19 @@
   },
   "alerts": [
     {
+      "at": "2026-12-25T21:20:05+00:00",
+      "kind": "agent_failed",
+      "message": "FAILED CLOSED: All configured routes unavailable: openrouter: model request timed out after 45s",
+      "run_url": "https://github.com/StrattonSS/assetworks-newsletter-demo/actions/runs/51849280857"
+    },
+    {
       "at": "2026-12-25T21:16:14+00:00",
       "kind": "agent_failed",
       "message": "FAILED CLOSED: All configured routes unavailable: cloudflare: cloudflare returned an empty reply | openrouter: model request timed out after 45s",
       "run_url": "https://github.com/StrattonSS/assetworks-newsletter-demo/actions/runs/51848788629"
     }
   ],
-  "last_error": "FAILED CLOSED: All configured routes unavailable: cloudflare: cloudflare returned an empty reply | openrouter: model request timed out after 45s",
+  "last_error": "FAILED CLOSED: All configured routes unavailable: openrouter: model request timed out after 45s",
   "source_health": [
     {
       "source": "Blog",
