@@ -35,6 +35,15 @@
   },
   "history": [
     {
+      "run_at": "2026-12-25T23:25:04+00:00",
+      "status": "sent",
+      "subject": "Campus Facilities: From Inspection to Action & Assessment Insights",
+      "stories": 2,
+      "draft_id": "agent-20261225181442-b58420697b",
+      "mode": "SCHEDULED EMAIL",
+      "recipients": 1
+    },
+    {
       "run_at": "2026-12-25T22:28:54+00:00",
       "status": "sent",
       "subject": "Campus Facilities: Assessment Insights, Inventory Best Practices, and Sustainable Solutions",
@@ -158,28 +167,13 @@
       "draft_id": "agent-20261225072847-6266420d68",
       "revision": 1,
       "tokens": 3644
-    },
-    {
-      "run_at": "2026-12-25T07:28:47+00:00",
-      "status": "success",
-      "subject": "Campus Facilities: Award Winners, Service Innovation, and Space Cost Insights",
-      "stories": 3,
-      "events": 1,
-      "spotlight": "AiM Lease Management",
-      "archive_fallback": false,
-      "mode": "LIVE CLOUD WITH FREE FALLBACK",
-      "model": "Cloudflare: @cf/openai/gpt-oss-120b",
-      "draft_id": "agent-20261225072847-6266420d68",
-      "checked": 63,
-      "skipped": 17,
-      "tokens": 72892
     }
   ],
   "last_send": {
-    "draft_id": "agent-20261225163310-ce44d8587b",
-    "at": "2026-12-25T22:28:54+00:00",
-    "recipients": 2,
-    "subject": "Campus Facilities: Assessment Insights, Inventory Best Practices, and Sustainable Solutions",
+    "draft_id": "agent-20261225181442-b58420697b",
+    "at": "2026-12-25T23:25:04+00:00",
+    "recipients": 1,
+    "subject": "Campus Facilities: From Inspection to Action & Assessment Insights",
     "mode": "SCHEDULED EMAIL"
   },
   "last_compile": {
