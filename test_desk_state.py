@@ -241,6 +241,96 @@ class UpgradeTrackingTests(unittest.TestCase):
                 desk_api.handle_subscribers({'op': 'add', 'email': 'a@example.com'})
 
 
+class VercelScheduledSendTests(unittest.TestCase):
+    def sample_draft(self):
+        return {
+            'id': 'agent-1',
+            'subject': 'Campus update',
+            'preheader': 'Short',
+            'stories': [{'heading': 'Post one', 'summary': 'Summary one',
+                         'url': 'https://www.goassetworks.com/blog/post-one'}],
+            'events': [],
+            'spotlight': None,
+        }
+
+    def test_claim_window_and_skip(self):
+        now = '2026-12-25T12:00:00Z'
+        fresh = {'status': 'scheduled', 'send_claim': {'by': 'vercel', 'at': '2026-12-25T11:55:00Z'}}
+        stale = {'status': 'scheduled', 'send_claim': {'by': 'vercel', 'at': '2026-12-25T11:00:00Z'}}
+        for module in (desk_store, desk_api):
+            self.assertTrue(module.claim_is_active(fresh, now))
+            self.assertFalse(module.claim_is_active(stale, now))
+        drafts = {'drafts': [self.sample_draft()]}
+        state = {'decisions': {'agent-1': {'status': 'scheduled', 'scheduled': '2026-12-25T11:00:00Z',
+                                           'recipients': ['a@example.com']}}}
+        import scheduler
+        self.assertEqual(len(scheduler.due_items(drafts, state, now)), 1)
+        claimed = {'decisions': {'agent-1': dict(state['decisions']['agent-1'],
+                                                   send_claim={'by': 'vercel', 'at': '2026-12-25T11:59:00Z'})}}
+        self.assertEqual(scheduler.due_items(drafts, claimed, now), [])
+        self.assertEqual(desk_api.due_send_items(drafts, claimed['decisions'], now), [])
+        merged = desk_store.merge_decision(state['decisions']['agent-1'],
+                                           {'status': 'approved', 'scheduled': None}, now=NOW, approver='alice')
+        self.assertNotIn('send_claim', merged)
+
+    def test_vercel_sends_due_draft_once_and_records_status(self):
+        draft = self.sample_draft()
+        decisions = {'agent-1': {'status': 'scheduled', 'scheduled': '2026-12-25T11:00:00Z',
+                                 'recipients': ['a@example.com'], 'approvals': [{'by': 'alice', 'at': NOW}]}}
+        server_state = {'decisions': json.loads(json.dumps(decisions))}
+        public = {desk_api.DRAFTS_PATH: {'drafts': [draft]}, desk_api.STATUS_PATH: {'history': [], 'last_send': None}}
+
+        def fake_read(path, getter=None):
+            if path in public:
+                return json.loads(json.dumps(public[path])), 'sha-' + path
+            return {'updated_at': NOW, 'decisions': json.loads(json.dumps(server_state['decisions']))}, 'sha-state'
+
+        def fake_write(path, obj, sha, message, poster=None):
+            if path == desk_api.STATUS_PATH:
+                public[path] = obj
+            else:
+                server_state['decisions'] = obj['decisions']
+            return 200, '', True
+
+        env = {'PRIVATE_REPO': '', 'GITHUB_TOKEN': 'tok', 'BREVO_API_KEY': 'key',
+               'GITHUB_REPO': 'StrattonSS/assetworks-newsletter-demo', 'GITHUB_REF': 'main'}
+        sent_result = {'ok': True, 'sent_to': ['a@example.com'], 'count': 1, 'skipped': [], 'subject': 'Campus update'}
+        with mock.patch.dict(os.environ, env), \
+             mock.patch.object(desk_api, 'github_read_json', side_effect=fake_read), \
+             mock.patch.object(desk_api, 'github_write_json', side_effect=fake_write), \
+             mock.patch.object(desk_api, 'send_email', return_value=sent_result) as sender:
+            results = desk_api.send_due_from_vercel({'decisions': json.loads(json.dumps(decisions))},
+                                                    now='2026-12-25T12:00:00Z')
+            self.assertEqual(results, [{'draft_id': 'agent-1', 'status': 'sent', 'count': 1}])
+            self.assertEqual(sender.call_count, 1)
+            saved = server_state['decisions']['agent-1']
+            self.assertEqual(saved['status'], 'sent')
+            self.assertEqual(saved['sent_count'], 1)
+            self.assertNotIn('send_claim', saved)
+            status_doc = public[desk_api.STATUS_PATH]
+            self.assertEqual(status_doc['last_send']['draft_id'], 'agent-1')
+            self.assertEqual(status_doc['last_send']['mode'], 'SCHEDULED EMAIL')
+            self.assertEqual(status_doc['history'][0]['mode'], 'SCHEDULED EMAIL')
+            self.assertEqual(status_doc['history'][0]['status'], 'sent')
+            again = desk_api.send_due_from_vercel({'decisions': json.loads(json.dumps(server_state['decisions']))},
+                                                  now='2026-12-25T12:05:00Z')
+            self.assertEqual(again, [])
+            self.assertEqual(sender.call_count, 1)
+
+    def test_large_list_left_for_backup(self):
+        draft = self.sample_draft()
+        emails = ['u%d@example.com' % i for i in range(30)]
+        decisions = {'agent-1': {'status': 'scheduled', 'scheduled': '2026-12-25T11:00:00Z', 'recipients': emails}}
+        env = {'PRIVATE_REPO': '', 'GITHUB_TOKEN': 'tok', 'BREVO_API_KEY': 'key',
+               'VERCEL_SEND_MAX_RECIPIENTS': '25'}
+        with mock.patch.dict(os.environ, env), \
+             mock.patch.object(desk_api, 'github_read_json', return_value=({'drafts': [draft]}, 'sha')), \
+             mock.patch.object(desk_api, 'send_email') as sender:
+            results = desk_api.send_due_from_vercel({'decisions': decisions}, now='2026-12-25T12:00:00Z')
+        self.assertEqual(results, [])
+        sender.assert_not_called()
+
+
 class DispatchTests(unittest.TestCase):
     def test_dispatch_run_steering(self):
         calls = []

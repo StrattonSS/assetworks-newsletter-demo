@@ -10,6 +10,7 @@ ROOT = pathlib.Path(__file__).parent
 STATE_PATH = ROOT / 'state' / 'desk.json'
 DATA = ROOT / 'docs' / 'data'
 MAX_RECIPIENTS = 200
+SEND_CLAIM_TTL_SECONDS = 900
 MAX_TEXT = 2000
 EMAIL_RE = re.compile(r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$')
 ALLOWED_STATUSES = ('pending', 'approved', 'rejected', 'scheduled')
@@ -68,6 +69,29 @@ def parse_datetime(value):
         return datetime.datetime.fromisoformat(str(value).strip().replace('Z', '+00:00'))
     except (TypeError, ValueError):
         return None
+
+
+def claim_is_active(decision, now=None):
+    """True when a sender holds a fresh claim on this scheduled send."""
+    if not isinstance(decision, dict):
+        return False
+    claim = decision.get('send_claim')
+    if not isinstance(claim, dict):
+        return False
+    at = parse_datetime(claim.get('at'))
+    if at is None:
+        return False
+    if at.tzinfo is None:
+        at = at.replace(tzinfo=datetime.timezone.utc)
+    when = now if now is not None else datetime.datetime.now(datetime.timezone.utc)
+    if isinstance(when, str):
+        when = parse_datetime(when)
+        if when is None:
+            return False
+    if when.tzinfo is None:
+        when = when.replace(tzinfo=datetime.timezone.utc)
+    age = (when - at).total_seconds()
+    return -60 <= age < SEND_CLAIM_TTL_SECONDS
 
 
 def parse_recipients(raw):
@@ -281,6 +305,8 @@ def merge_decision(existing, patch, now=None, approver=None, required=None):
             merged['engagement'] = eg
         else:
             merged[key] = value
+    if any(k in clean for k in ('status', 'scheduled', 'recipients')):
+        merged.pop('send_claim', None)
     action = ''
     detail = ''
     if 'status' in clean:

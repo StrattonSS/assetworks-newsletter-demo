@@ -40,6 +40,8 @@ def due_items(drafts_doc, state, now):
         dec = decisions.get(d.get('id'))
         if not isinstance(dec, dict) or dec.get('status') != 'scheduled':
             continue
+        if desk_store.claim_is_active(dec, when):
+            continue
         due = parse_dt(dec.get('scheduled'))
         if due is None or due > when:
             continue
@@ -50,7 +52,7 @@ def due_items(drafts_doc, state, now):
 
 def apply_sent(decision, result, at):
     dec = dict(decision)
-    for key in ('send_error', 'failed_at'):
+    for key in ('send_error', 'failed_at', 'send_claim'):
         dec.pop(key, None)
     dec.update({
         'status': 'sent',
@@ -63,7 +65,7 @@ def apply_sent(decision, result, at):
 
 def apply_failed(decision, error, at):
     dec = dict(decision)
-    for key in ('sent_at', 'sent_count', 'sent_to'):
+    for key in ('sent_at', 'sent_count', 'sent_to', 'send_claim'):
         dec.pop(key, None)
     dec.update({
         'status': 'send_failed',
@@ -292,6 +294,42 @@ def mutate_remote_json(path, mutator, message, fallback=None, attempts=6):
     raise RuntimeError(last or 'GitHub write conflict.')
 
 
+def claim_remote_send(draft_id, at):
+    """Claim a due scheduled decision for this Actions run with a compare-and-swap write.
+
+    Returns the claimed decision, or None when it is not due or another sender holds it.
+    """
+    token, repo, ref, api = github_config()
+    now_dt = parse_dt(at)
+    path = 'desk.json' if private_settings() else STATE_PATH
+    for _ in range(5):
+        state, sha = read_shared_state(token, repo, ref, api)
+        if not isinstance(state, dict):
+            return None
+        decisions = state.get('decisions') if isinstance(state.get('decisions'), dict) else {}
+        dec = decisions.get(draft_id)
+        if not isinstance(dec, dict) or dec.get('status') != 'scheduled':
+            return None
+        if desk_store.claim_is_active(dec, now_dt):
+            return None
+        due = parse_dt(dec.get('scheduled') or '')
+        if due is None or now_dt is None or due > now_dt:
+            return None
+        claimed = dict(dec)
+        claimed['send_claim'] = {'by': 'actions', 'at': at}
+        decisions[draft_id] = claimed
+        next_state = dict(state)
+        next_state['decisions'] = decisions
+        next_state['updated_at'] = at
+        try:
+            github_write(path, next_state, sha, 'Claim scheduled send for GitHub Actions sender',
+                         token, repo, ref, api)
+            return claimed
+        except GitHubConflict:
+            continue
+    return None
+
+
 def run_remote(now=None, transport=None):
     """Process due drafts using the GitHub API for shared state."""
     token, repo, ref, api = github_config()
@@ -306,6 +344,9 @@ def run_remote(now=None, transport=None):
     for draft, decision in due:
         draft_id = str(draft.get('id'))
         at = now or now_iso()
+        decision = claim_remote_send(draft_id, at)
+        if decision is None:
+            continue
         try:
             result = send_one(draft, decision, transport=transport)
         except Exception as exc:

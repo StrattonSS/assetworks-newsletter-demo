@@ -3,7 +3,7 @@
 Routes:
     GET  /api/desk?action=health   Public status, or signed-in capabilities with a Bearer token.
     GET  /api/desk?action=state    Read the shared reviewer decisions and edits (signed in).
-    GET  /api/desk?action=tick&key=...  External cron tick; starts the scheduler when a draft is due.
+    GET  /api/desk?action=tick&key=...  External cron tick; sends due drafts and starts the backup scheduler.
     POST /api/desk                 JSON body with "action": "login", "state", "decision", "run", "send", or "compile".
 
 All actions except health and login need a signed login token in the
@@ -13,7 +13,10 @@ last SESSION_TTL_HOURS (default 12).
 Shared reviewer edits, story order, approvals, and schedules live in
 state/desk.json in the GitHub repo. They are read and written through the
 GitHub Contents API, so every connected reviewer sees the same desk state.
-The scheduled sender workflow reads the same file and sends due drafts.
+Vercel sends due scheduled drafts itself when the desk page reads state or an
+external tick calls the API. The scheduled sender workflow is the backup.
+Both senders write a short send_claim lock in the decision, so a draft is not
+sent twice.
 
 Every action except health and login needs a signed session token in the
 Authorization: Bearer <token> header. Secrets come from environment variables.
@@ -36,6 +39,7 @@ Environment variables:
     BREVO_API_KEY     Brevo API key (for "send")
     EMAIL_FROM        Verified Brevo sender email (optional; found in the account if missing)
     EMAIL_FROM_NAME   Optional sender name (default: AssetWorks Facilities)
+    VERCEL_SEND_MAX_RECIPIENTS  Scheduled recipients sent from Vercel per draft (default 25; larger lists wait for the Actions backup)
 
 This file is self-contained on purpose, so the Vercel function has no local
 imports. The email rendering mirrors send.py.
@@ -77,6 +81,10 @@ DRAFTS_PATH = 'docs/data/drafts.json'
 TRACK_BASE_URL = 'https://assetworks-newsletter-demo.vercel.app'
 ALLOWED_STATUSES = ('pending', 'approved', 'rejected', 'scheduled')
 SEND_FIELDS = ('sent_at', 'sent_count', 'sent_to', 'send_error', 'failed_at')
+STATUS_PATH = 'docs/data/status.json'
+SEND_HISTORY_LIMIT = 12
+SEND_CLAIM_TTL_SECONDS = 900
+VERCEL_SEND_BUDGET_SECONDS = 20
 
 
 def clean_text(value, limit=2000):
@@ -684,6 +692,8 @@ def merge_decision(existing, patch, now=None, approver=None, required=None):
             merged['engagement'] = eg
         else:
             merged[key] = value
+    if any(k in clean for k in ('status', 'scheduled', 'recipients')):
+        merged.pop('send_claim', None)
     action = ''
     detail = ''
     if 'status' in clean:
@@ -1077,6 +1087,8 @@ def due_scheduled(decisions, now=None):
     for dec in decisions.values():
         if not isinstance(dec, dict) or dec.get('status') != 'scheduled':
             continue
+        if claim_is_active(dec, now_dt):
+            continue
         try:
             due = datetime.datetime.fromisoformat(str(dec.get('scheduled') or '').strip().replace('Z', '+00:00'))
         except ValueError:
@@ -1106,10 +1118,237 @@ def kick_due_scheduler(state):
         return False
 
 
+def claim_is_active(decision, now=None):
+    """True when a sender holds a fresh claim on this scheduled send."""
+    if not isinstance(decision, dict):
+        return False
+    claim = decision.get('send_claim')
+    if not isinstance(claim, dict):
+        return False
+    at = _parse_dt(claim.get('at'))
+    if at is None:
+        return False
+    if at.tzinfo is None:
+        at = at.replace(tzinfo=datetime.timezone.utc)
+    when = now if now is not None else datetime.datetime.now(datetime.timezone.utc)
+    if isinstance(when, str):
+        when = _parse_dt(when)
+        if when is None:
+            return False
+    if when.tzinfo is None:
+        when = when.replace(tzinfo=datetime.timezone.utc)
+    age = (when - at).total_seconds()
+    return -60 <= age < SEND_CLAIM_TTL_SECONDS
+
+
+def due_send_items(drafts_doc, decisions, now=None):
+    """Return (draft, decision) pairs whose send time is due and not claimed by another sender."""
+    now_dt = now if now is not None else datetime.datetime.now(datetime.timezone.utc)
+    if isinstance(now_dt, str):
+        now_dt = _parse_dt(now_dt) or datetime.datetime.now(datetime.timezone.utc)
+    if now_dt.tzinfo is None:
+        now_dt = now_dt.replace(tzinfo=datetime.timezone.utc)
+    drafts = drafts_doc.get('drafts', []) if isinstance(drafts_doc, dict) else []
+    if not isinstance(decisions, dict):
+        return []
+    out = []
+    for draft in drafts:
+        if not isinstance(draft, dict) or not draft.get('id'):
+            continue
+        dec = decisions.get(draft.get('id'))
+        if not isinstance(dec, dict) or dec.get('status') != 'scheduled':
+            continue
+        if claim_is_active(dec, now_dt):
+            continue
+        due = _parse_dt(dec.get('scheduled') or '')
+        if due is None:
+            continue
+        if due.tzinfo is None:
+            due = due.replace(tzinfo=datetime.timezone.utc)
+        if due <= now_dt:
+            out.append((draft, dec))
+    out.sort(key=lambda pair: str(pair[1].get('scheduled') or ''))
+    return out
+
+
+def _claim_due_decision(draft_id, now_text):
+    """Add a Vercel send claim to a due, unclaimed decision with a compare-and-swap write."""
+    now_dt = _parse_dt(now_text)
+    for _ in range(5):
+        state, sha = state_read()
+        if not isinstance(state, dict):
+            return None
+        decisions = state.get('decisions') if isinstance(state.get('decisions'), dict) else {}
+        dec = decisions.get(draft_id)
+        if not isinstance(dec, dict) or dec.get('status') != 'scheduled':
+            return None
+        if claim_is_active(dec, now_dt):
+            return None
+        due = _parse_dt(dec.get('scheduled') or '')
+        if due is None or due > now_dt:
+            return None
+        claimed = dict(dec)
+        claimed['send_claim'] = {'by': 'vercel', 'at': now_text}
+        decisions[draft_id] = claimed
+        next_state = dict(state)
+        next_state['decisions'] = decisions
+        next_state['updated_at'] = now_text
+        _, _, ok = state_write(next_state, sha, 'Claim scheduled send for Vercel sender')
+        if ok:
+            return claimed
+    return None
+
+
+def _scheduled_history_entry(draft, decision, result, status_value, at):
+    entry = {
+        'run_at': at,
+        'status': status_value,
+        'subject': str(draft.get('subject', ''))[:180],
+        'stories': len(draft.get('stories', [])) if isinstance(draft.get('stories'), list) else 0,
+        'draft_id': str(draft.get('id', '')),
+        'mode': 'SCHEDULED EMAIL',
+    }
+    if result is not None:
+        entry['recipients'] = result.get('count', 0)
+    else:
+        entry['error'] = str((decision or {}).get('send_error', ''))[:300]
+    return entry
+
+
+def _record_scheduled_status(draft, decision, result, sent, at):
+    """Update docs/data/status.json in the public repo after a Vercel scheduled send."""
+    def mutate(latest):
+        history = latest.get('history') if isinstance(latest.get('history'), list) else []
+        history.insert(0, _scheduled_history_entry(draft, decision, result, 'sent' if sent else 'send_failed', at))
+        latest['history'] = history[:SEND_HISTORY_LIMIT]
+        if sent:
+            latest['last_send'] = {
+                'draft_id': str(draft.get('id', '')),
+                'at': at,
+                'recipients': result.get('count', 0),
+                'subject': result.get('subject', draft.get('subject', '')),
+                'mode': 'SCHEDULED EMAIL',
+            }
+        return latest
+    for _ in range(5):
+        doc, sha = github_read_json(STATUS_PATH)
+        if not isinstance(doc, dict):
+            doc = {}
+        _, _, ok = github_write_json(STATUS_PATH, mutate(copy.deepcopy(doc)), sha,
+                                     'Record scheduled send' if sent else 'Record failed scheduled send')
+        if ok:
+            return True
+    return False
+
+
+def _finish_scheduled_send(draft_id, claimed, draft, result, error, at):
+    """Save the sent or failed result for a claimed decision, then record public status."""
+    dec = dict(claimed)
+    dec.pop('send_claim', None)
+    if error is None:
+        dec.pop('send_error', None)
+        dec.pop('failed_at', None)
+        dec.update({
+            'status': 'sent',
+            'sent_at': at,
+            'sent_count': result.get('count', 0),
+            'sent_to': result.get('sent_to', []),
+        })
+    else:
+        for key in ('sent_at', 'sent_count', 'sent_to'):
+            dec.pop(key, None)
+        dec.update({'status': 'send_failed', 'send_error': str(error)[:300], 'failed_at': at})
+    wrote = False
+    for _ in range(5):
+        state, sha = state_read()
+        if not isinstance(state, dict):
+            state = {}
+        decisions = state.get('decisions') if isinstance(state.get('decisions'), dict) else {}
+        decisions[draft_id] = dec
+        next_state = dict(state)
+        next_state['decisions'] = decisions
+        next_state['updated_at'] = at
+        _, _, ok = state_write(next_state, sha,
+                               'Mark scheduled newsletter sent' if error is None else 'Record failed scheduled send')
+        if ok:
+            wrote = True
+            break
+    try:
+        _record_scheduled_status(draft, dec, result, error is None, at)
+    except Exception:
+        pass
+    return wrote
+
+
+def send_due_from_vercel(state=None, now=None, transport=None):
+    """Send due scheduled drafts from Vercel with the Vercel Brevo key and GitHub tokens."""
+    if not os.getenv('BREVO_API_KEY', '').strip():
+        return []
+    if not os.getenv('GITHUB_TOKEN', '').strip():
+        return []
+    drafts_doc, _ = github_read_json(DRAFTS_PATH)
+    drafts = drafts_doc.get('drafts', []) if isinstance(drafts_doc, dict) else []
+    decisions = state.get('decisions') if isinstance(state, dict) else {}
+    now_dt = now if now is not None else datetime.datetime.now(datetime.timezone.utc)
+    if isinstance(now_dt, str):
+        now_dt = _parse_dt(now_dt) or datetime.datetime.now(datetime.timezone.utc)
+    if now_dt.tzinfo is None:
+        now_dt = now_dt.replace(tzinfo=datetime.timezone.utc)
+    try:
+        max_recipients = int(os.getenv('VERCEL_SEND_MAX_RECIPIENTS', '25').strip() or '25')
+    except ValueError:
+        max_recipients = 25
+    results = []
+    started = time.monotonic()
+    for draft, decision in due_send_items(drafts_doc, decisions, now_dt):
+        if len(results) >= 3 or time.monotonic() - started > VERCEL_SEND_BUDGET_SECONDS:
+            break
+        try:
+            count = len(parse_recipients(decision.get('recipients')))
+        except ValueError:
+            count = None
+        if count is not None and count > max_recipients:
+            continue
+        draft_id = str(draft.get('id') or '')
+        claimed = _claim_due_decision(draft_id, _now_iso())
+        if claimed is None:
+            continue
+        try:
+            recipients = parse_recipients(claimed.get('recipients'))
+            effective = apply_decision(draft, claimed)
+            result = send_email(effective, recipients, transport=transport)
+        except Exception as exc:
+            failed_text = str(exc)
+            _finish_scheduled_send(draft_id, claimed, draft, None, failed_text, _now_iso())
+            results.append({'draft_id': draft_id, 'status': 'send_failed', 'error': failed_text[:300]})
+            continue
+        _finish_scheduled_send(draft_id, claimed, draft, result, None, _now_iso())
+        results.append({'draft_id': draft_id, 'status': 'sent', 'count': result.get('count', 0)})
+    return results
+
+
+def handle_due_drafts(state=None):
+    """Send due drafts from Vercel; start the Actions scheduler as a backup when work stays due.
+
+    Returns (sent_results, backup_started, latest_state).
+    """
+    sent = []
+    try:
+        sent = send_due_from_vercel(state)
+    except Exception:
+        sent = []
+    latest = read_state()
+    started = False
+    if due_scheduled(latest.get('decisions')):
+        started = kick_due_scheduler(latest)
+    return sent, started, latest
+
+
 def state_response():
-    """Read shared state and start the scheduler when a scheduled send is due."""
+    """Read shared state, send due drafts from Vercel, and start the backup scheduler if still due."""
     state = read_state()
-    kick_due_scheduler(state)
+    if due_scheduled(state.get('decisions')):
+        _, _, state = handle_due_drafts(state)
     return state
 
 
@@ -1122,7 +1361,7 @@ def tick_key_status(key):
 
 
 def handle_tick(key):
-    """Handle one external cron tick. Starts the scheduler only when a scheduled draft is due."""
+    """Handle one external cron tick. Sends due drafts from Vercel and starts the backup scheduler."""
     allowed = tick_key_status(key)
     if allowed is None:
         return 503, {'ok': False, 'error': 'Set TICK_KEY in Vercel and redeploy to turn on the scheduler tick.'}
@@ -1130,8 +1369,11 @@ def handle_tick(key):
         return 403, {'ok': False, 'error': 'The tick key is not correct.'}
     state = read_state()
     due = due_scheduled(state.get('decisions'))
-    started = kick_due_scheduler(state) if due else False
-    return 200, {'ok': True, 'due': due, 'started': started}
+    sent = []
+    started = False
+    if due:
+        sent, started, _ = handle_due_drafts(state)
+    return 200, {'ok': True, 'due': due, 'sent': sent, 'started': started}
 
 
 def dispatch_run(poster=None, steering=''):
@@ -1559,7 +1801,8 @@ class handler(BaseHTTPRequestHandler):
                 return
             if action == 'decision':
                 saved = save_decision(payload.get('draft_id'), payload.get('patch'), approver=username)
-                kick_due_scheduler(saved)
+                if due_scheduled(saved.get('decisions')):
+                    _, _, saved = handle_due_drafts(saved)
                 self._json(200, saved)
                 return
             if action == 'subscribers':
