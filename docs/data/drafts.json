@@ -1,6 +1,229 @@
 {
   "drafts": [
     {
+      "id": "agent-20261225162909-4da51090ec",
+      "created_at": "2026-12-25T16:29:09+00:00",
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "subject": "Campus Facilities: Enrollment Outlook, Efficiency Wins, and Capital Projects Demo",
+      "preheader": "Key insights on enrollment trends, cost‑saving successes, and a live Keystone walkthrough.",
+      "intro": "Stay ahead of the curve with the latest strategies for campus readiness, real‑world efficiency case studies, and an upcoming deep‑dive into AssetWorks’ Keystone capital projects solution.",
+      "stories": [
+        {
+          "heading": "The Coming Enrollment Cliff: Why Facilities Readiness Matters More Than Ever",
+          "summary": "This article explains how a projected enrollment decline will pressure campus space and resources, and why proactive facilities planning is essential to maintain service levels and control costs. It offers practical steps leaders can take now to prepare their campuses for the shift.",
+          "reason": "Enrollment trends directly impact space planning and budgeting for facilities teams.",
+          "cta": "Read the article",
+          "url": "https://www.goassetworks.com/blog/the-coming-enrollment-cliff-why-facilities-readiness-matters-more-than-ever",
+          "source": "Blog",
+          "source_title": "The Coming Enrollment Cliff: Why Facilities Readiness Matters More Than Ever",
+          "published": "2021-09-08"
+        },
+        {
+          "heading": "Efficiencies Returns Money",
+          "summary": "The case study showcases Appalachian State University’s journey to drive operational efficiencies, highlighting measurable cost savings and streamlined processes achieved with AssetWorks solutions. It illustrates how a pioneering spirit can translate into tangible financial benefits for campuses.",
+          "reason": "Demonstrates real‑world ROI that resonates with budget‑focused leaders.",
+          "cta": "View case study",
+          "url": "https://www.goassetworks.com/hubfs/Appalachian%20State%20University%20Case%20Study.pdf",
+          "source": "Case study",
+          "source_title": "Efficiencies Returns Money",
+          "published": ""
+        },
+        {
+          "heading": "Keystone Up Close: Live Demo and Open Q&A",
+          "summary": "Join a live, interactive tour of Keystone, AssetWorks’ capital projects platform, covering budgeting, scheduling, contracts, approvals, and closeout. Attendees will also see how Keystone integrates with AiM and learn about transitioning from CPPM.",
+          "reason": "Provides a hands‑on preview of a solution many campuses are evaluating for capital project management.",
+          "cta": "Register now",
+          "url": "https://fac.goassetworks.com/assetworld-breakouts#keystone-up-close-live-demo-and-open-q-a",
+          "source": "AssetWorld",
+          "source_title": "Keystone Up Close: Live Demo and Open Q&A",
+          "published": ""
+        }
+      ],
+      "events": [
+        {
+          "title": "AssetWorld 2027",
+          "date": "April 6 - 9, 2027",
+          "location": "Kansas City, MO",
+          "description": "Join AssetWorld 2027 to connect with facilities professionals, share insights, and enhance your use of AssetWorks solutions through collaborative learning and networking. Register now. InterContinental Kansas City at the Plaza.",
+          "url": "https://fac.goassetworks.com/assetworld-registration"
+        }
+      ],
+      "events_url": "https://www.goassetworks.com/events",
+      "spotlight": {
+        "heading": "AiM GIS",
+        "summary": "AiM GIS integrates mapping directly into the AiM platform, letting users locate jobs and assets on interactive maps without needing GIS expertise. New layers capture AiM‑specific data while preserving existing GIS maps, enhancing spatial decision‑making.",
+        "reason": "Maps and location data are increasingly critical for efficient field operations.",
+        "cta": "Explore AiM GIS",
+        "product": "AiM GIS",
+        "url": "https://www.goassetworks.com/aim-gis"
+      },
+      "contact": {
+        "heading": "Let’s talk about your campus",
+        "summary": "Interested in learning more about how AssetWorks can help your higher education institution? Schedule discovery with one of our experts.",
+        "button": "Let’s talk",
+        "url": "https://www.goassetworks.com/contact-us",
+        "phone": "(800) 659-9001",
+        "sales_email": "facilitysales@assetworks.com",
+        "support_email": "facilitysupport@assetworks.com",
+        "address": "1000 Central Pkwy N #269, San Antonio, TX 78232"
+      },
+      "checks": {
+        "links": [
+          {
+            "url": "https://www.goassetworks.com/blog/the-coming-enrollment-cliff-why-facilities-readiness-matters-more-than-ever",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://www.goassetworks.com/hubfs/Appalachian%20State%20University%20Case%20Study.pdf",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://fac.goassetworks.com/assetworld-breakouts#keystone-up-close-live-demo-and-open-q-a",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://www.goassetworks.com/aim-gis",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          }
+        ],
+        "claims": [],
+        "link_check_ok": true,
+        "checked_at": "2026-12-25T16:29:10+00:00"
+      },
+      "email_checks": {
+        "ok": true,
+        "checks": [
+          {
+            "id": "subject_length",
+            "label": "Subject length",
+            "ok": false,
+            "level": "warn",
+            "detail": "81 characters (aim for 25-70)."
+          },
+          {
+            "id": "subject_case",
+            "label": "Subject is not all caps",
+            "ok": true,
+            "level": "warn",
+            "detail": "Campus Facilities: Enrollment Outlook, Efficiency Wins, and Capital Projects Dem"
+          },
+          {
+            "id": "preheader",
+            "label": "Preview text",
+            "ok": true,
+            "level": "warn",
+            "detail": "90 characters (aim for 30-140)."
+          },
+          {
+            "id": "intro_length",
+            "label": "Intro length",
+            "ok": true,
+            "level": "warn",
+            "detail": "187 characters (aim for 40-700)."
+          },
+          {
+            "id": "story_count",
+            "label": "Story count",
+            "ok": true,
+            "level": "warn",
+            "detail": "3 stories (aim for 2-5)."
+          },
+          {
+            "id": "story_links",
+            "label": "Every story has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "All story links are official."
+          },
+          {
+            "id": "spotlight",
+            "label": "Spotlight has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "https://www.goassetworks.com/aim-gis"
+          },
+          {
+            "id": "lang",
+            "label": "HTML language is set",
+            "ok": true,
+            "level": "error",
+            "detail": "lang=\"en\" is set."
+          },
+          {
+            "id": "viewport",
+            "label": "Mobile viewport is set",
+            "ok": true,
+            "level": "warn",
+            "detail": "Viewport meta tag present."
+          },
+          {
+            "id": "title",
+            "label": "HTML has a title",
+            "ok": true,
+            "level": "warn",
+            "detail": "Title tag present."
+          },
+          {
+            "id": "single_h1",
+            "label": "One main heading",
+            "ok": true,
+            "level": "warn",
+            "detail": "1 h1 headings."
+          },
+          {
+            "id": "image_alt",
+            "label": "Images have alt text",
+            "ok": true,
+            "level": "error",
+            "detail": "No images without alt text."
+          },
+          {
+            "id": "link_text",
+            "label": "Links have text and safe targets",
+            "ok": true,
+            "level": "error",
+            "detail": "All 12 links are safe and have text."
+          },
+          {
+            "id": "legal_footer",
+            "label": "Email has an unsubscribe link and mailing address",
+            "ok": true,
+            "level": "error",
+            "detail": "Unsubscribe link and address are present."
+          },
+          {
+            "id": "spam_words",
+            "label": "No common spam trigger words",
+            "ok": true,
+            "level": "warn",
+            "detail": "No common trigger words."
+          },
+          {
+            "id": "plain_text",
+            "label": "Plain-text version is clean",
+            "ok": true,
+            "level": "error",
+            "detail": "Plain-text version has text and links."
+          },
+          {
+            "id": "word_count",
+            "label": "Total word count",
+            "ok": true,
+            "level": "warn",
+            "detail": "208 words (aim for 150-1000)."
+          }
+        ]
+      }
+    },
+    {
       "id": "agent-20261225072847-6266420d68",
       "created_at": "2026-12-25T07:28:47+00:00",
       "mode": "LIVE CLOUD WITH FREE FALLBACK",

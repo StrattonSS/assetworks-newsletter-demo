@@ -3,41 +3,41 @@
   "model": "Groq: openai/gpt-oss-120b; fallbacks: OpenRouter free instruct models, gemini-3.8-flash, Cloudflare Workers AI",
   "status": "PENDING MARKETING APPROVAL",
   "draft": {
-    "subject": "Campus Facilities: Award Winners, Service Innovation, and Space Cost Insights",
-    "preheader": "Celebrate top facilities solutions, explore smarter request handling, and see K‑12 space cost benchmarks.",
-    "intro": "Welcome to this week’s roundup for higher‑education facilities leaders. Discover the standout projects recognized at AssetWorld, learn how ReADY Request can transform your service desk, and get a clear view of space‑cost trends in K‑12 schools that can inform campus planning.",
+    "subject": "Campus Facilities: Enrollment Outlook, Efficiency Wins, and Capital Projects Demo",
+    "preheader": "Key insights on enrollment trends, cost‑saving successes, and a live Keystone walkthrough.",
+    "intro": "Stay ahead of the curve with the latest strategies for campus readiness, real‑world efficiency case studies, and an upcoming deep‑dive into AssetWorks’ Keystone capital projects solution.",
     "stories": [
       {
-        "heading": "Celebrating Excellence: 2025 AssetWorld Award Winners",
-        "summary": "The blog highlights the 2025 AssetWorld award winners across solution categories, showcasing the most innovative facilities projects and the teams behind them. It offers inspiration and best‑practice ideas for campuses looking to elevate their own initiatives.",
-        "reason": "Shows leading examples of facilities excellence that campuses can emulate now.",
-        "cta": "Read More",
-        "url": "https://www.goassetworks.com/blog/celebrating-excellence-2025-assetworld-award-winners",
+        "heading": "The Coming Enrollment Cliff: Why Facilities Readiness Matters More Than Ever",
+        "summary": "This article explains how a projected enrollment decline will pressure campus space and resources, and why proactive facilities planning is essential to maintain service levels and control costs. It offers practical steps leaders can take now to prepare their campuses for the shift.",
+        "reason": "Enrollment trends directly impact space planning and budgeting for facilities teams.",
+        "cta": "Read the article",
+        "url": "https://www.goassetworks.com/blog/the-coming-enrollment-cliff-why-facilities-readiness-matters-more-than-ever",
         "source": "Blog",
-        "source_title": "Celebrating Excellence: 2025 AssetWorld Award Winners",
-        "published": "2023-09-28",
+        "source_title": "The Coming Enrollment Cliff: Why Facilities Readiness Matters More Than Ever",
+        "published": "2021-09-08",
         "from_archive": false
       },
       {
-        "heading": "The Case for ReADY Request",
-        "summary": "This case study explains how ReADY Request streamlines facilities service by automating request intake, reducing manual paperwork, and improving accuracy of work orders. It demonstrates measurable gains in response time and user satisfaction.",
-        "reason": "Highlights a proven tool for improving campus service desk efficiency.",
-        "cta": "Explore Case Study",
-        "url": "https://www.goassetworks.com/hubfs/ReADY%20Request%20Whitepaper.pdf",
+        "heading": "Efficiencies Returns Money",
+        "summary": "The case study showcases Appalachian State University’s journey to drive operational efficiencies, highlighting measurable cost savings and streamlined processes achieved with AssetWorks solutions. It illustrates how a pioneering spirit can translate into tangible financial benefits for campuses.",
+        "reason": "Demonstrates real‑world ROI that resonates with budget‑focused leaders.",
+        "cta": "View case study",
+        "url": "https://www.goassetworks.com/hubfs/Appalachian%20State%20University%20Case%20Study.pdf",
         "source": "Case study",
-        "source_title": "The Case for ReADY Request",
+        "source_title": "Efficiencies Returns Money",
         "published": "",
         "from_archive": false
       },
       {
-        "heading": "Infographic: The Cost of Space in K-12 Schools",
-        "summary": "The infographic breaks down per‑square‑foot costs for K‑12 school space, illustrating budgeting drivers and how space utilization impacts overall expenses. Campus planners can apply these benchmarks to higher‑education space budgeting.",
-        "reason": "Provides actionable cost data for campus space planning decisions.",
-        "cta": "View Infographic",
-        "url": "https://www.goassetworks.com/blog/infographic-the-cost-of-space-in-k-12-schools-1",
-        "source": "Learning Center",
-        "source_title": "Infographic: The Cost of Space in K-12 Schools",
-        "published": "2021-08-19",
+        "heading": "Keystone Up Close: Live Demo and Open Q&A",
+        "summary": "Join a live, interactive tour of Keystone, AssetWorks’ capital projects platform, covering budgeting, scheduling, contracts, approvals, and closeout. Attendees will also see how Keystone integrates with AiM and learn about transitioning from CPPM.",
+        "reason": "Provides a hands‑on preview of a solution many campuses are evaluating for capital project management.",
+        "cta": "Register now",
+        "url": "https://fac.goassetworks.com/assetworld-breakouts#keystone-up-close-live-demo-and-open-q-a",
+        "source": "AssetWorld",
+        "source_title": "Keystone Up Close: Live Demo and Open Q&A",
+        "published": "",
         "from_archive": false
       }
     ],
@@ -51,12 +51,12 @@
       }
     ],
     "spotlight": {
-      "heading": "AiM Lease Management",
-      "summary": "AiM Lease Management integrates lease data with property and space modules, keeping location and square‑footage information current for accurate forecasting. It automates invoice and payment processing, eliminating error‑prone manual entry.",
-      "reason": "Offers campuses a unified solution to manage leased spaces and reduce administrative overhead.",
-      "cta": "Learn More",
-      "product": "AiM Lease Management",
-      "url": "https://www.goassetworks.com/aim-lease-management"
+      "heading": "AiM GIS",
+      "summary": "AiM GIS integrates mapping directly into the AiM platform, letting users locate jobs and assets on interactive maps without needing GIS expertise. New layers capture AiM‑specific data while preserving existing GIS maps, enhancing spatial decision‑making.",
+      "reason": "Maps and location data are increasingly critical for efficient field operations.",
+      "cta": "Explore AiM GIS",
+      "product": "AiM GIS",
+      "url": "https://www.goassetworks.com/aim-gis"
     },
     "contact": {
       "heading": "Let’s talk about your campus",
@@ -78,24 +78,30 @@
     {
       "tool": "get_article",
       "arguments": {
-        "id": "9"
+        "id": "10"
       }
     },
     {
       "tool": "get_article",
       "arguments": {
-        "id": "23"
+        "id": "22"
       }
     },
     {
       "tool": "get_article",
       "arguments": {
-        "id": "21"
+        "id": "24"
       }
     },
     {
       "tool": "get_events",
       "arguments": {}
+    },
+    {
+      "tool": "get_article",
+      "arguments": {
+        "id": "12"
+      }
     },
     {
       "tool": "get_products",
@@ -104,13 +110,7 @@
     {
       "tool": "get_product",
       "arguments": {
-        "id": "7"
-      }
-    },
-    {
-      "tool": "get_article",
-      "arguments": {
-        "id": "12"
+        "id": "11"
       }
     }
   ],
@@ -121,15 +121,15 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.167333213,
-        "prompt_tokens": 3320,
-        "prompt_time": 0.078171285,
-        "completion_tokens": 123,
-        "completion_time": 0.184647801,
-        "total_tokens": 3443,
-        "total_time": 0.262819086,
+        "queue_time": 0.019121461,
+        "prompt_tokens": 3614,
+        "prompt_time": 0.085283848,
+        "completion_tokens": 240,
+        "completion_time": 0.372232052,
+        "total_tokens": 3854,
+        "total_time": 0.4575159,
         "completion_tokens_details": {
-          "reasoning_tokens": 104
+          "reasoning_tokens": 221
         }
       }
     },
@@ -137,8 +137,8 @@
       "provider": "groq",
       "status": "rate_limited",
       "http_status": 429,
-      "wait_seconds": 22.0,
-      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 3379, Requested 7434. Please try again in 21.0975s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
+      "wait_seconds": 27.0,
+      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 3783, Requested 7806. Please try again in 26.9175s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
     },
     {
       "provider": "groq",
@@ -146,36 +146,32 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.019648412,
-        "prompt_tokens": 7049,
-        "prompt_time": 0.182883034,
-        "completion_tokens": 711,
-        "completion_time": 1.089860356,
-        "total_tokens": 7760,
-        "total_time": 1.27274339,
+        "queue_time": 0.033381838,
+        "prompt_tokens": 7468,
+        "prompt_time": 0.094131089,
+        "completion_tokens": 824,
+        "completion_time": 1.321011782,
+        "total_tokens": 8292,
+        "total_time": 1.415142871,
+        "prompt_tokens_details": {
+          "cached_tokens": 3584
+        },
         "completion_tokens_details": {
-          "reasoning_tokens": 688
+          "reasoning_tokens": 803
         }
       }
     },
     {
       "provider": "groq",
-      "status": "rate_limited",
-      "http_status": 429,
-      "wait_seconds": 58.0,
-      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 7990, Requested 7737. Please try again in 57.9525s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
-    },
-    {
-      "provider": "groq",
       "status": "failed",
       "http_status": 413,
-      "error": "HTTP 413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8009, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
+      "error": "HTTP 413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8038, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
     },
     {
       "provider": "gemini",
       "status": "failed",
-      "http_status": 400,
-      "error": "HTTP 400: [{ \"error\": { \"code\": 400, \"message\": \"Function call is missing a thought_signature in functionCall parts. This is required for tools to work correctly, and missing thought_signature may lead to degraded model performance. Additional data, function call `default_api:get_candidates` , position 2. Please refer to https://aistudio.google.com/docs/thought-signatures for more details.\", \"stat"
+      "http_status": 503,
+      "error": "HTTP 503: [{ \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } } ]"
     },
     {
       "provider": "cloudflare",
@@ -183,13 +179,13 @@
       "model_returned": "@cf/openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "prompt_tokens": 7307,
-        "completion_tokens": 714,
-        "total_tokens": 8021,
+        "prompt_tokens": 7726,
+        "completion_tokens": 882,
+        "total_tokens": 8608,
         "prompt_tokens_details": {
           "cached_tokens": 0
         },
-        "neurons": 281.1759033203125
+        "neurons": 305.9621887207031
       }
     },
     {
@@ -198,13 +194,13 @@
       "model_returned": "@cf/openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "prompt_tokens": 7567,
-        "completion_tokens": 397,
-        "total_tokens": 7964,
+        "prompt_tokens": 7826,
+        "completion_tokens": 467,
+        "total_tokens": 8293,
         "prompt_tokens_details": {
           "cached_tokens": 0
         },
-        "neurons": 267.8349609375
+        "neurons": 280.84857177734375
       }
     },
     {
@@ -213,13 +209,13 @@
       "model_returned": "@cf/openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "prompt_tokens": 7672,
-        "completion_tokens": 577,
-        "total_tokens": 8249,
+        "prompt_tokens": 8024,
+        "completion_tokens": 578,
+        "total_tokens": 8602,
         "prompt_tokens_details": {
           "cached_tokens": 0
         },
-        "neurons": 283.4485778808594
+        "neurons": 294.7167053222656
       }
     },
     {
@@ -228,13 +224,13 @@
       "model_returned": "@cf/openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "prompt_tokens": 7785,
-        "completion_tokens": 524,
-        "total_tokens": 8309,
+        "prompt_tokens": 8137,
+        "completion_tokens": 461,
+        "total_tokens": 8598,
         "prompt_tokens_details": {
           "cached_tokens": 0
         },
-        "neurons": 283.4303894042969
+        "neurons": 290.3348388671875
       }
     },
     {
@@ -243,13 +239,13 @@
       "model_returned": "@cf/openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "prompt_tokens": 8505,
-        "completion_tokens": 843,
-        "total_tokens": 9348,
+        "prompt_tokens": 8391,
+        "completion_tokens": 715,
+        "total_tokens": 9106,
         "prompt_tokens_details": {
           "cached_tokens": 0
         },
-        "neurons": 328.08935546875
+        "neurons": 315.73480224609375
       }
     },
     {
@@ -258,13 +254,13 @@
       "model_returned": "@cf/openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "prompt_tokens": 8785,
-        "completion_tokens": 779,
-        "total_tokens": 9564,
+        "prompt_tokens": 9111,
+        "completion_tokens": 1310,
+        "total_tokens": 10421,
         "prompt_tokens_details": {
           "cached_tokens": 0
         },
-        "neurons": 332.6347351074219
+        "neurons": 379.2119445800781
       }
     },
     {
@@ -273,24 +269,24 @@
       "model_returned": "@cf/openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "prompt_tokens": 8874,
-        "completion_tokens": 1360,
-        "total_tokens": 10234,
+        "prompt_tokens": 9211,
+        "completion_tokens": 1520,
+        "total_tokens": 10731,
         "prompt_tokens_details": {
           "cached_tokens": 0
         },
-        "neurons": 375.0801696777344
+        "neurons": 396.7119140625
       }
     }
   ],
-  "candidates_checked": 63,
+  "candidates_checked": 65,
   "sources_checked": {
     "Blog": 18,
     "Case study": 4,
     "Learning Center": 1,
     "AssetWorld": 18,
     "ACE training": 19,
-    "YouTube": 3
+    "YouTube": 5
   },
   "source_health": [
     {
@@ -336,9 +332,9 @@
     {
       "source": "YouTube",
       "key": "videos",
-      "status": "cache",
-      "count": 3,
-      "error": "No items",
+      "status": "live",
+      "count": 5,
+      "error": "",
       "note": ""
     },
     {
@@ -367,8 +363,8 @@
     }
   ],
   "steering": "",
-  "skipped_seen": 17,
-  "unseen": 46,
+  "skipped_seen": 20,
+  "unseen": 45,
   "archive_fallback": false,
   "events_checked": 1,
   "products_checked": 30,
@@ -1064,6 +1060,28 @@
       "source": "YouTube",
       "kind": "Video",
       "days_old": 470,
+      "fresh": false
+    },
+    {
+      "id": "64",
+      "title": "AssetWorks Office Hours - Facilities Service Requests - Camron Cutler",
+      "url": "https://www.youtube.com/watch?v=NmznHc3s4Rg",
+      "excerpt": "In this episode of AssetWorks Office Hours, Camron Cutler walks through how organizations are using the Facilities Service Request Portal to streamline operations and improve efficiency. The portal provides a clear view of the Who, What, and Where of working with assets—making it easier for teams to submit, manage, and track requests. This approach not only simplifies processes for staff in the field, but also ensures that leadership gets the insights they need to make informed decisions and allocate resources effectively. Tune in to learn how the Facilities Service Request Portal can help your organization save time, improve communication, and maximize efficiency.",
+      "published": "2025-09-09",
+      "source": "YouTube",
+      "kind": "Office Hours",
+      "days_old": 472,
+      "fresh": false
+    },
+    {
+      "id": "65",
+      "title": "Assets | AssetWorks Office Hours",
+      "url": "https://www.youtube.com/watch?v=0EDuuL2q53I",
+      "excerpt": "Tracking time and equipment across hundreds of small work orders? There’s a smarter way. Join Josine Gossling in our latest office hours video to learn how virtual assets help simplify complex, large-scale operations like snow plowing, mowing, and vegetation control. See how organizations use this flexible approach to capture the data they need—without overloading their field techs or their systems.",
+      "published": "2025-08-14",
+      "source": "YouTube",
+      "kind": "Office Hours",
+      "days_old": 498,
       "fresh": false
     }
   ],

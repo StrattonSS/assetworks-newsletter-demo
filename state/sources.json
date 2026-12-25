@@ -37,7 +37,7 @@
       "kind": "Case study"
     }
   ],
-  "updated": "2026-12-25T07:26:20+00:00",
+  "updated": "2026-12-25T16:26:48+00:00",
   "resources": [
     {
       "id": "",
@@ -422,6 +422,24 @@
       "published": "2025-09-11",
       "source": "YouTube",
       "kind": "Video"
+    },
+    {
+      "id": "",
+      "title": "AssetWorks Office Hours - Facilities Service Requests - Camron Cutler",
+      "url": "https://www.youtube.com/watch?v=NmznHc3s4Rg",
+      "excerpt": "In this episode of AssetWorks Office Hours, Camron Cutler walks through how organizations are using the Facilities Service Request Portal to streamline operations and improve efficiency. The portal provides a clear view of the Who, What, and Where of working with assets—making it easier for teams to submit, manage, and track requests. This approach not only simplifies processes for staff in the field, but also ensures that leadership gets the insights they need to make informed decisions and allocate resources effectively. Tune in to learn how the Facilities Service Request Portal can help your organization save time, improve communication, and maximize efficiency.",
+      "published": "2025-09-09",
+      "source": "YouTube",
+      "kind": "Office Hours"
+    },
+    {
+      "id": "",
+      "title": "Assets | AssetWorks Office Hours",
+      "url": "https://www.youtube.com/watch?v=0EDuuL2q53I",
+      "excerpt": "Tracking time and equipment across hundreds of small work orders? There’s a smarter way. Join Josine Gossling in our latest office hours video to learn how virtual assets help simplify complex, large-scale operations like snow plowing, mowing, and vegetation control. See how organizations use this flexible approach to capture the data they need—without overloading their field techs or their systems.",
+      "published": "2025-08-14",
+      "source": "YouTube",
+      "kind": "Office Hours"
     }
   ],
   "assetworld_event": {

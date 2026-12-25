@@ -1,39 +1,54 @@
 {
-  "last_run": "2026-12-25T07:28:47+00:00",
+  "last_run": "2026-12-25T16:29:09+00:00",
   "status": "success",
-  "subject": "Campus Facilities: Award Winners, Service Innovation, and Space Cost Insights",
+  "subject": "Campus Facilities: Enrollment Outlook, Efficiency Wins, and Capital Projects Demo",
   "stories": 3,
   "mode": "LIVE CLOUD WITH FREE FALLBACK",
   "model": "Cloudflare: @cf/openai/gpt-oss-120b",
-  "draft_id": "agent-20261225072847-6266420d68",
+  "draft_id": "agent-20261225162909-4da51090ec",
   "work": {
-    "checked": 63,
-    "skipped": 17,
-    "unseen": 46,
+    "checked": 65,
+    "skipped": 20,
+    "unseen": 45,
     "stories": 3,
     "events": 1,
-    "spotlight": "AiM Lease Management",
+    "spotlight": "AiM GIS",
     "archive_fallback": false,
     "tool_calls": 8,
-    "model_calls": 13,
-    "tokens": 72892,
+    "model_calls": 12,
+    "tokens": 76505,
     "fallback_used": false,
     "chosen": [
       {
-        "title": "Celebrating Excellence: 2025 AssetWorld Award Winners",
-        "url": "https://www.goassetworks.com/blog/celebrating-excellence-2025-assetworld-award-winners"
+        "title": "The Coming Enrollment Cliff: Why Facilities Readiness Matters More Than Ever",
+        "url": "https://www.goassetworks.com/blog/the-coming-enrollment-cliff-why-facilities-readiness-matters-more-than-ever"
       },
       {
-        "title": "The Case for ReADY Request",
-        "url": "https://www.goassetworks.com/hubfs/ReADY%20Request%20Whitepaper.pdf"
+        "title": "Efficiencies Returns Money",
+        "url": "https://www.goassetworks.com/hubfs/Appalachian%20State%20University%20Case%20Study.pdf"
       },
       {
-        "title": "Infographic: The Cost of Space in K-12 Schools",
-        "url": "https://www.goassetworks.com/blog/infographic-the-cost-of-space-in-k-12-schools-1"
+        "title": "Keystone Up Close: Live Demo and Open Q&A",
+        "url": "https://fac.goassetworks.com/assetworld-breakouts#keystone-up-close-live-demo-and-open-q-a"
       }
     ]
   },
   "history": [
+    {
+      "run_at": "2026-12-25T16:29:09+00:00",
+      "status": "success",
+      "subject": "Campus Facilities: Enrollment Outlook, Efficiency Wins, and Capital Projects Demo",
+      "stories": 3,
+      "events": 1,
+      "spotlight": "AiM GIS",
+      "archive_fallback": false,
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "model": "Cloudflare: @cf/openai/gpt-oss-120b",
+      "draft_id": "agent-20261225162909-4da51090ec",
+      "checked": 65,
+      "skipped": 20,
+      "tokens": 76505
+    },
     {
       "run_at": "2026-12-25T15:14:57+00:00",
       "status": "revised",
@@ -157,21 +172,6 @@
       "draft_id": "agent-20261223223900-3d78d415c8",
       "mode": "SCHEDULED EMAIL",
       "error": "EMAIL_FROM is missing, and the Brevo sender list could not be read (HTTP 403). Set EMAIL_FROM to a verified sender."
-    },
-    {
-      "run_at": "2026-12-24T14:48:29+00:00",
-      "status": "success",
-      "subject": "Campus facilities data readiness, CMMS insights, and IWMS centralization",
-      "stories": 3,
-      "events": 3,
-      "spotlight": "ReADY Request",
-      "archive_fallback": true,
-      "mode": "LIVE CLOUD WITH FREE FALLBACK",
-      "model": "OpenRouter: nvidia/nemotron-3.5-lightning:free",
-      "draft_id": "agent-20261224144829-6457a0f388",
-      "checked": 8,
-      "skipped": 8,
-      "tokens": 60652
     }
   ],
   "last_send": {
@@ -200,7 +200,7 @@
       "count": 18,
       "error": "",
       "note": "",
-      "updated": "2026-12-25T07:28:47+00:00"
+      "updated": "2026-12-25T16:29:09+00:00"
     },
     {
       "source": "Case study",
@@ -209,7 +209,7 @@
       "count": 4,
       "error": "",
       "note": "",
-      "updated": "2026-12-25T07:28:47+00:00"
+      "updated": "2026-12-25T16:29:09+00:00"
     },
     {
       "source": "Learning Center",
@@ -218,7 +218,7 @@
       "count": 2,
       "error": "",
       "note": "",
-      "updated": "2026-12-25T07:28:47+00:00"
+      "updated": "2026-12-25T16:29:09+00:00"
     },
     {
       "source": "AssetWorld",
@@ -227,7 +227,7 @@
       "count": 18,
       "error": "",
       "note": "",
-      "updated": "2026-12-25T07:28:47+00:00"
+      "updated": "2026-12-25T16:29:09+00:00"
     },
     {
       "source": "ACE training",
@@ -236,16 +236,16 @@
       "count": 19,
       "error": "",
       "note": "",
-      "updated": "2026-12-25T07:28:47+00:00"
+      "updated": "2026-12-25T16:29:09+00:00"
     },
     {
       "source": "YouTube",
       "key": "videos",
-      "status": "cache",
-      "count": 3,
-      "error": "No items",
+      "status": "live",
+      "count": 5,
+      "error": "",
       "note": "",
-      "updated": "2026-12-25T07:28:47+00:00"
+      "updated": "2026-12-25T16:29:09+00:00"
     },
     {
       "source": "Events",
@@ -254,7 +254,7 @@
       "count": 0,
       "error": "",
       "note": "No upcoming events found",
-      "updated": "2026-12-25T07:28:47+00:00"
+      "updated": "2026-12-25T16:29:09+00:00"
     },
     {
       "source": "Products",
@@ -263,7 +263,7 @@
       "count": 30,
       "error": "",
       "note": "",
-      "updated": "2026-12-25T07:28:47+00:00"
+      "updated": "2026-12-25T16:29:09+00:00"
     },
     {
       "source": "AssetWorld event",
@@ -272,14 +272,14 @@
       "count": 1,
       "error": "",
       "note": "",
-      "updated": "2026-12-25T07:28:47+00:00"
+      "updated": "2026-12-25T16:29:09+00:00"
     }
   ],
   "last_checks": {
     "link_check_ok": true,
     "claims": 0,
     "email_ok": true,
-    "checked_at": "2026-12-25T07:28:48+00:00"
+    "checked_at": "2026-12-25T16:29:10+00:00"
   },
   "last_revision": {
     "draft_id": "agent-20261225072847-6266420d68",
