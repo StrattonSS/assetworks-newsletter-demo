@@ -3,7 +3,7 @@
 Routes:
     GET  /api/desk?action=health   Public status, or signed-in capabilities with a Bearer token.
     GET  /api/desk?action=state    Read the shared reviewer decisions and edits (signed in).
-    GET  /api/desk?action=tick&key=...  External cron tick; sends due drafts and starts the backup scheduler.
+    GET  /api/desk?action=tick      External cron tick; sends due drafts and starts the backup scheduler. No key needed.
     POST /api/desk                 JSON body with "action": "login", "state", "decision", "run", "send", or "compile".
 
 All actions except health and login need a signed login token in the
@@ -35,7 +35,7 @@ Environment variables:
     GITHUB_COMPILE_WORKFLOW  Default: compile.yml
     GITHUB_REVISE_WORKFLOW   Default: revise.yml
     REQUIRED_APPROVALS       Distinct reviewers needed to approve a draft (1 to 3, default 1)
-    TICK_KEY          Shared key for GET /api/desk?action=tick (external cron trigger)
+    TICK_KEY          Optional key for GET /api/desk?action=tick; when set, a wrong key is rejected but an empty key still works
     BREVO_API_KEY     Brevo API key (for "send")
     EMAIL_FROM        Verified Brevo sender email (optional; found in the account if missing)
     EMAIL_FROM_NAME   Optional sender name (default: AssetWorks Facilities)
@@ -1353,19 +1353,17 @@ def state_response():
 
 
 def tick_key_status(key):
-    """Return True for a good tick key, False for a bad key, None when TICK_KEY is not set."""
+    """Return True when the tick may run. An empty key is always accepted; a wrong key is rejected."""
     expected = os.getenv('TICK_KEY', '').strip()
-    if not expected:
-        return None
-    return hmac.compare_digest(str(key or ''), expected)
+    supplied = str(key or '').strip()
+    if not supplied or not expected:
+        return True
+    return hmac.compare_digest(supplied, expected)
 
 
 def handle_tick(key):
     """Handle one external cron tick. Sends due drafts from Vercel and starts the backup scheduler."""
-    allowed = tick_key_status(key)
-    if allowed is None:
-        return 503, {'ok': False, 'error': 'Set TICK_KEY in Vercel and redeploy to turn on the scheduler tick.'}
-    if not allowed:
+    if not tick_key_status(key):
         return 403, {'ok': False, 'error': 'The tick key is not correct.'}
     state = read_state()
     due = due_scheduled(state.get('decisions'))

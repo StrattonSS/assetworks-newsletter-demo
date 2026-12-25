@@ -331,6 +331,45 @@ class VercelScheduledSendTests(unittest.TestCase):
         sender.assert_not_called()
 
 
+class TickTests(unittest.TestCase):
+    def test_tick_key_rules(self):
+        with mock.patch.dict(os.environ, {'TICK_KEY': 'secret-key'}):
+            self.assertTrue(desk_api.tick_key_status(''))
+            self.assertTrue(desk_api.tick_key_status('secret-key'))
+            self.assertFalse(desk_api.tick_key_status('wrong'))
+        with mock.patch.dict(os.environ, {'TICK_KEY': ''}):
+            self.assertTrue(desk_api.tick_key_status(''))
+            self.assertTrue(desk_api.tick_key_status('anything'))
+
+    def test_tick_runs_due_check_and_rejects_wrong_key(self):
+        with mock.patch.dict(os.environ, {'TICK_KEY': 'secret-key'}), \
+             mock.patch.object(desk_api, 'read_state', return_value={'ok': True, 'decisions': {}}) as reader, \
+             mock.patch.object(desk_api, 'handle_due_drafts') as due:
+            code, body = desk_api.handle_tick('')
+            self.assertEqual(code, 200)
+            self.assertTrue(body['ok'])
+            self.assertFalse(body['due'])
+            reader.assert_called_once()
+            due.assert_not_called()
+            code, body = desk_api.handle_tick('wrong')
+            self.assertEqual(code, 403)
+            self.assertFalse(body['ok'])
+            self.assertEqual(reader.call_count, 1)
+
+    def test_tick_sends_when_due(self):
+        state = {'ok': True, 'decisions': {'agent-1': {'status': 'scheduled', 'scheduled': '2026-12-25T11:00:00Z',
+                                                       'recipients': ['a@example.com']}}}
+        sent = [{'draft_id': 'agent-1', 'status': 'sent', 'count': 1}]
+        with mock.patch.dict(os.environ, {'TICK_KEY': ''}), \
+             mock.patch.object(desk_api, 'read_state', return_value=state), \
+             mock.patch.object(desk_api, 'handle_due_drafts', return_value=(sent, False, state)) as due:
+            code, body = desk_api.handle_tick('')
+        self.assertEqual(code, 200)
+        self.assertTrue(body['due'])
+        self.assertEqual(body['sent'], sent)
+        due.assert_called_once()
+
+
 class DispatchTests(unittest.TestCase):
     def test_dispatch_run_steering(self):
         calls = []
