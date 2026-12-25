@@ -35,6 +35,17 @@
   },
   "history": [
     {
+      "run_at": "2026-12-25T15:14:57+00:00",
+      "status": "revised",
+      "subject": "Campus Facilities: Award Winners, Service Innovation, and Space Cost Insights",
+      "stories": 3,
+      "mode": "REVIEW REVISION",
+      "model": "Groq: openai/gpt-oss-120b",
+      "draft_id": "agent-20261225072847-6266420d68",
+      "revision": 1,
+      "tokens": 3644
+    },
+    {
       "run_at": "2026-12-25T07:28:47+00:00",
       "status": "success",
       "subject": "Campus Facilities: Award Winners, Service Innovation, and Space Cost Insights",
@@ -161,21 +172,6 @@
       "checked": 8,
       "skipped": 8,
       "tokens": 60652
-    },
-    {
-      "run_at": "2026-12-23T22:39:00+00:00",
-      "status": "success",
-      "subject": "Capital planning gaps, IWMS adoption lessons, and CMMS basics for campuses",
-      "stories": 3,
-      "events": 3,
-      "spotlight": "AiM Capital Planning and Project Management",
-      "archive_fallback": true,
-      "mode": "LIVE CLOUD WITH FREE FALLBACK",
-      "model": "OpenRouter: nvidia/nemotron-3.5-super-vl:free",
-      "draft_id": "agent-20261223223900-3d78d415c8",
-      "checked": 8,
-      "skipped": 8,
-      "tokens": 35622
     }
   ],
   "last_send": {
@@ -284,5 +280,12 @@
     "claims": 0,
     "email_ok": true,
     "checked_at": "2026-12-25T07:28:48+00:00"
+  },
+  "last_revision": {
+    "draft_id": "agent-20261225072847-6266420d68",
+    "at": "2026-12-25T15:14:57+00:00",
+    "revision": 1,
+    "notes": "remove the 2025 information",
+    "model": "Groq: openai/gpt-oss-120b"
   }
 }

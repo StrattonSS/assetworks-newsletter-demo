@@ -9,8 +9,8 @@
       "intro": "Welcome to this week’s roundup for higher‑education facilities leaders. Discover the standout projects recognized at AssetWorld, learn how ReADY Request can transform your service desk, and get a clear view of space‑cost trends in K‑12 schools that can inform campus planning.",
       "stories": [
         {
-          "heading": "Celebrating Excellence: 2025 AssetWorld Award Winners",
-          "summary": "The blog highlights the 2025 AssetWorld award winners across solution categories, showcasing the most innovative facilities projects and the teams behind them. It offers inspiration and best‑practice ideas for campuses looking to elevate their own initiatives.",
+          "heading": "Celebrating Excellence: AssetWorld Award Winners",
+          "summary": "The blog spotlights recent AssetWorld award winners, highlighting the Innovation and Achievement Awards and showcasing how universities like George Washington and East Carolina leveraged AssetWorks solutions to drive operational transformation. Readers gain inspiration and practical ideas for elevating their own facilities initiatives.",
           "reason": "Shows leading examples of facilities excellence that campuses can emulate now.",
           "cta": "Read More",
           "url": "https://www.goassetworks.com/blog/celebrating-excellence-2025-assetworld-award-winners",
@@ -20,7 +20,7 @@
         },
         {
           "heading": "The Case for ReADY Request",
-          "summary": "This case study explains how ReADY Request streamlines facilities service by automating request intake, reducing manual paperwork, and improving accuracy of work orders. It demonstrates measurable gains in response time and user satisfaction.",
+          "summary": "This case study explains how ReADY Request streamlines facilities service by automating request intake, reducing manual paperwork, and improving accuracy of work orders. It demonstrates measurable gains in response time and user satisfaction for campus service desks.",
           "reason": "Highlights a proven tool for improving campus service desk efficiency.",
           "cta": "Explore Case Study",
           "url": "https://www.goassetworks.com/hubfs/ReADY%20Request%20Whitepaper.pdf",
@@ -30,7 +30,7 @@
         },
         {
           "heading": "Infographic: The Cost of Space in K-12 Schools",
-          "summary": "The infographic breaks down per‑square‑foot costs for K‑12 school space, illustrating budgeting drivers and how space utilization impacts overall expenses. Campus planners can apply these benchmarks to higher‑education space budgeting.",
+          "summary": "The infographic breaks down per‑square‑foot costs for K‑12 school space, illustrating budgeting drivers and how utilization impacts overall expenses. Campus planners can apply these benchmarks to higher‑education space budgeting and strategic planning.",
           "reason": "Provides actionable cost data for campus space planning decisions.",
           "cta": "View Infographic",
           "url": "https://www.goassetworks.com/blog/infographic-the-cost-of-space-in-k-12-schools-1",
@@ -221,7 +221,19 @@
             "detail": "202 words (aim for 150-1000)."
           }
         ]
-      }
+      },
+      "revision": 1,
+      "revised_at": "2026-12-25T15:14:57+00:00",
+      "last_notes": "remove the 2025 information",
+      "change_summary": "Removed all 2025 references from the award‑winner story heading and summary, updating language to refer to recent AssetWorld award winners without specifying a year.",
+      "revisions": [
+        {
+          "revision": 1,
+          "at": "2026-12-25T15:14:57+00:00",
+          "notes": "remove the 2025 information",
+          "change_summary": "Removed all 2025 references from the award‑winner story heading and summary, updating language to refer to recent AssetWorld award winners without specifying a year."
+        }
+      ]
     },
     {
       "id": "agent-20261225011701-a200fff72a",
