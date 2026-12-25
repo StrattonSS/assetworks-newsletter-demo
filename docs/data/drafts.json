@@ -1,6 +1,229 @@
 {
   "drafts": [
     {
+      "id": "agent-20261225163310-ce44d8587b",
+      "created_at": "2026-12-25T16:33:10+00:00",
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "subject": "Campus Facilities: Assessment Insights, Inventory Best Practices, and Sustainable Solutions",
+      "preheader": "New lessons from on‑site assessments, inventory setup tips, and a green sustainability module to streamline campus projects.",
+      "intro": "Welcome to this week’s Campus Facilities briefing. We’ve gathered practical guidance to help you evaluate solutions, tighten inventory control, and embed sustainability into every project—plus an upcoming event you won’t want to miss.",
+      "stories": [
+        {
+          "heading": "4 Lessons from Real On‑Site Solution Assessments",
+          "summary": "The article shares four practical lessons learned from conducting on‑site solution assessments, highlighting how facilities teams can identify gaps, align technology with goals, and improve implementation outcomes.",
+          "reason": "Provides actionable assessment insights useful for campuses planning software upgrades.",
+          "cta": "Read the article",
+          "url": "https://www.goassetworks.com/blog/walking-campuses-finding-solutions-4-lessons-from-real-on-site-solution-assessments",
+          "source": "Blog",
+          "source_title": "4 Lessons from Real On-Site Solution Assessments",
+          "published": "2021-07-28"
+        },
+        {
+          "heading": "Set Up Inventory the Right Way and Count with Go",
+          "summary": "This AssetWorld session shows how to establish a solid inventory foundation, configure parts, stocking levels, and reorder points, and use mobile tools to issue materials while integrating Go Purchasing and Go Inventory with vendor catalogs via Punchout.",
+          "reason": "Helps campuses improve inventory accuracy and streamline material requests, a priority for cost control.",
+          "cta": "Watch session",
+          "url": "https://fac.goassetworks.com/assetworld-breakouts#set-up-inventory-the-right-way-and-count-with-go",
+          "source": "AssetWorld",
+          "source_title": "Set Up Inventory the Right Way and Count with Go",
+          "published": ""
+        },
+        {
+          "heading": "Configure and Deploy WorkDesks Your Team Will Use",
+          "summary": "In this session, attendees learn a repeatable process for designing, building, and launching WorkDesks that drive daily use, using a Preventive Maintenance and Inspection WorkDesk to set up user groups, custom widgets, spare‑part tracking, and supervisor dashboards.",
+          "reason": "Shows how to create effective WorkDesks, boosting team productivity on the shop floor.",
+          "cta": "View demo",
+          "url": "https://fac.goassetworks.com/assetworld-breakouts#configure-and-deploy-workdesks-your-team-will-use",
+          "source": "AssetWorld",
+          "source_title": "Configure and Deploy WorkDesks Your Team Will Use",
+          "published": ""
+        }
+      ],
+      "events": [
+        {
+          "title": "AssetWorld 2027",
+          "date": "April 6 - 9, 2027",
+          "location": "Kansas City, MO",
+          "description": "Join AssetWorld 2027 to connect with facilities professionals, share insights, and enhance your use of AssetWorks solutions through collaborative learning and networking. Register now. InterContinental Kansas City at the Plaza.",
+          "url": "https://fac.goassetworks.com/assetworld-registration"
+        }
+      ],
+      "events_url": "https://www.goassetworks.com/events",
+      "spotlight": {
+        "heading": "AiM Green & Sustainability",
+        "summary": "AiM Green & Sustainability integrates sustainability initiatives directly into capital projects, purchasing, materials management, and O&M, letting managers track requirements, score projects, and eliminate siloed spreadsheets for a unified green workflow.",
+        "reason": "Highlights the growing campus focus on sustainability and unified data management.",
+        "cta": "Learn more",
+        "product": "AiM Green & Sustainability",
+        "url": "https://www.goassetworks.com/aim-green-sustainability"
+      },
+      "contact": {
+        "heading": "Let’s talk about your campus",
+        "summary": "Interested in learning more about how AssetWorks can help your higher education institution? Schedule discovery with one of our experts.",
+        "button": "Let’s talk",
+        "url": "https://www.goassetworks.com/contact-us",
+        "phone": "(800) 659-9001",
+        "sales_email": "facilitysales@assetworks.com",
+        "support_email": "facilitysupport@assetworks.com",
+        "address": "1000 Central Pkwy N #269, San Antonio, TX 78232"
+      },
+      "checks": {
+        "links": [
+          {
+            "url": "https://www.goassetworks.com/blog/walking-campuses-finding-solutions-4-lessons-from-real-on-site-solution-assessments",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://fac.goassetworks.com/assetworld-breakouts#set-up-inventory-the-right-way-and-count-with-go",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://fac.goassetworks.com/assetworld-breakouts#configure-and-deploy-workdesks-your-team-will-use",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://www.goassetworks.com/aim-green-sustainability",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          }
+        ],
+        "claims": [],
+        "link_check_ok": true,
+        "checked_at": "2026-12-25T16:33:10+00:00"
+      },
+      "email_checks": {
+        "ok": true,
+        "checks": [
+          {
+            "id": "subject_length",
+            "label": "Subject length",
+            "ok": false,
+            "level": "warn",
+            "detail": "91 characters (aim for 25-70)."
+          },
+          {
+            "id": "subject_case",
+            "label": "Subject is not all caps",
+            "ok": true,
+            "level": "warn",
+            "detail": "Campus Facilities: Assessment Insights, Inventory Best Practices, and Sustainabl"
+          },
+          {
+            "id": "preheader",
+            "label": "Preview text",
+            "ok": true,
+            "level": "warn",
+            "detail": "124 characters (aim for 30-140)."
+          },
+          {
+            "id": "intro_length",
+            "label": "Intro length",
+            "ok": true,
+            "level": "warn",
+            "detail": "234 characters (aim for 40-700)."
+          },
+          {
+            "id": "story_count",
+            "label": "Story count",
+            "ok": true,
+            "level": "warn",
+            "detail": "3 stories (aim for 2-5)."
+          },
+          {
+            "id": "story_links",
+            "label": "Every story has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "All story links are official."
+          },
+          {
+            "id": "spotlight",
+            "label": "Spotlight has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "https://www.goassetworks.com/aim-green-sustainability"
+          },
+          {
+            "id": "lang",
+            "label": "HTML language is set",
+            "ok": true,
+            "level": "error",
+            "detail": "lang=\"en\" is set."
+          },
+          {
+            "id": "viewport",
+            "label": "Mobile viewport is set",
+            "ok": true,
+            "level": "warn",
+            "detail": "Viewport meta tag present."
+          },
+          {
+            "id": "title",
+            "label": "HTML has a title",
+            "ok": true,
+            "level": "warn",
+            "detail": "Title tag present."
+          },
+          {
+            "id": "single_h1",
+            "label": "One main heading",
+            "ok": true,
+            "level": "warn",
+            "detail": "1 h1 headings."
+          },
+          {
+            "id": "image_alt",
+            "label": "Images have alt text",
+            "ok": true,
+            "level": "error",
+            "detail": "No images without alt text."
+          },
+          {
+            "id": "link_text",
+            "label": "Links have text and safe targets",
+            "ok": true,
+            "level": "error",
+            "detail": "All 12 links are safe and have text."
+          },
+          {
+            "id": "legal_footer",
+            "label": "Email has an unsubscribe link and mailing address",
+            "ok": true,
+            "level": "error",
+            "detail": "Unsubscribe link and address are present."
+          },
+          {
+            "id": "spam_words",
+            "label": "No common spam trigger words",
+            "ok": true,
+            "level": "warn",
+            "detail": "No common trigger words."
+          },
+          {
+            "id": "plain_text",
+            "label": "Plain-text version is clean",
+            "ok": true,
+            "level": "error",
+            "detail": "Plain-text version has text and links."
+          },
+          {
+            "id": "word_count",
+            "label": "Total word count",
+            "ok": true,
+            "level": "warn",
+            "detail": "204 words (aim for 150-1000)."
+          }
+        ]
+      }
+    },
+    {
       "id": "agent-20261225162909-4da51090ec",
       "created_at": "2026-12-25T16:29:09+00:00",
       "mode": "LIVE CLOUD WITH FREE FALLBACK",

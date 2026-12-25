@@ -1,12 +1,12 @@
 {
-  "ran_at": "2026-12-25T16:29:09+00:00",
+  "ran_at": "2026-12-25T16:33:10+00:00",
   "status": "ok",
   "mode": "live",
   "candidates_checked": 65,
-  "skipped_seen": 20,
-  "unseen": 45,
+  "skipped_seen": 23,
+  "unseen": 42,
   "stories": 3,
   "events": 1,
-  "spotlight": "AiM GIS",
+  "spotlight": "AiM Green & Sustainability",
   "archive_fallback": false
 }
