@@ -11,6 +11,7 @@ import datetime, html, json, os, pathlib, re, sys, urllib.request
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlparse
 from provider import Gateway
+import progress
 
 ROOT = pathlib.Path(__file__).parent
 BASE = 'https://www.goassetworks.com'
@@ -1216,13 +1217,19 @@ def generate_draft(items, events_list, products_list, seen, recent, existing, ge
     trace_all = []
     hint = ''
     problem = ''
-    for _ in range(3):
+    for attempt in range(1, 4):
+        if progress.is_running():
+            progress.step('Writing the draft with a free model', 'running',
+                          'Attempt %d of 3: asking the model for a draft' % attempt)
         try:
             reply, trace = run(items, events_list, products_list, seen, recent, existing, hint, feedback, steering)
             trace_all.extend(trace)
             draft = validate_draft(reply, items, events_list, products_list, seen)
         except ValueError as e:
             problem = str(e)
+            if progress.is_running():
+                progress.step('Writing the draft with a free model', 'running',
+                              'Attempt %d of 3: the reply needs a fix: %s' % (attempt, problem[:120]))
             if 'event' in problem.lower():
                 hint = problem + '. Put only ID strings from get_events in "events", for example ["1","2"], or [] if no event fits.'
             else:
@@ -1238,7 +1245,14 @@ def generate_draft(items, events_list, products_list, seen, recent, existing, ge
         else:
             problem = _mix_problem(draft, items, seen, existing)
             if not problem:
+                if progress.is_running():
+                    progress.step('Writing the draft with a free model', 'done',
+                                  '%d stories, %d events, spotlight: %s' %
+                                  (len(draft['stories']), len(draft['events']), draft['spotlight']['product']))
                 return draft, trace_all
+            if progress.is_running():
+                progress.step('Writing the draft with a free model', 'running',
+                              'Attempt %d of 3: checking the draft: %s' % (attempt, problem[:120]))
             if 'same source' in problem:
                 hint = problem + ' Choose stories from at least two different sources.'
             else:
@@ -1314,12 +1328,17 @@ def main():
         recent = []
         mode = 'OFFLINE DEMO, NOT AI'
     else:
+        progress.start('Reading official sources')
         all_items = collect_content()
+        progress.step('Reading official sources', 'running',
+                      'Found %d posts and resources. Reading events and products.' % len(all_items))
         events_list = events()
         aw_event = assetworld_event()
         if aw_event and not any(e.get('title') == aw_event.get('title') or e.get('url') == aw_event.get('url') for e in events_list):
             events_list = list(events_list) + [dict(aw_event, id=str(len(events_list) + 1))]
         products_list = products()
+        progress.step('Reading official sources', 'done',
+                      '%d posts and resources, %d events, %d products' % (len(all_items), len(events_list), len(products_list)))
         if not all_items and not events_list and not products_list:
             raise RuntimeError('No official content is available')
         seen = seen_urls()
@@ -1327,8 +1346,12 @@ def main():
         fresh = [i for i in all_items if i['url'] not in seen]
         mode = 'LIVE CLOUD WITH FREE FALLBACK'
         steering = os.getenv('STEERING_NOTE', '').strip()[:500]
+        progress.step('Checking recent drafts and feedback', 'running')
         feedback = feedback_context()
+        progress.step('Checking recent drafts and feedback', 'done',
+                      '%d earlier drafts checked' % len(existing_drafts()))
         draft, trace = generate_draft(all_items, events_list, products_list, seen, recent, existing_drafts(), feedback=feedback, steering=steering)
+        progress.step('Saving the draft', 'running')
     if demo:
         draft = validate_draft(d, all_items, events_list, products_list, seen)
 
@@ -1356,6 +1379,8 @@ def main():
         'manual_review': ['Verify summaries against sources', 'Brand voice', 'Event dates and locations', 'Product claims', 'Legal footer', 'Accessibility'],
     }
     write_json(OUT / 'editorial_report.json', report)
+    if not demo:
+        progress.finish('Draft ready', 'Wrote output/newsletter.html')
     print('Created output/newsletter.html and output/editorial_report.json')
     record_run('ok', mode='demo' if demo else 'live', candidates_checked=len(all_items),
                skipped_seen=report['skipped_seen'], unseen=report['unseen'], stories=len(draft['stories']),
@@ -1366,6 +1391,7 @@ if __name__ == '__main__':
     try:
         main()
     except Exception as e:
+        progress.fail(str(e))
         try:
             OUT.mkdir(exist_ok=True)
             write_json(OUT / 'editorial_report.json', {

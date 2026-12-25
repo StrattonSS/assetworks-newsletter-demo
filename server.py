@@ -6,7 +6,7 @@ The GitHub Pages site has no server. There, the page shows the manual workflow s
 import http.server, importlib.util, json, os, pathlib, subprocess, sys, threading
 from urllib.parse import parse_qs, urlparse
 
-import desk_store, scheduler
+import desk_store, progress, scheduler
 from compile import compile_draft
 from revise import load_env_file, revise_draft
 from send import EMAIL_RE, find_draft, send_email
@@ -32,6 +32,7 @@ def run_agent_now(steering=''):
     """Run the live agent, then publish its draft. Returns the publish message."""
     if not RUN_LOCK.acquire(blocking=False):
         raise RuntimeError('An agent run is already in progress. Wait for it to finish.')
+    progress.start('Starting the agent')
     try:
         env = dict(os.environ)
         note = ' '.join(str(steering or '').split())[:500]
@@ -42,15 +43,23 @@ def run_agent_now(steering=''):
         if proc.returncode != 0:
             lines = (proc.stderr or proc.stdout or '').strip().splitlines()
             raise RuntimeError(lines[-1][:300] if lines else 'The agent run failed.')
+        progress.step('Publishing the draft to the desk', 'running')
         pub = subprocess.run([sys.executable, 'publish.py'], cwd=str(ROOT_DIR),
                              capture_output=True, text=True, timeout=60, env=env)
         if pub.returncode != 0:
             lines = (pub.stderr or pub.stdout or '').strip().splitlines()
             raise RuntimeError(lines[-1][:300] if lines else 'Publishing the draft failed.')
         lines = (pub.stdout or '').strip().splitlines()
-        return lines[-1][:300] if lines else 'Agent run complete.'
+        message = lines[-1][:300] if lines else 'Agent run complete.'
+        progress.finish('Run complete', message)
+        return message
     except subprocess.TimeoutExpired:
-        raise RuntimeError('The agent run took too long and was stopped.')
+        error = 'The agent run took too long and was stopped.'
+        progress.fail(error)
+        raise RuntimeError(error)
+    except Exception as exc:
+        progress.fail(str(exc))
+        raise
     finally:
         RUN_LOCK.release()
 
@@ -167,6 +176,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.send_json(200, {'ok': True, 'mode': 'local', 'ai_ready': has_keys, 'email_ready': email_ready(),
                                  'state_ready': True, 'schedule_ready': True,
                                  'required_approvals': desk_store.required_approvals()})
+            return
+        if path == '/api/run-progress':
+            self.send_json(200, {'ok': True, 'progress': progress.read()})
             return
         if path == '/api/state':
             state = desk_store.load_state()

@@ -29,6 +29,7 @@
   var subscriberMsgTone = '';
   var localDecisions = load(DECISIONS_KEY, {});
   var decisions = localDecisions;
+  var expandedCards = {};
   var syncMsg = '';
   var syncTone = '';
   var imports = load(IMPORTS_KEY, []);
@@ -55,6 +56,8 @@
   var runningAgent = false;
   var runAgentMsg = '';
   var runAgentTone = '';
+  var runProgress = null;
+  var runProgressTimer = null;
   var picks = load(PICKS_KEY, { stories: {}, spotlight: {}, events: {}, notes: '' });
   var compiling = false;
   var compileMsg = '';
@@ -95,6 +98,10 @@
   var steeringNoteEl = document.getElementById('steering-note');
   var runAgentBtnEl = document.getElementById('run-agent-btn');
   var runAgentMsgEl = document.getElementById('run-agent-msg');
+  var runProgressEl = document.getElementById('run-progress');
+  var runProgressTitleEl = document.getElementById('run-progress-title');
+  var runProgressDetailEl = document.getElementById('run-progress-detail');
+  var runProgressStepsEl = document.getElementById('run-progress-steps');
   var connectPanelEl = document.getElementById('connect-panel');
   var apiUrlFieldEl = document.getElementById('api-url-field');
   var apiUrlEl = document.getElementById('api-url');
@@ -547,15 +554,15 @@
   }
 
   function persistDecision(id, patch) {
+    if (!localApi) {
+      syncMsg = 'Sign in above with your desk account to review, edit, approve, or schedule drafts.';
+      syncTone = 'error';
+      render();
+      return Promise.resolve(false);
+    }
     var hadBefore = Object.prototype.hasOwnProperty.call(decisions, id);
     var before = hadBefore ? Object.assign({}, decisions[id]) : null;
     decisions[id] = Object.assign({}, decisions[id] || {}, { at: new Date().toISOString() }, patch);
-    if (!localApi) {
-      localDecisions[id] = decisions[id];
-      save(DECISIONS_KEY, localDecisions);
-      render();
-      return Promise.resolve(true);
-    }
     syncMsg = 'Saving...';
     syncTone = 'hint';
     render();
@@ -590,7 +597,7 @@
       if (localApi) {
         message = 'Team save is on. Edits, approvals, story order, and schedules are saved for everyone connected to this desk.';
       } else {
-        message = 'Not signed in. Edits and schedules stay in this browser only. Sign in to the desk API to save them for the team.';
+        message = 'Not signed in. Sign in above with your desk account to approve, edit, schedule, or send drafts. You can view drafts without signing in.';
       }
       tone = 'hint';
     }
@@ -708,7 +715,16 @@
     };
   }
 
+  function canPickHighlights() {
+    if (localApi) return true;
+    compileMsg = 'Sign in above with your desk account to pick highlights and build a combined draft.';
+    compileTone = 'error';
+    render();
+    return false;
+  }
+
   function togglePickStory(draftId, url) {
+    if (!canPickHighlights()) return;
     normalizePicks();
     var list = Array.isArray(picks.stories[draftId]) ? picks.stories[draftId].slice() : [];
     var at = list.indexOf(url);
@@ -732,6 +748,7 @@
   }
 
   function togglePickSpotlight(draftId) {
+    if (!canPickHighlights()) return;
     normalizePicks();
     if (picks.spotlight[draftId]) {
       delete picks.spotlight[draftId];
@@ -746,6 +763,7 @@
   }
 
   function togglePickEvents(draftId) {
+    if (!canPickHighlights()) return;
     normalizePicks();
     if (picks.events[draftId]) delete picks.events[draftId];
     else picks.events[draftId] = true;
@@ -768,7 +786,7 @@
     if (!compileTrayEl) return;
     var info = pickInfo(allDrafts());
     var hasPicks = info.selections.length > 0;
-    var visible = hasPicks || compiling || !!compileMsg;
+    var visible = localApi && (hasPicks || compiling || !!compileMsg);
     compileTrayEl.hidden = !visible;
     if (!visible) return;
     if (compileSummaryEl) {
@@ -939,6 +957,119 @@
       runAgentMsgEl.textContent = message;
       runAgentMsgEl.className = 'run-msg' + (tone ? ' ' + tone : '');
     }
+    renderRunProgress();
+  }
+
+  function renderRunProgress() {
+    if (!runProgressEl || !runProgressTitleEl || !runProgressStepsEl) return;
+    var progress = runProgress;
+    var steps = progress && Array.isArray(progress.steps) ? progress.steps : [];
+    if (!progress || (!runningAgent && !steps.length && !progress.error && !progress.stage)) {
+      runProgressEl.hidden = true;
+      runProgressTitleEl.textContent = '';
+      if (runProgressDetailEl) runProgressDetailEl.textContent = '';
+      runProgressStepsEl.replaceChildren();
+      return;
+    }
+    runProgressEl.hidden = false;
+    runProgressTitleEl.textContent = progress.error || progress.stage || (runningAgent ? 'Agent run started' : 'Last agent run');
+    if (runProgressDetailEl) {
+      runProgressDetailEl.textContent = progress.error && progress.stage ? progress.stage : (progress.detail || '');
+    }
+    runProgressStepsEl.replaceChildren();
+    steps.forEach(function (item) {
+      if (!item || !item.label) return;
+      var status = item.status === 'done' || item.status === 'failed' ? item.status : (item.status === 'running' ? 'running' : 'queued');
+      var mark = status === 'done' ? '\u2713' : status === 'failed' ? '\u2717' : status === 'running' ? '\u2022' : '\u25cb';
+      runProgressStepsEl.append(el('li', { class: 'run-step ' + status },
+        el('span', { class: 'run-step-mark', 'aria-hidden': 'true' }, mark),
+        el('span', { class: 'run-step-label' }, item.label),
+        item.detail ? el('span', { class: 'run-step-detail' }, item.detail) : null
+      ));
+    });
+  }
+
+  function stopRunProgressPoll() {
+    if (runProgressTimer) {
+      window.clearInterval(runProgressTimer);
+      runProgressTimer = null;
+    }
+  }
+
+  function finishRunProgress(failed, message) {
+    stopRunProgressPoll();
+    if (runProgress) {
+      (runProgress.steps || []).forEach(function (item) {
+        if (item && (item.status === 'running' || item.status === 'queued')) {
+          item.status = failed ? 'failed' : 'done';
+        }
+      });
+      runProgress.stage = failed ? 'Agent run failed' : 'Agent run complete';
+      if (failed && message) runProgress.error = message;
+    }
+    renderRunAgent();
+  }
+
+  function pollLocalProgress() {
+    fetch('api/run-progress', { cache: 'no-store' }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function (js) {
+      if (!js || !js.ok || !js.progress) return;
+      var doc = js.progress;
+      var steps = Array.isArray(doc.steps) ? doc.steps.map(function (s) {
+        return {
+          label: String(s && s.label || ''),
+          status: String(s && s.status || ''),
+          detail: String(s && s.detail || '')
+        };
+      }) : [];
+      runProgress = {
+        stage: String(doc.stage || ''),
+        detail: String(doc.detail || ''),
+        error: String(doc.error || ''),
+        steps: steps
+      };
+      renderRunAgent();
+    }).catch(function () {});
+  }
+
+  function startLocalProgressPoll() {
+    stopRunProgressPoll();
+    pollLocalProgress();
+    runProgressTimer = window.setInterval(pollLocalProgress, 2000);
+  }
+
+  function pollRemoteProgress() {
+    deskPost('run_status', {}).then(function (res) {
+      return res.json().catch(function () { return null; });
+    }).then(function (js) {
+      if (!js || !js.ok) return;
+      var run = js.run && typeof js.run === 'object' ? js.run : {};
+      var steps = Array.isArray(js.steps) ? js.steps.map(function (s) {
+        return {
+          label: String(s && s.label || ''),
+          status: String(s && s.status || ''),
+          detail: ''
+        };
+      }) : [];
+      var stage;
+      if (run.status === 'queued') stage = 'Waiting for GitHub to start the run';
+      else if (run.status === 'in_progress') stage = 'Agent is working on GitHub';
+      else if (run.status === 'completed') {
+        stage = run.conclusion === 'success' ? 'Agent run complete' : 'Agent run ended: ' + (run.conclusion || 'failed');
+      } else {
+        stage = js.message || 'Agent run started on GitHub';
+      }
+      runProgress = { stage: stage, detail: '', error: '', steps: steps, url: run.url || '' };
+      renderRunAgent();
+    }).catch(function () {});
+  }
+
+  function startRemoteProgressPoll() {
+    stopRunProgressPoll();
+    pollRemoteProgress();
+    runProgressTimer = window.setInterval(pollRemoteProgress, 4000);
   }
 
   function renderStatus() {
@@ -976,7 +1107,7 @@
         })));
     }
     var tools = null;
-    if (d && d.stories && d.stories.length > 1) {
+    if (localApi && d && d.stories && d.stories.length > 1) {
       var handle = el('span', {
         class: 'drag-handle',
         draggable: 'true',
@@ -1175,26 +1306,69 @@
     );
   }
 
-  function renderCard(d, selectable) {
-    var card = el('article', { class: 'card' });
+  function draftBrief(d) {
+    var parts = [];
+    if (d.status === 'scheduled' && d.scheduled) parts.push('Scheduled for ' + formatDate(d.scheduled));
+    if (d.status === 'sent') parts.push('Sent' + (d.sent_at ? ' ' + formatDate(d.sent_at) : '') + ' to ' + (d.sent_count || 0) + ((d.sent_count || 0) === 1 ? ' address' : ' addresses'));
+    if (d.status === 'send_failed') parts.push('Scheduled send failed');
+    if (d.stories.length) parts.push(d.stories.length + (d.stories.length === 1 ? ' story' : ' stories'));
+    if (d.events.length) parts.push(d.events.length + (d.events.length === 1 ? ' event' : ' events'));
+    if (d.spotlight) {
+      var name = d.spotlight.product || d.spotlight.heading || '';
+      parts.push(name ? 'Spotlight: ' + name : '1 spotlight');
+    }
+    return parts.join(' \u00b7 ');
+  }
 
-    appendAll(card,
-      el('div', { class: 'card-top' },
-        el('div', { class: 'card-tags' },
-          el('span', { class: 'badge ' + d.status }, STATUS_LABELS[d.status] || d.status),
-          d.edited ? el('span', { class: 'tag edit-tag' }, 'Edited by reviewer') : null,
-          d.revision > 0 ? el('span', { class: 'tag rev-tag' }, 'Agent revision ' + d.revision) : null,
-          d.compiled_from && d.compiled_from.length
-            ? el('span', { class: 'tag' }, 'Combined from ' + d.compiled_from.length + (d.compiled_from.length === 1 ? ' draft' : ' drafts'))
-            : null,
-          d.reordered ? el('span', { class: 'tag' }, 'Reordered by reviewer') : null,
-          d.approvals.length ? el('span', { class: 'tag' }, 'Approvals ' + d.approvals.length + ' of ' + requiredApprovals) : null,
-          d.feedback ? el('span', { class: 'tag' }, 'Feedback: ' + (d.feedback.rating === 'up' ? 'Good pick' : 'Not useful')) : null
-        ),
-        d.created_at ? el('span', { class: 'card-date' }, 'Created ' + formatDate(d.created_at)) : null
+  function draftBriefDetail(d) {
+    if (d.preheader) return d.preheader;
+    if (d.stories.length) return d.stories.map(function (s) { return s.heading; }).join(' \u00b7 ');
+    return d.intro || '';
+  }
+
+  function renderCard(d, selectable) {
+    var open = !!expandedCards[d.id];
+    var canPick = selectable && localApi;
+    var card = el('article', { class: 'card' + (open ? ' open' : '') });
+
+    var header = el('div', { class: 'card-top' },
+      el('div', { class: 'card-tags' },
+        el('span', { class: 'badge ' + d.status }, STATUS_LABELS[d.status] || d.status),
+        d.edited ? el('span', { class: 'tag edit-tag' }, 'Edited by reviewer') : null,
+        d.revision > 0 ? el('span', { class: 'tag rev-tag' }, 'Agent revision ' + d.revision) : null,
+        d.compiled_from && d.compiled_from.length
+          ? el('span', { class: 'tag' }, 'Combined from ' + d.compiled_from.length + (d.compiled_from.length === 1 ? ' draft' : ' drafts'))
+          : null,
+        d.reordered ? el('span', { class: 'tag' }, 'Reordered by reviewer') : null,
+        d.approvals.length ? el('span', { class: 'tag' }, 'Approvals ' + d.approvals.length + ' of ' + requiredApprovals) : null,
+        d.feedback ? el('span', { class: 'tag' }, 'Feedback: ' + (d.feedback.rating === 'up' ? 'Good pick' : 'Not useful')) : null
       ),
+      d.created_at ? el('span', { class: 'card-date' }, 'Created ' + formatDate(d.created_at)) : null
+    );
+
+    var toggle = el('button', {
+      type: 'button',
+      class: 'card-toggle',
+      'aria-expanded': open ? 'true' : 'false',
+      onclick: function () {
+        expandedCards[d.id] = !open;
+        render();
+      }
+    },
+      el('span', { class: 'card-toggle-text' },
+        el('span', { class: 'card-subject' }, d.subject || 'Untitled draft'),
+        el('span', { class: 'card-brief' }, draftBrief(d)),
+        el('span', { class: 'card-brief-detail' }, draftBriefDetail(d))
+      ),
+      el('span', { class: 'card-toggle-label' }, open ? 'Hide draft \u25b4' : 'Open draft \u25be')
+    );
+
+    appendAll(card, header, toggle);
+    if (!open) return card;
+
+    var body = el('div', { class: 'card-body' });
+    appendAll(body,
       d.revision > 0 ? renderRevised(d) : null,
-      el('h3', { class: 'card-subject' }, d.subject || 'Untitled draft'),
       d.preheader ? el('p', { class: 'card-preheader' },
         el('span', { class: 'field-label' }, 'Preview text: '), d.preheader) : null,
       d.intro ? el('p', { class: 'card-intro' }, d.intro) : null
@@ -1203,19 +1377,31 @@
     if (d.stories.length) {
       var storyList = el('div', { class: 'story-list' });
       d.stories.forEach(function (s, i) {
-        storyList.append(renderStory(s, i, d, selectable));
+        storyList.append(renderStory(s, i, d, canPick));
       });
-      appendAll(card, storyList);
+      body.append(storyList);
     }
-    appendAll(card, renderEventsSection(d, selectable), renderSpotlightSection(d, selectable), renderContactSection(d));
-    appendAll(card, renderHistory(d));
-
-    appendAll(card,renderActions(d));
+    appendAll(body, renderEventsSection(d, canPick), renderSpotlightSection(d, canPick), renderContactSection(d), renderHistory(d));
+    appendAll(body, renderActions(d));
+    card.append(body);
     return card;
   }
 
   function renderActions(d) {
     var area = el('div', { class: 'card-actions' });
+    if (!localApi) {
+      appendAll(area,
+        el('div', { class: 'preview-row' },
+          el('button', {
+            type: 'button',
+            class: 'btn outline',
+            onclick: function () { openEmail(d); }
+          }, 'Preview email')
+        ),
+        el('p', { class: 'hint signin-hint' }, 'Sign in above with your desk account to approve, edit, schedule, or send this draft. Anyone can preview the email without signing in.')
+      );
+      return area;
+    }
     var errorEl = el('p', { class: 'error', hidden: true });
 
     function fail(message) {
@@ -1646,11 +1832,6 @@
         errorEl,
         d.notes ? el('p', { class: 'meta' }, 'Notes: ' + d.notes) : null
       );
-      if (!localApi) {
-        appendAll(area, el('p', { class: 'error' }, 'Sign in above to schedule a real send.'));
-        addFeedbackBox();
-        return area;
-      }
       area.append(el('div', { class: 'actions' },
         el('button', {
           type: 'button',
@@ -2150,6 +2331,7 @@
     renderSubscribers();
     renderSync();
     renderRunAgent();
+    if (resetBtnEl) resetBtnEl.hidden = !localApi;
     renderStatus();
     renderCompileTray();
     renderSection(reviewListEl, reviewCountEl, review,
@@ -2415,15 +2597,18 @@
               ? 'The agent run failed on GitHub. No new draft was created. See the run history.'
               : 'Agent run complete. A new draft was published.';
             runAgentTone = failed ? 'error' : 'ok';
+            finishRunProgress(failed, failed ? runAgentMsg : '');
             render();
           });
         }
         if (tries >= 36) {
           window.clearInterval(runPollTimer);
           runPollTimer = null;
+          stopRunProgressPoll();
           runningAgent = false;
           runAgentMsg = 'The agent run is still going on GitHub. Refresh the page in a minute to see the new draft.';
           runAgentTone = 'hint';
+          if (runProgress) runProgress.stage = 'Still running on GitHub';
           render();
         }
       });
@@ -2451,6 +2636,7 @@
         var before = runStamp(remoteStatus, remoteDrafts);
         var steering = steeringNoteEl ? steeringNoteEl.value.trim() : '';
         runningAgent = true;
+        runProgress = { stage: 'Starting the run on GitHub', detail: '', error: '', steps: [] };
         renderRunAgent();
         deskPost('run', { steering: steering }).then(function (res) {
           return res.json().catch(function () { return { ok: false, error: 'HTTP ' + res.status }; });
@@ -2459,11 +2645,13 @@
           runAgentMsg = js.message || 'Agent run started on GitHub.';
           runAgentTone = 'hint';
           renderRunAgent();
+          startRemoteProgressPoll();
           waitForAgentRun(before);
         }).catch(function (err) {
           runningAgent = false;
           runAgentMsg = err.message || String(err);
           runAgentTone = 'error';
+          finishRunProgress(true, runAgentMsg);
           render();
         });
         return;
@@ -2475,7 +2663,9 @@
         return;
       }
       runningAgent = true;
+      runProgress = { stage: 'Starting the agent', detail: '', error: '', steps: [] };
       renderRunAgent();
+      startLocalProgressPoll();
       deskPost('run', { steering: steeringNoteEl ? steeringNoteEl.value.trim() : '' }).then(function (res) {
         return res.json().catch(function () { return { ok: false, error: 'HTTP ' + res.status }; });
       }).then(function (js) {
@@ -2484,12 +2674,14 @@
           runningAgent = false;
           runAgentMsg = js.message || 'Agent run complete.';
           runAgentTone = 'ok';
+          finishRunProgress(false, '');
           render();
         });
       }).catch(function (err) {
         runningAgent = false;
         runAgentMsg = err.message || String(err);
         runAgentTone = 'error';
+        finishRunProgress(true, runAgentMsg);
         render();
       });
     });
@@ -2498,6 +2690,7 @@
   resetBtnEl.addEventListener('click', function () {
     localDecisions = {};
     if (!localApi) decisions = {};
+    expandedCards = {};
     imports = [];
     editing = {};
     revising = {};
@@ -2525,25 +2718,6 @@
     if (event.key === 'Escape' && !emailModalEl.hidden) closeEmail();
   });
 
-  function tick() {
-    if (localApi) return;
-    var now = Date.now();
-    var changed = false;
-    allDrafts().forEach(function (d) {
-      if (d.status === 'scheduled' && d.scheduled) {
-        var time = Date.parse(d.scheduled);
-        if (!isNaN(time) && time <= now) {
-          decisions[d.id] = Object.assign({}, decisions[d.id] || {}, { status: 'ready_for_delivery' });
-          changed = true;
-        }
-      }
-    });
-    if (changed) {
-      save(DECISIONS_KEY, decisions);
-      render();
-    }
-  }
-
   function loadJson(url) {
     return fetch(url, { cache: 'no-store' }).then(function (res) {
       if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -2568,7 +2742,7 @@
     return loadJson('data/desk.json').catch(function () { return null; }).then(function (doc) {
       if (localApi) return;
       var shared = doc && doc.decisions ? normalizeDecisions(doc.decisions) : {};
-      decisions = Object.assign({}, shared, normalizeDecisions(localDecisions));
+      decisions = Object.assign({}, shared);
       renderSubscribers();
       render();
     });
@@ -2774,7 +2948,6 @@
         }
       });
     }
-    window.setInterval(tick, 5000);
     window.setInterval(refreshShared, 15000);
 
     var backToTopEl = document.getElementById('back-to-top');

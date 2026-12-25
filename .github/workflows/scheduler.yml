@@ -32,7 +32,7 @@ jobs:
           EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
           EMAIL_FROM_NAME: ${{ secrets.EMAIL_FROM_NAME }}
           PERSON_HASH_SECRET: ${{ secrets.PERSON_HASH_SECRET }}
-          PRIVATE_REPO: ${{ vars.PRIVATE_REPO }}
+          PRIVATE_REPO: ${{ vars.PRIVATE_REPO || secrets.PRIVATE_REPO }}
           PRIVATE_GITHUB_TOKEN: ${{ secrets.PRIVATE_GITHUB_TOKEN }}
-          PRIVATE_REF: ${{ vars.PRIVATE_REF }}
+          PRIVATE_REF: ${{ vars.PRIVATE_REF || secrets.PRIVATE_REF }}
         run: python scheduler.py

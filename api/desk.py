@@ -1142,6 +1142,70 @@ def dispatch_run(poster=None, steering=''):
     return {'ok': True, 'message': 'Agent run started on GitHub. It takes about 1 to 2 minutes. The new draft shows here when it is done.'}
 
 
+def run_status():
+    """Return the latest agent workflow run and its job steps from GitHub."""
+    token = os.getenv('GITHUB_TOKEN', '').strip()
+    if not token:
+        return {'ok': True, 'run': None, 'steps': [],
+                'message': 'The backend has no GitHub token. Add GITHUB_TOKEN in Vercel and redeploy.'}
+    repo = os.getenv('GITHUB_REPO', 'StrattonSS/assetworks-newsletter-demo').strip() or 'StrattonSS/assetworks-newsletter-demo'
+    workflow = os.getenv('GITHUB_WORKFLOW', 'newsletter.yml').strip() or 'newsletter.yml'
+    api = os.getenv('GITHUB_API_URL', GITHUB_API).strip().rstrip('/') or GITHUB_API
+    headers = {
+        'Authorization': 'Bearer ' + token,
+        'Accept': 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+        'User-Agent': 'assetworks-editorial-desk',
+    }
+    runs_url = '%s/repos/%s/actions/workflows/%s/runs?per_page=1' % (
+        api, repo, urllib.parse.quote(workflow, safe=''))
+    try:
+        status, body = _get(runs_url, headers)
+    except Exception as exc:
+        return {'ok': True, 'run': None, 'steps': [],
+                'message': 'Could not read the GitHub run: ' + str(exc)[:160]}
+    if status != 200:
+        return {'ok': True, 'run': None, 'steps': [],
+                'message': 'GitHub returned HTTP %s while reading the run.' % status}
+    try:
+        runs = json.loads(body).get('workflow_runs') or []
+    except (ValueError, AttributeError):
+        runs = []
+    if not runs or not isinstance(runs[0], dict):
+        return {'ok': True, 'run': None, 'steps': [], 'message': 'No agent run found on GitHub yet.'}
+    latest = runs[0]
+    steps = []
+    run_id = latest.get('id')
+    if run_id:
+        jobs_url = '%s/repos/%s/actions/runs/%s/jobs?per_page=5' % (api, repo, run_id)
+        try:
+            status, body = _get(jobs_url, headers)
+        except Exception:
+            status, body = 0, ''
+        if status == 200:
+            try:
+                jobs = json.loads(body).get('jobs') or []
+            except (ValueError, AttributeError):
+                jobs = []
+            if jobs and isinstance(jobs[0], dict):
+                for item in jobs[0].get('steps') or []:
+                    if not isinstance(item, dict):
+                        continue
+                    state = 'queued'
+                    if item.get('status') == 'in_progress':
+                        state = 'running'
+                    elif item.get('status') == 'completed':
+                        state = 'done' if item.get('conclusion') in ('success', 'skipped', None) else 'failed'
+                    steps.append({'label': str(item.get('name') or 'Step')[:120], 'status': state})
+    run = {
+        'status': str(latest.get('status') or ''),
+        'conclusion': str(latest.get('conclusion') or ''),
+        'url': str(latest.get('html_url') or ''),
+        'created_at': str(latest.get('created_at') or ''),
+    }
+    return {'ok': True, 'run': run, 'steps': steps}
+
+
 def dispatch_revise(draft_id, notes, poster=None):
     """Start the revise workflow on GitHub with reviewer notes. Returns a status message."""
     draft_id = clean_text(draft_id, 120)
@@ -1480,6 +1544,9 @@ class handler(BaseHTTPRequestHandler):
                 return
             if action == 'run':
                 self._json(200, dispatch_run(steering=payload.get('steering')))
+                return
+            if action == 'run_status':
+                self._json(200, run_status())
                 return
             if action == 'revise':
                 self._json(200, dispatch_revise(payload.get('draft_id'), payload.get('notes')))
