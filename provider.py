@@ -118,15 +118,49 @@ def rate_limit_wait(text, headers=None):
     return None
 
 
-def _clean(messages):
+# Gemini 3 rejects a tool call history without a thought signature. Use this
+# documented placeholder for a call that another provider made or that was
+# stored without a signature.
+GEMINI_SIGNATURE_PLACEHOLDER = 'skip_thought_signature_validator'
+
+
+def _gemini_extra(tool_call):
+    """Return Gemini tool-call extra_content with a thought signature, or None."""
+    extra = tool_call.get('extra_content')
+    if isinstance(extra, dict):
+        google = extra.get('google')
+        if isinstance(google, dict) and isinstance(google.get('thought_signature'), str) and google['thought_signature']:
+            return extra
+    for key in ('thought_signature', 'thoughtSignature'):
+        sig = tool_call.get(key)
+        if isinstance(sig, str) and sig:
+            return {'google': {'thought_signature': sig}}
+    return None
+
+
+def _clean(messages, provider=None):
     # Send only standard fields so extra provider fields cannot cause 400 errors.
+    # Gemini also needs its thought_signature on replayed tool calls.
+    gemini = provider == 'gemini'
     out = []
     for m in messages:
         role = m.get('role')
         if role == 'assistant':
             c = {'role': 'assistant', 'content': m.get('content') or ''}
             if m.get('tool_calls'):
-                c['tool_calls'] = [{'id': tc.get('id'), 'type': 'function', 'function': {'name': tc['function']['name'], 'arguments': tc['function'].get('arguments') or '{}'}} for tc in m['tool_calls']]
+                calls = []
+                signed = False
+                for tc in m['tool_calls']:
+                    item = {'id': tc.get('id'), 'type': 'function', 'function': {'name': tc['function']['name'], 'arguments': tc['function'].get('arguments') or '{}'}}
+                    if gemini:
+                        extra = _gemini_extra(tc)
+                        if extra:
+                            item['extra_content'] = extra
+                            signed = True
+                    calls.append(item)
+                if gemini and not signed:
+                    calls[0]['extra_content'] = {'google': {'thought_signature': GEMINI_SIGNATURE_PLACEHOLDER}}
+                c['tool_calls'] = calls
             out.append(c)
         elif role == 'tool':
             out.append({'role': 'tool', 'tool_call_id': m.get('tool_call_id'), 'content': m.get('content', '')})
@@ -230,7 +264,7 @@ class Gateway:
             model = model or (os.getenv(model_var, default_model) if model_var else default_model)
         if not key:
             raise ProviderError(provider + ' API key missing')
-        body = {'model': model, 'messages': _clean(messages), 'stream': False, 'temperature': 0.2, 'max_tokens': self.max_tokens}
+        body = {'model': model, 'messages': _clean(messages, provider), 'stream': False, 'temperature': 0.2, 'max_tokens': self.max_tokens}
         if tools:
             body['tools'] = tools
             body['tool_choice'] = 'auto'

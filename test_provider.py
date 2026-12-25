@@ -106,6 +106,80 @@ class Tests(unittest.TestCase):
         self.assertEqual(body['tool_choice'], 'auto')
         self.assertEqual(body['messages'][2]['tool_call_id'], 'c1')
 
+    def test_gemini_replays_thought_signature_on_tool_calls(self):
+        seen = {}
+        calls = []
+        signature = 'sig-abc-123'
+
+        def transport(url, key, body):
+            seen[body['model']] = body
+            calls.append(body['model'])
+            if body['model'] == GEMINI_MODEL:
+                if calls.count(GEMINI_MODEL) == 1:
+                    return {'model': body['model'], 'choices': [{'message': {'role': 'assistant', 'content': '', 'tool_calls': [
+                        {'id': 'c1', 'type': 'function', 'function': {'name': 'get_events', 'arguments': '{}'},
+                         'extra_content': {'google': {'thought_signature': signature}}}]}}]}
+                return {'model': body['model'], 'choices': [{'message': {'role': 'assistant', 'content': 'final'}}]}
+            return {'model': body['model'], 'choices': [{'message': {'role': 'assistant', 'content': 'ok'}}]}
+
+        env = {'GEMINI_API_KEY': 'gem', 'GROQ_API_KEY': 'g'}
+        with patch.dict(os.environ, env, clear=True):
+            g = Gateway(transport)
+            g.active = 'gemini'
+            first = g.chat([{'role': 'user', 'content': 'list'}], [{'type': 'function', 'function': {'name': 'get_events'}}])
+            messages = [
+                {'role': 'user', 'content': 'list'},
+                first,
+                {'role': 'tool', 'tool_call_id': 'c1', 'content': '[]'},
+            ]
+            second = g.chat(messages, [{'type': 'function', 'function': {'name': 'get_events'}}])
+        self.assertEqual(second['content'], 'final')
+        self.assertEqual(g.active, 'gemini')
+        tool_call = seen[GEMINI_MODEL]['messages'][1]['tool_calls'][0]
+        self.assertEqual(tool_call['extra_content'], {'google': {'thought_signature': signature}})
+
+    def test_gemini_unsigned_tool_call_gets_placeholder_signature(self):
+        seen = {}
+
+        def transport(url, key, body):
+            seen[body['model']] = body
+            return {'model': body['model'], 'choices': [{'message': {'role': 'assistant', 'content': 'ok'}}]}
+
+        messages = [
+            {'role': 'user', 'content': 'list'},
+            {'role': 'assistant', 'content': '', 'tool_calls': [
+                {'id': 'c1', 'type': 'function', 'function': {'name': 'get_events', 'arguments': '{}'}}]},
+            {'role': 'tool', 'tool_call_id': 'c1', 'content': '[]'},
+        ]
+        with patch.dict(os.environ, {'GEMINI_API_KEY': 'gem'}, clear=True):
+            g = Gateway(transport)
+            g.active = 'gemini'
+            g.chat(messages, [])
+            g.chat(messages, [])
+        tool_call = seen[GEMINI_MODEL]['messages'][1]['tool_calls'][0]
+        self.assertEqual(tool_call['extra_content'], {'google': {'thought_signature': 'skip_thought_signature_validator'}})
+        self.assertEqual(seen[GEMINI_MODEL]['messages'][1]['tool_calls'][0]['function']['name'], 'get_events')
+
+    def test_other_providers_do_not_receive_gemini_extra_content(self):
+        seen = {}
+
+        def transport(url, key, body):
+            seen[body['model']] = body
+            return {'model': body['model'], 'choices': [{'message': {'role': 'assistant', 'content': 'ok'}}]}
+
+        messages = [
+            {'role': 'user', 'content': 'list'},
+            {'role': 'assistant', 'content': '', 'tool_calls': [
+                {'id': 'c1', 'type': 'function', 'function': {'name': 'get_events', 'arguments': '{}'},
+                 'extra_content': {'google': {'thought_signature': 'sig'}}}]},
+            {'role': 'tool', 'tool_call_id': 'c1', 'content': '[]'},
+        ]
+        with patch.dict(os.environ, {'GROQ_API_KEY': 'g'}, clear=True):
+            g = Gateway(transport)
+            g.chat(messages, [])
+        tool_call = seen[PRIMARY_MODEL]['messages'][1]['tool_calls'][0]
+        self.assertNotIn('extra_content', tool_call)
+
     def test_cloudflare_invalid_account_id_fails_over(self):
         def transport(url, key, body):
             return {'model': body['model'], 'choices': [{'message': {'role': 'assistant', 'content': 'ok'}}]}
