@@ -198,9 +198,10 @@ class Gateway:
         except ValueError:
             self.max_wait = 60
         try:
-            self.max_total_wait = max(0, min(300, int(os.getenv('RATE_LIMIT_MAX_TOTAL_WAIT', '120'))))
+            self.max_total_wait = max(0, min(300, int(os.getenv('RATE_LIMIT_MAX_TOTAL_WAIT', '300'))))
         except ValueError:
-            self.max_total_wait = 120
+            self.max_total_wait = 300
+        self.max_waits_per_call = 4
         self.waited = 0.0
         self.calls = 0
         self.started = time.monotonic()
@@ -297,22 +298,25 @@ class Gateway:
         return msg
 
     def _attempt(self, provider, messages, tools):
-        try:
-            return self._request(provider, messages, tools)
-        except ProviderError as exc:
-            wait = getattr(exc, 'wait_seconds', None)
-            short_wait = (wait is not None and not is_daily_limit(str(exc))
-                          and self.max_wait > 0 and 0 <= wait <= self.max_wait
-                          and self.waited + wait <= self.max_total_wait)
-            if exc.status in (413, 429) and short_wait:
-                self.events.append({'provider': provider, 'status': 'rate_limited', 'http_status': exc.status,
-                                    'wait_seconds': round(float(wait), 2), 'error': str(exc)[:400]})
-                self.waited += wait
-                print('[model] %s rate limited; waiting %.1fs' % (provider, wait), flush=True)
-                if wait > 0:
-                    self.sleep(wait)
+        waits = 0
+        while True:
+            try:
                 return self._request(provider, messages, tools)
-            raise
+            except ProviderError as exc:
+                wait = getattr(exc, 'wait_seconds', None)
+                short_wait = (wait is not None and not is_daily_limit(str(exc))
+                              and self.max_wait > 0 and 0 <= wait <= self.max_wait
+                              and self.waited + wait <= self.max_total_wait)
+                if exc.status in (413, 429) and short_wait and waits < self.max_waits_per_call:
+                    waits += 1
+                    self.events.append({'provider': provider, 'status': 'rate_limited', 'http_status': exc.status,
+                                        'wait_seconds': round(float(wait), 2), 'error': str(exc)[:400]})
+                    self.waited += wait
+                    print('[model] %s rate limited; waiting %.1fs' % (provider, wait), flush=True)
+                    if wait > 0:
+                        self.sleep(wait)
+                    continue
+                raise
 
     def _time_left(self):
         if self.time_budget <= 0:

@@ -295,7 +295,7 @@ class Tests(unittest.TestCase):
         self.assertEqual(g.active, 'openrouter')
         self.assertEqual(g.events[0]['status'], 'failed')
 
-    def test_retry_same_route_once_then_failover(self):
+    def test_retry_same_route_waits_then_failover(self):
         models = []
         sleeps = []
 
@@ -309,11 +309,32 @@ class Tests(unittest.TestCase):
         with patch.dict(os.environ, env, clear=True):
             g = Gateway(transport, sleep=sleeps.append)
             g.chat([], [])
-        self.assertEqual(sum(1 for u, _ in models if 'groq.com' in u), 2)
-        self.assertEqual(sleeps, [2.0])
+        self.assertEqual(sum(1 for u, _ in models if 'groq.com' in u), 5)
+        self.assertEqual(sleeps, [2.0, 2.0, 2.0, 2.0])
         self.assertEqual(g.active, 'openrouter')
         self.assertEqual([(e['provider'], e['status']) for e in g.events],
-                         [('groq', 'rate_limited'), ('groq', 'failed'), ('gemini', 'failed'), ('cloudflare', 'failed'), ('openrouter', 'success')])
+                         [('groq', 'rate_limited'), ('groq', 'rate_limited'), ('groq', 'rate_limited'), ('groq', 'rate_limited'),
+                          ('groq', 'failed'), ('gemini', 'failed'), ('cloudflare', 'failed'), ('openrouter', 'success')])
+
+    def test_waits_until_route_recovers(self):
+        calls = []
+        sleeps = []
+
+        def transport(url, key, body):
+            calls.append(url)
+            if len(calls) <= 2:
+                raise rate_limited(url, 'Rate limit reached. Please try again in 2.5s.')
+            return {'model': body['model'], 'choices': [{'message': {'role': 'assistant', 'content': 'ok'}}]}
+
+        env = {'GROQ_API_KEY': 'g'}
+        with patch.dict(os.environ, env, clear=True):
+            g = Gateway(transport, sleep=sleeps.append)
+            msg = g.chat([], [])
+        self.assertEqual(msg['content'], 'ok')
+        self.assertEqual(len(calls), 3)
+        self.assertAlmostEqual(sleeps[0], 2.5)
+        self.assertAlmostEqual(sleeps[1], 2.5)
+        self.assertEqual(g.active, 'groq')
 
     def test_groq_413_rate_limit_waits_and_retries(self):
         calls = []
