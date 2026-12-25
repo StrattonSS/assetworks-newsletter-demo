@@ -1,4 +1,15 @@
 {
-  "updated_at": "",
-  "drafts": {}
+  "updated_at": "2026-12-25T06:24:11+00:00",
+  "drafts": {
+    "test-open-verify": {
+      "opens": 1,
+      "first_open_at": "2026-12-25T06:24:11+00:00",
+      "last_open_at": "2026-12-25T06:24:11+00:00",
+      "variants": {
+        "a": {
+          "opens": 1
+        }
+      }
+    }
+  }
 }
