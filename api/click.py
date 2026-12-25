@@ -81,7 +81,7 @@ def resolve_target(drafts_doc, draft_id, target):
     raise ValueError('Link is not allowed')
 
 
-def update_clicks_doc(doc, draft_id, target, label, kind, now):
+def update_clicks_doc(doc, draft_id, target, label, kind, now, person='', variant=''):
     """Add one click to a clicks document and return it."""
     if not isinstance(doc, dict):
         doc = {}
@@ -99,6 +99,30 @@ def update_clicks_doc(doc, draft_id, target, label, kind, now):
     entry['links'] = links
     entry.setdefault('first_click_at', now)
     entry['last_click_at'] = now
+    if variant in ('a', 'b'):
+        variants = entry.get('variants') if isinstance(entry.get('variants'), dict) else {}
+        v = variants.get(variant) if isinstance(variants.get(variant), dict) else {}
+        v['clicks'] = int(v.get('clicks') or 0) + 1
+        variants[variant] = v
+        entry['variants'] = variants
+    if person:
+        people = entry.get('people') if isinstance(entry.get('people'), dict) else {}
+        p = people.get(person) if isinstance(people.get(person), dict) else {}
+        p['clicks'] = int(p.get('clicks') or 0) + 1
+        p['last_at'] = now
+        people[person] = p
+        entry['people'] = people
+        everyone = doc.get('people') if isinstance(doc.get('people'), dict) else {}
+        g = everyone.get(person) if isinstance(everyone.get(person), dict) else {}
+        g['clicks'] = int(g.get('clicks') or 0) + 1
+        g['last_at'] = now
+        gdrafts = g.get('drafts') if isinstance(g.get('drafts'), dict) else {}
+        gd = gdrafts.get(draft_id) if isinstance(gdrafts.get(draft_id), dict) else {}
+        gd['clicks'] = int(gd.get('clicks') or 0) + 1
+        gdrafts[draft_id] = gd
+        g['drafts'] = gdrafts
+        everyone[person] = g
+        doc['people'] = everyone
     drafts[draft_id] = entry
     if len(drafts) > 100:
         ordered = sorted(drafts.items(), key=lambda item: str((item[1] or {}).get('last_click_at') or ''))
@@ -174,22 +198,22 @@ def github_write_json(path, obj, sha, message, poster=None):
     raise RuntimeError('GitHub could not save %s (HTTP %s): %s' % (path, status, body[:160]))
 
 
-def record_click(draft_id, target, label, kind, getter=None, poster=None, now=None, attempts=5):
+def record_click(draft_id, target, label, kind, getter=None, poster=None, now=None, attempts=5, person='', variant=''):
     """Add one click to docs/data/clicks.json, retrying on a write conflict."""
     for _ in range(attempts):
         doc, sha = github_read_json(CLICKS_PATH, getter=getter)
-        doc = update_clicks_doc(doc, draft_id, target, label, kind, now or now_iso())
+        doc = update_clicks_doc(doc, draft_id, target, label, kind, now or now_iso(), person=person, variant=variant)
         if github_write_json(CLICKS_PATH, doc, sha, 'Count newsletter link click', poster=poster):
             return doc
     raise RuntimeError('Click count write conflict.')
 
 
-def count_click(draft_id, target, getter=None, poster=None, now=None):
+def count_click(draft_id, target, getter=None, poster=None, now=None, person='', variant=''):
     """Validate a click, save it, and return the target URL. Raises ValueError if not allowed."""
     drafts_doc, _ = github_read_json(DRAFTS_PATH, getter=getter)
     label, kind = resolve_target(drafts_doc, draft_id, target)
     try:
-        record_click(draft_id, target, label, kind, getter=getter, poster=poster, now=now)
+        record_click(draft_id, target, label, kind, getter=getter, poster=poster, now=now, person=person, variant=variant)
     except Exception:
         pass
     return target
@@ -208,14 +232,14 @@ def write_local_json(path, value):
     path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + '\n', encoding='utf8')
 
 
-def handle_local_click(draft_id, target, data_dir, now=None):
+def handle_local_click(draft_id, target, data_dir, now=None, person='', variant=''):
     """Count one click with local files (local demo server). Return the target URL."""
     data_dir = pathlib.Path(data_dir)
     drafts_doc = read_local_json(data_dir / 'drafts.json', {'drafts': []})
     label, kind = resolve_target(drafts_doc, draft_id, target)
     path = data_dir / 'clicks.json'
     doc = read_local_json(path, {})
-    doc = update_clicks_doc(doc, draft_id, target, label, kind, now or now_iso())
+    doc = update_clicks_doc(doc, draft_id, target, label, kind, now or now_iso(), person=person, variant=variant)
     write_local_json(path, doc)
     return target
 
@@ -245,8 +269,14 @@ class handler(BaseHTTPRequestHandler):
     def do_GET(self):
         query = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
         draft_id, target = clicked_url(query)
+        person = (query.get('p') or [''])[0]
+        variant = (query.get('v') or [''])[0]
+        if not re.match(r'^[A-Za-z0-9_-]{4,32}$', person or ''):
+            person = ''
+        if variant not in ('a', 'b'):
+            variant = ''
         try:
-            target = count_click(draft_id, target)
+            target = count_click(draft_id, target, person=person, variant=variant)
         except ValueError:
             body = json.dumps({'ok': False, 'error': 'Link is not allowed'}).encode('utf8')
             self._send(400, {'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store'}, body)

@@ -9,7 +9,7 @@ from urllib.parse import parse_qs, urlparse
 import desk_store, scheduler
 from compile import compile_draft
 from revise import load_env_file, revise_draft
-from send import find_draft, send_email
+from send import EMAIL_RE, find_draft, send_email
 
 ROOT = pathlib.Path(__file__).parent
 DOCS = ROOT / 'docs'
@@ -20,6 +20,12 @@ RUN_LOCK = threading.Lock()
 CLICK_SPEC = importlib.util.spec_from_file_location('click_api', ROOT / 'api' / 'click.py')
 click_api = importlib.util.module_from_spec(CLICK_SPEC)
 CLICK_SPEC.loader.exec_module(click_api)
+OPEN_SPEC = importlib.util.spec_from_file_location('open_api', ROOT / 'api' / 'open.py')
+open_api = importlib.util.module_from_spec(OPEN_SPEC)
+OPEN_SPEC.loader.exec_module(open_api)
+UNSUB_SPEC = importlib.util.spec_from_file_location('unsubscribe_api', ROOT / 'api' / 'unsubscribe.py')
+unsubscribe_api = importlib.util.module_from_spec(UNSUB_SPEC)
+UNSUB_SPEC.loader.exec_module(unsubscribe_api)
 
 
 def run_agent_now(steering=''):
@@ -93,8 +99,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if path == '/api/click':
             query = parse_qs(urlparse(self.path).query)
             draft_id, target = click_api.clicked_url(query)
+            person = (query.get('p') or [''])[0]
+            variant = (query.get('v') or [''])[0]
+            if variant not in ('a', 'b'):
+                variant = ''
             try:
-                dest = click_api.handle_local_click(draft_id, target, DOCS / 'data')
+                dest = click_api.handle_local_click(draft_id, target, DOCS / 'data', person=person, variant=variant)
             except ValueError:
                 self.send_json(400, {'ok': False, 'error': 'Link is not allowed'})
                 return
@@ -113,6 +123,45 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.send_header('Content-Length', '0')
             self.end_headers()
             return
+        if path == '/api/open':
+            query = parse_qs(urlparse(self.path).query)
+            draft_id = (query.get('d') or [''])[0]
+            person = (query.get('p') or [''])[0]
+            variant = (query.get('v') or [''])[0]
+            if variant not in ('a', 'b'):
+                variant = ''
+            try:
+                open_api.handle_local_open(draft_id, DOCS / 'data', person=person, variant=variant)
+            except Exception:
+                pass
+            gif = open_api.GIF
+            self.send_response(200)
+            self.send_header('Content-Type', 'image/gif')
+            self.send_header('Cache-Control', 'no-store')
+            self.send_header('Content-Length', str(len(gif)))
+            self.end_headers()
+            self.wfile.write(gif)
+            return
+        if path == '/api/unsubscribe':
+            query = parse_qs(urlparse(self.path).query)
+            token = (query.get('t') or [''])[0]
+            try:
+                unsubscribe_api.handle_local_unsubscribe(token, ROOT / 'state')
+            except Exception:
+                body = b'<!doctype html><html><body><h1>Invalid unsubscribe link</h1></body></html>'
+                self.send_response(400)
+                self.send_header('Content-Type', 'text/html; charset=utf-8')
+                self.send_header('Content-Length', str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return
+            body = b'<!doctype html><html><body><h1>You are unsubscribed</h1></body></html>'
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         if path == '/api/health':
             has_keys = bool(os.getenv('GROQ_API_KEY') or os.getenv('OPENROUTER_API_KEY') or os.getenv('GEMINI_API_KEY') or (os.getenv('CLOUDFLARE_ACCOUNT_ID') and os.getenv('CLOUDFLARE_API_TOKEN')))
             self.send_json(200, {'ok': True, 'mode': 'local', 'ai_ready': has_keys, 'email_ready': email_ready(),
@@ -127,7 +176,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def do_POST(self):
         path = urlparse(self.path).path
-        if path not in ('/api/revise', '/api/send', '/api/run', '/api/compile', '/api/state', '/api/decision'):
+        if path not in ('/api/revise', '/api/send', '/api/run', '/api/compile', '/api/state', '/api/decision', '/api/subscribers'):
             self.send_json(404, {'ok': False, 'error': 'Unknown path'})
             return
         try:
@@ -160,12 +209,43 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 saved = desk_store.save_state(state)
                 self.send_json(200, {'ok': True, 'updated_at': saved['updated_at'], 'decisions': saved['decisions']})
                 return
+            if path == '/api/subscribers':
+                sub_path = ROOT / 'state' / 'subscribers.json'
+                try:
+                    doc = json.loads(sub_path.read_text(encoding='utf8'))
+                except (OSError, ValueError):
+                    doc = {}
+                items = [str(x).strip() for x in doc.get('subscribers', []) if isinstance(x, str) and EMAIL_RE.match(str(x).strip())]
+                op = str(payload.get('op') or 'list').strip().lower()
+                if op == 'add':
+                    email = str(payload.get('email') or '').strip()
+                    if not EMAIL_RE.match(email):
+                        raise ValueError('Invalid email address.')
+                    if email.lower() not in {x.lower() for x in items}:
+                        items.append(email)
+                elif op == 'remove':
+                    email = str(payload.get('email') or '').strip().lower()
+                    items = [x for x in items if x.lower() != email]
+                if op in ('add', 'remove'):
+                    sub_path.parent.mkdir(parents=True, exist_ok=True)
+                    sub_path.write_text(json.dumps({'subscribers': items}, indent=2) + '\n', encoding='utf8')
+                self.send_json(200, {'ok': True, 'subscribers': items, 'private_store': True})
+                return
             if path == '/api/send':
                 draft_id = str(payload.get('draft_id') or '')
                 draft = find_draft(draft_id)
                 state = desk_store.load_state()
                 effective = desk_store.apply_decision(draft, state['decisions'].get(draft_id))
-                result = send_email(effective, payload.get('to'))
+                to = payload.get('to')
+                if isinstance(to, str) and to.strip().lower() == 'subscribers':
+                    try:
+                        sub_doc = json.loads((ROOT / 'state' / 'subscribers.json').read_text(encoding='utf8'))
+                    except (OSError, ValueError):
+                        sub_doc = {}
+                    to = [str(x).strip() for x in sub_doc.get('subscribers', []) if isinstance(x, str) and EMAIL_RE.match(str(x).strip())]
+                    if not to:
+                        raise RuntimeError('No subscribers yet. Add addresses in the Subscribers panel.')
+                result = send_email(effective, to)
                 self.send_json(200, {
                     'ok': True,
                     'count': result['count'],

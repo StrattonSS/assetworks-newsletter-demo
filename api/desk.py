@@ -83,7 +83,7 @@ def clean_text(value, limit=2000):
     return ' '.join(str(value or '').split())[:limit]
 
 
-def parse_recipients(raw):
+def parse_recipients(raw, limit=MAX_RECIPIENTS):
     """Accept a string or a list of addresses. Return unique valid addresses."""
     if isinstance(raw, str):
         tokens = re.split(r'[\s,;]+', raw.strip())
@@ -105,8 +105,8 @@ def parse_recipients(raw):
             out.append(email)
     if not out:
         raise ValueError('Add at least one email address.')
-    if len(out) > MAX_RECIPIENTS:
-        raise ValueError('Too many recipients. The limit is %d addresses.' % MAX_RECIPIENTS)
+    if len(out) > limit:
+        raise ValueError('Too many recipients. The limit is %d addresses.' % limit)
     return out
 
 
@@ -188,6 +188,8 @@ def normalize_draft(raw):
         'events_url': EVENTS_URL,
         'spotlight': spotlight,
         'contact': dict(CONTACT),
+        'consent_tracking': bool(raw.get('consent_tracking')),
+        'ab_subject': clean_text(raw.get('ab_subject'), 180),
     }
 
 
@@ -199,20 +201,87 @@ def track_base():
     return (os.getenv('TRACK_BASE_URL', '').strip() or TRACK_BASE_URL).rstrip('/')
 
 
-def tracked_url(draft_id, url):
+def track_opens():
+    return os.getenv('TRACK_OPENS', '1').strip() != '0'
+
+
+def person_secret():
+    return (os.getenv('PERSON_HASH_SECRET') or os.getenv('SESSION_SECRET') or '').strip()
+
+
+def person_token(email):
+    email = str(email or '').strip().lower()
+    secret = person_secret()
+    if not email or not secret:
+        return ''
+    return hmac.new(secret.encode('utf8'), email.encode('utf8'), hashlib.sha256).hexdigest()[:16]
+
+
+def email_hash(email):
+    return hashlib.sha256(str(email or '').strip().lower().encode('utf8')).hexdigest()
+
+
+def unsubscribe_token(email):
+    email = str(email or '').strip().lower()
+    if not email:
+        return ''
+    return email_hash(email)
+
+
+def unsubscribe_url(email):
+    if not str(email or '').strip():
+        return CONTACT_URL
+    return track_base() + '/api/unsubscribe?t=' + urllib.parse.quote(unsubscribe_token(email), safe='')
+
+
+def tracked_url(draft_id, url, person='', variant=''):
     """Return a click-counter link for a draft, or the URL when there is no draft ID."""
     did = clean_text(draft_id, 120)
     target = str(url or '').strip()
     if not did or not target.startswith(('https://', 'http://')):
         return target
-    return track_base() + '/api/click?d=' + urllib.parse.quote(did, safe='') + '&u=' + urllib.parse.quote(target, safe='')
+    out = track_base() + '/api/click?d=' + urllib.parse.quote(did, safe='') + '&u=' + urllib.parse.quote(target, safe='')
+    if person:
+        out += '&p=' + urllib.parse.quote(person, safe='')
+    if variant in ('a', 'b'):
+        out += '&v=' + variant
+    return out
 
 
-def render_email(draft):
+def open_pixel_url(draft_id, person='', variant=''):
+    did = clean_text(draft_id, 120)
+    if not did or not track_opens():
+        return ''
+    out = track_base() + '/api/open?d=' + urllib.parse.quote(did, safe='')
+    if person:
+        out += '&p=' + urllib.parse.quote(person, safe='')
+    if variant in ('a', 'b'):
+        out += '&v=' + variant
+    return out
+
+
+def load_suppressed(getter=None):
+    repo = os.getenv('GITHUB_REPO', 'StrattonSS/assetworks-newsletter-demo').strip() or 'StrattonSS/assetworks-newsletter-demo'
+    ref = os.getenv('GITHUB_REF', 'main').strip() or 'main'
+    url = 'https://raw.githubusercontent.com/%s/%s/state/suppressions.json' % (repo, ref)
+    try:
+        status, body = (getter or _get)(url, {})
+        if status != 200:
+            return set()
+        doc = json.loads(body)
+        if isinstance(doc, dict):
+            return {str(h) for h in doc.get('hashes', []) if isinstance(h, str)}
+    except Exception:
+        pass
+    return set()
+
+
+def render_email(draft, recipient_email='', person='', variant=''):
     """Return (subject, preheader, html, text) for a clean draft."""
     subject = draft['subject']
     preheader = draft.get('preheader', '')
     did = draft.get('id', '')
+    t = lambda url: tracked_url(did, url, person, variant)
     esc = _esc
     parts = [
         '<!doctype html><html lang="en"><head><meta charset="utf-8">',
@@ -236,7 +305,7 @@ def render_email(draft):
         parts.append('<div style="padding:18px 28px 4px;border-top:1px solid #e9eef2;margin:0 0 0">')
         parts.append('<h2 style="margin:0 0 8px;font-size:18px;line-height:1.35;color:#323e48">' + esc(s['heading']) + '</h2>')
         parts.append('<p style="margin:0 0 14px;font-size:14px;line-height:1.65;color:#4c5a66">' + esc(s['summary']) + '</p>')
-        parts.append('<p style="margin:0 0 14px"><a href="' + esc(tracked_url(did, s['url'])) + '" style="display:inline-block;background:#8e1537;color:#ffffff;'
+        parts.append('<p style="margin:0 0 14px"><a href="' + esc(t(s['url'])) + '" style="display:inline-block;background:#8e1537;color:#ffffff;'
                      'padding:10px 18px;border-radius:6px;font-size:13px;font-weight:bold;text-decoration:none">' + esc(s['cta']) + ' &rarr;</a></p>')
         parts.append('</div>')
 
@@ -251,9 +320,9 @@ def render_email(draft):
                 parts.append('<p style="margin:0 0 5px;font-size:12.5px;font-weight:bold;color:#5f6c77">' + esc(meta).replace('&amp;middot;', '&middot;') + '</p>')
             if e.get('description'):
                 parts.append('<p style="margin:0 0 6px;font-size:13.5px;line-height:1.55;color:#4c5a66">' + esc(e['description']) + '</p>')
-            parts.append('<p style="margin:0 0 8px"><a href="' + esc(tracked_url(did, e['url'])) + '" style="color:#8e1537;font-size:13px;font-weight:bold;text-decoration:none">Event details &rarr;</a></p>')
+            parts.append('<p style="margin:0 0 8px"><a href="' + esc(t(e['url'])) + '" style="color:#8e1537;font-size:13px;font-weight:bold;text-decoration:none">Event details &rarr;</a></p>')
             parts.append('</div>')
-        parts.append('<p style="margin:8px 0 12px"><a href="' + esc(tracked_url(did, draft['events_url'])) + '" style="color:#8e1537;font-size:13px;font-weight:bold;text-decoration:none">View the events calendar &rarr;</a></p>')
+        parts.append('<p style="margin:8px 0 12px"><a href="' + esc(t(draft['events_url'])) + '" style="color:#8e1537;font-size:13px;font-weight:bold;text-decoration:none">View the events calendar &rarr;</a></p>')
         parts.append('</div>')
 
     spot = draft.get('spotlight')
@@ -262,7 +331,7 @@ def render_email(draft):
         parts.append('<p style="margin:0 0 4px;font-size:11px;font-weight:bold;color:#8e1537">Product spotlight</p>')
         parts.append('<h2 style="margin:0 0 8px;font-size:18px;line-height:1.35;color:#323e48">' + esc(spot['heading']) + '</h2>')
         parts.append('<p style="margin:0 0 14px;font-size:14px;line-height:1.65;color:#4c5a66">' + esc(spot['summary']) + '</p>')
-        parts.append('<p style="margin:0 0 14px"><a href="' + esc(tracked_url(did, spot['url'])) + '" style="display:inline-block;background:#8e1537;color:#ffffff;'
+        parts.append('<p style="margin:0 0 14px"><a href="' + esc(t(spot['url'])) + '" style="display:inline-block;background:#8e1537;color:#ffffff;'
                      'padding:10px 18px;border-radius:6px;font-size:13px;font-weight:bold;text-decoration:none">' + esc(spot['cta']) + ' &rarr;</a></p>')
         parts.append('</div>')
 
@@ -271,7 +340,7 @@ def render_email(draft):
     parts.append('<p style="margin:0 0 4px;font-size:11px;font-weight:bold;color:#8e1537">Get in touch</p>')
     parts.append('<h2 style="margin:0 0 8px;font-size:18px;line-height:1.3;color:#323e48">' + esc(c['heading']) + '</h2>')
     parts.append('<p style="margin:0 0 14px;font-size:14px;line-height:1.6;color:#4c5a66">' + esc(c['summary']) + '</p>')
-    parts.append('<p style="margin:0 0 16px"><a href="' + esc(tracked_url(did, CONTACT_URL)) + '" style="display:inline-block;background:#8e1537;color:#ffffff;'
+    parts.append('<p style="margin:0 0 16px"><a href="' + esc(t(CONTACT_URL)) + '" style="display:inline-block;background:#8e1537;color:#ffffff;'
                  'padding:11px 22px;border-radius:6px;font-size:14px;font-weight:bold;text-decoration:none">' + esc(c['button']) + ' &rarr;</a></p>')
     parts.append('<div style="padding-top:12px;border-top:1px solid #e6c5cf;font-size:12.5px;line-height:1.6;color:#4c5a66">')
     parts.append('<p style="margin:0 0 3px"><strong style="color:#323e48">Office:</strong> ' + esc(c['address']) + '</p>')
@@ -280,30 +349,36 @@ def render_email(draft):
     parts.append('<p style="margin:0"><strong style="color:#323e48">Support:</strong> <a href="mailto:' + esc(c['support_email']) + '" style="color:#8e1537;text-decoration:none">' + esc(c['support_email']) + '</a></p>')
     parts.append('</div></div>')
 
+    unsub = unsubscribe_url(recipient_email)
     parts.append('<div style="padding:16px 28px 20px;background:#f2f5f7;border-top:1px solid #dce3e8;font-size:11px;line-height:1.55;color:#5f6c77">')
     parts.append('<p style="margin:0 0 3px">Demo preview sent from the AssetWorks Facilities editorial desk.</p>')
-    parts.append('<p style="margin:0">AssetWorks Facilities &middot; <a href="' + esc(tracked_url(did, CONTACT_URL)) + '" style="color:#8e1537">Contact us</a></p>')
+    parts.append('<p style="margin:0 0 3px">AssetWorks Facilities &middot; ' + esc(c['address']) + '</p>')
+    parts.append('<p style="margin:0"><a href="' + esc(unsub) + '" style="color:#8e1537">Unsubscribe</a> &middot; <a href="' + esc(t(CONTACT_URL)) + '" style="color:#8e1537">Contact us</a></p>')
     parts.append('</div>')
+    pixel = open_pixel_url(did, person, variant)
+    if pixel:
+        parts.append('<img src="' + esc(pixel) + '" width="1" height="1" alt="" style="display:block;width:1px;height:1px;border:0">')
     parts.append('</div></div></body></html>')
     html_doc = ''.join(parts)
 
     lines = [subject, '', draft['intro'], '']
     for s in draft['stories']:
-        lines += [s['heading'], s['summary'], s['cta'] + ': ' + tracked_url(did, s['url']), '']
+        lines += [s['heading'], s['summary'], s['cta'] + ': ' + t(s['url']), '']
     if draft['events']:
         lines.append('Upcoming events')
         for e in draft['events']:
             lines.append('- ' + e['title'] + ((' | ' + e['date']) if e.get('date') else '') + ((' | ' + e['location']) if e.get('location') else ''))
             if e.get('description'):
                 lines.append('  ' + e['description'])
-            lines.append('  ' + tracked_url(did, e['url']))
-        lines += ['View the events calendar: ' + tracked_url(did, draft['events_url']), '']
+            lines.append('  ' + t(e['url']))
+        lines += ['View the events calendar: ' + t(draft['events_url']), '']
     if spot:
-        lines += ['Product spotlight: ' + spot['product'], spot['heading'], spot['summary'], spot['cta'] + ': ' + tracked_url(did, spot['url']), '']
+        lines += ['Product spotlight: ' + spot['product'], spot['heading'], spot['summary'], spot['cta'] + ': ' + t(spot['url']), '']
     lines += [
-        'Get in touch: ' + c['heading'], c['summary'], c['button'] + ': ' + tracked_url(did, CONTACT_URL),
+        'Get in touch: ' + c['heading'], c['summary'], c['button'] + ': ' + t(CONTACT_URL),
         'Office: ' + c['address'], 'Phone: ' + c['phone'],
         'Sales: ' + c['sales_email'], 'Support: ' + c['support_email'], '',
+        'Unsubscribe: ' + unsub,
         'Demo preview sent from the AssetWorks Facilities editorial desk.',
     ]
     return subject, preheader, html_doc, '\n'.join(lines)
@@ -354,20 +429,31 @@ def resolve_sender(api_key, sender=None, sender_name=None, getter=None):
     return chosen['email'].strip(), name or (str(chosen.get('name') or '').strip() or 'AssetWorks Facilities')
 
 
-def send_email(draft, recipients, transport=None, api_key=None, sender=None, sender_name=None, getter=None):
+def send_email(draft, recipients, transport=None, api_key=None, sender=None, sender_name=None, getter=None, suppressed=None):
     """Send one separate email per recipient. Returns send details."""
     api_key = (api_key if api_key is not None else os.getenv('BREVO_API_KEY', '')).strip()
     if not api_key:
         raise RuntimeError('The backend has no Brevo key. Add BREVO_API_KEY in Vercel and redeploy.')
     sender_email, sender_name = resolve_sender(api_key, sender=sender, sender_name=sender_name, getter=getter)
     clean = normalize_draft(draft)
-    addresses = parse_recipients(recipients)
-    subject, preheader, html_doc, text_doc = render_email(clean)
+    addresses = parse_recipients(recipients, limit=200)
+    blocked = load_suppressed(getter) if suppressed is None else {str(h) for h in suppressed}
+    skipped = [a for a in addresses if email_hash(a) in blocked]
+    addresses = [a for a in addresses if email_hash(a) not in blocked]
+    if not addresses:
+        raise RuntimeError('All recipients have unsubscribed.' if skipped else 'Add at least one email address.')
     post = transport or _post
     url = os.getenv('BREVO_API_URL', BREVO_URL).strip() or BREVO_URL
     headers = {'api-key': api_key, 'content-type': 'application/json', 'accept': 'application/json'}
     sent = []
-    for address in addresses:
+    for index, address in enumerate(addresses):
+        person = person_token(address) if clean.get('consent_tracking') else ''
+        ab_subject = clean.get('ab_subject') or ''
+        variant = ('a' if index % 2 == 0 else 'b') if ab_subject else ''
+        mail_draft = dict(clean)
+        if variant == 'b':
+            mail_draft['subject'] = ab_subject
+        subject, preheader, html_doc, text_doc = render_email(mail_draft, address, person, variant)
         payload = {
             'sender': {'name': sender_name, 'email': sender_email},
             'to': [{'email': address}],
@@ -382,8 +468,9 @@ def send_email(draft, recipients, transport=None, api_key=None, sender=None, sen
                 raise RuntimeError('Sent to %d of %d addresses, then failed for %s (HTTP %s): %s'
                                    % (len(sent), len(addresses), address, status, detail))
             raise RuntimeError('Email service error (HTTP %s): %s' % (status, detail))
-        sent.append({'email': address})
-    return {'ok': True, 'sent_to': [s['email'] for s in sent], 'count': len(sent), 'subject': subject}
+        sent.append({'email': address, 'variant': variant})
+    return {'ok': True, 'sent_to': [s['email'] for s in sent], 'count': len(sent), 'skipped': skipped,
+            'subject': clean['subject']}
 
 
 def _now_iso():
@@ -552,6 +639,11 @@ def clean_patch(patch):
         clean['feedback'] = clean_feedback(patch.get('feedback'))
     if 'engagement' in patch:
         clean['engagement'] = clean_engagement(patch.get('engagement'))
+    if 'ab_subject' in patch:
+        raw = patch.get('ab_subject')
+        clean['ab_subject'] = clean_text(raw, 180) if raw not in (None, '') else None
+    if 'consent_tracking' in patch:
+        clean['consent_tracking'] = bool(patch.get('consent_tracking'))
     if not clean:
         raise ValueError('Nothing to save')
     return clean
@@ -578,7 +670,7 @@ def merge_decision(existing, patch, now=None, approver=None, required=None):
             merged.pop('edits_at', None)
         elif key == 'edits_at' and value is None:
             merged.pop('edits_at', None)
-        elif value is None and key in ('order', 'scheduled', 'recipients', 'feedback', 'engagement'):
+        elif value is None and key in ('order', 'scheduled', 'recipients', 'feedback', 'engagement', 'ab_subject'):
             merged.pop(key, None)
         elif key == 'feedback' and isinstance(value, dict):
             fb = dict(value)
@@ -716,6 +808,9 @@ def apply_decision(draft, decision):
                 used.add(url)
         if len(ordered) == len(stories):
             out['stories'] = ordered
+    if isinstance(decision.get('ab_subject'), str) and decision['ab_subject'].strip():
+        out['ab_subject'] = decision['ab_subject'][:180]
+    out['consent_tracking'] = bool(decision.get('consent_tracking'))
     return out
 
 
@@ -781,8 +876,63 @@ def github_write_json(path, obj, sha, message, poster=None):
     raise RuntimeError('GitHub could not save the shared desk state (HTTP %s). %s' % (status, body[:160]))
 
 
+def private_settings():
+    repo = os.getenv('PRIVATE_REPO', '').strip()
+    if not repo:
+        return None
+    token = os.getenv('PRIVATE_GITHUB_TOKEN', '').strip() or os.getenv('GITHUB_TOKEN', '').strip()
+    if not token:
+        raise RuntimeError('PRIVATE_GITHUB_TOKEN or GITHUB_TOKEN must be set to use the private store.')
+    ref = os.getenv('PRIVATE_REF', 'main').strip() or 'main'
+    api = os.getenv('GITHUB_API_URL', GITHUB_API).strip().rstrip('/') or GITHUB_API
+    return token, repo, ref, api
+
+
+def private_read_json(path, getter=None):
+    token, repo, ref, api = private_settings()
+    url = '%s/repos/%s/contents/%s?ref=%s' % (api, repo, urllib.parse.quote(path, safe='/'), urllib.parse.quote(ref, safe=''))
+    status, body = (getter or _get)(url, github_headers(token))
+    if status == 404:
+        return None, None
+    if status != 200:
+        raise RuntimeError('Private store could not read %s (HTTP %s).' % (path, status))
+    try:
+        doc = json.loads(body)
+        raw = base64.b64decode(doc.get('content') or '')
+        return json.loads(raw.decode('utf8') or '{}'), doc.get('sha')
+    except (ValueError, TypeError):
+        raise RuntimeError('Private store returned invalid JSON for %s.' % path)
+
+
+def private_write_json(path, obj, sha, message, poster=None):
+    token, repo, ref, api = private_settings()
+    url = '%s/repos/%s/contents/%s' % (api, repo, urllib.parse.quote(path, safe='/'))
+    content = json.dumps(obj, indent=2, ensure_ascii=False) + '\n'
+    payload = {'message': message, 'content': base64.b64encode(content.encode('utf8')).decode('ascii'), 'branch': ref}
+    if sha:
+        payload['sha'] = sha
+    status, body = (poster or _put)(url, github_headers(token), json.dumps(payload).encode('utf8'))
+    if status in (200, 201):
+        return True
+    if status in (409, 422):
+        return False
+    raise RuntimeError('Private store could not save %s (HTTP %s): %s' % (path, status, body[:160]))
+
+
+def state_read(getter=None):
+    if private_settings():
+        return private_read_json('desk.json', getter=getter)
+    return github_read_json(STATE_PATH, getter=getter)
+
+
+def state_write(obj, sha, message, poster=None):
+    if private_settings():
+        return 200, '', private_write_json('desk.json', obj, sha, message, poster=poster)
+    return github_write_json(STATE_PATH, obj, sha, message, poster=poster)
+
+
 def read_state(getter=None):
-    state, _ = github_read_json(STATE_PATH, getter=getter)
+    state, _ = state_read(getter=getter)
     if not isinstance(state, dict):
         state = {}
     decisions = state.get('decisions') if isinstance(state.get('decisions'), dict) else {}
@@ -801,14 +951,14 @@ def save_decision(draft_id, patch, getter=None, poster=None, now=None, approver=
     if not any(isinstance(d, dict) and d.get('id') == draft_id for d in drafts):
         raise ValueError('Draft not found. Reload the page and try again.')
     for _ in range(5):
-        state, sha = github_read_json(STATE_PATH, getter=getter)
+        state, sha = state_read(getter=getter)
         if not isinstance(state, dict):
             state = {}
         decisions = state.get('decisions') if isinstance(state.get('decisions'), dict) else {}
         merged = merge_decision(decisions.get(draft_id), patch, now=now, approver=approver, required=required)
         decisions[draft_id] = merged
         payload = {'updated_at': now or _now_iso(), 'decisions': decisions}
-        status, body, ok = github_write_json(STATE_PATH, payload, sha, 'Save reviewer decision', poster=poster)
+        status, body, ok = state_write(payload, sha, 'Save reviewer decision', poster=poster)
         if ok:
             return {'ok': True, 'updated_at': payload['updated_at'], 'decisions': decisions}
     raise RuntimeError('Another reviewer saved at the same time. Try again.')
@@ -823,9 +973,63 @@ def fetch_effective_draft(draft_id, getter=None):
     draft = next((d for d in drafts if isinstance(d, dict) and d.get('id') == draft_id), None)
     if draft is None:
         raise ValueError('Draft not found. Reload the page and try again.')
-    state, _ = github_read_json(STATE_PATH, getter=getter)
+    state, _ = state_read(getter=getter)
     decisions = state.get('decisions') if isinstance(state, dict) and isinstance(state.get('decisions'), dict) else {}
     return apply_decision(draft, decisions.get(draft_id))
+
+
+MAX_SUBSCRIBERS = 200
+
+
+def load_subscribers():
+    items_doc, _ = private_read_json('subscribers.json')
+    items = items_doc.get('subscribers') if isinstance(items_doc, dict) else []
+    out = []
+    seen = set()
+    for item in items or []:
+        email = str(item or '').strip()
+        if EMAIL_RE.match(email) and email.lower() not in seen:
+            seen.add(email.lower())
+            out.append(email)
+    return out
+
+
+def save_subscribers(items):
+    for _ in range(5):
+        doc, sha = private_read_json('subscribers.json')
+        payload = {'updated_at': _now_iso(), 'subscribers': items}
+        if private_write_json('subscribers.json', payload, sha, 'Update subscriber list'):
+            return items
+    raise RuntimeError('Another change saved at the same time. Try again.')
+
+
+def handle_subscribers(payload):
+    op = str(payload.get('op') or 'list').strip().lower()
+    if not private_settings():
+        if op == 'list':
+            return {'ok': True, 'subscribers': [], 'private_store': False,
+                    'message': 'Set PRIVATE_REPO and PRIVATE_GITHUB_TOKEN in Vercel to use the private subscriber list.'}
+        raise RuntimeError('Set PRIVATE_REPO and PRIVATE_GITHUB_TOKEN in Vercel to use the private subscriber list.')
+    items = load_subscribers()
+    if op == 'list':
+        return {'ok': True, 'subscribers': items, 'private_store': True}
+    email = str(payload.get('email') or '').strip()
+    if op == 'add':
+        if not EMAIL_RE.match(email):
+            raise ValueError('Invalid email address.')
+        if len(items) >= MAX_SUBSCRIBERS:
+            raise ValueError('The subscriber list is full (%d addresses).' % MAX_SUBSCRIBERS)
+        if email.lower() not in {x.lower() for x in items}:
+            items.append(email)
+            save_subscribers(items)
+        return {'ok': True, 'subscribers': items, 'private_store': True}
+    if op == 'remove':
+        if not email:
+            raise ValueError('Email address is missing.')
+        items = [x for x in items if x.lower() != email.lower()]
+        save_subscribers(items)
+        return {'ok': True, 'subscribers': items, 'private_store': True}
+    raise ValueError('Unknown subscriber action.')
 
 
 def dispatch_workflow(workflow, inputs=None, poster=None):
@@ -1171,6 +1375,7 @@ def capabilities(username=None):
         'required_approvals': required_approvals(),
         'email_ready': email_ready,
         'ai_ready': has_model,
+        'private_store_ready': bool(os.getenv('PRIVATE_REPO', '').strip()),
     }
     return out
 
@@ -1290,13 +1495,24 @@ class handler(BaseHTTPRequestHandler):
                 kick_due_scheduler(saved)
                 self._json(200, saved)
                 return
+            if action == 'subscribers':
+                self._json(200, handle_subscribers(payload))
+                return
             if action == 'send':
                 draft = fetch_effective_draft(payload.get('draft_id'))
-                result = send_email(draft, payload.get('to'))
+                to = payload.get('to')
+                if isinstance(to, str) and to.strip().lower() == 'subscribers':
+                    if not private_settings():
+                        raise RuntimeError('Set PRIVATE_REPO and PRIVATE_GITHUB_TOKEN in Vercel to use the private subscriber list.')
+                    to = load_subscribers()
+                    if not to:
+                        raise RuntimeError('No subscribers yet. Add addresses in the Subscribers panel.')
+                result = send_email(draft, to)
                 self._json(200, {
                     'ok': True,
                     'count': result['count'],
                     'sent_to': result['sent_to'],
+                    'skipped': result.get('skipped', []),
                     'subject': result['subject'],
                 })
                 return

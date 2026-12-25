@@ -24,6 +24,9 @@
   var remoteDrafts = [];
   var remoteStatus = null;
   var remoteClicks = {};
+  var subscribers = [];
+  var subscriberMsg = '';
+  var subscriberMsgTone = '';
   var localDecisions = load(DECISIONS_KEY, {});
   var decisions = localDecisions;
   var syncMsg = '';
@@ -112,6 +115,13 @@
   var compileClearEl = document.getElementById('compile-clear');
   var compileMsgEl = document.getElementById('compile-msg');
   var syncNoteEl = document.getElementById('sync-note');
+  var clickReportEl = document.getElementById('click-report');
+  var clickReportListEl = document.getElementById('click-report-list');
+  var clickHideTestEl = document.getElementById('click-hide-test');
+  var subscriberEmailEl = document.getElementById('subscriber-email');
+  var subscriberAddEl = document.getElementById('subscriber-add');
+  var subscriberListEl = document.getElementById('subscriber-list');
+  var subscriberMsgEl = document.getElementById('subscriber-msg');
 
   function load(key, fallback) {
     try {
@@ -515,7 +525,9 @@
           history: Array.isArray(decision.history) ? decision.history.filter(function (h) { return h && typeof h === 'object'; }) : [],
           checks: d.checks && typeof d.checks === 'object' ? d.checks : null,
           email_checks: d.email_checks && typeof d.email_checks === 'object' ? d.email_checks : null,
-          clicks: remoteClicks[d.id] && typeof remoteClicks[d.id] === 'object' ? remoteClicks[d.id] : null
+          clicks: remoteClicks[d.id] && typeof remoteClicks[d.id] === 'object' ? remoteClicks[d.id] : null,
+          ab_subject: typeof decision.ab_subject === 'string' ? decision.ab_subject : '',
+          consent_tracking: !!decision.consent_tracking
         };
       });
     merged.sort(function (a, b) {
@@ -1368,9 +1380,14 @@
                 type: 'button',
                 class: 'btn',
                 onclick: function () { sendPreview(d, toIn.value); }
-              }, 'Send email')
+              }, 'Send email'),
+              el('button', {
+                type: 'button',
+                class: 'btn secondary',
+                onclick: function () { sendPreview(d, 'subscribers'); }
+              }, 'Send to subscribers')
             ),
-            el('p', { class: 'hint' }, 'The email uses this draft, including your saved edits.')
+            el('p', { class: 'hint' }, 'The email uses this draft, including your saved edits. Subscribers come from the Subscribers panel.')
           );
         } else {
           appendAll(box, el('p', { class: 'error' },
@@ -1500,13 +1517,27 @@
       if (d.status !== 'sent') return;
       var clicks = d.clicks || {};
       var total = typeof clicks.clicks === 'number' ? clicks.clicks : 0;
+      var opens = typeof clicks.opens === 'number' ? clicks.opens : 0;
+      var peopleCount = clicks.people && typeof clicks.people === 'object' ? Object.keys(clicks.people).length : 0;
       var box = el('div', { class: 'engagement-box' },
         el('p', { class: 'engagement-title' }, 'Link clicks'));
-      if (!total) {
-        box.append(el('p', { class: 'engagement-saved' }, 'No link clicks yet. Links in sent emails use the click counter.'));
+      if (!total && !opens) {
+        box.append(el('p', { class: 'engagement-saved' }, 'No link clicks or opens yet. Links in sent emails use the click counter.'));
       } else {
         box.append(el('p', { class: 'engagement-saved' },
-          total + ' click' + (total === 1 ? '' : 's') + ' on links in this issue'));
+          total + ' click' + (total === 1 ? '' : 's') + ' on links in this issue' +
+          (opens ? ', ' + opens + ' open' + (opens === 1 ? '' : 's') : '') +
+          (peopleCount ? ', ' + peopleCount + ' tracked ' + (peopleCount === 1 ? 'person' : 'people') : '')));
+        if (clicks.variants && typeof clicks.variants === 'object') {
+          ['a', 'b'].forEach(function (key) {
+            var v = clicks.variants[key];
+            if (!v || typeof v !== 'object') return;
+            var vc = Number(v.clicks || 0);
+            var vo = Number(v.opens || 0);
+            box.append(el('p', { class: 'engagement-saved' },
+              'Version ' + key.toUpperCase() + ': ' + vc + ' click' + (vc === 1 ? '' : 's') + ', ' + vo + ' open' + (vo === 1 ? '' : 's')));
+          });
+        }
         var links = clicks.links && typeof clicks.links === 'object' ? Object.keys(clicks.links).map(function (url) {
           var item = clicks.links[url] || {};
           return {
@@ -1587,12 +1618,30 @@
       var when = el('input', { type: 'datetime-local', id: 'when-' + d.id, required: true });
       var whenTo = el('input', { type: 'text', id: 'when-to-' + d.id, required: true, placeholder: 'name@example.com, another@example.com' });
       whenTo.value = Array.isArray(d.recipients) ? d.recipients.join(', ') : '';
+      var abIn = el('input', { type: 'text', id: 'ab-subject-' + d.id, placeholder: 'Optional Subject B for an A/B test' });
+      abIn.value = d.ab_subject || '';
+      var consentIn = el('input', { type: 'checkbox', id: 'consent-' + d.id });
+      consentIn.checked = !!d.consent_tracking;
       appendAll(area,
         el('label', { for: 'when-' + d.id }, 'Send date and time (your local time)'),
         when,
         el('label', { for: 'when-to-' + d.id }, 'Send to email addresses'),
         whenTo,
         el('p', { class: 'hint' }, 'Separate addresses with commas. Up to 20 addresses. The sender checks for due drafts every few minutes, even when no page is open. The email uses the saved edits and story order.'),
+        el('div', { class: 'test-settings' },
+          el('label', { for: 'ab-subject-' + d.id }, 'Subject B (optional A/B test)'),
+          abIn,
+          el('label', { class: 'checkbox-row', for: 'consent-' + d.id }, consentIn, ' Track per-person clicks (recipient consent required)'),
+          el('p', { class: 'hint' }, 'A/B test splits recipients between the subject and Subject B. Consent allows per-person click counts with a hash (no email stored); it needs PERSON_HASH_SECRET or SESSION_SECRET in Vercel.'),
+          el('div', { class: 'actions' },
+            el('button', {
+              type: 'button', class: 'btn btn-small secondary',
+              onclick: function () {
+                setDecision(d.id, { ab_subject: abIn.value.trim() || null, consent_tracking: !!consentIn.checked });
+              }
+            }, 'Save test settings')
+          )
+        ),
         approvalLine('Approved by'),
         errorEl,
         d.notes ? el('p', { class: 'meta' }, 'Notes: ' + d.notes) : null
@@ -1626,6 +1675,8 @@
         el('p', { class: 'meta' }, 'UTC: ' + d.scheduled),
         el('p', { class: 'meta' }, 'Will send to: ' + (toList || 'No recipients set.')),
         el('p', { class: 'hint' }, 'The sender checks for due drafts every few minutes and starts soon after the due time. This card changes to Sent after the email goes out.'),
+        d.ab_subject ? el('p', { class: 'meta' }, 'Subject B (A/B test): ' + d.ab_subject) : null,
+        d.consent_tracking ? el('p', { class: 'meta' }, 'Per-person clicks: on (consent required)') : null,
         approvalLine('Approved by'),
         d.notes ? el('p', { class: 'meta' }, 'Notes: ' + d.notes) : null,
         el('div', { class: 'actions' },
@@ -1643,6 +1694,8 @@
         el('p', { class: 'error' }, 'The scheduled send failed: ' + (d.send_error || 'Unknown error') + ' No email was sent for a failed first attempt; check the run history if some addresses were reached.'),
         el('p', null, 'Was scheduled for ' + formatDate(d.scheduled) + ' (your local time).'),
         failedTo ? el('p', { class: 'meta' }, 'Recipients: ' + failedTo) : null,
+        d.ab_subject ? el('p', { class: 'meta' }, 'Subject B (A/B test): ' + d.ab_subject) : null,
+        d.consent_tracking ? el('p', { class: 'meta' }, 'Per-person clicks: on (consent required)') : null,
         approvalLine('Approved by'),
         d.notes ? el('p', { class: 'meta' }, 'Notes: ' + d.notes) : null,
         el('div', { class: 'actions' },
@@ -2059,6 +2112,7 @@
         el('span', { class: 'source-health-count' }, (typeof item.count === 'number' ? item.count : 0) + ' items')
       );
       if (item.error) row.append(el('span', { class: 'source-health-error' }, item.error));
+      if (item.note) row.append(el('span', { class: 'source-health-note' }, item.note));
       sourceHealthListEl.append(row);
     });
   }
@@ -2092,6 +2146,8 @@
     renderAlerts();
     renderFailBanner(failed);
     renderSourceHealth();
+    renderClickReport();
+    renderSubscribers();
     renderSync();
     renderRunAgent();
     renderStatus();
@@ -2103,6 +2159,166 @@
     renderSection(sentListEl, sentCountEl, sent,
       'No sent emails yet. A scheduled draft moves here after the email goes out.', false);
     sentCountEl.textContent = sent.length + ' sent';
+  }
+
+  function isTestClickId(id) {
+    return /^test-/i.test(String(id || ''));
+  }
+
+  function renderClickReport() {
+    if (!clickReportEl || !clickReportListEl) return;
+    var hideTest = clickHideTestEl ? !!clickHideTestEl.checked : true;
+    var ids = Object.keys(remoteClicks || {}).filter(function (id) {
+      var entry = remoteClicks[id];
+      if (!entry || typeof entry !== 'object') return false;
+      if (hideTest && isTestClickId(id)) return false;
+      return Number(entry.clicks || 0) > 0 || Number(entry.opens || 0) > 0;
+    });
+    if (!ids.length) {
+      clickReportEl.hidden = true;
+      clickReportListEl.replaceChildren();
+      return;
+    }
+    clickReportEl.hidden = false;
+    clickReportListEl.replaceChildren();
+    var totalClicks = 0;
+    var totalOpens = 0;
+    var byLink = {};
+    var byKind = {};
+    ids.forEach(function (id) {
+      var entry = remoteClicks[id] || {};
+      var subject = '';
+      (remoteDrafts || []).forEach(function (x) {
+        if (x && x.id === id) subject = text(x.subject);
+      });
+      totalClicks += Number(entry.clicks || 0);
+      totalOpens += Number(entry.opens || 0);
+      var links = entry.links && typeof entry.links === 'object' ? entry.links : {};
+      Object.keys(links).forEach(function (url) {
+        var item = links[url] || {};
+        if (!byLink[url]) {
+          byLink[url] = {
+            label: text(item.label) || url,
+            kind: text(item.kind) || 'link',
+            clicks: 0,
+            issues: []
+          };
+        }
+        var count = Number(item.clicks || 0);
+        byLink[url].clicks += count;
+        if (subject && byLink[url].issues.indexOf(subject) === -1) byLink[url].issues.push(subject);
+        byKind[byLink[url].kind] = (byKind[byLink[url].kind] || 0) + count;
+      });
+    });
+    var people = {};
+    ids.forEach(function (id) {
+      var entry = remoteClicks[id] || {};
+      var list = entry.people && typeof entry.people === 'object' ? entry.people : {};
+      Object.keys(list).forEach(function (key) { people[key] = true; });
+    });
+    var peopleCount = Object.keys(people).length;
+    clickReportListEl.append(el('p', { class: 'engagement-saved' },
+      totalClicks + ' click' + (totalClicks === 1 ? '' : 's') + ', ' + totalOpens + ' open' + (totalOpens === 1 ? '' : 's') +
+      (peopleCount ? ', ' + peopleCount + ' tracked ' + (peopleCount === 1 ? 'person' : 'people') : '') +
+      ' across ' + ids.length + ' issue' + (ids.length === 1 ? '' : 's') + '.'));
+    var kinds = Object.keys(byKind).sort(function (a, b) { return byKind[b] - byKind[a]; });
+    if (kinds.length) {
+      clickReportListEl.append(el('p', { class: 'meta' }, 'By type: ' + kinds.map(function (k) {
+        return k + ' ' + byKind[k];
+      }).join(', ')));
+    }
+    var rows = Object.keys(byLink).map(function (url) {
+      return { url: url, item: byLink[url] };
+    }).sort(function (a, b) {
+      return b.item.clicks - a.item.clicks;
+    }).slice(0, 12);
+    if (rows.length) {
+      var list = el('ul', { class: 'click-list' });
+      rows.forEach(function (row) {
+        var label = row.item.label + (row.item.issues.length ? ' \u2014 ' + row.item.issues.slice(0, 2).join('; ') : '');
+        list.append(el('li', null,
+          el('span', { class: 'click-label' }, label),
+          el('span', { class: 'click-count' }, String(row.item.clicks))));
+      });
+      clickReportListEl.append(list);
+    }
+  }
+
+  function renderSubscribers() {
+    if (!subscriberListEl) return;
+    if (subscriberMsgEl) {
+      subscriberMsgEl.textContent = subscriberMsg;
+      subscriberMsgEl.className = 'run-msg' + (subscriberMsgTone ? ' ' + subscriberMsgTone : '');
+    }
+    if (subscriberAddEl) subscriberAddEl.disabled = !localApi;
+    if (subscriberEmailEl) subscriberEmailEl.disabled = !localApi;
+    subscriberListEl.replaceChildren();
+    if (!localApi) {
+      subscriberListEl.append(el('p', { class: 'hint' }, 'Sign in above with your desk account to manage subscribers.'));
+      return;
+    }
+    if (!subscribers.length) {
+      subscriberListEl.append(el('p', { class: 'hint' }, 'No subscribers yet. Add an email address to start an audience list in your private store.'));
+      return;
+    }
+    var list = el('ul', { class: 'click-list' });
+    subscribers.forEach(function (email) {
+      list.append(el('li', null,
+        el('span', { class: 'click-label' }, email),
+        el('button', {
+          type: 'button', class: 'btn btn-small secondary',
+          onclick: function () { subscriberAction('remove', email); }
+        }, 'Remove')));
+    });
+    subscriberListEl.append(list);
+  }
+
+  function loadSubscribers() {
+    if (!localApi) {
+      subscribers = [];
+      renderSubscribers();
+      return;
+    }
+    deskPost('subscribers', { op: 'list' }).then(function (res) {
+      return res.json().catch(function () { return { ok: false, error: 'HTTP ' + res.status }; });
+    }).then(function (js) {
+      if (!js || !js.ok) throw new Error((js && js.error) || 'Could not load subscribers.');
+      subscribers = Array.isArray(js.subscribers) ? js.subscribers : [];
+      subscriberMsg = js.private_store === false ? (js.message || '') : '';
+      subscriberMsgTone = js.private_store === false ? 'hint' : '';
+      renderSubscribers();
+    }).catch(function (err) {
+      subscribers = [];
+      subscriberMsg = err.message || String(err);
+      subscriberMsgTone = 'error';
+      renderSubscribers();
+    });
+  }
+
+  function subscriberAction(op, email) {
+    subscriberMsg = '';
+    subscriberMsgTone = '';
+    email = String(email || '').trim();
+    if (op === 'add' && !email) {
+      subscriberMsg = 'Add an email address.';
+      subscriberMsgTone = 'error';
+      renderSubscribers();
+      return;
+    }
+    deskPost('subscribers', { op: op, email: email }).then(function (res) {
+      return res.json().catch(function () { return { ok: false, error: 'HTTP ' + res.status }; });
+    }).then(function (js) {
+      if (!js || !js.ok) throw new Error((js && js.error) || 'Could not save the subscriber list.');
+      subscribers = Array.isArray(js.subscribers) ? js.subscribers : subscribers;
+      if (op === 'add' && subscriberEmailEl) subscriberEmailEl.value = '';
+      subscriberMsg = op === 'add' ? 'Subscriber added.' : 'Subscriber removed.';
+      subscriberMsgTone = 'ok';
+      renderSubscribers();
+    }).catch(function (err) {
+      subscriberMsg = err.message || String(err);
+      subscriberMsgTone = 'error';
+      renderSubscribers();
+    });
   }
 
   function parseReport(raw) {
@@ -2347,18 +2563,32 @@
         syncMsg = 'Could not load the shared desk state: ' + (err.message || String(err));
         syncTone = 'error';
         render();
-      });
+      }).then(function () { loadSubscribers(); });
     }
     return loadJson('data/desk.json').catch(function () { return null; }).then(function (doc) {
       if (localApi) return;
       var shared = doc && doc.decisions ? normalizeDecisions(doc.decisions) : {};
       decisions = Object.assign({}, shared, normalizeDecisions(localDecisions));
+      renderSubscribers();
       render();
     });
   }
 
+  function refreshClicks() {
+    if (document.hidden) return;
+    loadJson(CLICKS_URL).then(function (clicksDoc) {
+      var next = clicksDoc && clicksDoc.drafts && typeof clicksDoc.drafts === 'object' ? clicksDoc.drafts : {};
+      if (JSON.stringify(next) !== JSON.stringify(remoteClicks)) {
+        remoteClicks = next;
+        render();
+      }
+    }).catch(function () {});
+  }
+
   function refreshShared() {
-    if (!localApi || document.hidden) return;
+    if (document.hidden) return;
+    refreshClicks();
+    if (!localApi) return;
     if (runningAgent || compiling) return;
     if (Object.keys(editing).some(function (k) { return editing[k]; })) return;
     if (Object.keys(sendingOpen).some(function (k) { return sendingOpen[k]; })) return;
@@ -2530,6 +2760,20 @@
       });
     });
 
+    if (clickHideTestEl) clickHideTestEl.addEventListener('change', renderClickReport);
+    if (subscriberAddEl) {
+      subscriberAddEl.addEventListener('click', function () {
+        subscriberAction('add', subscriberEmailEl ? subscriberEmailEl.value : '');
+      });
+    }
+    if (subscriberEmailEl) {
+      subscriberEmailEl.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') {
+          ev.preventDefault();
+          subscriberAction('add', subscriberEmailEl.value);
+        }
+      });
+    }
     window.setInterval(tick, 5000);
     window.setInterval(refreshShared, 15000);
 

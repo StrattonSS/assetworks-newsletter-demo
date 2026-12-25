@@ -13,7 +13,7 @@ MAX_RECIPIENTS = 20
 MAX_TEXT = 2000
 EMAIL_RE = re.compile(r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$')
 ALLOWED_STATUSES = ('pending', 'approved', 'rejected', 'scheduled')
-PATCH_KEYS = ('status', 'notes', 'scheduled', 'recipients', 'edits', 'edits_at', 'order', 'feedback', 'engagement')
+PATCH_KEYS = ('status', 'notes', 'scheduled', 'recipients', 'edits', 'edits_at', 'order', 'feedback', 'engagement', 'ab_subject', 'consent_tracking')
 SEND_FIELDS = ('sent_at', 'sent_count', 'sent_to', 'send_error', 'failed_at')
 HISTORY_LIMIT = 20
 
@@ -236,6 +236,11 @@ def clean_patch(patch):
         clean['feedback'] = clean_feedback(patch.get('feedback'))
     if 'engagement' in patch:
         clean['engagement'] = clean_engagement(patch.get('engagement'))
+    if 'ab_subject' in patch:
+        raw = patch.get('ab_subject')
+        clean['ab_subject'] = clean_text(raw, 180) if raw not in (None, '') else None
+    if 'consent_tracking' in patch:
+        clean['consent_tracking'] = bool(patch.get('consent_tracking'))
     if not clean:
         raise ValueError('Nothing to save')
     return clean
@@ -262,7 +267,7 @@ def merge_decision(existing, patch, now=None, approver=None, required=None):
             merged.pop('edits_at', None)
         elif key == 'edits_at' and value is None:
             merged.pop('edits_at', None)
-        elif value is None and key in ('order', 'scheduled', 'recipients', 'feedback', 'engagement'):
+        elif value is None and key in ('order', 'scheduled', 'recipients', 'feedback', 'engagement', 'ab_subject'):
             merged.pop(key, None)
         elif key == 'feedback' and isinstance(value, dict):
             fb = dict(value)
@@ -402,6 +407,9 @@ def apply_decision(draft, decision):
                 used.add(url)
         if len(ordered) == len(stories):
             out['stories'] = ordered
+    if isinstance(decision.get('ab_subject'), str) and decision['ab_subject'].strip():
+        out['ab_subject'] = decision['ab_subject'][:180]
+    out['consent_tracking'] = bool(decision.get('consent_tracking'))
     return out
 
 

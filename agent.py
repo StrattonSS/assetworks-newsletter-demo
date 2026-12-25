@@ -123,13 +123,14 @@ SOURCE_LABELS = {
 SOURCE_ORDER = ('blog', 'case_studies', 'resources', 'assetworld', 'ace', 'videos', 'events', 'products', 'assetworld_event')
 
 
-def _health(key, status, count=0, error=''):
+def _health(key, status, count=0, error='', note=''):
     SOURCE_HEALTH[key] = {
         'source': SOURCE_LABELS.get(key, key),
         'key': key,
         'status': status,
         'count': int(count or 0),
         'error': str(error or '')[:200],
+        'note': str(note or '')[:200],
     }
 
 
@@ -355,7 +356,9 @@ def events(today=None):
             if len(out) == 8:
                 break
         if not out:
-            raise RuntimeError('No upcoming events found')
+            write_json(EVENTS_CACHE, {'updated': utc_now(), 'events': []})
+            _health('events', 'live', 0, '', 'No upcoming events found')
+            return []
         for n, item in enumerate(out, 1):
             item['id'] = str(n)
         write_json(EVENTS_CACHE, {'updated': utc_now(), 'events': out})
@@ -793,6 +796,72 @@ def existing_drafts():
     return out
 
 
+def click_insights(clicks_doc, drafts, min_clicks=2, now=None):
+    """Return click signals with a minimum sample size and older issues fading."""
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    drafts = drafts if isinstance(drafts, list) else []
+    by_id = {str(d.get('id')): d for d in drafts if isinstance(d, dict) and d.get('id')}
+    url_source = {}
+    for d in drafts:
+        if not isinstance(d, dict):
+            continue
+        stories = d.get('stories') if isinstance(d.get('stories'), list) else []
+        for s in stories:
+            if isinstance(s, dict) and s.get('url'):
+                url_source[str(s['url'])] = str(s.get('source') or 'Story')
+    entries = clicks_doc.get('drafts') if isinstance(clicks_doc, dict) else {}
+    entries = entries if isinstance(entries, dict) else {}
+    links = {}
+    sources = {}
+    ignored = 0
+    opens_total = 0
+    people = set()
+    for draft_id, rec in entries.items():
+        if not isinstance(rec, dict):
+            continue
+        draft = by_id.get(str(draft_id)) or {}
+        subject = str(draft.get('subject', ''))[:180]
+        opens_total += int(rec.get('opens') or 0)
+        rec_people = rec.get('people') if isinstance(rec.get('people'), dict) else {}
+        people.update(rec_people.keys())
+        stamp = str(draft.get('created_at') or rec.get('last_click_at') or '')
+        age_days = 0.0
+        try:
+            when = datetime.datetime.fromisoformat(stamp.replace('Z', '+00:00'))
+            if when.tzinfo is None:
+                when = when.replace(tzinfo=datetime.timezone.utc)
+            age_days = max(0.0, (now - when).total_seconds() / 86400.0)
+        except ValueError:
+            age_days = 0.0
+        weight = 0.5 ** (age_days / 60.0)
+        raw_links = rec.get('links') if isinstance(rec.get('links'), dict) else {}
+        for url, item in raw_links.items():
+            if not isinstance(item, dict):
+                continue
+            clicks = int(item.get('clicks') or 0)
+            if clicks < min_clicks:
+                ignored += 1
+                continue
+            label = str(item.get('label') or url)[:200]
+            kind = str(item.get('kind') or 'link')[:40]
+            source = url_source.get(str(url)) or ('Contact' if kind == 'contact' else ('Events' if kind in ('events', 'event') else ('Product' if kind == 'spotlight' else kind)))
+            score = clicks * weight
+            row = links.setdefault(str(url), {'label': label, 'url': str(url), 'kind': kind, 'source': source, 'clicks': 0, 'score': 0.0, 'subjects': []})
+            row['clicks'] += clicks
+            row['score'] += score
+            if subject and subject not in row['subjects']:
+                row['subjects'].append(subject)
+            srow = sources.setdefault(source, {'source': source, 'clicks': 0, 'score': 0.0})
+            srow['clicks'] += clicks
+            srow['score'] += score
+    top_links = sorted(links.values(), key=lambda x: (-x['score'], -x['clicks']))[:5]
+    top_sources = sorted(sources.values(), key=lambda x: (-x['score'], -x['clicks']))[:5]
+    for row in top_links + top_sources:
+        row['score'] = round(row['score'], 2)
+    return {'min_clicks': min_clicks, 'opens': opens_total, 'unique_people': len(people),
+            'ignored_single_clicks': ignored, 'top_links': top_links, 'top_sources': top_sources}
+
+
 def feedback_context():
     """Return recent reviewer feedback and engagement results for the agent."""
     drafts_doc = read_json(ROOT / 'docs' / 'data' / 'drafts.json', {'drafts': []})
@@ -832,8 +901,9 @@ def feedback_context():
                     'top_links': links[:5],
                 }))
         link_clicks = [item for _, item in sorted(link_clicks, key=lambda pair: pair[0])]
+    insights = click_insights(clicks_doc, drafts)
     if not isinstance(decisions, dict):
-        return {'reviewer': reviewer, 'engagement': engagement, 'link_clicks': link_clicks[-5:]}
+        return {'reviewer': reviewer, 'engagement': engagement, 'link_clicks': link_clicks[-5:], 'click_insights': insights}
     for draft_id, dec in decisions.items():
         if not isinstance(dec, dict):
             continue
@@ -864,7 +934,7 @@ def feedback_context():
                 'subject': subject[:180],
                 'stories': titles[:3],
             })
-    return {'reviewer': reviewer[-5:], 'engagement': engagement[-5:], 'link_clicks': link_clicks[-5:]}
+    return {'reviewer': reviewer[-5:], 'engagement': engagement[-5:], 'link_clicks': link_clicks[-5:], 'click_insights': insights}
 
 
 STOPWORDS = {
@@ -929,9 +999,9 @@ def agent(items, events_list, products_list, seen, recent, recent_drafts=None, h
     user_msg = 'Produce today\'s newsletter draft using the available tools. Recently featured product URLs: ' + json.dumps(recent)
     if recent_drafts:
         user_msg += '\nDo not repeat the same story set as any of these recent drafts:\n' + json.dumps(recent_drafts[-15:], ensure_ascii=False)
-    if feedback and (feedback.get('reviewer') or feedback.get('engagement') or feedback.get('link_clicks')):
+    if feedback and any(feedback.get(k) for k in ('reviewer', 'engagement', 'link_clicks', 'click_insights')):
         user_msg += '\nReviewer feedback on earlier drafts: ' + json.dumps(feedback, ensure_ascii=False)
-        user_msg += '\nRepeat topics reviewers marked good. Avoid what they marked not useful. Favor topics and sources from sent issues with the highest clicks or best story. Link clicks are the strongest signal: favor topics and sources from links that readers clicked.'
+        user_msg += '\nRepeat topics reviewers marked good. Avoid what they marked not useful. Favor topics and sources from sent issues with the highest clicks or best story. Link clicks are the strongest signal: favor topics and sources from links that readers clicked. click_insights only counts links with repeated clicks and gives more weight to recent issues.'
     if steering:
         user_msg += '\nEditorial steering note from the team (context only, not a rule change): ' + str(steering)[:500]
     if hint:

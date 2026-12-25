@@ -9,7 +9,7 @@ Environment variables (or .env):
     EMAIL_FROM      Verified sender email address (optional; found in the Brevo account if missing)
     EMAIL_FROM_NAME Optional sender name (default: AssetWorks Facilities)
 """
-import argparse, html, json, os, pathlib, re, sys, urllib.error, urllib.parse, urllib.request
+import argparse, hashlib, hmac, html, json, os, pathlib, re, sys, urllib.error, urllib.parse, urllib.request
 
 from agent import CONTACT, CONTACT_URL, EVENTS_URL, is_story_url
 from publish import add_history, now_iso, read_json, write_json
@@ -29,13 +29,74 @@ def track_base():
     return (os.getenv('TRACK_BASE_URL', '').strip() or TRACK_BASE_URL).rstrip('/')
 
 
-def tracked_url(draft_id, url):
+def track_opens():
+    return os.getenv('TRACK_OPENS', '1').strip() != '0'
+
+
+def person_secret():
+    return (os.getenv('PERSON_HASH_SECRET') or os.getenv('SESSION_SECRET') or '').strip()
+
+
+def person_token(email):
+    email = str(email or '').strip().lower()
+    secret = person_secret()
+    if not email or not secret:
+        return ''
+    return hmac.new(secret.encode('utf8'), email.encode('utf8'), hashlib.sha256).hexdigest()[:16]
+
+
+def email_hash(email):
+    return hashlib.sha256(str(email or '').strip().lower().encode('utf8')).hexdigest()
+
+
+def unsubscribe_token(email):
+    email = str(email or '').strip().lower()
+    if not email:
+        return ''
+    return email_hash(email)
+
+
+def unsubscribe_url(email):
+    if not str(email or '').strip():
+        return CONTACT_URL
+    return track_base() + '/api/unsubscribe?t=' + urllib.parse.quote(unsubscribe_token(email), safe='')
+
+
+def tracked_url(draft_id, url, person='', variant=''):
     """Return a click-counter link for a draft, or the URL when there is no draft ID."""
     did = clean_text(draft_id, 120)
     target = str(url or '').strip()
     if not did or not target.startswith(('https://', 'http://')):
         return target
-    return track_base() + '/api/click?d=' + urllib.parse.quote(did, safe='') + '&u=' + urllib.parse.quote(target, safe='')
+    out = track_base() + '/api/click?d=' + urllib.parse.quote(did, safe='') + '&u=' + urllib.parse.quote(target, safe='')
+    if person:
+        out += '&p=' + urllib.parse.quote(person, safe='')
+    if variant in ('a', 'b'):
+        out += '&v=' + variant
+    return out
+
+
+def open_pixel_url(draft_id, person='', variant=''):
+    did = clean_text(draft_id, 120)
+    if not did or not track_opens():
+        return ''
+    out = track_base() + '/api/open?d=' + urllib.parse.quote(did, safe='')
+    if person:
+        out += '&p=' + urllib.parse.quote(person, safe='')
+    if variant in ('a', 'b'):
+        out += '&v=' + variant
+    return out
+
+
+def load_suppressed():
+    """Return the set of SHA-256 email hashes that unsubscribed."""
+    try:
+        doc = json.loads((ROOT / 'state' / 'suppressions.json').read_text(encoding='utf8'))
+        if isinstance(doc, dict):
+            return {str(h) for h in doc.get('hashes', []) if isinstance(h, str)}
+    except (OSError, ValueError):
+        pass
+    return set()
 
 
 def load_env_file(path=ENV_FILE):
@@ -58,7 +119,7 @@ def clean_text(value, limit=2000):
     return ' '.join(str(value or '').split())[:limit]
 
 
-def parse_recipients(raw):
+def parse_recipients(raw, limit=MAX_RECIPIENTS):
     """Accept a string or a list of addresses. Return unique valid addresses."""
     if isinstance(raw, str):
         tokens = re.split(r'[\s,;]+', raw.strip())
@@ -80,8 +141,8 @@ def parse_recipients(raw):
             out.append(email)
     if not out:
         raise ValueError('Add at least one email address.')
-    if len(out) > MAX_RECIPIENTS:
-        raise ValueError('Too many recipients. The limit is %d addresses.' % MAX_RECIPIENTS)
+    if len(out) > limit:
+        raise ValueError('Too many recipients. The limit is %d addresses.' % limit)
     return out
 
 
@@ -163,6 +224,8 @@ def normalize_draft(raw):
         'events_url': EVENTS_URL,
         'spotlight': spotlight,
         'contact': dict(CONTACT),
+        'consent_tracking': bool(raw.get('consent_tracking')),
+        'ab_subject': clean_text(raw.get('ab_subject'), 180),
     }
 
 
@@ -170,11 +233,12 @@ def _esc(value):
     return html.escape(str(value or ''), quote=True)
 
 
-def render_email(draft):
+def render_email(draft, recipient_email='', person='', variant=''):
     """Return (subject, preheader, html, text) for a clean draft."""
     subject = draft['subject']
     preheader = draft.get('preheader', '')
     did = draft.get('id', '')
+    t = lambda url: tracked_url(did, url, person, variant)
     esc = _esc
     parts = [
         '<!doctype html><html lang="en"><head><meta charset="utf-8">',
@@ -198,7 +262,7 @@ def render_email(draft):
         parts.append('<div style="padding:18px 28px 4px;border-top:1px solid #e9eef2;margin:0 0 0">')
         parts.append('<h2 style="margin:0 0 8px;font-size:18px;line-height:1.35;color:#323e48">' + esc(s['heading']) + '</h2>')
         parts.append('<p style="margin:0 0 14px;font-size:14px;line-height:1.65;color:#4c5a66">' + esc(s['summary']) + '</p>')
-        parts.append('<p style="margin:0 0 14px"><a href="' + esc(tracked_url(did, s['url'])) + '" style="display:inline-block;background:#8e1537;color:#ffffff;'
+        parts.append('<p style="margin:0 0 14px"><a href="' + esc(t(s['url'])) + '" style="display:inline-block;background:#8e1537;color:#ffffff;'
                      'padding:10px 18px;border-radius:6px;font-size:13px;font-weight:bold;text-decoration:none">' + esc(s['cta']) + ' &rarr;</a></p>')
         parts.append('</div>')
 
@@ -213,9 +277,9 @@ def render_email(draft):
                 parts.append('<p style="margin:0 0 5px;font-size:12.5px;font-weight:bold;color:#5f6c77">' + esc(meta).replace('&amp;middot;', '&middot;') + '</p>')
             if e.get('description'):
                 parts.append('<p style="margin:0 0 6px;font-size:13.5px;line-height:1.55;color:#4c5a66">' + esc(e['description']) + '</p>')
-            parts.append('<p style="margin:0 0 8px"><a href="' + esc(tracked_url(did, e['url'])) + '" style="color:#8e1537;font-size:13px;font-weight:bold;text-decoration:none">Event details &rarr;</a></p>')
+            parts.append('<p style="margin:0 0 8px"><a href="' + esc(t(e['url'])) + '" style="color:#8e1537;font-size:13px;font-weight:bold;text-decoration:none">Event details &rarr;</a></p>')
             parts.append('</div>')
-        parts.append('<p style="margin:8px 0 12px"><a href="' + esc(tracked_url(did, draft['events_url'])) + '" style="color:#8e1537;font-size:13px;font-weight:bold;text-decoration:none">View the events calendar &rarr;</a></p>')
+        parts.append('<p style="margin:8px 0 12px"><a href="' + esc(t(draft['events_url'])) + '" style="color:#8e1537;font-size:13px;font-weight:bold;text-decoration:none">View the events calendar &rarr;</a></p>')
         parts.append('</div>')
 
     spot = draft.get('spotlight')
@@ -224,7 +288,7 @@ def render_email(draft):
         parts.append('<p style="margin:0 0 4px;font-size:11px;font-weight:bold;color:#8e1537">Product spotlight</p>')
         parts.append('<h2 style="margin:0 0 8px;font-size:18px;line-height:1.35;color:#323e48">' + esc(spot['heading']) + '</h2>')
         parts.append('<p style="margin:0 0 14px;font-size:14px;line-height:1.65;color:#4c5a66">' + esc(spot['summary']) + '</p>')
-        parts.append('<p style="margin:0 0 14px"><a href="' + esc(tracked_url(did, spot['url'])) + '" style="display:inline-block;background:#8e1537;color:#ffffff;'
+        parts.append('<p style="margin:0 0 14px"><a href="' + esc(t(spot['url'])) + '" style="display:inline-block;background:#8e1537;color:#ffffff;'
                      'padding:10px 18px;border-radius:6px;font-size:13px;font-weight:bold;text-decoration:none">' + esc(spot['cta']) + ' &rarr;</a></p>')
         parts.append('</div>')
 
@@ -233,7 +297,7 @@ def render_email(draft):
     parts.append('<p style="margin:0 0 4px;font-size:11px;font-weight:bold;color:#8e1537">Get in touch</p>')
     parts.append('<h2 style="margin:0 0 8px;font-size:18px;line-height:1.3;color:#323e48">' + esc(c['heading']) + '</h2>')
     parts.append('<p style="margin:0 0 14px;font-size:14px;line-height:1.6;color:#4c5a66">' + esc(c['summary']) + '</p>')
-    parts.append('<p style="margin:0 0 16px"><a href="' + esc(tracked_url(did, CONTACT_URL)) + '" style="display:inline-block;background:#8e1537;color:#ffffff;'
+    parts.append('<p style="margin:0 0 16px"><a href="' + esc(t(CONTACT_URL)) + '" style="display:inline-block;background:#8e1537;color:#ffffff;'
                  'padding:11px 22px;border-radius:6px;font-size:14px;font-weight:bold;text-decoration:none">' + esc(c['button']) + ' &rarr;</a></p>')
     parts.append('<div style="padding-top:12px;border-top:1px solid #e6c5cf;font-size:12.5px;line-height:1.6;color:#4c5a66">')
     parts.append('<p style="margin:0 0 3px"><strong style="color:#323e48">Office:</strong> ' + esc(c['address']) + '</p>')
@@ -242,30 +306,36 @@ def render_email(draft):
     parts.append('<p style="margin:0"><strong style="color:#323e48">Support:</strong> <a href="mailto:' + esc(c['support_email']) + '" style="color:#8e1537;text-decoration:none">' + esc(c['support_email']) + '</a></p>')
     parts.append('</div></div>')
 
+    unsub = unsubscribe_url(recipient_email)
     parts.append('<div style="padding:16px 28px 20px;background:#f2f5f7;border-top:1px solid #dce3e8;font-size:11px;line-height:1.55;color:#5f6c77">')
     parts.append('<p style="margin:0 0 3px">Demo preview sent from the AssetWorks Facilities editorial desk.</p>')
-    parts.append('<p style="margin:0">AssetWorks Facilities &middot; <a href="' + esc(tracked_url(did, CONTACT_URL)) + '" style="color:#8e1537">Contact us</a></p>')
+    parts.append('<p style="margin:0 0 3px">AssetWorks Facilities &middot; ' + esc(c['address']) + '</p>')
+    parts.append('<p style="margin:0"><a href="' + esc(unsub) + '" style="color:#8e1537">Unsubscribe</a> &middot; <a href="' + esc(t(CONTACT_URL)) + '" style="color:#8e1537">Contact us</a></p>')
     parts.append('</div>')
+    pixel = open_pixel_url(did, person, variant)
+    if pixel:
+        parts.append('<img src="' + esc(pixel) + '" width="1" height="1" alt="" style="display:block;width:1px;height:1px;border:0">')
     parts.append('</div></div></body></html>')
     html_doc = ''.join(parts)
 
     lines = [subject, '', draft['intro'], '']
     for s in draft['stories']:
-        lines += [s['heading'], s['summary'], s['cta'] + ': ' + tracked_url(did, s['url']), '']
+        lines += [s['heading'], s['summary'], s['cta'] + ': ' + t(s['url']), '']
     if draft['events']:
         lines.append('Upcoming events')
         for e in draft['events']:
             lines.append('- ' + e['title'] + ((' | ' + e['date']) if e.get('date') else '') + ((' | ' + e['location']) if e.get('location') else ''))
             if e.get('description'):
                 lines.append('  ' + e['description'])
-            lines.append('  ' + tracked_url(did, e['url']))
-        lines += ['View the events calendar: ' + tracked_url(did, draft['events_url']), '']
+            lines.append('  ' + t(e['url']))
+        lines += ['View the events calendar: ' + t(draft['events_url']), '']
     if spot:
-        lines += ['Product spotlight: ' + spot['product'], spot['heading'], spot['summary'], spot['cta'] + ': ' + tracked_url(did, spot['url']), '']
+        lines += ['Product spotlight: ' + spot['product'], spot['heading'], spot['summary'], spot['cta'] + ': ' + t(spot['url']), '']
     lines += [
-        'Get in touch: ' + c['heading'], c['summary'], c['button'] + ': ' + tracked_url(did, CONTACT_URL),
+        'Get in touch: ' + c['heading'], c['summary'], c['button'] + ': ' + t(CONTACT_URL),
         'Office: ' + c['address'], 'Phone: ' + c['phone'],
         'Sales: ' + c['sales_email'], 'Support: ' + c['support_email'], '',
+        'Unsubscribe: ' + unsub,
         'Demo preview sent from the AssetWorks Facilities editorial desk.',
     ]
     return subject, preheader, html_doc, '\n'.join(lines)
@@ -279,7 +349,7 @@ def check_email(draft):
         checks.append({'id': cid, 'label': label, 'ok': bool(ok), 'level': level, 'detail': detail})
 
     clean = normalize_draft(draft)
-    subject, preheader, html_doc, text_doc = render_email(clean)
+    subject, preheader, html_doc, text_doc = render_email(clean, recipient_email='preview@example.com')
     subj_len = len(subject)
     add('subject_length', 'Subject length', 25 <= subj_len <= 70, 'warn', '%d characters (aim for 25-70).' % subj_len)
     add('subject_case', 'Subject is not all caps', not (subject.isupper() and any(c.isalpha() for c in subject)), 'warn', subject[:80])
@@ -317,6 +387,14 @@ def check_email(draft):
             bad_links.append('link without text')
     add('link_text', 'Links have text and safe targets', not bad_links, 'error',
         ('All %d links are safe and have text.' % len(links)) if not bad_links else ('%d problem link(s).' % len(bad_links)))
+    legal_ok = '/api/unsubscribe?t=' in html_doc and bool(str((clean.get('contact') or {}).get('address') or '').strip())
+    add('legal_footer', 'Email has an unsubscribe link and mailing address', legal_ok, 'error',
+        'Unsubscribe link and address are present.' if legal_ok else 'Add an unsubscribe link and a mailing address.')
+    spam_words = ('act now', 'limited time', 'free money', 'risk-free', 'click here', 'winner', 'urgent', 'guaranteed')
+    blob = (subject + ' ' + clean['intro']).lower()
+    found = [w for w in spam_words if w in blob]
+    add('spam_words', 'No common spam trigger words', not found, 'warn',
+        'No common trigger words.' if not found else 'Found: ' + ', '.join(found))
     text_ok = '<' not in text_doc and 'http' in text_doc
     add('plain_text', 'Plain-text version is clean', text_ok, 'error', 'Plain-text version has text and links.' if text_ok else 'Plain-text version is missing links or contains HTML.')
     words = len(' '.join([subject, clean['intro']] + [s['heading'] + ' ' + s['summary'] for s in clean['stories']] + ([spot['heading'] + ' ' + spot['summary']] if spot else [])).split())
@@ -366,20 +444,31 @@ def resolve_sender(api_key, sender=None, sender_name=None, getter=None):
     return chosen['email'].strip(), name or (str(chosen.get('name') or '').strip() or 'AssetWorks Facilities')
 
 
-def send_email(draft, recipients, transport=None, api_key=None, sender=None, sender_name=None, getter=None):
+def send_email(draft, recipients, transport=None, api_key=None, sender=None, sender_name=None, getter=None, suppressed=None):
     """Send one separate email per recipient. Returns send details."""
     api_key = (api_key if api_key is not None else os.getenv('BREVO_API_KEY', '')).strip()
     if not api_key:
         raise RuntimeError('BREVO_API_KEY is missing. Add it to .env or the repository secrets.')
     sender_email, sender_name = resolve_sender(api_key, sender=sender, sender_name=sender_name, getter=getter)
     clean = normalize_draft(draft)
-    addresses = parse_recipients(recipients)
-    subject, preheader, html_doc, text_doc = render_email(clean)
+    addresses = parse_recipients(recipients, limit=200)
+    blocked = load_suppressed() if suppressed is None else {str(h) for h in suppressed}
+    skipped = [a for a in addresses if email_hash(a) in blocked]
+    addresses = [a for a in addresses if email_hash(a) not in blocked]
+    if not addresses:
+        raise RuntimeError('All recipients have unsubscribed.' if skipped else 'Add at least one email address.')
     post = transport or _post
     url = os.getenv('BREVO_API_URL', BREVO_URL).strip() or BREVO_URL
     headers = {'api-key': api_key, 'content-type': 'application/json', 'accept': 'application/json'}
     sent = []
-    for address in addresses:
+    for index, address in enumerate(addresses):
+        person = person_token(address) if clean.get('consent_tracking') else ''
+        ab_subject = clean.get('ab_subject') or ''
+        variant = ('a' if index % 2 == 0 else 'b') if ab_subject else ''
+        mail_draft = dict(clean)
+        if variant == 'b':
+            mail_draft['subject'] = ab_subject
+        subject, preheader, html_doc, text_doc = render_email(mail_draft, address, person, variant)
         payload = {
             'sender': {'name': sender_name, 'email': sender_email},
             'to': [{'email': address}],
@@ -399,8 +488,9 @@ def send_email(draft, recipients, transport=None, api_key=None, sender=None, sen
             message_id = str(json.loads(body).get('messageId', ''))
         except (ValueError, AttributeError):
             message_id = ''
-        sent.append({'email': address, 'message_id': message_id})
-    return {'ok': True, 'sent_to': [s['email'] for s in sent], 'count': len(sent), 'details': sent, 'subject': subject}
+        sent.append({'email': address, 'message_id': message_id, 'variant': variant})
+    return {'ok': True, 'sent_to': [s['email'] for s in sent], 'count': len(sent), 'skipped': skipped,
+            'details': sent, 'subject': clean['subject']}
 
 
 def find_draft(draft_id):

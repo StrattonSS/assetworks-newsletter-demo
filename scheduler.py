@@ -233,6 +233,45 @@ def github_write(path, obj, sha, message, token=None, repo=None, ref=None, api=N
     raise RuntimeError('GitHub could not write %s (HTTP %s): %s' % (path, status, body[:160]))
 
 
+def private_settings():
+    repo = os.getenv('PRIVATE_REPO', '').strip()
+    if not repo:
+        return None
+    token = os.getenv('PRIVATE_GITHUB_TOKEN', '').strip() or os.getenv('GITHUB_TOKEN', '').strip()
+    if not token:
+        raise RuntimeError('PRIVATE_GITHUB_TOKEN or GITHUB_TOKEN must be set to use the private store.')
+    ref = os.getenv('PRIVATE_REF', 'main').strip() or 'main'
+    api = os.getenv('GITHUB_API_URL', GITHUB_API).strip().rstrip('/') or GITHUB_API
+    return token, repo, ref, api
+
+
+def read_shared_state(token, repo, ref, api):
+    if private_settings():
+        p_token, p_repo, p_ref, p_api = private_settings()
+        return github_read('desk.json', p_token, p_repo, p_ref, p_api)
+    return github_read(STATE_PATH, token, repo, ref, api)
+
+
+def mutate_shared_state(mutator, message, fallback=None, attempts=6):
+    token, repo, ref, api = private_settings() or github_config()
+    path = 'desk.json' if private_settings() else STATE_PATH
+    last = ''
+    for _ in range(attempts):
+        obj, sha = github_read(path, token, repo, ref, api)
+        if obj is None:
+            obj = copy.deepcopy(fallback) if fallback is not None else {}
+        new_obj = mutator(copy.deepcopy(obj))
+        if new_obj is None:
+            new_obj = obj
+        try:
+            github_write(path, new_obj, sha, message, token, repo, ref, api)
+            return new_obj
+        except GitHubConflict as exc:
+            last = str(exc)
+            continue
+    raise RuntimeError(last or 'GitHub write conflict.')
+
+
 def mutate_remote_json(path, mutator, message, fallback=None, attempts=6):
     """Read, change, and write a repo JSON file. Retries on a concurrent write."""
     token, repo, ref, api = github_config()
@@ -259,7 +298,7 @@ def run_remote(now=None, transport=None):
     drafts_doc, _ = github_read(DRAFTS_PATH, token, repo, ref, api)
     if not isinstance(drafts_doc, dict):
         drafts_doc = {'drafts': []}
-    state, _ = github_read(STATE_PATH, token, repo, ref, api)
+    state, _ = read_shared_state(token, repo, ref, api)
     if not isinstance(state, dict):
         state = {'decisions': {}}
     due = due_items(drafts_doc, state, now or now_iso())
@@ -285,7 +324,7 @@ def run_remote(now=None, transport=None):
                 add_history(latest, _history_entry(draft, failed, None, 'send_failed', at))
                 return latest
 
-            mutate_remote_json(STATE_PATH, fail_state, 'Record failed scheduled send')
+            mutate_shared_state(fail_state, 'Record failed scheduled send')
             mutate_remote_json(STATUS_PATH, fail_status, 'Record failed scheduled send')
             results.append({'draft_id': draft_id, 'status': 'send_failed', 'error': str(exc)[:300]})
             continue
@@ -311,7 +350,7 @@ def run_remote(now=None, transport=None):
             add_history(latest, _history_entry(draft, sent, result, 'sent', at))
             return latest
 
-        mutate_remote_json(STATE_PATH, ok_state, 'Mark scheduled newsletter sent')
+        mutate_shared_state(ok_state, 'Mark scheduled newsletter sent')
         mutate_remote_json(STATUS_PATH, ok_status, 'Record scheduled send')
         results.append({'draft_id': draft_id, 'status': 'sent', 'count': result.get('count', 0)})
     return results

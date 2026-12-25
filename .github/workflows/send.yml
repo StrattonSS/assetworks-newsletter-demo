@@ -43,6 +43,7 @@ jobs:
           EMAIL_FROM_NAME: ${{ secrets.EMAIL_FROM_NAME }}
           DRAFT_ID: ${{ inputs.draft_id }}
           RECIPIENTS: ${{ inputs.recipients }}
+          PERSON_HASH_SECRET: ${{ secrets.PERSON_HASH_SECRET }}
         run: python send.py --draft "$DRAFT_ID" --to "$RECIPIENTS"
 
       - name: Commit send record

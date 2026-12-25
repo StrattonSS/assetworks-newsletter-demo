@@ -17,6 +17,7 @@
         <a href="#review">Review</a>
         <a href="#scheduled">Scheduled</a>
         <a href="#sent">Sent</a>
+        <a href="#click-report">Clicks</a>
       </nav>
     </div>
     <div class="wrap hero">
@@ -100,6 +101,31 @@
         <h2 id="source-health-title">Official sources in the last run</h2>
       </div>
       <div id="source-health-list" class="source-health-list"></div>
+    </section>
+
+    <section id="click-report" class="source-health click-report" aria-labelledby="click-report-title" hidden>
+      <div class="source-health-head">
+        <p class="step-label">Engagement</p>
+        <h2 id="click-report-title">Click report</h2>
+      </div>
+      <label class="checkbox-row" for="click-hide-test">
+        <input type="checkbox" id="click-hide-test" checked> Hide test clicks
+      </label>
+      <div id="click-report-list" class="click-report-list"></div>
+    </section>
+
+    <section id="subscriber-panel" class="source-health subscriber-panel" aria-labelledby="subscriber-title">
+      <div class="source-health-head">
+        <p class="step-label">Audience</p>
+        <h2 id="subscriber-title">Subscribers</h2>
+      </div>
+      <p class="hint">The subscriber list is stored in your private store. Add reviewer or opt-in addresses only.</p>
+      <div class="subscriber-add-row">
+        <input id="subscriber-email" type="email" placeholder="name@example.com" autocomplete="off" spellcheck="false">
+        <button type="button" id="subscriber-add" class="btn btn-small">Add subscriber</button>
+      </div>
+      <p id="subscriber-msg" class="run-msg" role="status"></p>
+      <div id="subscriber-list" class="subscriber-list"></div>
     </section>
 
     <section id="review" class="board-section" aria-labelledby="review-title">

@@ -1,9 +1,15 @@
 """Tests for shared desk state: two-person approval, history, feedback, engagement, and dispatch helpers."""
+import hashlib
 import importlib.util
+import json
+import os
 import pathlib
+import tempfile
 import unittest
+from unittest import mock
 
 import desk_store
+import send
 
 ROOT = pathlib.Path(__file__).parent
 SPEC = importlib.util.spec_from_file_location('desk_api', ROOT / 'api' / 'desk.py')
@@ -12,6 +18,12 @@ SPEC.loader.exec_module(desk_api)
 CLICK_SPEC = importlib.util.spec_from_file_location('click_api', ROOT / 'api' / 'click.py')
 click_api = importlib.util.module_from_spec(CLICK_SPEC)
 CLICK_SPEC.loader.exec_module(click_api)
+OPEN_SPEC = importlib.util.spec_from_file_location('open_api', ROOT / 'api' / 'open.py')
+open_api = importlib.util.module_from_spec(OPEN_SPEC)
+OPEN_SPEC.loader.exec_module(open_api)
+UNSUB_SPEC = importlib.util.spec_from_file_location('unsubscribe_api', ROOT / 'api' / 'unsubscribe.py')
+unsubscribe_api = importlib.util.module_from_spec(UNSUB_SPEC)
+UNSUB_SPEC.loader.exec_module(unsubscribe_api)
 
 NOW = '2026-12-24T18:00:00Z'
 
@@ -167,6 +179,66 @@ class ClickTests(unittest.TestCase):
             self.assertEqual(doc['drafts']['agent-1']['clicks'], 1)
             with self.assertRaises(ValueError):
                 click_api.handle_local_click('agent-1', 'https://evil.example/phish', data)
+
+
+class UpgradeTrackingTests(unittest.TestCase):
+    def test_variants_and_people_counts(self):
+        url = 'https://www.goassetworks.com/blog/post-one'
+        doc = click_api.update_clicks_doc({}, 'agent-1', url, 'Post one', 'story', '2026-12-25T00:00:00Z', person='abc12345', variant='a')
+        doc = click_api.update_clicks_doc(doc, 'agent-1', url, 'Post one', 'story', '2026-12-25T00:01:00Z', person='def67890', variant='b')
+        entry = doc['drafts']['agent-1']
+        self.assertEqual(entry['variants']['a']['clicks'], 1)
+        self.assertEqual(entry['variants']['b']['clicks'], 1)
+        self.assertEqual(entry['people']['abc12345']['clicks'], 1)
+        self.assertEqual(doc['people']['def67890']['clicks'], 1)
+
+    def test_open_pixel_counts_opens(self):
+        doc = open_api.update_opens_doc({}, 'agent-1', '2026-12-25T00:00:00Z', person='abc12345', variant='a')
+        doc = open_api.update_opens_doc(doc, 'agent-1', '2026-12-25T00:01:00Z', person='abc12345', variant='a')
+        entry = doc['drafts']['agent-1']
+        self.assertEqual(entry['opens'], 2)
+        self.assertEqual(entry['variants']['a']['opens'], 2)
+        self.assertEqual(entry['people']['abc12345']['opens'], 2)
+        self.assertEqual(doc['people']['abc12345']['opens'], 2)
+
+    def test_unsubscribe_token_and_hash_record(self):
+        token = send.unsubscribe_token('Reader@Example.com')
+        self.assertEqual(token, hashlib.sha256(b'reader@example.com').hexdigest())
+        self.assertEqual(unsubscribe_api.decode_token(token), token)
+        self.assertNotIn('reader@example.com', send.unsubscribe_url('Reader@Example.com'))
+        for bad in ('bad.token', 'a' * 63, 'g' * 64):
+            with self.assertRaises(ValueError):
+                unsubscribe_api.decode_token(bad)
+        doc = unsubscribe_api.update_suppression_doc({}, token)
+        self.assertIn(token, doc['hashes'])
+        self.assertNotIn('reader@example.com', str(doc))
+
+    def test_local_unsubscribe_writes_hash_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            token = unsubscribe_api.handle_local_unsubscribe(send.unsubscribe_token('reader@example.com'), tmp)
+            self.assertEqual(token, send.unsubscribe_token('reader@example.com'))
+            doc = json.loads((pathlib.Path(tmp) / 'suppressions.json').read_text(encoding='utf8'))
+            self.assertEqual(len(doc['hashes']), 1)
+            self.assertNotIn('reader@example.com', json.dumps(doc))
+
+    def test_ab_and_consent_decision_fields(self):
+        for module in (desk_store, desk_api):
+            merged = module.merge_decision({}, {'status': 'approved', 'ab_subject': 'Subject B', 'consent_tracking': True}, now=NOW, approver='alice')
+            self.assertEqual(merged['ab_subject'], 'Subject B')
+            self.assertTrue(merged['consent_tracking'])
+            draft = {'subject': 'A', 'stories': []}
+            out = module.apply_decision(draft, merged)
+            self.assertEqual(out['ab_subject'], 'Subject B')
+            self.assertTrue(out['consent_tracking'])
+            cleared = module.merge_decision(merged, {'ab_subject': None}, now=NOW, approver='alice')
+            self.assertNotIn('ab_subject', cleared)
+
+    def test_subscribers_need_private_store(self):
+        with mock.patch.dict(os.environ, {'PRIVATE_REPO': ''}):
+            result = desk_api.handle_subscribers({'op': 'list'})
+            self.assertFalse(result['private_store'])
+            with self.assertRaises(RuntimeError):
+                desk_api.handle_subscribers({'op': 'add', 'email': 'a@example.com'})
 
 
 class DispatchTests(unittest.TestCase):

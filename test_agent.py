@@ -114,6 +114,46 @@ class SourceHealthTests(unittest.TestCase):
         context = agent.feedback_context()
         self.assertIn('reviewer', context)
         self.assertIn('engagement', context)
+        self.assertIn('click_insights', context)
+
+    def test_health_note_is_kept(self):
+        agent.SOURCE_HEALTH.clear()
+        agent._health('events', 'live', 0, '', 'No upcoming events found')
+        health = agent.source_health()
+        self.assertEqual(health[0]['status'], 'live')
+        self.assertEqual(health[0]['note'], 'No upcoming events found')
+        self.assertEqual(health[0]['error'], '')
+
+
+class ClickInsightTests(unittest.TestCase):
+    def test_minimum_sample_and_recent_weight(self):
+        now = datetime.datetime(2026, 12, 25, tzinfo=datetime.timezone.utc)
+        drafts = [
+            {'id': 'old', 'created_at': '2026-06-01T00:00:00Z', 'subject': 'Old', 'stories': [
+                {'url': 'https://www.goassetworks.com/blog/old', 'source': 'Blog'}]},
+            {'id': 'new', 'created_at': '2026-12-20T00:00:00Z', 'subject': 'New', 'stories': [
+                {'url': 'https://www.goassetworks.com/blog/new', 'source': 'Case study'}]},
+        ]
+        clicks = {'drafts': {
+            'old': {'clicks': 10, 'opens': 20, 'links': {'https://www.goassetworks.com/blog/old': {'clicks': 10, 'label': 'Old post', 'kind': 'story'}}},
+            'new': {'clicks': 2, 'opens': 3, 'people': {'abc12345': {'clicks': 2}}, 'links': {
+                'https://www.goassetworks.com/blog/new': {'clicks': 2, 'label': 'New study', 'kind': 'story'},
+                'https://www.goassetworks.com/contact-us': {'clicks': 1, 'label': 'Contact us', 'kind': 'contact'}}},
+        }}
+        out = agent.click_insights(clicks, drafts, min_clicks=2, now=now)
+        self.assertEqual(out['min_clicks'], 2)
+        self.assertEqual(out['opens'], 23)
+        self.assertEqual(out['unique_people'], 1)
+        self.assertEqual(out['ignored_single_clicks'], 1)
+        labels = [row['label'] for row in out['top_links']]
+        self.assertEqual(labels, ['New study', 'Old post'])
+        self.assertGreater(out['top_links'][0]['score'], out['top_links'][1]['score'])
+        self.assertEqual(out['top_sources'][0]['source'], 'Case study')
+
+    def test_empty_clicks_are_safe(self):
+        out = agent.click_insights({}, [])
+        self.assertEqual(out['top_links'], [])
+        self.assertEqual(out['top_sources'], [])
 
 
 if __name__ == '__main__':
