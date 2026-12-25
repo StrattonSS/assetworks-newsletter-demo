@@ -169,12 +169,21 @@ class Gateway:
             self.max_total_wait = 120
         self.waited = 0.0
         self.calls = 0
+        self.started = time.monotonic()
+        try:
+            self.time_budget = max(0, min(900, int(os.getenv('MODEL_RUN_BUDGET', '600'))))
+        except ValueError:
+            self.time_budget = 600
 
     @staticmethod
     def _http(url, key, body):
+        try:
+            timeout = max(15, min(120, int(os.getenv('MODEL_HTTP_TIMEOUT', '45'))))
+        except ValueError:
+            timeout = 45
         request = urllib.request.Request(url, data=json.dumps(body).encode('utf-8'), method='POST', headers={
             'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json', 'User-Agent': 'AssetWorksNewsletterPrototype/1.0'})
-        with urllib.request.urlopen(request, timeout=120) as response:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
             return json.load(response)
 
     def _request(self, provider, messages, tools, model=None):
@@ -248,24 +257,40 @@ class Gateway:
                 self.events.append({'provider': provider, 'status': 'rate_limited', 'http_status': 429,
                                     'wait_seconds': round(float(wait), 2), 'error': str(exc)[:400]})
                 self.waited += wait
+                print('[model] %s rate limited; waiting %.1fs' % (provider, wait), flush=True)
                 if wait > 0:
                     self.sleep(wait)
                 return self._request(provider, messages, tools)
             raise
 
+    def _time_left(self):
+        if self.time_budget <= 0:
+            return None
+        return self.time_budget - (time.monotonic() - self.started)
+
     def chat(self, messages, tools):
         if self.calls >= self.max_calls:
             raise ProviderError('Model call budget exceeded')
+        left = self._time_left()
+        if left is not None and left <= 0:
+            raise ProviderError('Model run time budget exceeded')
         self.calls += 1
         start = PROVIDERS.index(self.active) if self.active in PROVIDERS else 0
         order = list(PROVIDERS[start:])
         errors = []
         for provider in order:
+            left = self._time_left()
+            if left is not None and left <= 0:
+                errors.append('time budget exceeded')
+                break
             try:
                 msg = self._attempt(provider, messages, tools)
                 self.active = provider
+                last = self.events[-1] if self.events else {}
+                print('[model] %s answered (%s)' % (provider, last.get('model_returned') or last.get('model_requested') or '?'), flush=True)
                 return msg
             except (ProviderError, OSError, ValueError, KeyError) as exc:
                 self.events.append({'provider': provider, 'status': 'failed', 'http_status': getattr(exc, 'status', None), 'error': str(exc)[:400]})
                 errors.append(provider + ': ' + str(exc))
+                print('[model] %s failed: %s' % (provider, str(exc)[:160]), flush=True)
         raise ProviderError('All configured routes unavailable: ' + ' | '.join(errors))
