@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25T15:14:21+00:00",
+  "updated_at": "2026-12-25T15:14:37+00:00",
   "decisions": {
     "agent-20261223223900-3d78d415c8": {
       "notes": "",
@@ -22,15 +22,23 @@
         "by": "facilitysupport@assetworks.com",
         "at": "2026-12-25T15:14:19Z"
       },
-      "at": "2026-12-25T15:14:21+00:00",
+      "at": "2026-12-25T15:14:37+00:00",
       "history": [
         {
           "at": "2026-12-25T15:14:21+00:00",
           "by": "facilitysupport@assetworks.com",
           "action": "Reviewer feedback added",
           "detail": "Not useful"
+        },
+        {
+          "at": "2026-12-25T15:14:37+00:00",
+          "by": "facilitysupport@assetworks.com",
+          "action": "Rejected",
+          "detail": ""
         }
-      ]
+      ],
+      "status": "rejected",
+      "notes": "remove the 2025 information"
     }
   }
 }
