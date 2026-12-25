@@ -187,7 +187,7 @@ GitHub can start scheduled runs a few minutes after the cron time. That is norma
 - **Steering note:** signed-in reviewers can type an optional steering note next to **Run agent now**. It goes to the agent as context and is stored in the run report. It does not change the safety rules.
 - **One-click AI revision:** signed-in reviewers can select **Let the agent revise now** on the public desk. The API starts `revise.yml` and the page polls for the revised draft.
 - **Two-person approval and edit history:** decisions now store an approvals list and a history list. Set `REQUIRED_APPROVALS=2` (or `3`) in Vercel or the local environment to require that many distinct signed-in reviewers before a draft can be scheduled. The default is 1 so the single demo account still works. Each card shows its approval count and a collapsible edit history.
-- **Safety test pack:** `python -m unittest test_safety.py` covers prompt-injection attempts (injected URLs, unknown IDs, event objects, injected reviewer notes) and model swaps (Groq 429 failover to the free router, fallback to Gemini and Cloudflare, all routes failing closed, malformed replies, and the call budget).
+- **Safety test pack:** `python -m unittest test_safety.py` covers prompt-injection attempts (injected URLs, unknown IDs, event objects, injected reviewer notes) and model swaps (Groq 429 failover to the free models, fallback to Gemini and Cloudflare, all routes failing closed, malformed replies, and the call budget).
 
 ## Agentic design
 
@@ -196,13 +196,16 @@ The model chooses when to call `get_candidates` and `get_article`, which items t
 ## Automatic failover
 
 - **Primary:** GroqCloud `openai/gpt-oss-120b` (`GROQ_API_KEY`).
-- **Fallback 1:** OpenRouter `openrouter/free` (`OPENROUTER_API_KEY`). Free-only model router, pinned so it cannot spill into a paid model.
+- **Fallback 1:** OpenRouter pinned free instruct models (`OPENROUTER_API_KEY`): `recursive/flint-v1.1:free`, `particle-ai/particle-1:free`, `google/gemma-4-31b-it:free`, `nvidia/nemotron-3.5-lightning:free`, `z-ai/glm-5.3:free`. The gateway tries them in order and skips any ID that is not `:free` or that has `reasoning` in its name. Set `OPENROUTER_MODELS` to a comma-separated list of other free IDs to change the order. The old `openrouter/free` router is not used by default because it can pick reasoning models that use all output tokens.
 - **Fallback 2:** Google Gemini free tier `gemini-3.8-flash` (`GEMINI_API_KEY`). Uses the OpenAI-compatible endpoint at `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions`. Free tier, no card. Set `GEMINI_MODEL` only to another free-tier Gemini model.
 - **Fallback 3:** Cloudflare Workers AI free allowance `@cf/openai/gpt-oss-120b` (`CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`). Uses `https://api.cloudflare.com/client/v4/accounts/<account id>/ai/v1/chat/completions`. Workers Free gives 10,000 Neurons a day. Set `CLOUDFLARE_MODEL` only to another free Workers AI model.
-- On an error, missing key, timeout, rate limit, invalid response, or service failure, the gateway tries the next route for that model call. The route that answers becomes the active route for the rest of the run, so a busy free tier does not slow every call. Missing keys are skipped.
+- On an error, missing key, timeout, rate limit, truncated reply, empty reply, invalid response, or service failure, the gateway tries the next route for that model call. The route that answers becomes the active route for the rest of the run, so a busy free tier does not slow every call. Missing keys are skipped.
+- On HTTP 429 with a short per-minute wait, the gateway reads `Retry-After` or reset text such as `try again in 19s`, waits once, and retries the same route. The wait is capped at 60 seconds (`RATE_LIMIT_MAX_WAIT`, 0 to 120), and total wait per run is capped at 120 seconds (`RATE_LIMIT_MAX_TOTAL_WAIT`, 0 to 300). If the wait is longer than either cap, or the retry fails, it fails over to the next route. Daily limits such as OpenRouter's `free-models-per-day` are not waited for; the gateway stops trying OpenRouter models and moves on at once.
+- Each model call caps output at 4096 tokens by default (`MAX_OUTPUT_TOKENS`, 256 to 8192). A reply that hits the limit fails over to the next model or route.
+- The agent loop allows 24 turns by default (`MAX_AGENT_TURNS`). After 8 tool calls, or near the end of the loop, it turns off tools and asks for the final JSON. If the model still does not return JSON, the error is treated as retryable and the run gets a new try with a hint.
 - If every route fails, the agent **fails closed** without publishing a newsletter. The gateway limits total model calls to 32 (configurable with `MAX_MODEL_CALLS`).
-- `provider_trace` logs each attempted provider, returned model ID, errors, and usage metadata. OpenRouter's free router may select a different model per request, so the model used is recorded.
-- To guarantee zero **model API charges**, keep Groq on its free plan, use the OpenRouter free router, use Gemini free-tier models, and keep Cloudflare on the Workers Free plan. Do not add paid model IDs, paid plans, or paid fallbacks. Free tiers can share prompts with the provider; do not send confidential data.
+- `provider_trace` logs each attempted provider, returned model ID, errors, and usage metadata. The OpenRouter model used is recorded for each call.
+- To guarantee zero **model API charges**, keep Groq on its free plan, use the pinned OpenRouter free models, use Gemini free-tier models, and keep Cloudflare on the Workers Free plan. Do not add paid model IDs, paid plans, or paid fallbacks. Free tiers can share prompts with the provider; do not send confidential data.
 
 ## Limitations
 

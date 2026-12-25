@@ -1012,14 +1012,29 @@ def agent(items, events_list, products_list, seen, recent, recent_drafts=None, h
     ]
     trace = []
     tools_off = False
-    for _ in range(16):
-        if len(trace) >= 8 and not tools_off:
+    empty_turns = 0
+    try:
+        max_turns = max(4, int(os.getenv('MAX_AGENT_TURNS', '24')))
+    except ValueError:
+        max_turns = 24
+    for turn in range(max_turns):
+        if not tools_off and (len(trace) >= 8 or turn >= max_turns - 2):
             tools_off = True
             messages.append({'role': 'user', 'content': 'You have read enough. Stop calling tools and return the final JSON draft now.'})
         msg = model(messages, [] if tools_off else tools)
         messages.append(msg)
+        content = msg.get('content') if isinstance(msg.get('content'), str) else ''
+        if tools_off:
+            if content.strip():
+                return parse_reply(content), trace
+            messages.pop()
+            empty_turns += 1
+            if empty_turns >= 2:
+                raise ValueError('Agent iteration limit: model did not return the final JSON after tools were disabled')
+            messages.append({'role': 'user', 'content': 'Do not call tools. Return only the final JSON object now.'})
+            continue
         if not msg.get('tool_calls'):
-            return parse_reply(msg.get('content')), trace
+            return parse_reply(content), trace
         for call in msg['tool_calls']:
             name = call['function']['name']
             rawargs = call['function'].get('arguments') or {}
@@ -1053,7 +1068,7 @@ def agent(items, events_list, products_list, seen, recent, recent_drafts=None, h
                 result = {'error': 'unknown tool'}
             trace.append({'tool': name, 'arguments': args})
             messages.append({'role': 'tool', 'tool_call_id': call.get('id'), 'content': json.dumps(result)})
-    raise RuntimeError('Agent iteration limit')
+    raise ValueError('Agent iteration limit: no final JSON draft after %d turns' % max_turns)
 
 
 def _source_counts(items):
@@ -1322,7 +1337,7 @@ def main():
     archive_fallback = not demo and not any(not s['from_archive'] for s in draft['stories'])
     report = {
         'mode': mode,
-        'model': None if demo or GATEWAY is None else 'Groq: openai/gpt-oss-120b; fallbacks: openrouter/free, gemini-3.8-flash, Cloudflare Workers AI',
+        'model': None if demo or GATEWAY is None else 'Groq: openai/gpt-oss-120b; fallbacks: OpenRouter free instruct models, gemini-3.8-flash, Cloudflare Workers AI',
         'status': 'PENDING MARKETING APPROVAL',
         'draft': draft,
         'events_url': EVENTS_URL,

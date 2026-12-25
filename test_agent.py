@@ -1,6 +1,8 @@
 """Tests for agent.py date filter, freshness, feedback, mix, and duplicate guards."""
 import datetime
+import os
 import unittest
+from unittest import mock
 
 import agent
 
@@ -97,6 +99,40 @@ class DraftGuardTests(unittest.TestCase):
         self.assertEqual(draft['stories'][0]['url'], items[0]['url'])
         self.assertNotIn('evil.example', str(draft))
         self.assertEqual(draft['spotlight']['url'], products_list[0]['url'])
+
+
+class AgentLoopTests(unittest.TestCase):
+    def test_iteration_limit_is_retryable_value_error(self):
+        items, events_list, products_list = base_fixtures()
+        tool_call = {'role': 'assistant', 'content': '', 'tool_calls': [
+            {'id': 'c1', 'type': 'function', 'function': {'name': 'get_candidates', 'arguments': '{}'}}]}
+        seen_tools = []
+
+        def fake_model(messages, tools):
+            seen_tools.append(tools)
+            return dict(tool_call, tool_calls=[dict(tool_call['tool_calls'][0])])
+
+        with mock.patch.dict(os.environ, {'MAX_AGENT_TURNS': '4'}):
+            with mock.patch.object(agent, 'model', side_effect=fake_model):
+                with self.assertRaises(ValueError) as caught:
+                    agent.agent(items, events_list, products_list, set(), [], [])
+        self.assertIn('iteration limit', str(caught.exception).lower())
+        self.assertTrue(any(tools == [] for tools in seen_tools))
+
+    def test_generate_draft_retries_iteration_limit(self):
+        items, events_list, products_list = base_fixtures()
+        calls = []
+
+        def fake(*args, **kwargs):
+            calls.append(args[6] if len(args) > 6 else kwargs.get('hint', ''))
+            if len(calls) == 1:
+                raise ValueError('Agent iteration limit')
+            return reply(['1', '2']), []
+
+        draft, _ = agent.generate_draft(items, events_list, products_list, set(), [], [], generator=fake)
+        self.assertEqual(len(calls), 2)
+        self.assertIn('iteration limit', calls[1].lower())
+        self.assertEqual(len(draft['stories']), 2)
 
 
 class SourceHealthTests(unittest.TestCase):

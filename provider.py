@@ -2,23 +2,32 @@
 
 Order:
 1. Groq (primary): openai/gpt-oss-120b on the free tier.
-2. OpenRouter free router: openrouter/free (pinned; never a paid model).
+2. OpenRouter free instruct models (pinned free IDs; never a paid model).
 3. Google Gemini free tier: gemini-3.8-flash (OpenAI-compatible endpoint).
 4. Cloudflare Workers AI free allowance: @cf/openai/gpt-oss-120b.
 
-On an error, missing key, rate limit, or bad reply, the gateway tries the next
-route for that call. The route that answers becomes the active route for the
-rest of the run, so a busy free tier does not slow every call. If every route
-fails, the gateway fails closed.
+On an error, missing key, rate limit, truncated reply, or bad reply, the gateway
+tries the next route for that call. The route that answers becomes the active
+route for the rest of the run, so a busy free tier does not slow every call.
+If every route fails, the gateway fails closed.
 """
-import json, os, re, urllib.error, urllib.request
+import datetime, email.utils, json, os, re, time, urllib.error, urllib.request
 
 GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions'
 OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions'
 GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'
 CLOUDFLARE_URL = 'https://api.cloudflare.com/client/v4/accounts/%s/ai/v1/chat/completions'
 PRIMARY_MODEL = 'openai/gpt-oss-120b'
-FALLBACK_MODEL = 'openrouter/free'
+# Explicit free instruct-style models. Avoid openrouter/free, which can route
+# to reasoning models that burn all output tokens and return non-JSON text.
+OPENROUTER_MODELS = (
+    'recursive/flint-v1.1:free',
+    'particle-ai/particle-1:free',
+    'google/gemma-4-31b-it:free',
+    'nvidia/nemotron-3.5-lightning:free',
+    'z-ai/glm-5.3:free',
+)
+FALLBACK_MODEL = OPENROUTER_MODELS[0]
 GEMINI_MODEL = 'gemini-3.8-flash'
 CLOUDFLARE_MODEL = '@cf/openai/gpt-oss-120b'
 PROVIDERS = ('groq', 'openrouter', 'gemini', 'cloudflare')
@@ -30,9 +39,83 @@ ROUTES = {
 
 
 class ProviderError(RuntimeError):
-    def __init__(self, message, status=None):
+    def __init__(self, message, status=None, wait_seconds=None):
         super().__init__(message)
         self.status = status
+        self.wait_seconds = wait_seconds
+
+
+def is_daily_limit(text):
+    """True when a rate limit is account-wide per day; waiting will not help."""
+    low = str(text or '').lower()
+    return any(marker in low for marker in ('free-models-per-day', 'free_daily_limit', 'per-day', 'per day', 'daily limit', 'perday'))
+
+
+DURATION_UNIT = r'(?:ms|seconds?|secs?|minutes?|mins?|hours?|hrs?|s|m|h)'
+DURATION_TOKEN_RE = re.compile(r'(\d+(?:\.\d+)?)\s*(' + DURATION_UNIT + r')(?![a-z])', re.I)
+WAIT_PHRASE_RE = re.compile(
+    r'(?:try again|retry|resets?|available again|wait)\s+(?:in|after)\s+'
+    r'((?:\d+(?:\.\d+)?\s*' + DURATION_UNIT + r'(?![a-z])\s*)+)', re.I)
+RETRY_DELAY_RE = re.compile(r'"?retryDelay"?\s*[:=]\s*"?(\d+(?:\.\d+)?)s', re.I)
+
+
+def _duration_seconds(segment):
+    total = 0.0
+    found = False
+    for number, unit in DURATION_TOKEN_RE.findall(segment or ''):
+        found = True
+        value = float(number)
+        unit = unit.lower()
+        if unit == 'ms':
+            total += value / 1000.0
+        elif unit.startswith('s'):
+            total += value
+        elif unit.startswith('m'):
+            total += value * 60.0
+        elif unit.startswith('h'):
+            total += value * 3600.0
+    return total if found else None
+
+
+def _header_wait(headers):
+    if not headers:
+        return None
+    value = None
+    try:
+        value = headers.get('Retry-After') or headers.get('retry-after')
+    except Exception:
+        value = None
+    value = str(value or '').strip()
+    if not value:
+        return None
+    if re.fullmatch(r'\d+(?:\.\d+)?', value):
+        return float(value)
+    try:
+        when = email.utils.parsedate_to_datetime(value)
+        if when.tzinfo is None:
+            when = when.replace(tzinfo=datetime.timezone.utc)
+        return max(0.0, (when - datetime.datetime.now(datetime.timezone.utc)).total_seconds())
+    except (TypeError, ValueError, OverflowError):
+        return None
+
+
+def rate_limit_wait(text, headers=None):
+    """Seconds to wait from Retry-After or reset text, or None for daily limits."""
+    text = str(text or '')
+    if is_daily_limit(text):
+        return None
+    wait = _header_wait(headers)
+    if wait is not None:
+        return wait
+    match = WAIT_PHRASE_RE.search(text)
+    if match:
+        wait = _duration_seconds(match.group(1))
+        if wait is not None:
+            return wait
+    match = RETRY_DELAY_RE.search(text)
+    if match:
+        return float(match.group(1))
+    return None
 
 
 def _clean(messages):
@@ -52,12 +135,39 @@ def _clean(messages):
     return out
 
 
+def openrouter_models():
+    """Return the free OpenRouter model IDs to try, in order."""
+    raw = os.getenv('OPENROUTER_MODELS', '').strip()
+    items = [x.strip() for x in raw.split(',')] if raw else list(OPENROUTER_MODELS)
+    out = []
+    for item in items:
+        if not item or not item.endswith(':free') or 'reasoning' in item.lower():
+            continue
+        if item not in out:
+            out.append(item)
+    return tuple(out) or OPENROUTER_MODELS
+
+
 class Gateway:
-    def __init__(self, transport=None):
+    def __init__(self, transport=None, sleep=None):
         self.transport = transport or self._http
+        self.sleep = sleep or time.sleep
         self.events = []
         self.active = 'groq'
         self.max_calls = int(os.getenv('MAX_MODEL_CALLS', '32'))
+        try:
+            self.max_tokens = max(256, min(8192, int(os.getenv('MAX_OUTPUT_TOKENS', '4096'))))
+        except ValueError:
+            self.max_tokens = 4096
+        try:
+            self.max_wait = max(0, min(120, int(os.getenv('RATE_LIMIT_MAX_WAIT', '60'))))
+        except ValueError:
+            self.max_wait = 60
+        try:
+            self.max_total_wait = max(0, min(300, int(os.getenv('RATE_LIMIT_MAX_TOTAL_WAIT', '120'))))
+        except ValueError:
+            self.max_total_wait = 120
+        self.waited = 0.0
         self.calls = 0
 
     @staticmethod
@@ -67,21 +177,36 @@ class Gateway:
         with urllib.request.urlopen(request, timeout=120) as response:
             return json.load(response)
 
-    def _request(self, provider, messages, tools):
+    def _request(self, provider, messages, tools, model=None):
+        if provider == 'openrouter' and model is None:
+            errors = []
+            wait = None
+            last_status = None
+            for candidate in openrouter_models():
+                try:
+                    return self._request(provider, messages, tools, model=candidate)
+                except ProviderError as exc:
+                    errors.append(candidate + ': ' + str(exc))
+                    if is_daily_limit(str(exc)):
+                        raise ProviderError('OpenRouter daily limit reached: ' + ' | '.join(errors)[:700], exc.status or 429) from None
+                    if wait is None and exc.wait_seconds is not None:
+                        wait = exc.wait_seconds
+                    last_status = exc.status or last_status
+            raise ProviderError('All free OpenRouter models failed: ' + ' | '.join(errors)[:700], last_status, wait_seconds=wait)
         if provider == 'cloudflare':
             account = os.getenv('CLOUDFLARE_ACCOUNT_ID', '').strip()
             if not re.fullmatch(r'[A-Za-z0-9_-]{1,64}', account or ''):
                 raise ProviderError('cloudflare account ID missing or invalid')
             key = os.getenv('CLOUDFLARE_API_TOKEN', '').strip()
             url = CLOUDFLARE_URL % account
-            model = os.getenv('CLOUDFLARE_MODEL', CLOUDFLARE_MODEL)
+            model = model or os.getenv('CLOUDFLARE_MODEL', CLOUDFLARE_MODEL)
         else:
             key_var, url, model_var, default_model = ROUTES[provider]
             key = os.getenv(key_var, '').strip()
-            model = os.getenv(model_var, default_model) if model_var else default_model
+            model = model or (os.getenv(model_var, default_model) if model_var else default_model)
         if not key:
             raise ProviderError(provider + ' API key missing')
-        body = {'model': model, 'messages': _clean(messages), 'stream': False, 'temperature': 0.2}
+        body = {'model': model, 'messages': _clean(messages), 'stream': False, 'temperature': 0.2, 'max_tokens': self.max_tokens}
         if tools:
             body['tools'] = tools
             body['tool_choice'] = 'auto'
@@ -89,14 +214,44 @@ class Gateway:
             result = self.transport(url, key, body)
         except urllib.error.HTTPError as ex:
             detail = ' '.join(ex.read(500).decode('utf-8', 'replace').split())
-            raise ProviderError('HTTP ' + str(ex.code) + ': ' + detail[:400], ex.code) from None
+            wait = rate_limit_wait(detail, getattr(ex, 'headers', None)) if ex.code == 429 else None
+            raise ProviderError('HTTP ' + str(ex.code) + ': ' + detail[:400], ex.code, wait_seconds=wait) from None
         if not isinstance(result, dict) or not result.get('choices'):
             raise ProviderError('Malformed response from ' + provider)
-        msg = result['choices'][0].get('message')
+        choice = result['choices'][0]
+        if not isinstance(choice, dict):
+            raise ProviderError('Malformed response from ' + provider)
+        msg = choice.get('message')
         if not isinstance(msg, dict):
             raise ProviderError('Missing assistant message from ' + provider)
+        content = msg.get('content')
+        if content is None:
+            msg['content'] = ''
+        elif not isinstance(content, str):
+            raise ProviderError('Malformed message content from ' + provider)
+        if str(choice.get('finish_reason') or '') in ('length', 'max_tokens'):
+            raise ProviderError(provider + ' reply hit the output token limit')
+        if not str(msg.get('content') or '').strip() and not msg.get('tool_calls'):
+            raise ProviderError(provider + ' returned an empty reply')
         self.events.append({'provider': provider, 'model_requested': model, 'model_returned': result.get('model', model), 'status': 'success', 'usage': result.get('usage', {})})
         return msg
+
+    def _attempt(self, provider, messages, tools):
+        try:
+            return self._request(provider, messages, tools)
+        except ProviderError as exc:
+            wait = getattr(exc, 'wait_seconds', None)
+            short_wait = (wait is not None and not is_daily_limit(str(exc))
+                          and self.max_wait > 0 and 0 <= wait <= self.max_wait
+                          and self.waited + wait <= self.max_total_wait)
+            if exc.status == 429 and short_wait:
+                self.events.append({'provider': provider, 'status': 'rate_limited', 'http_status': 429,
+                                    'wait_seconds': round(float(wait), 2), 'error': str(exc)[:400]})
+                self.waited += wait
+                if wait > 0:
+                    self.sleep(wait)
+                return self._request(provider, messages, tools)
+            raise
 
     def chat(self, messages, tools):
         if self.calls >= self.max_calls:
@@ -107,7 +262,7 @@ class Gateway:
         errors = []
         for provider in order:
             try:
-                msg = self._request(provider, messages, tools)
+                msg = self._attempt(provider, messages, tools)
                 self.active = provider
                 return msg
             except (ProviderError, OSError, ValueError, KeyError) as exc:

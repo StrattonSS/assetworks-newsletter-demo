@@ -152,7 +152,7 @@ class ModelSwapTests(unittest.TestCase):
         self.assertEqual(msg['content'], '{"ok": true}')
         self.assertEqual(gw.active, 'openrouter')
         self.assertEqual(calls[0][1], provider.PRIMARY_MODEL)
-        self.assertEqual(calls[1][1], 'openrouter/free')
+        self.assertEqual(calls[1][1], provider.FALLBACK_MODEL)
         self.assertNotIn('paid', ' '.join(model for _, model in calls))
         statuses = [(e['provider'], e['status']) for e in gw.events]
         self.assertEqual(statuses, [('groq', 'failed'), ('openrouter', 'success')])

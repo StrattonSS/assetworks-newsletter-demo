@@ -1,6 +1,6 @@
-import os, unittest, urllib.error
+import io, os, unittest, urllib.error
 from unittest.mock import patch
-from provider import Gateway, PRIMARY_MODEL, FALLBACK_MODEL, GEMINI_MODEL, CLOUDFLARE_MODEL, ProviderError
+from provider import Gateway, PRIMARY_MODEL, FALLBACK_MODEL, OPENROUTER_MODELS, GEMINI_MODEL, CLOUDFLARE_MODEL, ProviderError, is_daily_limit, rate_limit_wait
 
 
 def ok_transport(model=None, calls=None):
@@ -9,6 +9,10 @@ def ok_transport(model=None, calls=None):
             calls.append((url, key, body['model'], body))
         return {'model': model or body['model'], 'choices': [{'message': {'role': 'assistant', 'content': 'ok'}}]}
     return transport
+
+
+def rate_limited(url, body='', headers=None):
+    return urllib.error.HTTPError(url, 429, 'rate limit', headers or {}, io.BytesIO(body.encode('utf-8')))
 
 
 class Tests(unittest.TestCase):
@@ -82,7 +86,7 @@ class Tests(unittest.TestCase):
 
         def transport(url, key, body):
             seen[url] = body
-            return {'model': body['model'], 'choices': [{'message': {'role': 'assistant', 'content': ''}}]}
+            return {'model': body['model'], 'choices': [{'message': {'role': 'assistant', 'content': 'ok'}}]}
 
         tools = [{'type': 'function', 'function': {'name': 'get_events', 'description': 'List events', 'parameters': {'type': 'object', 'properties': {}}}}]
         messages = [
@@ -112,6 +116,171 @@ class Tests(unittest.TestCase):
             with self.assertRaises(ProviderError):
                 g.chat([], [])
         self.assertTrue(all(e['status'] == 'failed' for e in g.events))
+
+    def test_openrouter_models_are_free_and_skip_reasoning(self):
+        self.assertNotIn('openrouter/free', OPENROUTER_MODELS)
+        self.assertTrue(all(m.endswith(':free') for m in OPENROUTER_MODELS))
+        self.assertFalse(any('reasoning' in m.lower() for m in OPENROUTER_MODELS))
+        calls = []
+        env = {'OPENROUTER_API_KEY': 'o',
+               'OPENROUTER_MODELS': 'paid/model,openrouter/free,nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free,recursive/flint-v1.1:free'}
+        with patch.dict(os.environ, env, clear=True):
+            g = Gateway(ok_transport(calls=calls))
+            g.chat([], [])
+        self.assertEqual([c[2] for c in calls], ['recursive/flint-v1.1:free'])
+
+    def test_openrouter_tries_next_model_on_truncated_reply(self):
+        seen = []
+
+        def transport(url, key, body):
+            seen.append(body['model'])
+            if body['model'] == 'model-one:free':
+                return {'model': body['model'], 'choices': [{'finish_reason': 'length', 'message': {'role': 'assistant', 'content': ''}}]}
+            return {'model': body['model'], 'choices': [{'finish_reason': 'stop', 'message': {'role': 'assistant', 'content': 'ok'}}]}
+
+        env = {'OPENROUTER_API_KEY': 'o', 'OPENROUTER_MODELS': 'model-one:free,model-two:free'}
+        with patch.dict(os.environ, env, clear=True):
+            g = Gateway(transport)
+            msg = g.chat([], [])
+        self.assertEqual(msg['content'], 'ok')
+        self.assertEqual(seen, ['model-one:free', 'model-two:free'])
+        self.assertEqual(g.active, 'openrouter')
+
+    def test_truncated_or_empty_reply_fails_over(self):
+        calls = []
+
+        def transport(url, key, body):
+            calls.append((url, body))
+            if 'groq.com' in url:
+                return {'model': body['model'], 'choices': [{'finish_reason': 'length', 'message': {'role': 'assistant', 'content': 'partial'}}]}
+            return {'model': body['model'], 'choices': [{'finish_reason': 'stop', 'message': {'role': 'assistant', 'content': 'gemini ok'}}]}
+
+        env = {'GROQ_API_KEY': 'g', 'GEMINI_API_KEY': 'gem', 'MAX_OUTPUT_TOKENS': '2000'}
+        with patch.dict(os.environ, env, clear=True):
+            g = Gateway(transport)
+            msg = g.chat([], [])
+        self.assertEqual(msg['content'], 'gemini ok')
+        self.assertEqual(g.active, 'gemini')
+        self.assertEqual(calls[0][1]['max_tokens'], 2000)
+        self.assertIn('output token limit', g.events[0]['error'])
+
+    def test_waits_and_retries_same_route_with_retry_after(self):
+        calls = []
+        sleeps = []
+
+        def transport(url, key, body):
+            calls.append(url)
+            if len(calls) == 1:
+                raise rate_limited(url, 'tokens per minute (TPM) limit', {'Retry-After': '5'})
+            return {'model': body['model'], 'choices': [{'message': {'role': 'assistant', 'content': 'ok'}}]}
+
+        env = {'GROQ_API_KEY': 'g'}
+        with patch.dict(os.environ, env, clear=True):
+            g = Gateway(transport, sleep=sleeps.append)
+            msg = g.chat([], [])
+        self.assertEqual(msg['content'], 'ok')
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(sleeps, [5.0])
+        self.assertEqual(g.active, 'groq')
+        self.assertEqual([(e['provider'], e['status']) for e in g.events], [('groq', 'rate_limited'), ('groq', 'success')])
+        self.assertEqual(g.events[0]['wait_seconds'], 5.0)
+
+    def test_waits_from_reset_text(self):
+        sleeps = []
+        first = [True]
+
+        def transport(url, key, body):
+            if first[0]:
+                first[0] = False
+                raise rate_limited(url, 'Rate limit reached. Please try again in 19.064999999s.')
+            return {'model': body['model'], 'choices': [{'message': {'role': 'assistant', 'content': 'ok'}}]}
+
+        env = {'GROQ_API_KEY': 'g'}
+        with patch.dict(os.environ, env, clear=True):
+            msg = Gateway(transport, sleep=sleeps.append).chat([], [])
+        self.assertEqual(msg['content'], 'ok')
+        self.assertAlmostEqual(sleeps[0], 19.064999999)
+
+    def test_long_wait_is_capped_and_fails_over(self):
+        calls = []
+        sleeps = []
+
+        def transport(url, key, body):
+            calls.append(url)
+            if 'groq.com' in url:
+                raise rate_limited(url, 'Please try again in 30s.')
+            return {'model': body['model'], 'choices': [{'message': {'role': 'assistant', 'content': 'ok'}}]}
+
+        env = {'GROQ_API_KEY': 'g', 'OPENROUTER_API_KEY': 'o', 'RATE_LIMIT_MAX_WAIT': '10'}
+        with patch.dict(os.environ, env, clear=True):
+            g = Gateway(transport, sleep=sleeps.append)
+            g.chat([], [])
+        self.assertEqual(sleeps, [])
+        self.assertEqual(sum(1 for u in calls if 'groq.com' in u), 1)
+        self.assertEqual(g.active, 'openrouter')
+        self.assertEqual(g.events[0]['status'], 'failed')
+
+    def test_retry_same_route_once_then_failover(self):
+        models = []
+        sleeps = []
+
+        def transport(url, key, body):
+            models.append((url, body['model']))
+            if 'groq.com' in url:
+                raise rate_limited(url, 'Please try again in 2s.')
+            return {'model': body['model'], 'choices': [{'message': {'role': 'assistant', 'content': 'ok'}}]}
+
+        env = {'GROQ_API_KEY': 'g', 'OPENROUTER_API_KEY': 'o'}
+        with patch.dict(os.environ, env, clear=True):
+            g = Gateway(transport, sleep=sleeps.append)
+            g.chat([], [])
+        self.assertEqual(sum(1 for u, _ in models if 'groq.com' in u), 2)
+        self.assertEqual(sleeps, [2.0])
+        self.assertEqual(g.active, 'openrouter')
+        self.assertEqual([(e['provider'], e['status']) for e in g.events],
+                         [('groq', 'rate_limited'), ('groq', 'failed'), ('openrouter', 'success')])
+
+    def test_total_wait_budget_stops_more_waits(self):
+        sleeps = []
+
+        def transport(url, key, body):
+            raise rate_limited(url, 'Please try again in 10s.')
+
+        env = {'GROQ_API_KEY': 'g', 'OPENROUTER_API_KEY': 'o', 'OPENROUTER_MODELS': 'm-one:free',
+               'RATE_LIMIT_MAX_WAIT': '10', 'RATE_LIMIT_MAX_TOTAL_WAIT': '15'}
+        with patch.dict(os.environ, env, clear=True):
+            g = Gateway(transport, sleep=sleeps.append)
+            with self.assertRaises(ProviderError):
+                g.chat([], [])
+        self.assertEqual(sleeps, [10.0])
+        self.assertEqual(sum(1 for e in g.events if e['status'] == 'rate_limited'), 1)
+
+    def test_openrouter_daily_limit_stops_model_loop_and_does_not_wait(self):
+        seen = []
+        sleeps = []
+
+        def transport(url, key, body):
+            seen.append(body['model'])
+            raise rate_limited(url, 'Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day.', {'Retry-After': '5'})
+
+        env = {'OPENROUTER_API_KEY': 'o', 'OPENROUTER_MODELS': 'm-one:free,m-two:free'}
+        with patch.dict(os.environ, env, clear=True):
+            g = Gateway(transport, sleep=sleeps.append)
+            g.active = 'openrouter'
+            with self.assertRaises(ProviderError):
+                g.chat([], [])
+        self.assertEqual(seen, ['m-one:free'])
+        self.assertEqual(sleeps, [])
+        self.assertEqual(g.events[0]['provider'], 'openrouter')
+        self.assertEqual(g.events[0]['status'], 'failed')
+        self.assertIn('daily limit', g.events[0]['error'])
+
+    def test_wait_text_helpers(self):
+        self.assertTrue(is_daily_limit('free-models-per-day'))
+        self.assertIsNone(rate_limit_wait('free-models-per-day', {'Retry-After': '5'}))
+        self.assertEqual(rate_limit_wait('try again in 1m30s'), 90.0)
+        self.assertEqual(rate_limit_wait('retry after 12 seconds'), 12.0)
+        self.assertEqual(rate_limit_wait('{"retryDelay":"35s"}'), 35.0)
 
     def test_no_paid_fallback_and_fail_closed(self):
         def transport(url, key, body):
