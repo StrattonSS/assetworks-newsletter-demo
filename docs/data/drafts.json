@@ -1,6 +1,229 @@
 {
   "drafts": [
     {
+      "id": "agent-20261225072847-6266420d68",
+      "created_at": "2026-12-25T07:28:47+00:00",
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "subject": "Campus Facilities: Award Winners, Service Innovation, and Space Cost Insights",
+      "preheader": "Celebrate top facilities solutions, explore smarter request handling, and see K‑12 space cost benchmarks.",
+      "intro": "Welcome to this week’s roundup for higher‑education facilities leaders. Discover the standout projects recognized at AssetWorld, learn how ReADY Request can transform your service desk, and get a clear view of space‑cost trends in K‑12 schools that can inform campus planning.",
+      "stories": [
+        {
+          "heading": "Celebrating Excellence: 2025 AssetWorld Award Winners",
+          "summary": "The blog highlights the 2025 AssetWorld award winners across solution categories, showcasing the most innovative facilities projects and the teams behind them. It offers inspiration and best‑practice ideas for campuses looking to elevate their own initiatives.",
+          "reason": "Shows leading examples of facilities excellence that campuses can emulate now.",
+          "cta": "Read More",
+          "url": "https://www.goassetworks.com/blog/celebrating-excellence-2025-assetworld-award-winners",
+          "source": "Blog",
+          "source_title": "Celebrating Excellence: 2025 AssetWorld Award Winners",
+          "published": "2023-09-28"
+        },
+        {
+          "heading": "The Case for ReADY Request",
+          "summary": "This case study explains how ReADY Request streamlines facilities service by automating request intake, reducing manual paperwork, and improving accuracy of work orders. It demonstrates measurable gains in response time and user satisfaction.",
+          "reason": "Highlights a proven tool for improving campus service desk efficiency.",
+          "cta": "Explore Case Study",
+          "url": "https://www.goassetworks.com/hubfs/ReADY%20Request%20Whitepaper.pdf",
+          "source": "Case study",
+          "source_title": "The Case for ReADY Request",
+          "published": ""
+        },
+        {
+          "heading": "Infographic: The Cost of Space in K-12 Schools",
+          "summary": "The infographic breaks down per‑square‑foot costs for K‑12 school space, illustrating budgeting drivers and how space utilization impacts overall expenses. Campus planners can apply these benchmarks to higher‑education space budgeting.",
+          "reason": "Provides actionable cost data for campus space planning decisions.",
+          "cta": "View Infographic",
+          "url": "https://www.goassetworks.com/blog/infographic-the-cost-of-space-in-k-12-schools-1",
+          "source": "Learning Center",
+          "source_title": "Infographic: The Cost of Space in K-12 Schools",
+          "published": "2021-08-19"
+        }
+      ],
+      "events": [
+        {
+          "title": "AssetWorld 2027",
+          "date": "April 6 - 9, 2027",
+          "location": "Kansas City, MO",
+          "description": "Join AssetWorld 2027 to connect with facilities professionals, share insights, and enhance your use of AssetWorks solutions through collaborative learning and networking. Register now. InterContinental Kansas City at the Plaza.",
+          "url": "https://fac.goassetworks.com/assetworld-registration"
+        }
+      ],
+      "events_url": "https://www.goassetworks.com/events",
+      "spotlight": {
+        "heading": "AiM Lease Management",
+        "summary": "AiM Lease Management integrates lease data with property and space modules, keeping location and square‑footage information current for accurate forecasting. It automates invoice and payment processing, eliminating error‑prone manual entry.",
+        "reason": "Offers campuses a unified solution to manage leased spaces and reduce administrative overhead.",
+        "cta": "Learn More",
+        "product": "AiM Lease Management",
+        "url": "https://www.goassetworks.com/aim-lease-management"
+      },
+      "contact": {
+        "heading": "Let’s talk about your campus",
+        "summary": "Interested in learning more about how AssetWorks can help your higher education institution? Schedule discovery with one of our experts.",
+        "button": "Let’s talk",
+        "url": "https://www.goassetworks.com/contact-us",
+        "phone": "(800) 659-9001",
+        "sales_email": "facilitysales@assetworks.com",
+        "support_email": "facilitysupport@assetworks.com",
+        "address": "1000 Central Pkwy N #269, San Antonio, TX 78232"
+      },
+      "checks": {
+        "links": [
+          {
+            "url": "https://www.goassetworks.com/blog/celebrating-excellence-2025-assetworld-award-winners",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://www.goassetworks.com/hubfs/ReADY%20Request%20Whitepaper.pdf",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://www.goassetworks.com/blog/infographic-the-cost-of-space-in-k-12-schools-1",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://www.goassetworks.com/aim-lease-management",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          }
+        ],
+        "claims": [],
+        "link_check_ok": true,
+        "checked_at": "2026-12-25T07:28:48+00:00"
+      },
+      "email_checks": {
+        "ok": true,
+        "checks": [
+          {
+            "id": "subject_length",
+            "label": "Subject length",
+            "ok": false,
+            "level": "warn",
+            "detail": "77 characters (aim for 25-70)."
+          },
+          {
+            "id": "subject_case",
+            "label": "Subject is not all caps",
+            "ok": true,
+            "level": "warn",
+            "detail": "Campus Facilities: Award Winners, Service Innovation, and Space Cost Insights"
+          },
+          {
+            "id": "preheader",
+            "label": "Preview text",
+            "ok": true,
+            "level": "warn",
+            "detail": "105 characters (aim for 30-140)."
+          },
+          {
+            "id": "intro_length",
+            "label": "Intro length",
+            "ok": true,
+            "level": "warn",
+            "detail": "276 characters (aim for 40-700)."
+          },
+          {
+            "id": "story_count",
+            "label": "Story count",
+            "ok": true,
+            "level": "warn",
+            "detail": "3 stories (aim for 2-5)."
+          },
+          {
+            "id": "story_links",
+            "label": "Every story has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "All story links are official."
+          },
+          {
+            "id": "spotlight",
+            "label": "Spotlight has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "https://www.goassetworks.com/aim-lease-management"
+          },
+          {
+            "id": "lang",
+            "label": "HTML language is set",
+            "ok": true,
+            "level": "error",
+            "detail": "lang=\"en\" is set."
+          },
+          {
+            "id": "viewport",
+            "label": "Mobile viewport is set",
+            "ok": true,
+            "level": "warn",
+            "detail": "Viewport meta tag present."
+          },
+          {
+            "id": "title",
+            "label": "HTML has a title",
+            "ok": true,
+            "level": "warn",
+            "detail": "Title tag present."
+          },
+          {
+            "id": "single_h1",
+            "label": "One main heading",
+            "ok": true,
+            "level": "warn",
+            "detail": "1 h1 headings."
+          },
+          {
+            "id": "image_alt",
+            "label": "Images have alt text",
+            "ok": true,
+            "level": "error",
+            "detail": "No images without alt text."
+          },
+          {
+            "id": "link_text",
+            "label": "Links have text and safe targets",
+            "ok": true,
+            "level": "error",
+            "detail": "All 12 links are safe and have text."
+          },
+          {
+            "id": "legal_footer",
+            "label": "Email has an unsubscribe link and mailing address",
+            "ok": true,
+            "level": "error",
+            "detail": "Unsubscribe link and address are present."
+          },
+          {
+            "id": "spam_words",
+            "label": "No common spam trigger words",
+            "ok": false,
+            "level": "warn",
+            "detail": "Found: winner"
+          },
+          {
+            "id": "plain_text",
+            "label": "Plain-text version is clean",
+            "ok": true,
+            "level": "error",
+            "detail": "Plain-text version has text and links."
+          },
+          {
+            "id": "word_count",
+            "label": "Total word count",
+            "ok": true,
+            "level": "warn",
+            "detail": "202 words (aim for 150-1000)."
+          }
+        ]
+      }
+    },
+    {
       "id": "agent-20261225011701-a200fff72a",
       "created_at": "2026-12-25T01:17:01+00:00",
       "mode": "LIVE CLOUD WITH FREE FALLBACK",

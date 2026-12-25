@@ -1,39 +1,54 @@
 {
-  "last_run": "2026-12-25T05:46:21+00:00",
-  "status": "failed",
-  "subject": "",
-  "stories": 0,
-  "mode": "",
-  "model": "",
-  "draft_id": "",
+  "last_run": "2026-12-25T07:28:47+00:00",
+  "status": "success",
+  "subject": "Campus Facilities: Award Winners, Service Innovation, and Space Cost Insights",
+  "stories": 3,
+  "mode": "LIVE CLOUD WITH FREE FALLBACK",
+  "model": "Cloudflare: @cf/openai/gpt-oss-120b",
+  "draft_id": "agent-20261225072847-6266420d68",
   "work": {
-    "checked": 65,
-    "skipped": 14,
-    "unseen": 51,
+    "checked": 63,
+    "skipped": 17,
+    "unseen": 46,
     "stories": 3,
     "events": 1,
-    "spotlight": "AiM Real Estate & Property Management",
+    "spotlight": "AiM Lease Management",
     "archive_fallback": false,
     "tool_calls": 8,
-    "model_calls": 6,
-    "tokens": 44276,
+    "model_calls": 13,
+    "tokens": 72892,
     "fallback_used": false,
     "chosen": [
       {
-        "title": "Why Legacy Technology Increases Cybersecurity Risk in Facilities Management",
-        "url": "https://www.goassetworks.com/blog/why-legacy-technology-increases-cybersecurity-risk-in-facilities-management"
+        "title": "Celebrating Excellence: 2025 AssetWorld Award Winners",
+        "url": "https://www.goassetworks.com/blog/celebrating-excellence-2025-assetworld-award-winners"
       },
       {
-        "title": "Balance Workloads and Boost Efficiency with PM Scheduling",
-        "url": "https://fac.goassetworks.com/assetworld-breakouts#balance-workloads-and-boost-efficiency-with-pm-scheduling"
+        "title": "The Case for ReADY Request",
+        "url": "https://www.goassetworks.com/hubfs/ReADY%20Request%20Whitepaper.pdf"
       },
       {
-        "title": "AssetWorks Connect Mobile App",
-        "url": "https://www.youtube.com/watch?v=Kd2HsuuUhn8"
+        "title": "Infographic: The Cost of Space in K-12 Schools",
+        "url": "https://www.goassetworks.com/blog/infographic-the-cost-of-space-in-k-12-schools-1"
       }
     ]
   },
   "history": [
+    {
+      "run_at": "2026-12-25T07:28:47+00:00",
+      "status": "success",
+      "subject": "Campus Facilities: Award Winners, Service Innovation, and Space Cost Insights",
+      "stories": 3,
+      "events": 1,
+      "spotlight": "AiM Lease Management",
+      "archive_fallback": false,
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "model": "Cloudflare: @cf/openai/gpt-oss-120b",
+      "draft_id": "agent-20261225072847-6266420d68",
+      "checked": 63,
+      "skipped": 17,
+      "tokens": 72892
+    },
     {
       "run_at": "2026-12-25T05:46:21+00:00",
       "status": "failed",
@@ -161,21 +176,6 @@
       "checked": 8,
       "skipped": 8,
       "tokens": 35622
-    },
-    {
-      "run_at": "2026-12-23T22:35:36+00:00",
-      "status": "success",
-      "subject": "Energy savings, unified platforms, and campus data",
-      "stories": 2,
-      "events": 3,
-      "spotlight": "AiM Space Management",
-      "archive_fallback": false,
-      "mode": "LIVE CLOUD WITH FREE FALLBACK",
-      "model": "OpenRouter: recursive/flint-v1.1:free",
-      "draft_id": "agent-20261223223536-00915f706d",
-      "checked": 8,
-      "skipped": 6,
-      "tokens": 36460
     }
   ],
   "last_send": {
@@ -194,15 +194,8 @@
     "spotlight": true,
     "model": "Groq: openai/gpt-oss-120b"
   },
-  "alerts": [
-    {
-      "at": "2026-12-25T05:46:21+00:00",
-      "kind": "agent_failed",
-      "message": "FAILED CLOSED: Could not build a unique draft after 3 tries: Model reply was not JSON",
-      "run_url": "https://github.com/StrattonSS/assetworks-newsletter-demo/actions/runs/51732695509"
-    }
-  ],
-  "last_error": "FAILED CLOSED: Could not build a unique draft after 3 tries: Model reply was not JSON",
+  "alerts": [],
+  "last_error": "",
   "source_health": [
     {
       "source": "Blog",
@@ -210,7 +203,8 @@
       "status": "live",
       "count": 18,
       "error": "",
-      "updated": "2026-12-25T01:17:01+00:00"
+      "note": "",
+      "updated": "2026-12-25T07:28:47+00:00"
     },
     {
       "source": "Case study",
@@ -218,7 +212,8 @@
       "status": "live",
       "count": 4,
       "error": "",
-      "updated": "2026-12-25T01:17:01+00:00"
+      "note": "",
+      "updated": "2026-12-25T07:28:47+00:00"
     },
     {
       "source": "Learning Center",
@@ -226,7 +221,8 @@
       "status": "live",
       "count": 2,
       "error": "",
-      "updated": "2026-12-25T01:17:01+00:00"
+      "note": "",
+      "updated": "2026-12-25T07:28:47+00:00"
     },
     {
       "source": "AssetWorld",
@@ -234,7 +230,8 @@
       "status": "live",
       "count": 18,
       "error": "",
-      "updated": "2026-12-25T01:17:01+00:00"
+      "note": "",
+      "updated": "2026-12-25T07:28:47+00:00"
     },
     {
       "source": "ACE training",
@@ -242,23 +239,26 @@
       "status": "live",
       "count": 19,
       "error": "",
-      "updated": "2026-12-25T01:17:01+00:00"
+      "note": "",
+      "updated": "2026-12-25T07:28:47+00:00"
     },
     {
       "source": "YouTube",
       "key": "videos",
-      "status": "live",
-      "count": 5,
-      "error": "",
-      "updated": "2026-12-25T01:17:01+00:00"
+      "status": "cache",
+      "count": 3,
+      "error": "No items",
+      "note": "",
+      "updated": "2026-12-25T07:28:47+00:00"
     },
     {
       "source": "Events",
       "key": "events",
-      "status": "failed",
+      "status": "live",
       "count": 0,
-      "error": "No upcoming events found",
-      "updated": "2026-12-25T01:17:01+00:00"
+      "error": "",
+      "note": "No upcoming events found",
+      "updated": "2026-12-25T07:28:47+00:00"
     },
     {
       "source": "Products",
@@ -266,7 +266,8 @@
       "status": "live",
       "count": 30,
       "error": "",
-      "updated": "2026-12-25T01:17:01+00:00"
+      "note": "",
+      "updated": "2026-12-25T07:28:47+00:00"
     },
     {
       "source": "AssetWorld event",
@@ -274,13 +275,14 @@
       "status": "live",
       "count": 1,
       "error": "",
-      "updated": "2026-12-25T01:17:01+00:00"
+      "note": "",
+      "updated": "2026-12-25T07:28:47+00:00"
     }
   ],
   "last_checks": {
     "link_check_ok": true,
     "claims": 0,
     "email_ok": true,
-    "checked_at": "2026-12-25T01:17:02+00:00"
+    "checked_at": "2026-12-25T07:28:48+00:00"
   }
 }

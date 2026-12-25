@@ -1,12 +1,12 @@
 {
-  "ran_at": "2026-12-25T01:17:01+00:00",
+  "ran_at": "2026-12-25T07:28:47+00:00",
   "status": "ok",
   "mode": "live",
-  "candidates_checked": 65,
-  "skipped_seen": 14,
-  "unseen": 51,
+  "candidates_checked": 63,
+  "skipped_seen": 17,
+  "unseen": 46,
   "stories": 3,
   "events": 1,
-  "spotlight": "AiM Real Estate & Property Management",
+  "spotlight": "AiM Lease Management",
   "archive_fallback": false
 }

@@ -1,7 +1,119 @@
 {
-  "mode": "FAILED CLOSED",
-  "status": "FAILED CLOSED",
-  "error": "Could not build a unique draft after 3 tries: Model reply was not JSON",
+  "mode": "LIVE CLOUD WITH FREE FALLBACK",
+  "model": "Groq: openai/gpt-oss-120b; fallbacks: OpenRouter free instruct models, gemini-3.8-flash, Cloudflare Workers AI",
+  "status": "PENDING MARKETING APPROVAL",
+  "draft": {
+    "subject": "Campus Facilities: Award Winners, Service Innovation, and Space Cost Insights",
+    "preheader": "Celebrate top facilities solutions, explore smarter request handling, and see K‑12 space cost benchmarks.",
+    "intro": "Welcome to this week’s roundup for higher‑education facilities leaders. Discover the standout projects recognized at AssetWorld, learn how ReADY Request can transform your service desk, and get a clear view of space‑cost trends in K‑12 schools that can inform campus planning.",
+    "stories": [
+      {
+        "heading": "Celebrating Excellence: 2025 AssetWorld Award Winners",
+        "summary": "The blog highlights the 2025 AssetWorld award winners across solution categories, showcasing the most innovative facilities projects and the teams behind them. It offers inspiration and best‑practice ideas for campuses looking to elevate their own initiatives.",
+        "reason": "Shows leading examples of facilities excellence that campuses can emulate now.",
+        "cta": "Read More",
+        "url": "https://www.goassetworks.com/blog/celebrating-excellence-2025-assetworld-award-winners",
+        "source": "Blog",
+        "source_title": "Celebrating Excellence: 2025 AssetWorld Award Winners",
+        "published": "2023-09-28",
+        "from_archive": false
+      },
+      {
+        "heading": "The Case for ReADY Request",
+        "summary": "This case study explains how ReADY Request streamlines facilities service by automating request intake, reducing manual paperwork, and improving accuracy of work orders. It demonstrates measurable gains in response time and user satisfaction.",
+        "reason": "Highlights a proven tool for improving campus service desk efficiency.",
+        "cta": "Explore Case Study",
+        "url": "https://www.goassetworks.com/hubfs/ReADY%20Request%20Whitepaper.pdf",
+        "source": "Case study",
+        "source_title": "The Case for ReADY Request",
+        "published": "",
+        "from_archive": false
+      },
+      {
+        "heading": "Infographic: The Cost of Space in K-12 Schools",
+        "summary": "The infographic breaks down per‑square‑foot costs for K‑12 school space, illustrating budgeting drivers and how space utilization impacts overall expenses. Campus planners can apply these benchmarks to higher‑education space budgeting.",
+        "reason": "Provides actionable cost data for campus space planning decisions.",
+        "cta": "View Infographic",
+        "url": "https://www.goassetworks.com/blog/infographic-the-cost-of-space-in-k-12-schools-1",
+        "source": "Learning Center",
+        "source_title": "Infographic: The Cost of Space in K-12 Schools",
+        "published": "2021-08-19",
+        "from_archive": false
+      }
+    ],
+    "events": [
+      {
+        "title": "AssetWorld 2027",
+        "date": "April 6 - 9, 2027",
+        "location": "Kansas City, MO",
+        "description": "Join AssetWorld 2027 to connect with facilities professionals, share insights, and enhance your use of AssetWorks solutions through collaborative learning and networking. Register now. InterContinental Kansas City at the Plaza.",
+        "url": "https://fac.goassetworks.com/assetworld-registration"
+      }
+    ],
+    "spotlight": {
+      "heading": "AiM Lease Management",
+      "summary": "AiM Lease Management integrates lease data with property and space modules, keeping location and square‑footage information current for accurate forecasting. It automates invoice and payment processing, eliminating error‑prone manual entry.",
+      "reason": "Offers campuses a unified solution to manage leased spaces and reduce administrative overhead.",
+      "cta": "Learn More",
+      "product": "AiM Lease Management",
+      "url": "https://www.goassetworks.com/aim-lease-management"
+    },
+    "contact": {
+      "heading": "Let’s talk about your campus",
+      "summary": "Interested in learning more about how AssetWorks can help your higher education institution? Schedule discovery with one of our experts.",
+      "button": "Let’s talk",
+      "url": "https://www.goassetworks.com/contact-us",
+      "phone": "(800) 659-9001",
+      "sales_email": "facilitysales@assetworks.com",
+      "support_email": "facilitysupport@assetworks.com",
+      "address": "1000 Central Pkwy N #269, San Antonio, TX 78232"
+    }
+  },
+  "events_url": "https://www.goassetworks.com/events",
+  "tool_trace": [
+    {
+      "tool": "get_candidates",
+      "arguments": {}
+    },
+    {
+      "tool": "get_article",
+      "arguments": {
+        "id": "9"
+      }
+    },
+    {
+      "tool": "get_article",
+      "arguments": {
+        "id": "23"
+      }
+    },
+    {
+      "tool": "get_article",
+      "arguments": {
+        "id": "21"
+      }
+    },
+    {
+      "tool": "get_events",
+      "arguments": {}
+    },
+    {
+      "tool": "get_products",
+      "arguments": {}
+    },
+    {
+      "tool": "get_product",
+      "arguments": {
+        "id": "7"
+      }
+    },
+    {
+      "tool": "get_article",
+      "arguments": {
+        "id": "12"
+      }
+    }
+  ],
   "provider_trace": [
     {
       "provider": "groq",
@@ -9,436 +121,958 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.138331509,
-        "prompt_tokens": 3190,
-        "prompt_time": 0.074837529,
-        "completion_tokens": 105,
-        "completion_time": 0.16817096,
-        "total_tokens": 3295,
-        "total_time": 0.243008489,
+        "queue_time": 0.167333213,
+        "prompt_tokens": 3320,
+        "prompt_time": 0.078171285,
+        "completion_tokens": 123,
+        "completion_time": 0.184647801,
+        "total_tokens": 3443,
+        "total_time": 0.262819086,
         "completion_tokens_details": {
-          "reasoning_tokens": 86
+          "reasoning_tokens": 104
         }
       }
     },
     {
       "provider": "groq",
-      "status": "failed",
+      "status": "rate_limited",
       "http_status": 429,
-      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 3235, Requested 7307. Please try again in 19.064999999s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
+      "wait_seconds": 22.0,
+      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 3379, Requested 7434. Please try again in 21.0975s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
     },
     {
-      "provider": "openrouter",
-      "model_requested": "openrouter/free",
-      "model_returned": "particle-ai/particle-1:free",
+      "provider": "groq",
+      "model_requested": "openai/gpt-oss-120b",
+      "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "prompt_tokens": 7470,
-        "completion_tokens": 502,
-        "total_tokens": 7972,
-        "cost": 0,
-        "is_byok": false,
-        "prompt_tokens_details": {
-          "cached_tokens": 256,
-          "cache_write_tokens": 0,
-          "audio_tokens": 0,
-          "video_tokens": 0
-        },
-        "cost_details": {
-          "upstream_inference_cost": 0,
-          "upstream_inference_prompt_cost": 0,
-          "upstream_inference_completions_cost": 0
-        },
+        "queue_time": 0.019648412,
+        "prompt_tokens": 7049,
+        "prompt_time": 0.182883034,
+        "completion_tokens": 711,
+        "completion_time": 1.089860356,
+        "total_tokens": 7760,
+        "total_time": 1.27274339,
         "completion_tokens_details": {
-          "reasoning_tokens": 377,
-          "image_tokens": 0,
-          "audio_tokens": 0
+          "reasoning_tokens": 688
         }
       }
     },
     {
-      "provider": "openrouter",
-      "model_requested": "openrouter/free",
-      "model_returned": "recursive/flint-v1.1:free",
+      "provider": "groq",
+      "status": "rate_limited",
+      "http_status": 429,
+      "wait_seconds": 58.0,
+      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 7990, Requested 7737. Please try again in 57.9525s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
+    },
+    {
+      "provider": "groq",
+      "status": "failed",
+      "http_status": 413,
+      "error": "HTTP 413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8009, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
+    },
+    {
+      "provider": "gemini",
+      "status": "failed",
+      "http_status": 400,
+      "error": "HTTP 400: [{ \"error\": { \"code\": 400, \"message\": \"Function call is missing a thought_signature in functionCall parts. This is required for tools to work correctly, and missing thought_signature may lead to degraded model performance. Additional data, function call `default_api:get_candidates` , position 2. Please refer to https://aistudio.google.com/docs/thought-signatures for more details.\", \"stat"
+    },
+    {
+      "provider": "cloudflare",
+      "model_requested": "@cf/openai/gpt-oss-120b",
+      "model_returned": "@cf/openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "prompt_tokens": 7803,
-        "completion_tokens": 1506,
-        "total_tokens": 9309,
-        "cost": 0,
-        "is_byok": false,
+        "prompt_tokens": 7307,
+        "completion_tokens": 714,
+        "total_tokens": 8021,
         "prompt_tokens_details": {
-          "cached_tokens": 0,
-          "cache_write_tokens": 0,
-          "audio_tokens": 0,
-          "video_tokens": 0
+          "cached_tokens": 0
         },
-        "cost_details": {
-          "upstream_inference_cost": 0,
-          "upstream_inference_prompt_cost": 0,
-          "upstream_inference_completions_cost": 0
-        },
-        "completion_tokens_details": {
-          "reasoning_tokens": 1367,
-          "image_tokens": 0,
-          "audio_tokens": 0
-        }
+        "neurons": 281.1759033203125
       }
     },
     {
-      "provider": "openrouter",
-      "model_requested": "openrouter/free",
-      "model_returned": "recursive/flint-v1.1:free",
+      "provider": "cloudflare",
+      "model_requested": "@cf/openai/gpt-oss-120b",
+      "model_returned": "@cf/openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "prompt_tokens": 8565,
-        "completion_tokens": 554,
-        "total_tokens": 9119,
-        "cost": 0,
-        "is_byok": false,
+        "prompt_tokens": 7567,
+        "completion_tokens": 397,
+        "total_tokens": 7964,
         "prompt_tokens_details": {
-          "cached_tokens": 7680,
-          "cache_write_tokens": 0,
-          "audio_tokens": 0,
-          "video_tokens": 0
+          "cached_tokens": 0
         },
-        "cost_details": {
-          "upstream_inference_cost": 0,
-          "upstream_inference_prompt_cost": 0,
-          "upstream_inference_completions_cost": 0
-        },
-        "completion_tokens_details": {
-          "reasoning_tokens": 490,
-          "image_tokens": 0,
-          "audio_tokens": 0
-        }
+        "neurons": 267.8349609375
       }
     },
     {
-      "provider": "openrouter",
-      "model_requested": "openrouter/free",
-      "model_returned": "liquid/lfm-3-1.7b:free",
+      "provider": "cloudflare",
+      "model_requested": "@cf/openai/gpt-oss-120b",
+      "model_returned": "@cf/openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "prompt_tokens": 10435,
-        "completion_tokens": 5789,
-        "total_tokens": 16224,
-        "cost": 0,
-        "is_byok": false,
+        "prompt_tokens": 7672,
+        "completion_tokens": 577,
+        "total_tokens": 8249,
         "prompt_tokens_details": {
-          "cached_tokens": 0,
-          "cache_write_tokens": 0,
-          "audio_tokens": 0,
-          "video_tokens": 0
+          "cached_tokens": 0
         },
-        "cost_details": {
-          "upstream_inference_cost": 0,
-          "upstream_inference_prompt_cost": 0,
-          "upstream_inference_completions_cost": 0
-        },
-        "completion_tokens_details": {
-          "reasoning_tokens": 5272,
-          "image_tokens": 0,
-          "audio_tokens": 0
-        }
+        "neurons": 283.4485778808594
       }
     },
     {
-      "provider": "openrouter",
-      "model_requested": "openrouter/free",
-      "model_returned": "nvidia/nemotron-3.5-lightning:free",
+      "provider": "cloudflare",
+      "model_requested": "@cf/openai/gpt-oss-120b",
+      "model_returned": "@cf/openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "prompt_tokens": 3601,
-        "completion_tokens": 257,
-        "total_tokens": 3858,
-        "cost": 0,
-        "is_byok": false,
+        "prompt_tokens": 7785,
+        "completion_tokens": 524,
+        "total_tokens": 8309,
         "prompt_tokens_details": {
-          "cached_tokens": 0,
-          "cache_write_tokens": 0,
-          "audio_tokens": 0,
-          "video_tokens": 0
+          "cached_tokens": 0
         },
-        "cost_details": {
-          "upstream_inference_cost": 0,
-          "upstream_inference_prompt_cost": 0,
-          "upstream_inference_completions_cost": 0
-        },
-        "completion_tokens_details": {
-          "reasoning_tokens": 241,
-          "image_tokens": 0,
-          "audio_tokens": 0
-        }
+        "neurons": 283.4303894042969
       }
     },
     {
-      "provider": "openrouter",
-      "model_requested": "openrouter/free",
-      "model_returned": "recursive/flint-v1.1:free",
+      "provider": "cloudflare",
+      "model_requested": "@cf/openai/gpt-oss-120b",
+      "model_returned": "@cf/openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "prompt_tokens": 7047,
-        "completion_tokens": 2242,
-        "total_tokens": 9289,
-        "cost": 0,
-        "is_byok": false,
+        "prompt_tokens": 8505,
+        "completion_tokens": 843,
+        "total_tokens": 9348,
         "prompt_tokens_details": {
-          "cached_tokens": 0,
-          "cache_write_tokens": 0,
-          "audio_tokens": 0,
-          "video_tokens": 0
+          "cached_tokens": 0
         },
-        "cost_details": {
-          "upstream_inference_cost": 0,
-          "upstream_inference_prompt_cost": 0,
-          "upstream_inference_completions_cost": 0
-        },
-        "completion_tokens_details": {
-          "reasoning_tokens": 2063,
-          "image_tokens": 0,
-          "audio_tokens": 0
-        }
+        "neurons": 328.08935546875
       }
     },
     {
-      "provider": "openrouter",
-      "model_requested": "openrouter/free",
-      "model_returned": "recursive/flint-v1.1:free",
+      "provider": "cloudflare",
+      "model_requested": "@cf/openai/gpt-oss-120b",
+      "model_returned": "@cf/openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "prompt_tokens": 8534,
-        "completion_tokens": 990,
-        "total_tokens": 9524,
-        "cost": 0,
-        "is_byok": false,
+        "prompt_tokens": 8785,
+        "completion_tokens": 779,
+        "total_tokens": 9564,
         "prompt_tokens_details": {
-          "cached_tokens": 7040,
-          "cache_write_tokens": 0,
-          "audio_tokens": 0,
-          "video_tokens": 0
+          "cached_tokens": 0
         },
-        "cost_details": {
-          "upstream_inference_cost": 0,
-          "upstream_inference_prompt_cost": 0,
-          "upstream_inference_completions_cost": 0
-        },
-        "completion_tokens_details": {
-          "reasoning_tokens": 859,
-          "image_tokens": 0,
-          "audio_tokens": 0
-        }
+        "neurons": 332.6347351074219
       }
     },
     {
-      "provider": "openrouter",
-      "model_requested": "openrouter/free",
-      "model_returned": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "provider": "cloudflare",
+      "model_requested": "@cf/openai/gpt-oss-120b",
+      "model_returned": "@cf/openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "prompt_tokens": 10450,
-        "completion_tokens": 32768,
-        "total_tokens": 43218,
-        "cost": 0,
-        "is_byok": false,
+        "prompt_tokens": 8874,
+        "completion_tokens": 1360,
+        "total_tokens": 10234,
         "prompt_tokens_details": {
-          "cached_tokens": 0,
-          "cache_write_tokens": 0,
-          "audio_tokens": 0,
-          "video_tokens": 0
+          "cached_tokens": 0
         },
-        "cost_details": {
-          "upstream_inference_cost": 0,
-          "upstream_inference_prompt_cost": 0,
-          "upstream_inference_completions_cost": 0
-        },
-        "completion_tokens_details": {
-          "reasoning_tokens": 32768,
-          "image_tokens": 0,
-          "audio_tokens": 0
-        }
-      }
-    },
-    {
-      "provider": "openrouter",
-      "model_requested": "openrouter/free",
-      "model_returned": "nvidia/nemotron-3.5-super-vl:free",
-      "status": "success",
-      "usage": {
-        "prompt_tokens": 3603,
-        "completion_tokens": 86,
-        "total_tokens": 3689,
-        "cost": 0,
-        "is_byok": false,
-        "prompt_tokens_details": {
-          "cached_tokens": 0,
-          "cache_write_tokens": 0,
-          "audio_tokens": 0,
-          "video_tokens": 0
-        },
-        "cost_details": {
-          "upstream_inference_cost": 0,
-          "upstream_inference_prompt_cost": 0,
-          "upstream_inference_completions_cost": 0
-        },
-        "completion_tokens_details": {
-          "reasoning_tokens": 70,
-          "image_tokens": 0,
-          "audio_tokens": 0
-        }
-      }
-    },
-    {
-      "provider": "openrouter",
-      "model_requested": "openrouter/free",
-      "model_returned": "nvidia/nemotron-3.5-lightning:free",
-      "status": "success",
-      "usage": {
-        "prompt_tokens": 7803,
-        "completion_tokens": 45,
-        "total_tokens": 7848,
-        "cost": 0,
-        "is_byok": false,
-        "prompt_tokens_details": {
-          "cached_tokens": 0,
-          "cache_write_tokens": 0,
-          "audio_tokens": 0,
-          "video_tokens": 0
-        },
-        "cost_details": {
-          "upstream_inference_cost": 0,
-          "upstream_inference_prompt_cost": 0,
-          "upstream_inference_completions_cost": 0
-        },
-        "completion_tokens_details": {
-          "reasoning_tokens": 18,
-          "image_tokens": 0,
-          "audio_tokens": 0
-        }
-      }
-    },
-    {
-      "provider": "openrouter",
-      "model_requested": "openrouter/free",
-      "model_returned": "particle-ai/particle-1:free",
-      "status": "success",
-      "usage": {
-        "prompt_tokens": 8363,
-        "completion_tokens": 394,
-        "total_tokens": 8757,
-        "cost": 0,
-        "is_byok": false,
-        "prompt_tokens_details": {
-          "cached_tokens": 256,
-          "cache_write_tokens": 0,
-          "audio_tokens": 0,
-          "video_tokens": 0
-        },
-        "cost_details": {
-          "upstream_inference_cost": 0,
-          "upstream_inference_prompt_cost": 0,
-          "upstream_inference_completions_cost": 0
-        },
-        "completion_tokens_details": {
-          "reasoning_tokens": 241,
-          "image_tokens": 0,
-          "audio_tokens": 0
-        }
-      }
-    },
-    {
-      "provider": "openrouter",
-      "model_requested": "openrouter/free",
-      "model_returned": "liquid/lfm-3-1.7b:free",
-      "status": "success",
-      "usage": {
-        "prompt_tokens": 9158,
-        "completion_tokens": 8192,
-        "total_tokens": 17350,
-        "cost": 0,
-        "is_byok": false,
-        "prompt_tokens_details": {
-          "cached_tokens": 0,
-          "cache_write_tokens": 0,
-          "audio_tokens": 0,
-          "video_tokens": 0
-        },
-        "cost_details": {
-          "upstream_inference_cost": 0,
-          "upstream_inference_prompt_cost": 0,
-          "upstream_inference_completions_cost": 0
-        },
-        "completion_tokens_details": {
-          "reasoning_tokens": 8192,
-          "image_tokens": 0,
-          "audio_tokens": 0
-        }
+        "neurons": 375.0801696777344
       }
     }
   ],
+  "candidates_checked": 63,
+  "sources_checked": {
+    "Blog": 18,
+    "Case study": 4,
+    "Learning Center": 1,
+    "AssetWorld": 18,
+    "ACE training": 19,
+    "YouTube": 3
+  },
   "source_health": [
     {
       "source": "Blog",
       "key": "blog",
       "status": "live",
       "count": 18,
-      "error": ""
+      "error": "",
+      "note": ""
     },
     {
       "source": "Case study",
       "key": "case_studies",
       "status": "live",
       "count": 4,
-      "error": ""
+      "error": "",
+      "note": ""
     },
     {
       "source": "Learning Center",
       "key": "resources",
       "status": "live",
       "count": 2,
-      "error": ""
+      "error": "",
+      "note": ""
     },
     {
       "source": "AssetWorld",
       "key": "assetworld",
       "status": "live",
       "count": 18,
-      "error": ""
+      "error": "",
+      "note": ""
     },
     {
       "source": "ACE training",
       "key": "ace",
       "status": "live",
       "count": 19,
-      "error": ""
+      "error": "",
+      "note": ""
     },
     {
       "source": "YouTube",
       "key": "videos",
       "status": "cache",
-      "count": 5,
-      "error": "No items"
+      "count": 3,
+      "error": "No items",
+      "note": ""
     },
     {
       "source": "Events",
       "key": "events",
-      "status": "failed",
+      "status": "live",
       "count": 0,
-      "error": "No upcoming events found"
+      "error": "",
+      "note": "No upcoming events found"
     },
     {
       "source": "Products",
       "key": "products",
       "status": "live",
       "count": 30,
-      "error": ""
+      "error": "",
+      "note": ""
     },
     {
       "source": "AssetWorld event",
       "key": "assetworld_event",
       "status": "live",
       "count": 1,
-      "error": ""
+      "error": "",
+      "note": ""
     }
+  ],
+  "steering": "",
+  "skipped_seen": 17,
+  "unseen": 46,
+  "archive_fallback": false,
+  "events_checked": 1,
+  "products_checked": 30,
+  "candidates": [
+    {
+      "id": "1",
+      "title": "What Is a CMMS, and Does a University Need One?",
+      "url": "https://www.goassetworks.com/blog/what-is-a-cmms-and-does-a-university-need-one",
+      "excerpt": "What Is a CMMS, and Does a University Need One? <img height=\"1\" width=\"1\" style=\"display:none;\" alt=\"\" src=\"https://px.ads.linkedin.com/collect/?pid=1826308&amp;fmt=gif\"> Home Solutions keyboard_arrow_down arrow_drop_up Integrated Solutions keyboard_arrow_down Real Estate & Lease Management Space Management Operation & Maintenance Construction Project Analysis Assessment & Needs Analysis Utility Management By Need keyboard_arrow_down By Need keyboard_arrow_down Strategic Asset Management Unified Data Reporting & Analytics Integrated Systems Planning & Scheduling Work Planned & Predictive Maintenance Customer Self-Service Mobile Field Services Space Planning & Utilization Construction Utilities Tracking Hazardous Materials View All Products > Pricing > Services & Support Resources keyboard_arrow_down Blog Upcoming Events Cooperative Agreements RFP Resources Assetworld User Conference Customer Resource Center Customer Care About Us keyboard_arrow_down Our Company Professional Connections Mergers & Acquisitions Success Stories Careers Contact Us search close Search This is a search field with an auto-suggest feature attached. There are no suggestions because the search field is empty. Let's Talk What Is a CMMS, and Does a University Need One? Kristina Espinet About the Author: Kristina is a marketing professional with four years of experience and a passion for storytelling that connects people to purpose-driven solutions. As a proud graduate of the University of South Carolina, one of AssetWorks’ customers, she brings a unique, firsthand perspective of the higher education space to her work. With a strong understanding of customer needs and creative strategy, Kristina crafts content that resonates with audiences and highlights the real-world value of facilities management. Her blend of industry insight and authentic storytelling makes her a valuable voice for both the brand and the community it serves. --> When work requests arrive by email, phone, and spreadsheet, nobody on campus can see what’s open, overdue, or failing again. A CMMS (computerized maintenance management system) is software that fixes this. It tracks requests, work orders, preventive maintenance, and asset history in one system. Most universities need one, but the bigger question is whether a standalone CMMS is enough. So what is a CMMS in practical terms, and where does it fit on a campus? This guide explains what the software does and how to tell whether your university needs it. It also c",
+      "published": "2026-12-14",
+      "source": "Blog",
+      "kind": "Blog post",
+      "days_old": 11,
+      "fresh": true
+    },
+    {
+      "id": "2",
+      "title": "CMMS vs. IWMS: Which Does a College Campus Need?",
+      "url": "https://www.goassetworks.com/blog/cmms-vs.-iwms-which-does-a-college-campus-need",
+      "excerpt": "CMMS vs. IWMS: Which Does a College Campus Need? <img height=\"1\" width=\"1\" style=\"display:none;\" alt=\"\" src=\"https://px.ads.linkedin.com/collect/?pid=1826308&amp;fmt=gif\"> Home Solutions keyboard_arrow_down arrow_drop_up Integrated Solutions keyboard_arrow_down Real Estate & Lease Management Space Management Operation & Maintenance Construction Project Analysis Assessment & Needs Analysis Utility Management By Need keyboard_arrow_down By Need keyboard_arrow_down Strategic Asset Management Unified Data Reporting & Analytics Integrated Systems Planning & Scheduling Work Planned & Predictive Maintenance Customer Self-Service Mobile Field Services Space Planning & Utilization Construction Utilities Tracking Hazardous Materials View All Products > Pricing > Services & Support Resources keyboard_arrow_down Blog Upcoming Events Cooperative Agreements RFP Resources Assetworld User Conference Customer Resource Center Customer Care About Us keyboard_arrow_down Our Company Professional Connections Mergers & Acquisitions Success Stories Careers Contact Us search close Search This is a search field with an auto-suggest feature attached. There are no suggestions because the search field is empty. Let's Talk CMMS vs. IWMS: Which Does a College Campus Need? Kristina Espinet About the Author: Kristina is a marketing professional with four years of experience and a passion for storytelling that connects people to purpose-driven solutions. As a proud graduate of the University of South Carolina, one of AssetWorks’ customers, she brings a unique, firsthand perspective of the higher education space to her work. With a strong understanding of customer needs and creative strategy, Kristina crafts content that resonates with audiences and highlights the real-world value of facilities management. Her blend of industry insight and authentic storytelling makes her a valuable voice for both the brand and the community it serves. --> If your campus tracks work orders, rooms, and equipment in separate systems, the CMMS vs. IWMS decision comes down to scope. A CMMS (computerized maintenance management system) helps facilities staff manage maintenance and work orders. An IWMS (integrated workplace management system) connects that work to space management, asset records, and reporting across the campus. Say a provost asks how many classrooms are empty on Fridays, the budget office asks how much you spent maintaining each building last quarter, and the campus planner asks which departments",
+      "published": "2026-12-07",
+      "source": "Blog",
+      "kind": "Blog post",
+      "days_old": 18,
+      "fresh": true
+    },
+    {
+      "id": "3",
+      "title": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
+      "url": "https://www.goassetworks.com/blog/why-universities-struggle-with-iwms-adoption",
+      "excerpt": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers <img height=\"1\" width=\"1\" style=\"display:none;\" alt=\"\" src=\"https://px.ads.linkedin.com/collect/?pid=1826308&amp;fmt=gif\"> Home Solutions keyboard_arrow_down arrow_drop_up Integrated Solutions keyboard_arrow_down Real Estate & Lease Management Space Management Operation & Maintenance Construction Project Analysis Assessment & Needs Analysis Utility Management By Need keyboard_arrow_down By Need keyboard_arrow_down Strategic Asset Management Unified Data Reporting & Analytics Integrated Systems Planning & Scheduling Work Planned & Predictive Maintenance Customer Self-Service Mobile Field Services Space Planning & Utilization Construction Utilities Tracking Hazardous Materials View All Products > Pricing > Services & Support Resources keyboard_arrow_down Blog Upcoming Events Cooperative Agreements RFP Resources Assetworld User Conference Customer Resource Center Customer Care About Us keyboard_arrow_down Our Company Professional Connections Mergers & Acquisitions Success Stories Careers Contact Us search close Search This is a search field with an auto-suggest feature attached. There are no suggestions because the search field is empty. Let's Talk Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers Kristina Espinet About the Author: Kristina is a marketing professional with four years of experience and a passion for storytelling that connects people to purpose-driven solutions. As a proud graduate of the University of South Carolina, one of AssetWorks’ customers, she brings a unique, firsthand perspective of the higher education space to her work. With a strong understanding of customer needs and creative strategy, Kristina crafts content that resonates with audiences and highlights the real-world value of facilities management. Her blend of industry insight and authentic storytelling makes her a valuable voice for both the brand and the community it serves. --> Choosing an integrated workplace management system (IWMS) takes months of evaluation and a significant investment. Yet a year after go-live, many campuses still have shops tracking work in spreadsheets and technicians carrying paper. Universities usually struggle with IWMS adoption because of how campuses work, not because of the software itself. With dozens of departments, budgets, and priorities under one roof, progress tends to stall in three places: decentralized operations, unreliable data, and change man",
+      "published": "2026-11-17",
+      "source": "Blog",
+      "kind": "Blog post",
+      "days_old": 38,
+      "fresh": false
+    },
+    {
+      "id": "4",
+      "title": "Why Capital Planning Software Fails at Large Universities",
+      "url": "https://www.goassetworks.com/blog/why-capital-planning-software-fails-large-universities",
+      "excerpt": "Why Capital Planning Software Fails at Large Universities <img height=\"1\" width=\"1\" style=\"display:none;\" alt=\"\" src=\"https://px.ads.linkedin.com/collect/?pid=1826308&amp;fmt=gif\"> Home Solutions keyboard_arrow_down arrow_drop_up Integrated Solutions keyboard_arrow_down Real Estate & Lease Management Space Management Operation & Maintenance Construction Project Analysis Assessment & Needs Analysis Utility Management By Need keyboard_arrow_down By Need keyboard_arrow_down Strategic Asset Management Unified Data Reporting & Analytics Integrated Systems Planning & Scheduling Work Planned & Predictive Maintenance Customer Self-Service Mobile Field Services Space Planning & Utilization Construction Utilities Tracking Hazardous Materials View All Products > Pricing > Services & Support Resources keyboard_arrow_down Blog Upcoming Events Cooperative Agreements RFP Resources Assetworld User Conference Customer Resource Center Customer Care About Us keyboard_arrow_down Our Company Professional Connections Mergers & Acquisitions Success Stories Careers Contact Us search close Search This is a search field with an auto-suggest feature attached. There are no suggestions because the search field is empty. Let's Talk Why Capital Planning Software Fails at Large Universities Kristina Espinet About the Author: Kristina is a marketing professional with four years of experience and a passion for storytelling that connects people to purpose-driven solutions. As a proud graduate of the University of South Carolina, one of AssetWorks’ customers, she brings a unique, firsthand perspective of the higher education space to her work. With a strong understanding of customer needs and creative strategy, Kristina crafts content that resonates with audiences and highlights the real-world value of facilities management. Her blend of industry insight and authentic storytelling makes her a valuable voice for both the brand and the community it serves. --> Colleges and universities are currently funding capital investment in existing buildings at only 73.5% of what's needed to prevent their renewal backlog from growing, according to Gordian's 13th Annual State of Facilities in Higher Education report (2026). Closing that gap has less to do with money, and more to do with whether the software behind the plan can survive how universities operate: budgets that reset every year, projects that take five to ten years, and boards that expect the math to hold up under scrutiny. Every university ca",
+      "published": "2026-11-17",
+      "source": "Blog",
+      "kind": "Blog post",
+      "days_old": 38,
+      "fresh": false
+    },
+    {
+      "id": "5",
+      "title": "What Are 5 Facilities Management Trends to Watch in 2026?",
+      "url": "https://www.goassetworks.com/blog/5-facilities-management-trends-to-watch-in-2026",
+      "excerpt": "What Are 5 Facilities Management Trends to Watch in 2026? <img height=\"1\" width=\"1\" style=\"display:none;\" alt=\"\" src=\"https://px.ads.linkedin.com/collect/?pid=1826308&amp;fmt=gif\"> Home Solutions keyboard_arrow_down arrow_drop_up Integrated Solutions keyboard_arrow_down Real Estate & Lease Management Space Management Operation & Maintenance Construction Project Analysis Assessment & Needs Analysis Utility Management By Need keyboard_arrow_down By Need keyboard_arrow_down Strategic Asset Management Unified Data Reporting & Analytics Integrated Systems Planning & Scheduling Work Planned & Predictive Maintenance Customer Self-Service Mobile Field Services Space Planning & Utilization Construction Utilities Tracking Hazardous Materials View All Products > Pricing > Services & Support Resources keyboard_arrow_down Blog Upcoming Events Cooperative Agreements RFP Resources Assetworld User Conference Customer Resource Center Customer Care About Us keyboard_arrow_down Our Company Professional Connections Mergers & Acquisitions Success Stories Careers Contact Us search close Search This is a search field with an auto-suggest feature attached. There are no suggestions because the search field is empty. Let's Talk What Are 5 Facilities Management Trends to Watch in 2026? Kristina Espinet About the Author: Kristina is a marketing professional with four years of experience and a passion for storytelling that connects people to purpose-driven solutions. As a proud graduate of the University of South Carolina, one of AssetWorks’ customers, she brings a unique, firsthand perspective of the higher education space to her work. With a strong understanding of customer needs and creative strategy, Kristina crafts content that resonates with audiences and highlights the real-world value of facilities management. Her blend of industry insight and authentic storytelling makes her a valuable voice for both the brand and the community it serves. --> The facilities management (FM) industry stands at the threshold of a new era, shaped by smarter technology, evolving service and workforce expectations, and a stronger commitment to sustainability. Across campuses and institutions, facilities leaders are reimagining how spaces can better serve the people who rely on them every day. As 2026 approaches, facilities organizations will continue to face challenges, but new opportunities make this an exciting time to work in the FM industry. Economic pressures demand sharper cost control, while",
+      "published": "2026-03-23",
+      "source": "Blog",
+      "kind": "Blog post",
+      "days_old": 277,
+      "fresh": false
+    },
+    {
+      "id": "6",
+      "title": "The DOJ’s 2026 Accessibility Deadline: What Facilities Teams Need to Know",
+      "url": "https://www.goassetworks.com/blog/the-dojs-2026-digital-accessibility-deadline-what-it-means-for-your-facilities-software",
+      "excerpt": "The DOJ’s 2026 Accessibility Deadline: What Facilities Teams Need to Know <img height=\"1\" width=\"1\" style=\"display:none;\" alt=\"\" src=\"https://px.ads.linkedin.com/collect/?pid=1826308&amp;fmt=gif\"> Home Solutions keyboard_arrow_down arrow_drop_up Integrated Solutions keyboard_arrow_down Real Estate & Lease Management Space Management Operation & Maintenance Construction Project Analysis Assessment & Needs Analysis Utility Management By Need keyboard_arrow_down By Need keyboard_arrow_down Strategic Asset Management Unified Data Reporting & Analytics Integrated Systems Planning & Scheduling Work Planned & Predictive Maintenance Customer Self-Service Mobile Field Services Space Planning & Utilization Construction Utilities Tracking Hazardous Materials View All Products > Pricing > Services & Support Resources keyboard_arrow_down Blog Upcoming Events Cooperative Agreements RFP Resources Assetworld User Conference Customer Resource Center Customer Care About Us keyboard_arrow_down Our Company Professional Connections Mergers & Acquisitions Success Stories Careers Contact Us search close Search This is a search field with an auto-suggest feature attached. There are no suggestions because the search field is empty. Let's Talk The DOJ’s 2026 Accessibility Deadline: What Facilities Teams Need to Know Kristina Espinet About the Author: Kristina is a marketing professional with four years of experience and a passion for storytelling that connects people to purpose-driven solutions. As a proud graduate of the University of South Carolina, one of AssetWorks’ customers, she brings a unique, firsthand perspective of the higher education space to her work. With a strong understanding of customer needs and creative strategy, Kristina crafts content that resonates with audiences and highlights the real-world value of facilities management. Her blend of industry insight and authentic storytelling makes her a valuable voice for both the brand and the community it serves. --> If you manage facilities for a state or local government, chances are you’ve heard about the DOJ’s April 2026 accessibility deadline. But there’s still a lot of confusion around what it actually means. Many people assume it’s about physical accessibility: ramps, entrances, parking spaces, and building access. Those requirements still exist, but that’s not what the 2026 deadline is about; this rule focuses on digital accessibility. The 2026 Deadline Is About Software, Not Sidewalks In April 2024, the U.S. D",
+      "published": "2025-12-30",
+      "source": "Blog",
+      "kind": "Blog post",
+      "days_old": 360,
+      "fresh": false
+    },
+    {
+      "id": "7",
+      "title": "The Real Value Behind Special Interest Groups (SIGs) at AssetWorks Facilities",
+      "url": "https://www.goassetworks.com/blog/the-real-value-behind-special-interest-groups-sigs-at-assetworks-facilites",
+      "excerpt": "The Real Value Behind Special Interest Groups (SIGs) at AssetWorks Facilities <img height=\"1\" width=\"1\" style=\"display:none;\" alt=\"\" src=\"https://px.ads.linkedin.com/collect/?pid=1826308&amp;fmt=gif\"> Home Solutions keyboard_arrow_down arrow_drop_up Integrated Solutions keyboard_arrow_down Real Estate & Lease Management Space Management Operation & Maintenance Construction Project Analysis Assessment & Needs Analysis Utility Management By Need keyboard_arrow_down By Need keyboard_arrow_down Strategic Asset Management Unified Data Reporting & Analytics Integrated Systems Planning & Scheduling Work Planned & Predictive Maintenance Customer Self-Service Mobile Field Services Space Planning & Utilization Construction Utilities Tracking Hazardous Materials View All Products > Pricing > Services & Support Resources keyboard_arrow_down Blog Upcoming Events Cooperative Agreements RFP Resources Assetworld User Conference Customer Resource Center Customer Care About Us keyboard_arrow_down Our Company Professional Connections Mergers & Acquisitions Success Stories Careers Contact Us search close Search This is a search field with an auto-suggest feature attached. There are no suggestions because the search field is empty. Let's Talk The Real Value Behind Special Interest Groups (SIGs) at AssetWorks Facilities Kristina Espinet About the Author: Kristina is a marketing professional with four years of experience and a passion for storytelling that connects people to purpose-driven solutions. As a proud graduate of the University of South Carolina, one of AssetWorks’ customers, she brings a unique, firsthand perspective of the higher education space to her work. With a strong understanding of customer needs and creative strategy, Kristina crafts content that resonates with audiences and highlights the real-world value of facilities management. Her blend of industry insight and authentic storytelling makes her a valuable voice for both the brand and the community it serves. --> When we talk about product innovation at AssetWorks Facilities, it’s all about collaboration and working side-by-side with our customers to solve real-world problems. One of the most impactful ways we bring new ideas to life is through our Special Interest Groups (SIGs). You may have heard us reference SIGs when discussing products like ReADY Space, our intuitive platform for managing physical space on campus. More recently, these groups have been instrumental in shaping solutions like Facility Ser",
+      "published": "2025-10-07",
+      "source": "Blog",
+      "kind": "Blog post",
+      "days_old": 444,
+      "fresh": false
+    },
+    {
+      "id": "8",
+      "title": "Why Legacy Technology Increases Cybersecurity Risk in Facilities Management",
+      "url": "https://www.goassetworks.com/blog/why-legacy-technology-increases-cybersecurity-risk-in-facilities-management",
+      "excerpt": "Why Legacy Technology Increases Cybersecurity Risk in Facilities Management <img height=\"1\" width=\"1\" style=\"display:none;\" alt=\"\" src=\"https://px.ads.linkedin.com/collect/?pid=1826308&amp;fmt=gif\"> Home Solutions keyboard_arrow_down arrow_drop_up Integrated Solutions keyboard_arrow_down Real Estate & Lease Management Space Management Operation & Maintenance Construction Project Analysis Assessment & Needs Analysis Utility Management By Need keyboard_arrow_down By Need keyboard_arrow_down Strategic Asset Management Unified Data Reporting & Analytics Integrated Systems Planning & Scheduling Work Planned & Predictive Maintenance Customer Self-Service Mobile Field Services Space Planning & Utilization Construction Utilities Tracking Hazardous Materials View All Products > Pricing > Services & Support Resources keyboard_arrow_down Blog Upcoming Events Cooperative Agreements RFP Resources Assetworld User Conference Customer Resource Center Customer Care About Us keyboard_arrow_down Our Company Professional Connections Mergers & Acquisitions Success Stories Careers Contact Us search close Search This is a search field with an auto-suggest feature attached. There are no suggestions because the search field is empty. Let's Talk Why Legacy Technology Increases Cybersecurity Risk in Facilities Management Kristina Espinet About the Author: Kristina is a marketing professional with four years of experience and a passion for storytelling that connects people to purpose-driven solutions. As a proud graduate of the University of South Carolina, one of AssetWorks’ customers, she brings a unique, firsthand perspective of the higher education space to her work. With a strong understanding of customer needs and creative strategy, Kristina crafts content that resonates with audiences and highlights the real-world value of facilities management. Her blend of industry insight and authentic storytelling makes her a valuable voice for both the brand and the community it serves. --> Cybersecurity is no longer just an IT responsibility; it’s a shared priority for facilities leaders, system administrators, and technology teams. Today’s facilities organizations manage far more than work orders. The systems that support facilities operations now house asset data, capital planning information, compliance records, and insights that inform decisions across the organization. As facilities systems become more interconnected, they also become more valuable targets for cyber threats. Protect",
+      "published": "2024-06-06",
+      "source": "Blog",
+      "kind": "Blog post",
+      "days_old": 932,
+      "fresh": false
+    },
+    {
+      "id": "9",
+      "title": "Celebrating Excellence: 2025 AssetWorld Award Winners",
+      "url": "https://www.goassetworks.com/blog/celebrating-excellence-2025-assetworld-award-winners",
+      "excerpt": "Celebrating Excellence: 2025 AssetWorld Award Winners <img height=\"1\" width=\"1\" style=\"display:none;\" alt=\"\" src=\"https://px.ads.linkedin.com/collect/?pid=1826308&amp;fmt=gif\"> Home Solutions keyboard_arrow_down arrow_drop_up Integrated Solutions keyboard_arrow_down Real Estate & Lease Management Space Management Operation & Maintenance Construction Project Analysis Assessment & Needs Analysis Utility Management By Need keyboard_arrow_down By Need keyboard_arrow_down Strategic Asset Management Unified Data Reporting & Analytics Integrated Systems Planning & Scheduling Work Planned & Predictive Maintenance Customer Self-Service Mobile Field Services Space Planning & Utilization Construction Utilities Tracking Hazardous Materials View All Products > Pricing > Services & Support Resources keyboard_arrow_down Blog Upcoming Events Cooperative Agreements RFP Resources Assetworld User Conference Customer Resource Center Customer Care About Us keyboard_arrow_down Our Company Professional Connections Mergers & Acquisitions Success Stories Careers Contact Us search close Search This is a search field with an auto-suggest feature attached. There are no suggestions because the search field is empty. Let's Talk Celebrating Excellence: 2025 AssetWorld Award Winners Kristina Espinet About the Author: Kristina is a marketing professional with four years of experience and a passion for storytelling that connects people to purpose-driven solutions. As a proud graduate of the University of South Carolina, one of AssetWorks’ customers, she brings a unique, firsthand perspective of the higher education space to her work. With a strong understanding of customer needs and creative strategy, Kristina crafts content that resonates with audiences and highlights the real-world value of facilities management. Her blend of industry insight and authentic storytelling makes her a valuable voice for both the brand and the community it serves. --> At AssetWorld, we take pride in honoring the exceptional work being done by universities that push boundaries, embrace innovation, and lead with impact. Every year, we recognize two standout universities with our prestigious awards: the AssetWorld Innovation Award and the AssetWorld Achievement Award . These awards aren't just about using our tools, but transforming campus operations, fostering positive change, and setting the standard in higher education. We are thrilled to announce the winners of the 2025 AssetWorld Awards: Innovation Award: G",
+      "published": "2023-09-28",
+      "source": "Blog",
+      "kind": "Blog post",
+      "days_old": 1184,
+      "fresh": false
+    },
+    {
+      "id": "10",
+      "title": "The Coming Enrollment Cliff: Why Facilities Readiness Matters More Than Ever",
+      "url": "https://www.goassetworks.com/blog/the-coming-enrollment-cliff-why-facilities-readiness-matters-more-than-ever",
+      "excerpt": "The Coming Enrollment Cliff: Why Facilities Readiness Matters More Than Ever <img height=\"1\" width=\"1\" style=\"display:none;\" alt=\"\" src=\"https://px.ads.linkedin.com/collect/?pid=1826308&amp;fmt=gif\"> Home Solutions keyboard_arrow_down arrow_drop_up Integrated Solutions keyboard_arrow_down Real Estate & Lease Management Space Management Operation & Maintenance Construction Project Analysis Assessment & Needs Analysis Utility Management By Need keyboard_arrow_down By Need keyboard_arrow_down Strategic Asset Management Unified Data Reporting & Analytics Integrated Systems Planning & Scheduling Work Planned & Predictive Maintenance Customer Self-Service Mobile Field Services Space Planning & Utilization Construction Utilities Tracking Hazardous Materials View All Products > Pricing > Services & Support Resources keyboard_arrow_down Blog Upcoming Events Cooperative Agreements RFP Resources Assetworld User Conference Customer Resource Center Customer Care About Us keyboard_arrow_down Our Company Professional Connections Mergers & Acquisitions Success Stories Careers Contact Us search close Search This is a search field with an auto-suggest feature attached. There are no suggestions because the search field is empty. Let's Talk The Coming Enrollment Cliff: Why Facilities Readiness Matters More Than Ever Kristina Espinet About the Author: Kristina is a marketing professional with four years of experience and a passion for storytelling that connects people to purpose-driven solutions. As a proud graduate of the University of South Carolina, one of AssetWorks’ customers, she brings a unique, firsthand perspective of the higher education space to her work. With a strong understanding of customer needs and creative strategy, Kristina crafts content that resonates with audiences and highlights the real-world value of facilities management. Her blend of industry insight and authentic storytelling makes her a valuable voice for both the brand and the community it serves. --> Across higher education, one phrase is dominating conversations: the “enrollment cliff.” Beginning as early as 2026, colleges and universities are expected to face a sharp and sustained decline in student populations, with 2025 likely marking the last noticeable peak before the drop begins. However, this shift isn’t sudden or surprising. Economist Nathan Grawe, in his book Demographics and the Demand for Higher Education , traced the trend back to the decline in birth rates following the 2008 recessi",
+      "published": "2021-09-08",
+      "source": "Blog",
+      "kind": "Blog post",
+      "days_old": 1934,
+      "fresh": false
+    },
+    {
+      "id": "11",
+      "title": "What Is Energy Utility Software for Higher Ed? | AssetWorks",
+      "url": "https://www.goassetworks.com/blog/what-is-utility-management-software-and-do-colleges-and-universities-need-it",
+      "excerpt": "What Is Energy Utility Software for Higher Ed? | AssetWorks <img height=\"1\" width=\"1\" style=\"display:none;\" alt=\"\" src=\"https://px.ads.linkedin.com/collect/?pid=1826308&amp;fmt=gif\"> Home Solutions keyboard_arrow_down arrow_drop_up Integrated Solutions keyboard_arrow_down Real Estate & Lease Management Space Management Operation & Maintenance Construction Project Analysis Assessment & Needs Analysis Utility Management By Need keyboard_arrow_down By Need keyboard_arrow_down Strategic Asset Management Unified Data Reporting & Analytics Integrated Systems Planning & Scheduling Work Planned & Predictive Maintenance Customer Self-Service Mobile Field Services Space Planning & Utilization Construction Utilities Tracking Hazardous Materials View All Products > Pricing > Services & Support Resources keyboard_arrow_down Blog Upcoming Events Cooperative Agreements RFP Resources Assetworld User Conference Customer Resource Center Customer Care About Us keyboard_arrow_down Our Company Professional Connections Mergers & Acquisitions Success Stories Careers Contact Us search close Search This is a search field with an auto-suggest feature attached. There are no suggestions because the search field is empty. Let's Talk What Is Energy Utility Software for Higher Ed? | AssetWorks Paul Sharp About the Author: --> It’s the word on everybody’s lips – but it’s more than just a trend. Sustainability is a very real and legitimate concern, with increasing pressure on institutions all over the world to reduce their energy consumption. This is particularly pertinent in the higher education sector. In 2019, a report by QA Education revealed that universities could save up to £2.2 billion on energy bills by 2035. The reason? Upgrades and better access to more energy-efficient technology. But while this may sound costly and require capital project planning , there are also short-term steps higher education institutions can take to reduce their bills. Introducing: utility management software One of the best ways to reduce energy consumption without huge capital expenditure is to gain better visibility. This is where utility management software can really help higher education institutions. If you manage a portfolio of university properties, you might have come across the following challenges: Understanding your utility bills It’s hard enough trying to make sense of a single energy bill – finding the energy meter and determining what the numbers mean, and how these equate to how much yo",
+      "published": "2021-08-11",
+      "source": "Blog",
+      "kind": "Blog post",
+      "days_old": 1962,
+      "fresh": false
+    },
+    {
+      "id": "12",
+      "title": "4 Lessons from Real On-Site Solution Assessments",
+      "url": "https://www.goassetworks.com/blog/walking-campuses-finding-solutions-4-lessons-from-real-on-site-solution-assessments",
+      "excerpt": "4 Lessons from Real On-Site Solution Assessments <img height=\"1\" width=\"1\" style=\"display:none;\" alt=\"\" src=\"https://px.ads.linkedin.com/collect/?pid=1826308&amp;fmt=gif\"> Home Solutions keyboard_arrow_down arrow_drop_up Integrated Solutions keyboard_arrow_down Real Estate & Lease Management Space Management Operation & Maintenance Construction Project Analysis Assessment & Needs Analysis Utility Management By Need keyboard_arrow_down By Need keyboard_arrow_down Strategic Asset Management Unified Data Reporting & Analytics Integrated Systems Planning & Scheduling Work Planned & Predictive Maintenance Customer Self-Service Mobile Field Services Space Planning & Utilization Construction Utilities Tracking Hazardous Materials View All Products > Pricing > Services & Support Resources keyboard_arrow_down Blog Upcoming Events Cooperative Agreements RFP Resources Assetworld User Conference Customer Resource Center Customer Care About Us keyboard_arrow_down Our Company Professional Connections Mergers & Acquisitions Success Stories Careers Contact Us search close Search This is a search field with an auto-suggest feature attached. There are no suggestions because the search field is empty. Let's Talk 4 Lessons from Real On-Site Solution Assessments Kristina Espinet About the Author: Kristina is a marketing professional with four years of experience and a passion for storytelling that connects people to purpose-driven solutions. As a proud graduate of the University of South Carolina, one of AssetWorks’ customers, she brings a unique, firsthand perspective of the higher education space to her work. With a strong understanding of customer needs and creative strategy, Kristina crafts content that resonates with audiences and highlights the real-world value of facilities management. Her blend of industry insight and authentic storytelling makes her a valuable voice for both the brand and the community it serves. --> Every campus tells a story, not just through its buildings, but through the people who keep those spaces functioning day after day. Facilities professionals understand their campuses as interconnected ecosystems that require coordination, care, and a deep sense of responsibility. At AssetWorks Facilities , we’ve had the privilege of experiencing this perspective firsthand. Over the years, our team has walked more than 180 campuses across North America and the United Kingdom. Each visit, whether to a historic liberal arts college or a research institution,",
+      "published": "2021-07-28",
+      "source": "Blog",
+      "kind": "Blog post",
+      "days_old": 1976,
+      "fresh": false
+    },
+    {
+      "id": "13",
+      "title": "Key Takeaways from AssetWorld 2026: Shaping Higher Ed Facilities Management",
+      "url": "https://www.goassetworks.com/blog/key-takeaways-from-assetworld-2026-shaping-higher-ed-facilities-management",
+      "excerpt": "Key Takeaways from AssetWorld 2026: Shaping Higher Ed Facilities Management <img height=\"1\" width=\"1\" style=\"display:none;\" alt=\"\" src=\"https://px.ads.linkedin.com/collect/?pid=1826308&amp;fmt=gif\"> Home Solutions keyboard_arrow_down arrow_drop_up Integrated Solutions keyboard_arrow_down Real Estate & Lease Management Space Management Operation & Maintenance Construction Project Analysis Assessment & Needs Analysis Utility Management By Need keyboard_arrow_down By Need keyboard_arrow_down Strategic Asset Management Unified Data Reporting & Analytics Integrated Systems Planning & Scheduling Work Planned & Predictive Maintenance Customer Self-Service Mobile Field Services Space Planning & Utilization Construction Utilities Tracking Hazardous Materials View All Products > Pricing > Services & Support Resources keyboard_arrow_down Blog Upcoming Events Cooperative Agreements RFP Resources Assetworld User Conference Customer Resource Center Customer Care About Us keyboard_arrow_down Our Company Professional Connections Mergers & Acquisitions Success Stories Careers Contact Us search close Search This is a search field with an auto-suggest feature attached. There are no suggestions because the search field is empty. Let's Talk Key Takeaways from AssetWorld 2026: Shaping Higher Ed Facilities Management Kristina Espinet About the Author: Kristina is a marketing professional with four years of experience and a passion for storytelling that connects people to purpose-driven solutions. As a proud graduate of the University of South Carolina, one of AssetWorks’ customers, she brings a unique, firsthand perspective of the higher education space to her work. With a strong understanding of customer needs and creative strategy, Kristina crafts content that resonates with audiences and highlights the real-world value of facilities management. Her blend of industry insight and authentic storytelling makes her a valuable voice for both the brand and the community it serves. --> Higher education facilities teams don’t have the luxury of slowing down. Between growing maintenance backlogs, tight budgets, and ongoing staffing challenges, most teams are focused on keeping things running while being asked to do even more with less. Those are exactly the kinds of conversations that make AssetWorld worth attending. AssetWorld is an annual user conference of facilities professionals who use AssetWorks' solutions, ReADY , AiM , and Go , to better manage their facilities operations. Thr",
+      "published": "2021-06-09",
+      "source": "Blog",
+      "kind": "Blog post",
+      "days_old": 2025,
+      "fresh": false
+    },
+    {
+      "id": "14",
+      "title": "Is Your Campus Facilities Data Ready for AI? A Framework for Higher Ed",
+      "url": "https://www.goassetworks.com/blog/is-your-campus-facilities-data-ready-for-ai-a-guide-for-higher-ed",
+      "excerpt": "Is Your Campus Facilities Data Ready for AI? A Framework for Higher Ed <img height=\"1\" width=\"1\" style=\"display:none;\" alt=\"\" src=\"https://px.ads.linkedin.com/collect/?pid=1826308&amp;fmt=gif\"> Home Solutions keyboard_arrow_down arrow_drop_up Integrated Solutions keyboard_arrow_down Real Estate & Lease Management Space Management Operation & Maintenance Construction Project Analysis Assessment & Needs Analysis Utility Management By Need keyboard_arrow_down By Need keyboard_arrow_down Strategic Asset Management Unified Data Reporting & Analytics Integrated Systems Planning & Scheduling Work Planned & Predictive Maintenance Customer Self-Service Mobile Field Services Space Planning & Utilization Construction Utilities Tracking Hazardous Materials View All Products > Pricing > Services & Support Resources keyboard_arrow_down Blog Upcoming Events Cooperative Agreements RFP Resources Assetworld User Conference Customer Resource Center Customer Care About Us keyboard_arrow_down Our Company Professional Connections Mergers & Acquisitions Success Stories Careers Contact Us search close Search This is a search field with an auto-suggest feature attached. There are no suggestions because the search field is empty. Let's Talk Is Your Campus Facilities Data Ready for AI? A Framework for Higher Ed Kristina Espinet About the Author: Kristina is a marketing professional with four years of experience and a passion for storytelling that connects people to purpose-driven solutions. As a proud graduate of the University of South Carolina, one of AssetWorks’ customers, she brings a unique, firsthand perspective of the higher education space to her work. With a strong understanding of customer needs and creative strategy, Kristina crafts content that resonates with audiences and highlights the real-world value of facilities management. Her blend of industry insight and authentic storytelling makes her a valuable voice for both the brand and the community it serves. --> Your provost wants to know what facilities is doing with AI. Before you answer, think about the data an AI tool would be working from: the same chiller listed under three different names, room data split across separate spreadsheets, and work orders that just say “fixed it.” AI can only be as useful as that data. The good news: you don't need perfect data to start. Most campuses already have enough for some AI uses, and this framework shows you which ones and what to fix next. Why AI Readiness Starts with Your D",
+      "published": "2021-06-09",
+      "source": "Blog",
+      "kind": "Blog post",
+      "days_old": 2025,
+      "fresh": false
+    },
+    {
+      "id": "15",
+      "title": "How an IWMS Centralizes University Facilities Operations",
+      "url": "https://www.goassetworks.com/blog/how-an-iwms-centralizes-university-facilities-operations",
+      "excerpt": "How an IWMS Centralizes University Facilities Operations <img height=\"1\" width=\"1\" style=\"display:none;\" alt=\"\" src=\"https://px.ads.linkedin.com/collect/?pid=1826308&amp;fmt=gif\"> Home Solutions keyboard_arrow_down arrow_drop_up Integrated Solutions keyboard_arrow_down Real Estate & Lease Management Space Management Operation & Maintenance Construction Project Analysis Assessment & Needs Analysis Utility Management By Need keyboard_arrow_down By Need keyboard_arrow_down Strategic Asset Management Unified Data Reporting & Analytics Integrated Systems Planning & Scheduling Work Planned & Predictive Maintenance Customer Self-Service Mobile Field Services Space Planning & Utilization Construction Utilities Tracking Hazardous Materials View All Products > Pricing > Services & Support Resources keyboard_arrow_down Blog Upcoming Events Cooperative Agreements RFP Resources Assetworld User Conference Customer Resource Center Customer Care About Us keyboard_arrow_down Our Company Professional Connections Mergers & Acquisitions Success Stories Careers Contact Us search close Search This is a search field with an auto-suggest feature attached. There are no suggestions because the search field is empty. Let's Talk How an IWMS Centralizes University Facilities Operations Kristina Espinet About the Author: Kristina is a marketing professional with four years of experience and a passion for storytelling that connects people to purpose-driven solutions. As a proud graduate of the University of South Carolina, one of AssetWorks’ customers, she brings a unique, firsthand perspective of the higher education space to her work. With a strong understanding of customer needs and creative strategy, Kristina crafts content that resonates with audiences and highlights the real-world value of facilities management. Her blend of industry insight and authentic storytelling makes her a valuable voice for both the brand and the community it serves. --> Most university facilities teams aren't short on data, but rather short on data that talks to itself. Space utilization lives in one system, work orders in another, and asset records somewhere else entirely. When those systems don't connect, your team spends more time assembling information than acting on it, and leadership makes capital decisions based on a picture that's always slightly out of date. That's the core problem that an Integrated Workplace Management System (IWMS) is designed to solve. And right now, the stakes for getting th",
+      "published": "2021-06-09",
+      "source": "Blog",
+      "kind": "Blog post",
+      "days_old": 2025,
+      "fresh": false
+    },
+    {
+      "id": "16",
+      "title": "Key Players in Facility Management Software Rollouts",
+      "url": "https://www.goassetworks.com/blog/key-players-in-facility-management-software-rollouts",
+      "excerpt": "Key Players in Facility Management Software Rollouts <img height=\"1\" width=\"1\" style=\"display:none;\" alt=\"\" src=\"https://px.ads.linkedin.com/collect/?pid=1826308&amp;fmt=gif\"> Home Solutions keyboard_arrow_down arrow_drop_up Integrated Solutions keyboard_arrow_down Real Estate & Lease Management Space Management Operation & Maintenance Construction Project Analysis Assessment & Needs Analysis Utility Management By Need keyboard_arrow_down By Need keyboard_arrow_down Strategic Asset Management Unified Data Reporting & Analytics Integrated Systems Planning & Scheduling Work Planned & Predictive Maintenance Customer Self-Service Mobile Field Services Space Planning & Utilization Construction Utilities Tracking Hazardous Materials View All Products > Pricing > Services & Support Resources keyboard_arrow_down Blog Upcoming Events Cooperative Agreements RFP Resources Assetworld User Conference Customer Resource Center Customer Care About Us keyboard_arrow_down Our Company Professional Connections Mergers & Acquisitions Success Stories Careers Contact Us search close Search This is a search field with an auto-suggest feature attached. There are no suggestions because the search field is empty. Let's Talk Key Players in Facility Management Software Rollouts Kristen Shouldice About the Author: Kristen is the Marketing Director for AssetWorks Facilities, bringing nearly 12 years of experience in marketing strategy, content development, and brand positioning. For the past four years, she’s helped shape the voice and visibility of AssetWorks in the facilities management space, connecting customer needs with innovative solutions. Her deep understanding of the industry and passion for clear communication make her a valuable advocate for both the organization and its community. --> Implementing a facility management system is not just a facilities project ; it's a campus-wide initiative that relies on collaboration across depart ment s. Wheth er you're selecting your first system or replacing an outdated one, involving th e right people early can reduce friction, ensure smoothe r adopti on, and improve the re turn on your investment. Success depends not only on s electing the right p latform but also on involving the right peop le at the ri ght time. At AssetWorks, we've worked with colleges and universities for over 30 years. We've seen how successful implementations are shaped by strong partnerships across both internal and external stakeholders. These aren't just nice",
+      "published": "2021-01-06",
+      "source": "Blog",
+      "kind": "Blog post",
+      "days_old": 2179,
+      "fresh": false
+    },
+    {
+      "id": "17",
+      "title": "Five Stages to Implementing a Winning Facility Management Strategy",
+      "url": "https://www.goassetworks.com/blog/five-stages-to-implementing-a-winning-facility-management-strategy",
+      "excerpt": "Five Stages to Implementing a Winning Facility Management Strategy <img height=\"1\" width=\"1\" style=\"display:none;\" alt=\"\" src=\"https://px.ads.linkedin.com/collect/?pid=1826308&amp;fmt=gif\"> Home Solutions keyboard_arrow_down arrow_drop_up Integrated Solutions keyboard_arrow_down Real Estate & Lease Management Space Management Operation & Maintenance Construction Project Analysis Assessment & Needs Analysis Utility Management By Need keyboard_arrow_down By Need keyboard_arrow_down Strategic Asset Management Unified Data Reporting & Analytics Integrated Systems Planning & Scheduling Work Planned & Predictive Maintenance Customer Self-Service Mobile Field Services Space Planning & Utilization Construction Utilities Tracking Hazardous Materials View All Products > Pricing > Services & Support Resources keyboard_arrow_down Blog Upcoming Events Cooperative Agreements RFP Resources Assetworld User Conference Customer Resource Center Customer Care About Us keyboard_arrow_down Our Company Professional Connections Mergers & Acquisitions Success Stories Careers Contact Us search close Search This is a search field with an auto-suggest feature attached. There are no suggestions because the search field is empty. Let's Talk Five Stages to Implementing a Winning Facility Management Strategy Ken Jordan About the Author: Ken is the Director of Sales at AssetWorks, bringing nearly a decade of experience in higher education facilities technology. His background includes leadership roles at SMU and Millikin University, giving him firsthand insight into the operational challenges campuses face. With a deep understanding of both the technology and the institutional perspective, Ken is a trusted partner to clients looking to improve their facilities management strategies. --> Campus facilities teams are under more pressure than ever. With limited budgets, aging buildings, rising expectations for sustainability, and growing maintenance backlogs, it's no surprise that managing facilities in higher education can feel overwhelming. Choosing the right strategy and systems can make a real difference, but it's not just about the technology - it's about how you use it. Whether you're evaluating an Integrated Workplace Management System (IWMS) , a Computerized Maintenance Management System (CMMS) , or something else, the goal is the same: to centralize your data, improve day-to-day operations, and support long-term planning. It should be no surprise that a successful implementation requ",
+      "published": "2020-11-12",
+      "source": "Blog",
+      "kind": "Blog post",
+      "days_old": 2234,
+      "fresh": false
+    },
+    {
+      "id": "18",
+      "title": "How USC Replaced Fragmented Facilities Software with AssetWorks",
+      "url": "https://www.goassetworks.com/blog/how-the-usc-replaced-fragmented-facilities-software-with-assetworks",
+      "excerpt": "How USC Replaced Fragmented Facilities Software with AssetWorks <img height=\"1\" width=\"1\" style=\"display:none;\" alt=\"\" src=\"https://px.ads.linkedin.com/collect/?pid=1826308&amp;fmt=gif\"> Home Solutions keyboard_arrow_down arrow_drop_up Integrated Solutions keyboard_arrow_down Real Estate & Lease Management Space Management Operation & Maintenance Construction Project Analysis Assessment & Needs Analysis Utility Management By Need keyboard_arrow_down By Need keyboard_arrow_down Strategic Asset Management Unified Data Reporting & Analytics Integrated Systems Planning & Scheduling Work Planned & Predictive Maintenance Customer Self-Service Mobile Field Services Space Planning & Utilization Construction Utilities Tracking Hazardous Materials View All Products > Pricing > Services & Support Resources keyboard_arrow_down Blog Upcoming Events Cooperative Agreements RFP Resources Assetworld User Conference Customer Resource Center Customer Care About Us keyboard_arrow_down Our Company Professional Connections Mergers & Acquisitions Success Stories Careers Contact Us search close Search This is a search field with an auto-suggest feature attached. There are no suggestions because the search field is empty. Let's Talk How USC Replaced Fragmented Facilities Software with AssetWorks Kristina Espinet About the Author: Kristina is a marketing professional with four years of experience and a passion for storytelling that connects people to purpose-driven solutions. As a proud graduate of the University of South Carolina, one of AssetWorks’ customers, she brings a unique, firsthand perspective of the higher education space to her work. With a strong understanding of customer needs and creative strategy, Kristina crafts content that resonates with audiences and highlights the real-world value of facilities management. Her blend of industry insight and authentic storytelling makes her a valuable voice for both the brand and the community it serves. --> For R1 research universities, facilities technology problems rarely show up as one broken tool. They show up as fragmentation. At the University of South Carolina , where the campus spans two centuries of architecture, 12.5 million square feet, and more than 40,000 students, the Facilities Management team felt this firsthand. At the heart of the fragmentation was a work order system implemented in 1993. By the time Daniel Rabon joined as Director of Facilities Business Intelligence in 2021, th e platform had accumulated decad",
+      "published": "2020-10-22",
+      "source": "Blog",
+      "kind": "Blog post",
+      "days_old": 2255,
+      "fresh": false
+    },
+    {
+      "id": "19",
+      "title": "From Manual to Connected Facilities",
+      "url": "https://www.goassetworks.com/hubfs/University%20of%20South%20Carolina(USC)%20x%20AssetWorks%20Case%20Study%20(2).pdf",
+      "excerpt": "How USC replaced a 30-year-old legacy system with a single connected platform",
+      "published": null,
+      "source": "Case study",
+      "kind": "Case study",
+      "days_old": null,
+      "fresh": false
+    },
+    {
+      "id": "20",
+      "title": "Shining a Light on Facilities Data",
+      "url": "https://www.goassetworks.com/hubfs/Asset%20Works/Prospecting%20Assets/University%20of%20Florida%20X%20AssetWorks_f.pdf",
+      "excerpt": "How the University of Florida was able to secure$140 million in public investments",
+      "published": null,
+      "source": "Case study",
+      "kind": "Case study",
+      "days_old": null,
+      "fresh": false
+    },
+    {
+      "id": "21",
+      "title": "The Case for ReADY Request",
+      "url": "https://www.goassetworks.com/hubfs/ReADY%20Request%20Whitepaper.pdf",
+      "excerpt": "A New Age for Facilities Customer Service: Making the Case for ReADY Request",
+      "published": null,
+      "source": "Case study",
+      "kind": "Case study",
+      "days_old": null,
+      "fresh": false
+    },
+    {
+      "id": "22",
+      "title": "Efficiencies Returns Money",
+      "url": "https://www.goassetworks.com/hubfs/Appalachian%20State%20University%20Case%20Study.pdf",
+      "excerpt": "Appalachian State University: Pioneering Spirit Drives New Efficiencies",
+      "published": null,
+      "source": "Case study",
+      "kind": "Case study",
+      "days_old": null,
+      "fresh": false
+    },
+    {
+      "id": "23",
+      "title": "Infographic: The Cost of Space in K-12 Schools",
+      "url": "https://www.goassetworks.com/blog/infographic-the-cost-of-space-in-k-12-schools-1",
+      "excerpt": "Infographic: The Cost of Space in K-12 Schools <img height=\"1\" width=\"1\" style=\"display:none;\" alt=\"\" src=\"https://px.ads.linkedin.com/collect/?pid=1826308&amp;fmt=gif\"> Home Solutions keyboard_arrow_down arrow_drop_up Integrated Solutions keyboard_arrow_down Real Estate & Lease Management Space Management Operation & Maintenance Construction Project Analysis Assessment & Needs Analysis Utility Management By Need keyboard_arrow_down By Need keyboard_arrow_down Strategic Asset Management Unified Data Reporting & Analytics Integrated Systems Planning & Scheduling Work Planned & Predictive Maintenance Customer Self-Service Mobile Field Services Space Planning & Utilization Construction Utilities Tracking Hazardous Materials View All Products > Pricing > Services & Support Resources keyboard_arrow_down Blog Upcoming Events Cooperative Agreements RFP Resources Assetworld User Conference Customer Resource Center Customer Care About Us keyboard_arrow_down Our Company Professional Connections Mergers & Acquisitions Success Stories Careers Contact Us search close Search This is a search field with an auto-suggest feature attached. There are no suggestions because the search field is empty. Let's Talk Infographic: The Cost of Space in K-12 Schools Steve Hanes About the Author: Steve Hanes’ career took a pivotal turn in the late '80s when a weekend spent learning AutoCAD 2.6 and RBase 5000 sparked a path into Sales Engineering, Management, and Executive roles at organizations like ACAD-Plus, FAMIS/Accruent, MD Anderson Cancer Center, and now AssetWorks. With decades of experience and nearly 200 consulting engagements across Higher Ed, Government, and Industry, Steve specializes in Space Management and utilization, particularly around Indirect Cost Recovery. His practical, self-taught approach and deep IWMS knowledge make him a trusted resource in the facilities and asset management space. --> While space is often seen as free, there are many costs and factors that go into space. Do you know the average age of school buildings in the United States? Or the average percentage of unused space in most K-12 schools? Check out the infographic for some answers... Space Management , Infographics Read On Greg Jarboe On August 19, 2021 When do you plan to replace your university's old CAFM software? Many universities in the UK and US invested in computer-aided facility management (CAFM) software... Learn more arrow_forward Space Management , Real Estate & Lease Management , Ope",
+      "published": "2021-08-19",
+      "source": "Learning Center",
+      "kind": "Infographic",
+      "days_old": 1954,
+      "fresh": false
+    },
+    {
+      "id": "24",
+      "title": "Keystone Up Close: Live Demo and Open Q&A",
+      "url": "https://fac.goassetworks.com/assetworld-breakouts#keystone-up-close-live-demo-and-open-q-a",
+      "excerpt": "Bring your questions. This session is a working tour of Keystone, AssetWorks' capital projects software for higher education, with plenty of time to dig into what matters to your campus. Learn how a capital project runs from start to finish in the live product, covering budget and funding, schedule, contracts, documents, approvals and closeout. Explore the dashboards that show each person what's waiting on them, what they're waiting on, and what's due this week. Discover how Keystone connects to AiM and what moving from CPPM involves.",
+      "published": null,
+      "source": "AssetWorld",
+      "kind": "Capital Projects",
+      "days_old": null,
+      "fresh": false
+    },
+    {
+      "id": "25",
+      "title": "Balance Workloads and Boost Efficiency with PM Scheduling",
+      "url": "https://fac.goassetworks.com/assetworld-breakouts#balance-workloads-and-boost-efficiency-with-pm-scheduling",
+      "excerpt": "Your Preventive Maintenance (PM) program may already be working, but is it running as efficiently as it could? It may be time to fine-tune your PM templates and schedules to better balance workloads and make the most of available resources. Learn how to improve PM scheduling by selecting appropriate frequency types, adjusting generation dates, and distributing maintenance tasks more evenly throughout the month. Explore how to use historical completion data to identify overdue work, establish realistic schedules, and align maintenance activities with available staffing and resources. Discover how automation can improve scheduling and communication, and how labor, material, and contract cost projections can support better planning and resource allocation.",
+      "published": null,
+      "source": "AssetWorld",
+      "kind": "Work & Maintenance Operations",
+      "days_old": null,
+      "fresh": false
+    },
+    {
+      "id": "26",
+      "title": "Set Up Inventory the Right Way and Count with Go",
+      "url": "https://fac.goassetworks.com/assetworld-breakouts#set-up-inventory-the-right-way-and-count-with-go",
+      "excerpt": "Get your inventory foundation right, then take it paperless. This session covers the setup that keeps stock accurate and the mobile tools that keep it moving. Learn best practices for setting up parts, stocking levels, and reorder points, and for issuing materials to work orders. Explore how Go Purchasing and Go Inventory handle material requests, fulfillment, and physical counts from a mobile device. Discover how Punchout and Weblinks bring vendor catalog selections straight into AiM purchasing.",
+      "published": null,
+      "source": "AssetWorld",
+      "kind": "Work & Maintenance Operations",
+      "days_old": null,
+      "fresh": false
+    },
+    {
+      "id": "27",
+      "title": "Turn Inspection Checklists into Corrective Work",
+      "url": "https://fac.goassetworks.com/assetworld-breakouts#turn-inspection-checklists-into-corrective-work",
+      "excerpt": "An inspection only matters if the deficiency gets fixed. Many inspection programs collect results that never turn into repairs, which leaves gaps in both building condition and compliance records. This session shows how to close that loop in AiM and Go. Learn how to set up inspection types, statuses, and checklist line items with clear pass/fail logic. Then schedule inspections through PM so they generate on time without manual tracking. Explore which inspection approach, Asset based or Location based, fits each kind of inspection. Discover how failed line items become follow-up work orders, creating a clear trail from deficiency to repair that strengthens your compliance documentation and shows that problems were found and fixed.",
+      "published": null,
+      "source": "AssetWorld",
+      "kind": "Work & Maintenance Operations",
+      "days_old": null,
+      "fresh": false
+    },
+    {
+      "id": "28",
+      "title": "Optimize Scheduling and Workloading with Facility Services",
+      "url": "https://fac.goassetworks.com/assetworld-breakouts#optimize-scheduling-and-workloading-with-facility-services",
+      "excerpt": "Are some of your custodians overloaded while others have room to spare? This session shows you how to plan routine service work, so every crew member carries a fair share. Learn how to build service assignments for a building that define the tasks, locations, and schedule for each position. Explore how to review staffing and weekly workloads across your team. Discover how to rebalance assignments so work is spread evenly before it reaches the daily board.",
+      "published": null,
+      "source": "AssetWorld",
+      "kind": "Work & Maintenance Operations",
+      "days_old": null,
+      "fresh": false
+    },
+    {
+      "id": "29",
+      "title": "Run Your Crew's Day from One Board with Service Command Center",
+      "url": "https://fac.goassetworks.com/assetworld-breakouts#run-your-crew-s-day-from-one-board-with-service-command-center",
+      "excerpt": "Balancing a day's work across a custodial or facility services crew shouldn't mean moving between several screens and re-keying information. The Service Command Center brings check-in, assignment, time entry, and job cards together on one drag-and-drop board. Learn how to check in your crew and quickly reassign work when someone calls out. Explore how to assign work and keep each person's day balanced. Discover how to close out the day with auto-generated timecards and printable job cards.",
+      "published": null,
+      "source": "AssetWorld",
+      "kind": "Work & Maintenance Operations",
+      "days_old": null,
+      "fresh": false
+    },
+    {
+      "id": "30",
+      "title": "Configure and Deploy WorkDesks Your Team Will Use",
+      "url": "https://fac.goassetworks.com/assetworld-breakouts#configure-and-deploy-workdesks-your-team-will-use",
+      "excerpt": "A WorkDesk only helps if people open it every day. This session walks through how to plan, build, and deploy one your team will use, starting with who it's for and what they need to see. Using a Preventive Maintenance and Inspection WorkDesk as the working example, you'll set up user groups and build custom widgets and queries. You'll also track critical spare parts and give supervisors a clear view of upcoming, overdue, and projected work. You'll leave with a repeatable approach you can apply to WorkDesks for any role or shop.",
+      "published": null,
+      "source": "AssetWorld",
+      "kind": "Data, Reporting & AI",
+      "days_old": null,
+      "fresh": false
+    },
+    {
+      "id": "31",
+      "title": "GO: Apps",
+      "url": "https://fac.goassetworks.com/assetworld-breakouts#go-apps",
+      "excerpt": "Take work order management into the field with GO Work Management. This hands-on session explores how technicians can access, update, and complete work orders directly from a mobile device. Learn how to record labor hours, track materials, add notes and photos, and update work order statuses while completing daily tasks. Discover how using GO Work Management can reduce time spent on administrative tasks, improve the accuracy of work order information, and keep maintenance teams connected and productive throughout the workday.",
+      "published": null,
+      "source": "AssetWorld",
+      "kind": "Work & Maintenance Operations",
+      "days_old": null,
+      "fresh": false
+    },
+    {
+      "id": "32",
+      "title": "AiM Add-Ons (Team Scheduler and More)",
+      "url": "https://fac.goassetworks.com/assetworld-breakouts#aim-add-ons-team-scheduler-and-more",
+      "excerpt": "Your team may be closer than you think to saving hours every week. This session gives you a practical tour of AiM add-ons. Learn how Team Scheduler gives schedulers and supervisors a visual board for planning a shop's work. They can drag work order phases onto each shop person's day, assign several phases at once, and block out planned leave so work and time off don't collide. Explore the setup decisions that make it work: open days and capacity hours, color coding by priority or phase status, and the queue counts that show who already has urgent work waiting. Discover which other add-ons could close gaps at your institution and what it takes to get started.",
+      "published": null,
+      "source": "AssetWorld",
+      "kind": "Work & Maintenance Operations",
+      "days_old": null,
+      "fresh": false
+    },
+    {
+      "id": "33",
+      "title": "Write Down How You Work: SOPs That Get You Ready for AI",
+      "url": "https://fac.goassetworks.com/assetworld-breakouts#write-down-how-you-work-sops-that-get-you-ready-for-ai",
+      "excerpt": "Every automation starts with a clear set of steps, and most of those steps live only in someone's head. In this hands-on workshop, you'll bring one standard procedure and leave with a step-by-step written draft. We'll show you how to capture a process the way it happens. That means writing down the steps, the decisions along the way, who's responsible, and the knowledge experienced staff \"just know\" but rarely write down. Then you'll put your own procedure on paper with guidance from the AssetWorks team. Clear procedures make training and handoffs easier today. They're also what any AI or automation tool needs first, because it can only follow what someone has written down. Come with a procedure in mind and a laptop if you have one.",
+      "published": null,
+      "source": "AssetWorld",
+      "kind": "Data, Reporting & AI",
+      "days_old": null,
+      "fresh": false
+    },
+    {
+      "id": "34",
+      "title": "AiM Lens: Find, Summarize, and Act on Your Data",
+      "url": "https://fac.goassetworks.com/assetworld-breakouts#aim-lens-find-summarize-and-act-on-your-data",
+      "excerpt": "New to AiM Lens, or not sure where it fits? AiM Lens is the AI assistant built into the AiM WorkDesk. It lets you find, summarize, and act on your data with no query builder or report required. This session covers the basics: how Lens understands your request and shows you its plan before anything runs, and how to refine results through follow-up questions. You'll also see how prompts like \"count open work orders by status\" turn into charts you can click into. We'll walk through the everyday use cases Lens is built for, from quick lookups that replace saved personal queries to on-the-fly summaries for supervisors and directors. You'll also learn what admins should know about turning it on and keeping it secure. Finally, we'll lay out a realistic adoption plan, so you leave knowing where to start, which users will get value first, and who on your team to bring along.",
+      "published": null,
+      "source": "AssetWorld",
+      "kind": "Data, Reporting & AI",
+      "days_old": null,
+      "fresh": false
+    },
+    {
+      "id": "35",
+      "title": "Get Better Requests from the Start with ReADY Request 2.0",
+      "url": "https://fac.goassetworks.com/assetworld-breakouts#get-better-requests-from-the-start-with-ready-request-2-0",
+      "excerpt": "Every vague or incomplete request means a follow-up call, a delay, and a frustrated requestor. ReADY Request 2.0 gives you more control over what requestors see and what information you collect up front. In this session, you'll learn how to configure request types, tiles, and generator types. You'll also learn to design forms that guide requestors to the right place and ask the right questions. You'll leave with a configuration plan for your own campus that improves request quality and reduces back-and-forth with requestors.",
+      "published": null,
+      "source": "AssetWorld",
+      "kind": "Space & ReADY",
+      "days_old": null,
+      "fresh": false
+    },
+    {
+      "id": "36",
+      "title": "Plan Your Move from ReADY Classic to ReADY Space 2.0",
+      "url": "https://fac.goassetworks.com/assetworld-breakouts#plan-your-move-from-ready-classic-to-ready-space-2-0",
+      "excerpt": "ReADY Space 2.0 is the rebuild of ReADY Space on the same modern platform as ReADY Request 2.0. Built for institutions already running space surveys in ReADY Classic, this session compares the two side by side, from survey setup and room surveying through review and processing, so your team knows what to expect before making the move.",
+      "published": null,
+      "source": "AssetWorld",
+      "kind": "Space & ReADY",
+      "days_old": null,
+      "fresh": false
+    },
+    {
+      "id": "37",
+      "title": "Get Ready for Visualize with ArcGIS and AiM GIS Linkages",
+      "url": "https://fac.goassetworks.com/assetworld-breakouts#get-ready-for-visualize-with-arcgis-and-aim-gis-linkages",
+      "excerpt": "The next generation of Visualize is coming in version 27.0, with full parity with the current product. You don't have to wait to get ready. In this session, we'll walk through how to configure Visualize today, from preparing your ArcGIS data to linking it to AiM, so your system is ready when 27.0 arrives. Prepare your ArcGIS data and structure to support Visualize. Configure the AiM GIS linkages that connect your spaces and assets to your maps. Learn what carries over from the original product and what to plan for. Leave with a checklist for getting your system ready now.",
+      "published": null,
+      "source": "AssetWorld",
+      "kind": "Space & ReADY",
+      "days_old": null,
+      "fresh": false
+    },
+    {
+      "id": "38",
+      "title": "Build New WorkDesk Dashboards That Drive Action",
+      "url": "https://fac.goassetworks.com/assetworld-breakouts#build-new-workdesk-dashboards-that-drive-action",
+      "excerpt": "The New WorkDesk replaces static Classic WorkDesk layouts with configurable widgets and role-based dashboards. But a good dashboard is about more than new features. It needs to show each user what needs attention and let them act on it. This session covers why the New WorkDesk is easier to use than Classic, the design thinking behind a dashboard that works, and how to build support for the change across your organization. See how the New WorkDesk is easier to use. Learn a design approach for dashboards that get attention and drive action. Recognize when a dashboard has too much information. Get ideas for selling the change to your leadership and users. Learn about training and resources available to help you get started.",
+      "published": null,
+      "source": "AssetWorld",
+      "kind": "System Admin & Platform Health",
+      "days_old": null,
+      "fresh": false
+    },
+    {
+      "id": "39",
+      "title": "Run a System Health Check on Your AiM Environment",
+      "url": "https://fac.goassetworks.com/assetworld-breakouts#run-a-system-health-check-on-your-aim-environment",
+      "excerpt": "Years of changes can leave AiM cluttered with old codes, stale records, and settings nobody remembers making. This session helps you find what's slowing you down and clean it up. Learn how to review your configuration, data quality, workflow rules, and performance using a self-assessment checklist. Explore practical cleanup steps: retiring obsolete codes, closing stale work orders, merging duplicates, and simplifying lookup values. Discover how to turn your findings into a prioritized fix list, with a checklist you can repeat every year.",
+      "published": null,
+      "source": "AssetWorld",
+      "kind": "System Admin & Platform Health",
+      "days_old": null,
+      "fresh": false
+    },
+    {
+      "id": "40",
+      "title": "Choose the Right Tool to Bulk Load and Update Data",
+      "url": "https://fac.goassetworks.com/assetworld-breakouts#choose-the-right-tool-to-bulk-load-and-update-data",
+      "excerpt": "Know which tool to reach for before you start a bulk load. This session compares AssetSync, SpaceSync, Standard Data Connectors (SDCs), and ABPs across common scenarios: initial loads, ongoing updates, and migrations. You'll see where each tool fits best and where it doesn't. We'll also cover how to plan and prepare your data, so it lands clean the first time, and you avoid cleanup work after the fact. You'll leave with a clear way to match the job to the tool; plus, a prep checklist you can use on your next load.",
+      "published": null,
+      "source": "AssetWorld",
+      "kind": "System Admin & Platform Health",
+      "days_old": null,
+      "fresh": false
+    },
+    {
+      "id": "41",
+      "title": "Script Smart: Get Your AiM Scripts Right the First Time",
+      "url": "https://fac.goassetworks.com/assetworld-breakouts#script-smart-get-your-aim-scripts-right-the-first-time",
+      "excerpt": "Every script request that comes back for a fix is another day your project waits. This session is for AiM administrators and database staff at hosted sites. It covers what happens after you submit a script request, the most common reasons scripts come back, and how to submit a request our team can complete on the first pass. Using real, anonymized examples from customer requests, you'll see the difference between a script that stalls and one that runs cleanly. Follow a script request from submission through DEV, TEST and PROD, and see where time gets lost. Learn the habits of an AiM-safe script: handling sequences correctly, building in rollback and verification, and avoiding values that change between environments. See what a complete request includes, so one ticket can carry your script all the way from DEV to PROD. Find out when a task doesn't need a script at all.",
+      "published": null,
+      "source": "AssetWorld",
+      "kind": "System Admin & Platform Health",
+      "days_old": null,
+      "fresh": false
+    },
+    {
+      "id": "42",
+      "title": "AssetWorks Solutions 101",
+      "url": "https://fac.goassetworks.com/ace#assetworks-solutions-101",
+      "excerpt": "D esigned for those who may be new to AssetWorks and our solutions or any employee, manager, or leader who wants to better understand and learn the essentials at the heart of our solutions ; ReADY , AiM , and Go.",
+      "published": null,
+      "source": "ACE training",
+      "kind": "Course",
+      "days_old": null,
+      "fresh": false
+    },
+    {
+      "id": "43",
+      "title": "Business Automation",
+      "url": "https://fac.goassetworks.com/ace#business-automation",
+      "excerpt": "Improve business automation by advancing skills and knowledge in Advanced Business Automation, Standard Data Connectors (SDCs), Developing Scripts, and leveraging Catalog scripts.",
+      "published": null,
+      "source": "ACE training",
+      "kind": "Course",
+      "days_old": null,
+      "fresh": false
+    },
+    {
+      "id": "44",
+      "title": "ReADY Request",
+      "url": "https://fac.goassetworks.com/ace#ready-request",
+      "excerpt": "Dive into the configuration and administration of ReADY Request and unleash its power to streamline business processes and improve communication within your organization.",
+      "published": null,
+      "source": "ACE training",
+      "kind": "Course",
+      "days_old": null,
+      "fresh": false
+    },
+    {
+      "id": "45",
+      "title": "AiM IQ",
+      "url": "https://fac.goassetworks.com/ace#aim-iq",
+      "excerpt": "Deepen your understanding of how to leverage the power of AiM IQ both within AiM and externally.",
+      "published": null,
+      "source": "ACE training",
+      "kind": "Course",
+      "days_old": null,
+      "fresh": false
+    },
+    {
+      "id": "46",
+      "title": "And more",
+      "url": "https://fac.goassetworks.com/ace#and-more",
+      "excerpt": "We will add more training tracks throughout 2025 and beyond ( let us know what you want to learn about ) .",
+      "published": null,
+      "source": "ACE training",
+      "kind": "Course",
+      "days_old": null,
+      "fresh": false
+    },
+    {
+      "id": "47",
+      "title": "No coding or design skills required",
+      "url": "https://fac.goassetworks.com/ace#no-coding-or-design-skills-required",
+      "excerpt": "Easy to create training for all skill levels. Know how to use Microsoft Word style editors? You're all set!",
+      "published": null,
+      "source": "ACE training",
+      "kind": "Course",
+      "days_old": null,
+      "fresh": false
+    },
+    {
+      "id": "48",
+      "title": "Interactive experiences for any learning style",
+      "url": "https://fac.goassetworks.com/ace#interactive-experiences-for-any-learning-style",
+      "excerpt": "Choose from 20+ interactives to design and embed in your lessons and make training experiences highly engaging. Add video, drag and drop, multiple choice, and more",
+      "published": null,
+      "source": "ACE training",
+      "kind": "Course",
+      "days_old": null,
+      "fresh": false
+    },
+    {
+      "id": "49",
+      "title": "No LMS? No problem",
+      "url": "https://fac.goassetworks.com/ace#no-lms-no-problem",
+      "excerpt": "Tie SoftChalk to your campus' existing LMS or use it as a standalone content authoring tool for your departments",
+      "published": null,
+      "source": "ACE training",
+      "kind": "Course",
+      "days_old": null,
+      "fresh": false
+    },
+    {
+      "id": "50",
+      "title": "Easily track course progress",
+      "url": "https://fac.goassetworks.com/ace#easily-track-course-progress",
+      "excerpt": "The score center is your central hub for learning outcomes. There are current development plans to tie this information with AiM",
+      "published": null,
+      "source": "ACE training",
+      "kind": "Course",
+      "days_old": null,
+      "fresh": false
+    },
+    {
+      "id": "51",
+      "title": "Ease of access for your team",
+      "url": "https://fac.goassetworks.com/ace#ease-of-access-for-your-team",
+      "excerpt": "Enjoy SSO with ease. Control authentication for your SoftChalk team using your own identity provider and our single sign-on (SSO) solution",
+      "published": null,
+      "source": "ACE training",
+      "kind": "Course",
+      "days_old": null,
+      "fresh": false
+    },
+    {
+      "id": "52",
+      "title": "Library of training courses available",
+      "url": "https://fac.goassetworks.com/ace#library-of-training-courses-available",
+      "excerpt": "Out-of-the-box training programs available to draw inspiration from",
+      "published": null,
+      "source": "ACE training",
+      "kind": "Course",
+      "days_old": null,
+      "fresh": false
+    },
+    {
+      "id": "53",
+      "title": "Does ACE include both a SoftChalk subscription and license to ACE content?",
+      "url": "https://fac.goassetworks.com/ace-faq#does-ace-include-both-a-softchalk-subscription-and-license-to-ace-cont",
+      "excerpt": "Yes, in addition to our continuous content library you will have up to 5 users (or \"content authors\") who will be able to create courses to supplement that material. These \"authors\" can create their own course content needed for the facilities department.",
+      "published": null,
+      "source": "ACE training",
+      "kind": "FAQ",
+      "days_old": null,
+      "fresh": false
+    },
+    {
+      "id": "54",
+      "title": "Do learners need to be part of our facilities team or can it be any AiM user or certain users in other departments on campus?",
+      "url": "https://fac.goassetworks.com/ace-faq#do-learners-need-to-be-part-of-our-facilities-team-or-can-it-be-any-ai",
+      "excerpt": "The subscription covers the facilities organization only. Student employees would be covered as part of that. Other departments on campus would need a separate Softchalk subscription for academic purposes.",
+      "published": null,
+      "source": "ACE training",
+      "kind": "FAQ",
+      "days_old": null,
+      "fresh": false
+    },
+    {
+      "id": "55",
+      "title": "Who can view and access ACE program content?",
+      "url": "https://fac.goassetworks.com/ace-faq#who-can-view-and-access-ace-program-content",
+      "excerpt": "Individuals within your Facilities Department can access course material on demand during your license coverage. They will be able to access easily through a web-browser.",
+      "published": null,
+      "source": "ACE training",
+      "kind": "FAQ",
+      "days_old": null,
+      "fresh": false
+    },
+    {
+      "id": "56",
+      "title": "What sorts of courses/programs can users expect to see in 2023?",
+      "url": "https://fac.goassetworks.com/ace-faq#what-sorts-of-courses-programs-can-users-expect-to-see-in-2023",
+      "excerpt": "The ACE library will be continuously expanding throughout the year. Some of the topics you can expect to see within the initial set include: AiM Basics Go Work Management Customer Service – ReADY Request AiM IQ Finance Part 1 Finance Part 2",
+      "published": null,
+      "source": "ACE training",
+      "kind": "FAQ",
+      "days_old": null,
+      "fresh": false
+    },
+    {
+      "id": "57",
+      "title": "How frequently is content going to be rolled out?",
+      "url": "https://fac.goassetworks.com/ace-faq#how-frequently-is-content-going-to-be-rolled-out",
+      "excerpt": "ACE content will begin being officially available closer to AssetWorld dates (~May 15), and content will continuously roll out thereafter.",
+      "published": null,
+      "source": "ACE training",
+      "kind": "FAQ",
+      "days_old": null,
+      "fresh": false
+    },
+    {
+      "id": "58",
+      "title": "What is the rate/fee for the SoftChalk subscription + license for ACE content?",
+      "url": "https://fac.goassetworks.com/ace-faq#what-is-the-rate-fee-for-the-softchalk-subscription-license-for-ace-co",
+      "excerpt": "The cost to access ACE content is a single SoftChalk subscription for your organization. $4,999 USD provides 1-year access to the training library, unlimited course viewing, and 5 content author profiles for your facilities organization, plus access to ACE content. If you have needs beyond that, please let us know more, and we can discuss them. You can easily add more content author profiles and enlist our professional services team for assistance with reviewing and creating courses.",
+      "published": null,
+      "source": "ACE training",
+      "kind": "FAQ",
+      "days_old": null,
+      "fresh": false
+    },
+    {
+      "id": "59",
+      "title": "What is the difference between an \"author\" and a \"learner\"?",
+      "url": "https://fac.goassetworks.com/ace-faq#what-is-the-difference-between-an-author-and-a-learner",
+      "excerpt": "Authors create content/courses and administer the system. - up to 5 in a subscription. Individuals/learners would take the courses and the associated learning assessments - unlimited access for your facilities organization.",
+      "published": null,
+      "source": "ACE training",
+      "kind": "FAQ",
+      "days_old": null,
+      "fresh": false
+    },
+    {
+      "id": "60",
+      "title": "Are there any training materials or resources to get started?",
+      "url": "https://fac.goassetworks.com/ace-faq#are-there-any-training-materials-or-resources-to-get-started",
+      "excerpt": "There are various videos and content pieces to help you get started with SoftChalk and make the most out of the system. Need a little more advanced help or support setting up your own courses? The SoftChalk team offers Professional Services to help you.",
+      "published": null,
+      "source": "ACE training",
+      "kind": "FAQ",
+      "days_old": null,
+      "fresh": false
+    },
+    {
+      "id": "61",
+      "title": "How Organizations Are Achieving ROI With Modern Facilities Management Software",
+      "url": "https://www.youtube.com/watch?v=WD1bJf_cXv8",
+      "excerpt": "In this webinar, you can expect to learn about: - How organizations are driving measurable ROI with modern facilities management software - The most impactful use cases AssetWorks sees across facilities and asset management teams - How automation and standardized workflows reduce operating and maintenance costs - Key facilities KPIs used to track and communicate ROI to leadership - And much more!",
+      "published": "2026-02-12",
+      "source": "YouTube",
+      "kind": "Video",
+      "days_old": 316,
+      "fresh": false
+    },
+    {
+      "id": "62",
+      "title": "AssetWorks Connect Mobile App",
+      "url": "https://www.youtube.com/watch?v=Kd2HsuuUhn8",
+      "excerpt": "Empower your maintenance team wherever they are with the Connect Mobile App by AssetWorks — your all-in-one field companion for faster, smarter work. This demo shows how mobile tools transform facilities operations with real-time data, seamless job tracking, and increased accountability. What You’ll Experience in This Demo: - Field crews creating and updating work orders right from their phones or tablets - Capturing photos, location, signatures — all in the field, no more back‐and‐forth - Offline mode so work continues even without connectivity, with updates syncing when back online - Intuitive dashboards and metrics to monitor job progress, response times, and performance Why Upgrade to Connect Mobile: - Boost productivity by reducing delays and paperwork - Improve accuracy and accountability in maintenance processes - Enhance transparency for managers and stakeholders - Deliver faster, higher-quality service to your facilities Don’t miss how Connect Mobile turns your field team into your most efficient asset.",
+      "published": "2026-01-14",
+      "source": "YouTube",
+      "kind": "Video",
+      "days_old": 345,
+      "fresh": false
+    },
+    {
+      "id": "63",
+      "title": "Facilities - AssetWorks EAM Software Demo",
+      "url": "https://www.youtube.com/watch?v=6e8-8RySaHQ",
+      "excerpt": "Unlock the power of smarter facilities management with our Enterprise Asset Management (EAM) solution. In this demo, see how you can streamline operations, reduce downtime, and maximize efficiency across all your facilities. From real-time asset tracking to predictive maintenance, our EAM platform gives your team the tools to stay ahead—boosting productivity while cutting costs. Key Benefits Highlighted in This Demo: - Centralized asset visibility - Proactive maintenance scheduling - Improved compliance & safety - Optimized resource utilization Whether you’re managing campuses, offices, or industrial sites, our EAM solution helps you do more with less—empowering facilities teams to focus on what matters most. Watch now to see how our platform transforms facilities management into a competitive advantage.",
+      "published": "2025-09-11",
+      "source": "YouTube",
+      "kind": "Video",
+      "days_old": 470,
+      "fresh": false
+    }
+  ],
+  "manual_review": [
+    "Verify summaries against sources",
+    "Brand voice",
+    "Event dates and locations",
+    "Product claims",
+    "Legal footer",
+    "Accessibility"
   ]
 }
