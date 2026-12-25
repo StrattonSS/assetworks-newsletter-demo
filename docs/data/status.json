@@ -35,6 +35,15 @@
   },
   "history": [
     {
+      "run_at": "2026-12-25T22:28:54+00:00",
+      "status": "sent",
+      "subject": "Campus Facilities: Assessment Insights, Inventory Best Practices, and Sustainable Solutions",
+      "stories": 3,
+      "draft_id": "agent-20261225163310-ce44d8587b",
+      "mode": "SCHEDULED EMAIL",
+      "recipients": 2
+    },
+    {
       "run_at": "2026-12-25T21:44:14+00:00",
       "status": "sent",
       "subject": "Balancing Workloads, Mobile Field Efficiency, and Getting Started with AssetWorks",
@@ -164,22 +173,14 @@
       "checked": 63,
       "skipped": 17,
       "tokens": 72892
-    },
-    {
-      "run_at": "2026-12-25T05:46:21+00:00",
-      "status": "failed",
-      "subject": "",
-      "stories": 0,
-      "mode": "",
-      "model": "",
-      "error": "FAILED CLOSED: Could not build a unique draft after 3 tries: Model reply was not JSON"
     }
   ],
   "last_send": {
-    "draft_id": "agent-20261225213629-3f6c188557",
-    "at": "2026-12-25T21:44:14+00:00",
-    "recipients": 1,
-    "subject": "Balancing Workloads, Mobile Field Efficiency, and Getting Started with AssetWorks"
+    "draft_id": "agent-20261225163310-ce44d8587b",
+    "at": "2026-12-25T22:28:54+00:00",
+    "recipients": 2,
+    "subject": "Campus Facilities: Assessment Insights, Inventory Best Practices, and Sustainable Solutions",
+    "mode": "SCHEDULED EMAIL"
   },
   "last_compile": {
     "at": "2026-12-23T19:53:24+00:00",
