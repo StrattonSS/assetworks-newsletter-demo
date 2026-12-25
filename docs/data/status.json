@@ -1,39 +1,50 @@
 {
-  "last_run": "2026-12-25T16:33:10+00:00",
+  "last_run": "2026-12-25T18:14:42+00:00",
   "status": "success",
-  "subject": "Campus Facilities: Assessment Insights, Inventory Best Practices, and Sustainable Solutions",
-  "stories": 3,
+  "subject": "Campus Facilities: From Inspection to Action & Assessment Insights",
+  "stories": 2,
   "mode": "LIVE CLOUD WITH FREE FALLBACK",
   "model": "Cloudflare: @cf/openai/gpt-oss-120b",
-  "draft_id": "agent-20261225163310-ce44d8587b",
+  "draft_id": "agent-20261225181442-b58420697b",
   "work": {
     "checked": 65,
-    "skipped": 23,
-    "unseen": 42,
-    "stories": 3,
+    "skipped": 26,
+    "unseen": 39,
+    "stories": 2,
     "events": 1,
-    "spotlight": "AiM Green & Sustainability",
+    "spotlight": "AiM Assessment & Needs Analysis",
     "archive_fallback": false,
-    "tool_calls": 7,
+    "tool_calls": 8,
     "model_calls": 11,
-    "tokens": 70483,
+    "tokens": 88318,
     "fallback_used": false,
     "chosen": [
       {
-        "title": "4 Lessons from Real On-Site Solution Assessments",
-        "url": "https://www.goassetworks.com/blog/walking-campuses-finding-solutions-4-lessons-from-real-on-site-solution-assessments"
+        "title": "Turn Inspection Checklists into Corrective Work",
+        "url": "https://fac.goassetworks.com/assetworld-breakouts#turn-inspection-checklists-into-corrective-work"
       },
       {
-        "title": "Set Up Inventory the Right Way and Count with Go",
-        "url": "https://fac.goassetworks.com/assetworld-breakouts#set-up-inventory-the-right-way-and-count-with-go"
-      },
-      {
-        "title": "Configure and Deploy WorkDesks Your Team Will Use",
-        "url": "https://fac.goassetworks.com/assetworld-breakouts#configure-and-deploy-workdesks-your-team-will-use"
+        "title": "Five Stages to Implementing a Winning Facility Management Strategy",
+        "url": "https://www.goassetworks.com/blog/five-stages-to-implementing-a-winning-facility-management-strategy"
       }
     ]
   },
   "history": [
+    {
+      "run_at": "2026-12-25T18:14:42+00:00",
+      "status": "success",
+      "subject": "Campus Facilities: From Inspection to Action & Assessment Insights",
+      "stories": 2,
+      "events": 1,
+      "spotlight": "AiM Assessment & Needs Analysis",
+      "archive_fallback": false,
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "model": "Cloudflare: @cf/openai/gpt-oss-120b",
+      "draft_id": "agent-20261225181442-b58420697b",
+      "checked": 65,
+      "skipped": 26,
+      "tokens": 88318
+    },
     {
       "run_at": "2026-12-25T16:33:10+00:00",
       "status": "success",
@@ -169,15 +180,6 @@
       "stories": 0,
       "mode": "",
       "model": ""
-    },
-    {
-      "run_at": "2026-12-24T16:20:17+00:00",
-      "status": "sent",
-      "subject": "Capital planning gaps, IWMS adoption lessons, and CMMS basics for campuses",
-      "stories": 3,
-      "draft_id": "agent-20261223223900-3d78d415c8",
-      "mode": "SCHEDULED EMAIL",
-      "recipients": 1
     }
   ],
   "last_send": {
@@ -206,7 +208,7 @@
       "count": 18,
       "error": "",
       "note": "",
-      "updated": "2026-12-25T16:33:10+00:00"
+      "updated": "2026-12-25T18:14:42+00:00"
     },
     {
       "source": "Case study",
@@ -215,7 +217,7 @@
       "count": 4,
       "error": "",
       "note": "",
-      "updated": "2026-12-25T16:33:10+00:00"
+      "updated": "2026-12-25T18:14:42+00:00"
     },
     {
       "source": "Learning Center",
@@ -224,7 +226,7 @@
       "count": 2,
       "error": "",
       "note": "",
-      "updated": "2026-12-25T16:33:10+00:00"
+      "updated": "2026-12-25T18:14:42+00:00"
     },
     {
       "source": "AssetWorld",
@@ -233,7 +235,7 @@
       "count": 18,
       "error": "",
       "note": "",
-      "updated": "2026-12-25T16:33:10+00:00"
+      "updated": "2026-12-25T18:14:42+00:00"
     },
     {
       "source": "ACE training",
@@ -242,7 +244,7 @@
       "count": 19,
       "error": "",
       "note": "",
-      "updated": "2026-12-25T16:33:10+00:00"
+      "updated": "2026-12-25T18:14:42+00:00"
     },
     {
       "source": "YouTube",
@@ -251,7 +253,7 @@
       "count": 5,
       "error": "",
       "note": "",
-      "updated": "2026-12-25T16:33:10+00:00"
+      "updated": "2026-12-25T18:14:42+00:00"
     },
     {
       "source": "Events",
@@ -260,7 +262,7 @@
       "count": 0,
       "error": "",
       "note": "No upcoming events found",
-      "updated": "2026-12-25T16:33:10+00:00"
+      "updated": "2026-12-25T18:14:42+00:00"
     },
     {
       "source": "Products",
@@ -269,7 +271,7 @@
       "count": 30,
       "error": "",
       "note": "",
-      "updated": "2026-12-25T16:33:10+00:00"
+      "updated": "2026-12-25T18:14:42+00:00"
     },
     {
       "source": "AssetWorld event",
@@ -278,14 +280,14 @@
       "count": 1,
       "error": "",
       "note": "",
-      "updated": "2026-12-25T16:33:10+00:00"
+      "updated": "2026-12-25T18:14:42+00:00"
     }
   ],
   "last_checks": {
     "link_check_ok": true,
     "claims": 0,
     "email_ok": true,
-    "checked_at": "2026-12-25T16:33:10+00:00"
+    "checked_at": "2026-12-25T18:14:43+00:00"
   },
   "last_revision": {
     "draft_id": "agent-20261225072847-6266420d68",

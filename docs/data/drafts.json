@@ -1,6 +1,213 @@
 {
   "drafts": [
     {
+      "id": "agent-20261225181442-b58420697b",
+      "created_at": "2026-12-25T18:14:42+00:00",
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "subject": "Campus Facilities: From Inspection to Action & Assessment Insights",
+      "preheader": "Turn inspection findings into work orders and unlock data‑driven planning with AiM Assessment.",
+      "intro": "Welcome to this week’s Campus Facilities briefing. We’ve highlighted a practical session on closing the inspection loop, a strategic guide for building a winning facilities management program, an upcoming AssetWorld event, and a spotlight on a powerful assessment tool.",
+      "stories": [
+        {
+          "heading": "Turn Inspection Checklists into Corrective Work",
+          "summary": "Inspection results only add value when deficiencies become repairs. This session shows how to configure inspection types, link them to preventive maintenance, and automatically generate work orders, creating a clear compliance trail from finding to fix.",
+          "reason": "Provides a timely, actionable guide for improving compliance and maintenance efficiency.",
+          "cta": "Learn More",
+          "url": "https://fac.goassetworks.com/assetworld-breakouts#turn-inspection-checklists-into-corrective-work",
+          "source": "AssetWorld",
+          "source_title": "Turn Inspection Checklists into Corrective Work",
+          "published": ""
+        },
+        {
+          "heading": "Five Stages to Implementing a Winning Facility Management Strategy",
+          "summary": "The article outlines a five‑stage roadmap—from assessment and needs analysis through strategic planning, data reporting, and predictive maintenance—to build a cohesive facilities management program that aligns with campus goals.",
+          "reason": "Offers a strategic framework useful for campuses planning long‑term facilities initiatives.",
+          "cta": "Read Guide",
+          "url": "https://www.goassetworks.com/blog/five-stages-to-implementing-a-winning-facility-management-strategy",
+          "source": "Blog",
+          "source_title": "Five Stages to Implementing a Winning Facility Management Strategy",
+          "published": "2020-11-12"
+        }
+      ],
+      "events": [
+        {
+          "title": "AssetWorld 2027",
+          "date": "April 6 - 9, 2027",
+          "location": "Kansas City, MO",
+          "description": "Join AssetWorld 2027 to connect with facilities professionals, share insights, and enhance your use of AssetWorks solutions through collaborative learning and networking. Register now. InterContinental Kansas City at the Plaza.",
+          "url": "https://fac.goassetworks.com/assetworld-registration"
+        }
+      ],
+      "events_url": "https://www.goassetworks.com/events",
+      "spotlight": {
+        "heading": "AiM Assessment & Needs Analysis",
+        "summary": "AiM Assessment & Needs Analysis lets facilities managers store asset lifecycle and deficiency data in one IWMS, improving data quality, enabling benchmarking, and providing credible information for long‑range strategic planning and budgeting.",
+        "reason": "Highlights a solution for data‑driven planning, timely for campuses preparing strategic budgets.",
+        "cta": "Explore Assessment",
+        "product": "AiM Assessment & Needs Analysis",
+        "url": "https://www.goassetworks.com/aim-assessment-needs-analysis"
+      },
+      "contact": {
+        "heading": "Let’s talk about your campus",
+        "summary": "Interested in learning more about how AssetWorks can help your higher education institution? Schedule discovery with one of our experts.",
+        "button": "Let’s talk",
+        "url": "https://www.goassetworks.com/contact-us",
+        "phone": "(800) 659-9001",
+        "sales_email": "facilitysales@assetworks.com",
+        "support_email": "facilitysupport@assetworks.com",
+        "address": "1000 Central Pkwy N #269, San Antonio, TX 78232"
+      },
+      "checks": {
+        "links": [
+          {
+            "url": "https://fac.goassetworks.com/assetworld-breakouts#turn-inspection-checklists-into-corrective-work",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://www.goassetworks.com/blog/five-stages-to-implementing-a-winning-facility-management-strategy",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://www.goassetworks.com/aim-assessment-needs-analysis",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          }
+        ],
+        "claims": [],
+        "link_check_ok": true,
+        "checked_at": "2026-12-25T18:14:43+00:00"
+      },
+      "email_checks": {
+        "ok": true,
+        "checks": [
+          {
+            "id": "subject_length",
+            "label": "Subject length",
+            "ok": true,
+            "level": "warn",
+            "detail": "66 characters (aim for 25-70)."
+          },
+          {
+            "id": "subject_case",
+            "label": "Subject is not all caps",
+            "ok": true,
+            "level": "warn",
+            "detail": "Campus Facilities: From Inspection to Action & Assessment Insights"
+          },
+          {
+            "id": "preheader",
+            "label": "Preview text",
+            "ok": true,
+            "level": "warn",
+            "detail": "94 characters (aim for 30-140)."
+          },
+          {
+            "id": "intro_length",
+            "label": "Intro length",
+            "ok": true,
+            "level": "warn",
+            "detail": "269 characters (aim for 40-700)."
+          },
+          {
+            "id": "story_count",
+            "label": "Story count",
+            "ok": true,
+            "level": "warn",
+            "detail": "2 stories (aim for 2-5)."
+          },
+          {
+            "id": "story_links",
+            "label": "Every story has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "All story links are official."
+          },
+          {
+            "id": "spotlight",
+            "label": "Spotlight has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "https://www.goassetworks.com/aim-assessment-needs-analysis"
+          },
+          {
+            "id": "lang",
+            "label": "HTML language is set",
+            "ok": true,
+            "level": "error",
+            "detail": "lang=\"en\" is set."
+          },
+          {
+            "id": "viewport",
+            "label": "Mobile viewport is set",
+            "ok": true,
+            "level": "warn",
+            "detail": "Viewport meta tag present."
+          },
+          {
+            "id": "title",
+            "label": "HTML has a title",
+            "ok": true,
+            "level": "warn",
+            "detail": "Title tag present."
+          },
+          {
+            "id": "single_h1",
+            "label": "One main heading",
+            "ok": true,
+            "level": "warn",
+            "detail": "1 h1 headings."
+          },
+          {
+            "id": "image_alt",
+            "label": "Images have alt text",
+            "ok": true,
+            "level": "error",
+            "detail": "No images without alt text."
+          },
+          {
+            "id": "link_text",
+            "label": "Links have text and safe targets",
+            "ok": true,
+            "level": "error",
+            "detail": "All 11 links are safe and have text."
+          },
+          {
+            "id": "legal_footer",
+            "label": "Email has an unsubscribe link and mailing address",
+            "ok": true,
+            "level": "error",
+            "detail": "Unsubscribe link and address are present."
+          },
+          {
+            "id": "spam_words",
+            "label": "No common spam trigger words",
+            "ok": true,
+            "level": "warn",
+            "detail": "No common trigger words."
+          },
+          {
+            "id": "plain_text",
+            "label": "Plain-text version is clean",
+            "ok": true,
+            "level": "error",
+            "detail": "Plain-text version has text and links."
+          },
+          {
+            "id": "word_count",
+            "label": "Total word count",
+            "ok": true,
+            "level": "warn",
+            "detail": "165 words (aim for 150-1000)."
+          }
+        ]
+      }
+    },
+    {
       "id": "agent-20261225163310-ce44d8587b",
       "created_at": "2026-12-25T16:33:10+00:00",
       "mode": "LIVE CLOUD WITH FREE FALLBACK",

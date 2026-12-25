@@ -3,41 +3,30 @@
   "model": "Groq: openai/gpt-oss-120b; fallbacks: OpenRouter free instruct models, gemini-3.8-flash, Cloudflare Workers AI",
   "status": "PENDING MARKETING APPROVAL",
   "draft": {
-    "subject": "Campus Facilities: Assessment Insights, Inventory Best Practices, and Sustainable Solutions",
-    "preheader": "New lessons from on‑site assessments, inventory setup tips, and a green sustainability module to streamline campus projects.",
-    "intro": "Welcome to this week’s Campus Facilities briefing. We’ve gathered practical guidance to help you evaluate solutions, tighten inventory control, and embed sustainability into every project—plus an upcoming event you won’t want to miss.",
+    "subject": "Campus Facilities: From Inspection to Action & Assessment Insights",
+    "preheader": "Turn inspection findings into work orders and unlock data‑driven planning with AiM Assessment.",
+    "intro": "Welcome to this week’s Campus Facilities briefing. We’ve highlighted a practical session on closing the inspection loop, a strategic guide for building a winning facilities management program, an upcoming AssetWorld event, and a spotlight on a powerful assessment tool.",
     "stories": [
       {
-        "heading": "4 Lessons from Real On‑Site Solution Assessments",
-        "summary": "The article shares four practical lessons learned from conducting on‑site solution assessments, highlighting how facilities teams can identify gaps, align technology with goals, and improve implementation outcomes.",
-        "reason": "Provides actionable assessment insights useful for campuses planning software upgrades.",
-        "cta": "Read the article",
-        "url": "https://www.goassetworks.com/blog/walking-campuses-finding-solutions-4-lessons-from-real-on-site-solution-assessments",
+        "heading": "Turn Inspection Checklists into Corrective Work",
+        "summary": "Inspection results only add value when deficiencies become repairs. This session shows how to configure inspection types, link them to preventive maintenance, and automatically generate work orders, creating a clear compliance trail from finding to fix.",
+        "reason": "Provides a timely, actionable guide for improving compliance and maintenance efficiency.",
+        "cta": "Learn More",
+        "url": "https://fac.goassetworks.com/assetworld-breakouts#turn-inspection-checklists-into-corrective-work",
+        "source": "AssetWorld",
+        "source_title": "Turn Inspection Checklists into Corrective Work",
+        "published": "",
+        "from_archive": false
+      },
+      {
+        "heading": "Five Stages to Implementing a Winning Facility Management Strategy",
+        "summary": "The article outlines a five‑stage roadmap—from assessment and needs analysis through strategic planning, data reporting, and predictive maintenance—to build a cohesive facilities management program that aligns with campus goals.",
+        "reason": "Offers a strategic framework useful for campuses planning long‑term facilities initiatives.",
+        "cta": "Read Guide",
+        "url": "https://www.goassetworks.com/blog/five-stages-to-implementing-a-winning-facility-management-strategy",
         "source": "Blog",
-        "source_title": "4 Lessons from Real On-Site Solution Assessments",
-        "published": "2021-07-28",
-        "from_archive": false
-      },
-      {
-        "heading": "Set Up Inventory the Right Way and Count with Go",
-        "summary": "This AssetWorld session shows how to establish a solid inventory foundation, configure parts, stocking levels, and reorder points, and use mobile tools to issue materials while integrating Go Purchasing and Go Inventory with vendor catalogs via Punchout.",
-        "reason": "Helps campuses improve inventory accuracy and streamline material requests, a priority for cost control.",
-        "cta": "Watch session",
-        "url": "https://fac.goassetworks.com/assetworld-breakouts#set-up-inventory-the-right-way-and-count-with-go",
-        "source": "AssetWorld",
-        "source_title": "Set Up Inventory the Right Way and Count with Go",
-        "published": "",
-        "from_archive": false
-      },
-      {
-        "heading": "Configure and Deploy WorkDesks Your Team Will Use",
-        "summary": "In this session, attendees learn a repeatable process for designing, building, and launching WorkDesks that drive daily use, using a Preventive Maintenance and Inspection WorkDesk to set up user groups, custom widgets, spare‑part tracking, and supervisor dashboards.",
-        "reason": "Shows how to create effective WorkDesks, boosting team productivity on the shop floor.",
-        "cta": "View demo",
-        "url": "https://fac.goassetworks.com/assetworld-breakouts#configure-and-deploy-workdesks-your-team-will-use",
-        "source": "AssetWorld",
-        "source_title": "Configure and Deploy WorkDesks Your Team Will Use",
-        "published": "",
+        "source_title": "Five Stages to Implementing a Winning Facility Management Strategy",
+        "published": "2020-11-12",
         "from_archive": false
       }
     ],
@@ -51,12 +40,12 @@
       }
     ],
     "spotlight": {
-      "heading": "AiM Green & Sustainability",
-      "summary": "AiM Green & Sustainability integrates sustainability initiatives directly into capital projects, purchasing, materials management, and O&M, letting managers track requirements, score projects, and eliminate siloed spreadsheets for a unified green workflow.",
-      "reason": "Highlights the growing campus focus on sustainability and unified data management.",
-      "cta": "Learn more",
-      "product": "AiM Green & Sustainability",
-      "url": "https://www.goassetworks.com/aim-green-sustainability"
+      "heading": "AiM Assessment & Needs Analysis",
+      "summary": "AiM Assessment & Needs Analysis lets facilities managers store asset lifecycle and deficiency data in one IWMS, improving data quality, enabling benchmarking, and providing credible information for long‑range strategic planning and budgeting.",
+      "reason": "Highlights a solution for data‑driven planning, timely for campuses preparing strategic budgets.",
+      "cta": "Explore Assessment",
+      "product": "AiM Assessment & Needs Analysis",
+      "url": "https://www.goassetworks.com/aim-assessment-needs-analysis"
     },
     "contact": {
       "heading": "Let’s talk about your campus",
@@ -76,8 +65,26 @@
       "arguments": {}
     },
     {
+      "tool": "get_article",
+      "arguments": {
+        "id": "17"
+      }
+    },
+    {
+      "tool": "get_article",
+      "arguments": {
+        "id": "27"
+      }
+    },
+    {
       "tool": "get_events",
       "arguments": {}
+    },
+    {
+      "tool": "get_article",
+      "arguments": {
+        "id": "63"
+      }
     },
     {
       "tool": "get_products",
@@ -86,25 +93,13 @@
     {
       "tool": "get_product",
       "arguments": {
-        "id": "12"
+        "id": "9"
       }
     },
     {
       "tool": "get_article",
       "arguments": {
-        "id": "12"
-      }
-    },
-    {
-      "tool": "get_article",
-      "arguments": {
-        "id": "26"
-      }
-    },
-    {
-      "tool": "get_article",
-      "arguments": {
-        "id": "30"
+        "id": "16"
       }
     }
   ],
@@ -115,43 +110,15 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.018293094,
-        "prompt_tokens": 3839,
-        "prompt_time": 0.075169983,
-        "completion_tokens": 508,
-        "completion_time": 0.778537803,
-        "total_tokens": 4347,
-        "total_time": 0.853707786,
-        "prompt_tokens_details": {
-          "cached_tokens": 1024
-        },
+        "queue_time": 0.167855312,
+        "prompt_tokens": 4074,
+        "prompt_time": 0.097390006,
+        "completion_tokens": 189,
+        "completion_time": 0.284776213,
+        "total_tokens": 4263,
+        "total_time": 0.382166219,
         "completion_tokens_details": {
-          "reasoning_tokens": 489
-        }
-      }
-    },
-    {
-      "provider": "groq",
-      "status": "rate_limited",
-      "http_status": 429,
-      "wait_seconds": 24.0,
-      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 3199, Requested 7933. Please try again in 23.49s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
-    },
-    {
-      "provider": "groq",
-      "model_requested": "openai/gpt-oss-120b",
-      "model_returned": "openai/gpt-oss-120b",
-      "status": "success",
-      "usage": {
-        "queue_time": 0.019178596,
-        "prompt_tokens": 7693,
-        "prompt_time": 0.191230532,
-        "completion_tokens": 386,
-        "completion_time": 0.651816725,
-        "total_tokens": 8079,
-        "total_time": 0.843047257,
-        "completion_tokens_details": {
-          "reasoning_tokens": 372
+          "reasoning_tokens": 170
         }
       }
     },
@@ -159,13 +126,52 @@
       "provider": "groq",
       "status": "failed",
       "http_status": 413,
-      "error": "HTTP 413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8462, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
+      "error": "HTTP 413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8291, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
+    },
+    {
+      "provider": "gemini",
+      "model_requested": "gemini-3.8-flash",
+      "model_returned": "gemini-3.8-flash",
+      "status": "success",
+      "usage": {
+        "completion_tokens": 17,
+        "prompt_tokens": 8441,
+        "total_tokens": 9459
+      }
+    },
+    {
+      "provider": "gemini",
+      "model_requested": "gemini-3.8-flash",
+      "model_returned": "gemini-3.8-flash",
+      "status": "success",
+      "usage": {
+        "completion_tokens": 17,
+        "prompt_tokens": 9717,
+        "prompt_tokens_details": {
+          "cached_tokens": 6405
+        },
+        "total_tokens": 9857
+      }
+    },
+    {
+      "provider": "gemini",
+      "model_requested": "gemini-3.8-flash",
+      "model_returned": "gemini-3.8-flash",
+      "status": "success",
+      "usage": {
+        "completion_tokens": 10,
+        "prompt_tokens": 10065,
+        "prompt_tokens_details": {
+          "cached_tokens": 7676
+        },
+        "total_tokens": 13187
+      }
     },
     {
       "provider": "gemini",
       "status": "failed",
-      "http_status": null,
-      "error": "model request timed out after 45s"
+      "http_status": 503,
+      "error": "HTTP 503: [{ \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } } ]"
     },
     {
       "provider": "cloudflare",
@@ -173,13 +179,13 @@
       "model_returned": "@cf/openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "prompt_tokens": 7809,
-        "completion_tokens": 885,
-        "total_tokens": 8694,
+        "prompt_tokens": 8519,
+        "completion_tokens": 664,
+        "total_tokens": 9183,
         "prompt_tokens_details": {
           "cached_tokens": 0
         },
-        "neurons": 308.8076477050781
+        "neurons": 316.3302307128906
       }
     },
     {
@@ -188,13 +194,13 @@
       "model_returned": "@cf/openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "prompt_tokens": 8529,
-        "completion_tokens": 968,
-        "total_tokens": 9497,
+        "prompt_tokens": 8768,
+        "completion_tokens": 586,
+        "total_tokens": 9354,
         "prompt_tokens_details": {
           "cached_tokens": 0
         },
-        "neurons": 337.37567138671875
+        "neurons": 318.93475341796875
       }
     },
     {
@@ -203,13 +209,13 @@
       "model_returned": "@cf/openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "prompt_tokens": 8829,
-        "completion_tokens": 560,
-        "total_tokens": 9389,
+        "prompt_tokens": 9488,
+        "completion_tokens": 1349,
+        "total_tokens": 10837,
         "prompt_tokens_details": {
           "cached_tokens": 0
         },
-        "neurons": 319.1029052734375
+        "neurons": 393.86639404296875
       }
     },
     {
@@ -218,13 +224,13 @@
       "model_returned": "@cf/openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "prompt_tokens": 9083,
-        "completion_tokens": 482,
-        "total_tokens": 9565,
+        "prompt_tokens": 9767,
+        "completion_tokens": 433,
+        "total_tokens": 10200,
         "prompt_tokens_details": {
           "cached_tokens": 0
         },
-        "neurons": 321.8664855957031
+        "neurons": 340.2890930175781
       }
     },
     {
@@ -233,28 +239,13 @@
       "model_returned": "@cf/openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "prompt_tokens": 9268,
-        "completion_tokens": 503,
-        "total_tokens": 9771,
+        "prompt_tokens": 9851,
+        "completion_tokens": 2127,
+        "total_tokens": 11978,
         "prompt_tokens_details": {
           "cached_tokens": 0
         },
-        "neurons": 329.1846618652344
-      }
-    },
-    {
-      "provider": "cloudflare",
-      "model_requested": "@cf/openai/gpt-oss-120b",
-      "model_returned": "@cf/openai/gpt-oss-120b",
-      "status": "success",
-      "usage": {
-        "prompt_tokens": 9472,
-        "completion_tokens": 1669,
-        "total_tokens": 11141,
-        "prompt_tokens_details": {
-          "cached_tokens": 0
-        },
-        "neurons": 415.1755065917969
+        "neurons": 458.4617919921875
       }
     }
   ],
@@ -342,8 +333,8 @@
     }
   ],
   "steering": "",
-  "skipped_seen": 23,
-  "unseen": 42,
+  "skipped_seen": 26,
+  "unseen": 39,
   "archive_fallback": false,
   "events_checked": 1,
   "products_checked": 30,
