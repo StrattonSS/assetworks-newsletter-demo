@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24T16:20:17+00:00",
+  "updated_at": "2026-12-25T15:14:21+00:00",
   "decisions": {
     "agent-20261223223900-3d78d415c8": {
       "notes": "",
@@ -13,6 +13,23 @@
       "sent_count": 1,
       "sent_to": [
         "bstratton0209@gmail.com"
+      ]
+    },
+    "agent-20261225072847-6266420d68": {
+      "feedback": {
+        "rating": "down",
+        "note": "2025 was too long ago",
+        "by": "facilitysupport@assetworks.com",
+        "at": "2026-12-25T15:14:19Z"
+      },
+      "at": "2026-12-25T15:14:21+00:00",
+      "history": [
+        {
+          "at": "2026-12-25T15:14:21+00:00",
+          "by": "facilitysupport@assetworks.com",
+          "action": "Reviewer feedback added",
+          "detail": "Not useful"
+        }
       ]
     }
   }
