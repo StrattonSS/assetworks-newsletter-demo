@@ -1426,6 +1426,7 @@ label {
 
 textarea,
 input[type="text"],
+input[type="date"],
 input[type="datetime-local"] {
   display: block;
   width: 100%;
@@ -1447,6 +1448,7 @@ textarea {
 
 textarea:focus,
 input[type="text"]:focus,
+input[type="date"]:focus,
 input[type="datetime-local"]:focus {
   outline: none;
   border-color: var(--burgundy);

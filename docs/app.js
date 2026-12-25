@@ -350,6 +350,21 @@
     return date.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
   }
 
+  var SEND_HOUR = 9;
+
+  function scheduleDate(value) {
+    var match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || '').trim());
+    if (!match) return null;
+    var date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), SEND_HOUR, 0, 0, 0);
+    if (isNaN(date.getTime())) return null;
+    return date;
+  }
+
+  function localDayValue(date) {
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate());
+  }
+
   function formatDay(value) {
     if (!value) return '';
     var date = new Date(String(value) + 'T12:00:00Z');
@@ -1801,7 +1816,7 @@
       if (d.status === 'rejected') addReviseBox();
     } else if (d.status === 'approved') {
       addPreviewRow(false);
-      var when = el('input', { type: 'datetime-local', id: 'when-' + d.id, required: true });
+      var when = el('input', { type: 'date', id: 'when-' + d.id, required: true, min: localDayValue(new Date()) });
       var whenTo = el('input', { type: 'text', id: 'when-to-' + d.id, required: true, placeholder: 'name@example.com, another@example.com' });
       whenTo.value = Array.isArray(d.recipients) ? d.recipients.join(', ') : '';
       var abIn = el('input', { type: 'text', id: 'ab-subject-' + d.id, placeholder: 'Optional Subject B for an A/B test' });
@@ -1809,11 +1824,11 @@
       var consentIn = el('input', { type: 'checkbox', id: 'consent-' + d.id });
       consentIn.checked = !!d.consent_tracking;
       appendAll(area,
-        el('label', { for: 'when-' + d.id }, 'Send date and time (your local time)'),
+        el('label', { for: 'when-' + d.id }, 'Send date (your local time)'),
         when,
         el('label', { for: 'when-to-' + d.id }, 'Send to email addresses'),
         whenTo,
-        el('p', { class: 'hint' }, 'Separate addresses with commas. Up to 200 addresses. The sender checks for due drafts every few minutes, even when no page is open. Schedule to subscribers copies the list in the Subscribers panel now. The email uses the saved edits and story order.'),
+        el('p', { class: 'hint' }, 'The email goes out at 9:00 AM your local time on the date you pick. Separate addresses with commas. Up to 200 addresses. The sender checks for due drafts every few minutes, even when no page is open. Schedule to subscribers copies the list in the Subscribers panel now. The email uses the saved edits and story order.'),
         el('div', { class: 'test-settings' },
           el('label', { for: 'ab-subject-' + d.id }, 'Subject B (optional A/B test)'),
           abIn,
@@ -1834,10 +1849,10 @@
       );
       function scheduleTo(raw) {
         errorEl.hidden = true;
-        if (!when.value) { fail('Choose a date and time.'); return; }
-        var date = new Date(when.value);
-        if (isNaN(date.getTime())) { fail('Choose a valid date and time.'); return; }
-        if (date.getTime() <= Date.now()) { fail('Choose a future time.'); return; }
+        if (!when.value) { fail('Choose a send date.'); return; }
+        var date = scheduleDate(when.value);
+        if (!date) { fail('Choose a valid date.'); return; }
+        if (date.getTime() <= Date.now()) { fail('Choose a date with 9:00 AM still ahead, or a later date.'); return; }
         if (!raw || (Array.isArray(raw) && !raw.length)) { fail('Add at least one email address for the scheduled send.'); return; }
         setDecision(d.id, { status: 'scheduled', scheduled: date.toISOString(), recipients: raw });
       }
@@ -1860,7 +1875,7 @@
       addPreviewRow(false);
       var toList = Array.isArray(d.recipients) ? d.recipients.join(', ') : '';
       appendAll(area,
-        el('p', null, 'Scheduled for ' + formatDate(d.scheduled) + ' (your local time).'),
+        el('p', null, 'Scheduled for ' + formatDate(d.scheduled) + ' (your local time, 9:00 AM on the chosen date).'),
         el('p', { class: 'meta' }, 'UTC: ' + d.scheduled),
         el('p', { class: 'meta' }, 'Will send to: ' + (toList || 'No recipients set.')),
         el('p', { class: 'hint' }, 'The sender checks for due drafts every few minutes and starts soon after the due time. This card changes to Sent after the email goes out.'),
