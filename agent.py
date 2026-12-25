@@ -1222,7 +1222,7 @@ def main():
     archive_fallback = not demo and not any(not s['from_archive'] for s in draft['stories'])
     report = {
         'mode': mode,
-        'model': None if demo or GATEWAY is None else 'Groq: openai/gpt-oss-120b; fallback: openrouter/free',
+        'model': None if demo or GATEWAY is None else 'Groq: openai/gpt-oss-120b; fallbacks: openrouter/free, gemini-3.8-flash, Cloudflare Workers AI',
         'status': 'PENDING MARKETING APPROVAL',
         'draft': draft,
         'events_url': EVENTS_URL,
@@ -1251,5 +1251,16 @@ if __name__ == '__main__':
     try:
         main()
     except Exception as e:
+        try:
+            OUT.mkdir(exist_ok=True)
+            write_json(OUT / 'editorial_report.json', {
+                'mode': 'FAILED CLOSED',
+                'status': 'FAILED CLOSED',
+                'error': str(e),
+                'provider_trace': [] if GATEWAY is None else GATEWAY.events,
+                'source_health': source_health(),
+            })
+        except Exception:
+            pass
         print('FAILED CLOSED:', e, file=sys.stderr)
         sys.exit(1)

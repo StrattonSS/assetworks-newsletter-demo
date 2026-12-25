@@ -67,7 +67,7 @@ def route_summary(report):
 
 def model_label(route, report):
     if route:
-        names = {'groq': 'Groq', 'openrouter': 'OpenRouter'}
+        names = {'groq': 'Groq', 'openrouter': 'OpenRouter', 'gemini': 'Gemini', 'cloudflare': 'Cloudflare'}
         return names.get(route['provider'], route['provider']) + ': ' + route['model']
     model = report.get('model') if isinstance(report, dict) else None
     return str(model) if model else ''
@@ -490,6 +490,7 @@ def main():
         'draft_id': draft_id,
         'work': work,
         'last_error': '',
+        'alerts': [],
     })
     if isinstance(report.get('source_health'), list):
         status['source_health'] = [dict(x, updated=run_at) if isinstance(x, dict) else x for x in report['source_health']]

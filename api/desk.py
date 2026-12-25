@@ -1140,7 +1140,7 @@ def public_health():
 
 
 def capabilities(username=None):
-    has_model = bool(os.getenv('GROQ_API_KEY') or os.getenv('OPENROUTER_API_KEY'))
+    has_model = bool(os.getenv('GROQ_API_KEY') or os.getenv('OPENROUTER_API_KEY') or os.getenv('GEMINI_API_KEY') or (os.getenv('CLOUDFLARE_ACCOUNT_ID') and os.getenv('CLOUDFLARE_API_TOKEN')))
     email_ready = bool(os.getenv('BREVO_API_KEY', '').strip())
     token_ready = bool(os.getenv('GITHUB_TOKEN', '').strip())
     out = {

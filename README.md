@@ -24,7 +24,7 @@ A scheduled agent drafts a complete daily marketing newsletter option from offic
 
 Every draft also has a fixed call-to-action block. The **Let's talk** button opens the form at https://www.goassetworks.com/contact-us. It shows the official phone number, sales email, support email, and office address from that page. The block is not written by the model.
 
-If the blog is down, the agent uses the last saved article list in `state/candidates.json`. The case studies, Learning Center items, AssetWorld sessions, ACE training items, videos, and the AssetWorld event are cached in `state/sources.json`; if a source fails, the agent uses the saved copy or skips that source and keeps building from the rest. If the events or products pages fail, it uses their last saved copies or a built-in list of eight official products. If both model routes fail, the agent fails closed and records `failed`. No draft is published on failure.
+If the blog is down, the agent uses the last saved article list in `state/candidates.json`. The case studies, Learning Center items, AssetWorld sessions, ACE training items, videos, and the AssetWorld event are cached in `state/sources.json`; if a source fails, the agent uses the saved copy or skips that source and keeps building from the rest. If the events or products pages fail, it uses their last saved copies or a built-in list of eight official products. If all model routes fail, the agent fails closed and records `failed`. No draft is published on failure.
 
 ## Build one combined weekly issue from the drafts
 
@@ -37,7 +37,7 @@ The daily drafts collect in **Ready for review**. To build one combined draft fr
 5. **Public site:** sign in to the desk API (see "Host the desk API for the public site"). **Build combined draft** starts the **Compile weekly newsletter** workflow (`compile.yml`) on GitHub with your picks. The workflow runs `compile.py` with the repository model secrets, commits the new draft, and the page shows it when it is ready. It takes about 1 to 2 minutes.
 6. **Run it by hand or from the command line:** run **Actions → Compile weekly newsletter → Run workflow** and paste `selections` JSON, or run `python compile.py --selections-file picks.json --notes "optional notes"`. The selections format is a JSON list of groups: `[{"draft_id": "agent-...", "stories": ["https://www.goassetworks.com/blog/..."], "spotlight": false, "events": false}]`.
 
-`compile.py` fails closed on a bad model reply or when both model routes fail. It keeps the official URLs, the picked story order, the selected events, and the selected product. It does not change `state/seen.json`.
+`compile.py` fails closed on a bad model reply or when all model routes fail. It keeps the official URLs, the picked story order, the selected events, and the selected product. It does not change `state/seen.json`.
 
 ## Edit, revise, and ask the agent to rewrite
 
@@ -49,7 +49,7 @@ The daily drafts collect in **Ready for review**. To build one combined draft fr
 - **Let the agent revise (GitHub Pages):** The public page cannot call a model. Select **Copy draft ID and notes**, then run **Actions → Revise newsletter draft → Run workflow** and paste the draft ID and notes. The workflow runs `revise.py`, commits the revised draft, and the page shows it after the next Pages build.
 - **Revise from the command line:** `python revise.py --draft <draft id> --notes "<reviewer notes>"` (or `--notes-file notes.txt`).
 
-`revise.py` keeps the same story IDs, official URLs, and events. It can rewrite the product spotlight text but keeps the same product. It fails closed on a bad model reply or when both model routes fail, and it does not change `state/seen.json`.
+`revise.py` keeps the same story IDs, official URLs, and events. It can rewrite the product spotlight text but keeps the same product. It fails closed on a bad model reply or when all model routes fail, and it does not change `state/seen.json`.
 
 ## Run the agent now
 
@@ -101,11 +101,16 @@ Open http://127.0.0.1:8780 (set `PORT` to change the port). `server.py` also off
 
 ## Run the agent locally
 
-Get keys from https://console.groq.com/keys and https://openrouter.ai/settings/keys. Set them in PowerShell for the current window (do not paste them into code or commit them):
+Get keys from https://console.groq.com/keys, https://openrouter.ai/settings/keys, https://aistudio.google.com/apikey (Gemini free tier), and https://dash.cloudflare.com/profile/api-tokens (Cloudflare API token with Workers AI permission; also copy your Account ID from the Cloudflare dashboard). Set them in PowerShell for the current window (do not paste them into code or commit them):
 
     $env:GROQ_API_KEY = 'your-groq-key'
     $env:OPENROUTER_API_KEY = 'your-openrouter-key'
+    $env:GEMINI_API_KEY = 'your-gemini-key'
+    $env:CLOUDFLARE_ACCOUNT_ID = 'your-cloudflare-account-id'
+    $env:CLOUDFLARE_API_TOKEN = 'your-cloudflare-api-token'
     python agent.py --live
+
+You need at least one route. The agent tries Groq first, then OpenRouter free, then Gemini free, then Cloudflare Workers AI free. Missing keys are skipped.
 
 ## Host the desk API for the public site
 
@@ -121,7 +126,7 @@ GitHub Pages serves files only. To make shared saves, scheduled sends, **Run age
    - `GITHUB_TOKEN`: a GitHub fine-grained token for this repository with **Actions: Read and write** (starts workflows) and **Contents: Read and write** (reads drafts and saves `state/desk.json`). Both are required for team saves, scheduling, and sends.
    - `TICK_KEY`: a long random string that lets an external cron service check for due scheduled drafts. Required only for the cron-job.org trigger; leave it out to keep the tick endpoint off.
    - `BREVO_API_KEY`, `EMAIL_FROM` (verified sender), `EMAIL_FROM_NAME` (optional): used by **Send email**.
-   - `GROQ_API_KEY`, `OPENROUTER_API_KEY` (optional; the remote page does not use the revision button yet).
+   - `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `GEMINI_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` (optional; the Vercel API only starts workflows and does not call a model).
 3. Redeploy after you change environment variables.
 4. Open https://strattonss.github.io/assetworks-newsletter-demo/. In **Live actions**, type your username and password, then select **Sign in**. The API URL is pre-filled with `https://assetworks-newsletter-demo.vercel.app`. To use a different Vercel project, select **Use a different API URL** and type its URL. The browser saves the session token and account name. **Run agent now** starts the `newsletter.yml` workflow and waits for the new draft. **Send email** sends the draft with the shared edits and story order through Brevo. Edits, approvals, and schedules save for the whole team. **Sign out** clears the token from the browser.
 
@@ -135,6 +140,8 @@ The API checks the signed session token on every action except public health and
 2. Add repository secrets: **Settings → Secrets and variables → Actions → New repository secret**.
    - `GROQ_API_KEY`
    - `OPENROUTER_API_KEY`
+   - `GEMINI_API_KEY`: free-tier key from Google AI Studio (backup 2).
+   - `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`: Cloudflare account ID and a token with Workers AI permission (backup 3). Use the Workers Free plan; over 10,000 Neurons a day, requests fail on the Free plan.
    - `BREVO_API_KEY`: the same Brevo API key you use in Vercel. Scheduled sends need it in GitHub Actions.
    - `EMAIL_FROM`: a verified Brevo sender email. Set it so the sender does not need to read the Brevo sender list.
    - `EMAIL_FROM_NAME` (optional): sender display name.
@@ -156,7 +163,7 @@ GitHub can start scheduled runs a few minutes after the cron time. That is norma
 - **Steering note:** signed-in reviewers can type an optional steering note next to **Run agent now**. It goes to the agent as context and is stored in the run report. It does not change the safety rules.
 - **One-click AI revision:** signed-in reviewers can select **Let the agent revise now** on the public desk. The API starts `revise.yml` and the page polls for the revised draft.
 - **Two-person approval and edit history:** decisions now store an approvals list and a history list. Set `REQUIRED_APPROVALS=2` (or `3`) in Vercel or the local environment to require that many distinct signed-in reviewers before a draft can be scheduled. The default is 1 so the single demo account still works. Each card shows its approval count and a collapsible edit history.
-- **Safety test pack:** `python -m unittest test_safety.py` covers prompt-injection attempts (injected URLs, unknown IDs, event objects, injected reviewer notes) and model swaps (Groq 429 failover to the free router, both routes failing closed, malformed replies, and the call budget).
+- **Safety test pack:** `python -m unittest test_safety.py` covers prompt-injection attempts (injected URLs, unknown IDs, event objects, injected reviewer notes) and model swaps (Groq 429 failover to the free router, fallback to Gemini and Cloudflare, all routes failing closed, malformed replies, and the call budget).
 
 ## Agentic design
 
@@ -164,12 +171,14 @@ The model chooses when to call `get_candidates` and `get_article`, which items t
 
 ## Automatic failover
 
-- **Primary:** GroqCloud `openai/gpt-oss-120b`.
-- **Fallback:** OpenRouter `openrouter/free` (free-only model router, no paid fallback).
-- On a Groq error, missing key, timeout, rate limit, invalid response, or service failure, the gateway immediately attempts OpenRouter for that model call. The rest of that agent run stays on OpenRouter after a switch.
-- If both routes fail, the agent **fails closed** without publishing a newsletter. The gateway limits total model calls to 32 (configurable with `MAX_MODEL_CALLS`).
-- `provider_trace` logs the attempted provider, returned model ID, errors, and usage metadata. OpenRouter's free router may select a different model per request, so the model used is recorded.
-- To guarantee zero **model API charges**, the fallback uses only `openrouter/free`. Do not add paid model IDs or paid fallbacks. Groq must remain on its free plan.
+- **Primary:** GroqCloud `openai/gpt-oss-120b` (`GROQ_API_KEY`).
+- **Fallback 1:** OpenRouter `openrouter/free` (`OPENROUTER_API_KEY`). Free-only model router, pinned so it cannot spill into a paid model.
+- **Fallback 2:** Google Gemini free tier `gemini-3.8-flash` (`GEMINI_API_KEY`). Uses the OpenAI-compatible endpoint at `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions`. Free tier, no card. Set `GEMINI_MODEL` only to another free-tier Gemini model.
+- **Fallback 3:** Cloudflare Workers AI free allowance `@cf/openai/gpt-oss-120b` (`CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`). Uses `https://api.cloudflare.com/client/v4/accounts/<account id>/ai/v1/chat/completions`. Workers Free gives 10,000 Neurons a day. Set `CLOUDFLARE_MODEL` only to another free Workers AI model.
+- On an error, missing key, timeout, rate limit, invalid response, or service failure, the gateway tries the next route for that model call. The route that answers becomes the active route for the rest of the run, so a busy free tier does not slow every call. Missing keys are skipped.
+- If every route fails, the agent **fails closed** without publishing a newsletter. The gateway limits total model calls to 32 (configurable with `MAX_MODEL_CALLS`).
+- `provider_trace` logs each attempted provider, returned model ID, errors, and usage metadata. OpenRouter's free router may select a different model per request, so the model used is recorded.
+- To guarantee zero **model API charges**, keep Groq on its free plan, use the OpenRouter free router, use Gemini free-tier models, and keep Cloudflare on the Workers Free plan. Do not add paid model IDs, paid plans, or paid fallbacks. Free tiers can share prompts with the provider; do not send confidential data.
 
 ## Limitations
 

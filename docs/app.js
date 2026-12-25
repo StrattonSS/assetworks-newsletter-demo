@@ -861,7 +861,7 @@
       return;
     }
     if (apiMode === 'local' && !localAiReady) {
-      compileMsg = 'No model key found. Add GROQ_API_KEY or OPENROUTER_API_KEY to .env and restart server.py.';
+      compileMsg = 'No model key found. Add a free model key (GROQ_API_KEY, OPENROUTER_API_KEY, or GEMINI_API_KEY) to .env and restart server.py.';
       compileTone = 'error';
       render();
       return;
@@ -1429,7 +1429,7 @@
           );
         } else {
           appendAll(box,el('p', { class: 'error' },
-            'No model key found. Add GROQ_API_KEY or OPENROUTER_API_KEY to .env and restart server.py.'));
+            'No model key found. Add a free model key (GROQ_API_KEY, OPENROUTER_API_KEY, or GEMINI_API_KEY) to .env and restart server.py.'));
         }
         if (revErrors[d.id]) appendAll(box,el('p', { class: 'error' }, 'Revision failed: ' + revErrors[d.id]));
       } else if (localApi && apiMode === 'remote' && apiRunReady) {
@@ -2270,7 +2270,7 @@
         return;
       }
       if (!localAiReady) {
-        runAgentMsg = 'No model key found. Add GROQ_API_KEY or OPENROUTER_API_KEY to .env and restart server.py.';
+        runAgentMsg = 'No model key found. Add a free model key (GROQ_API_KEY, OPENROUTER_API_KEY, or GEMINI_API_KEY) to .env and restart server.py.';
         runAgentTone = 'error';
         renderRunAgent();
         return;

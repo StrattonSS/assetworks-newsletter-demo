@@ -154,7 +154,7 @@ class PublishFlowTests(unittest.TestCase):
         }
         publish.write_json(self.out / 'editorial_report.json', report)
         publish.write_json(self.data / 'drafts.json', {'drafts': []})
-        publish.write_json(self.data / 'status.json', {'history': []})
+        publish.write_json(self.data / 'status.json', {'history': [], 'alerts': [{'at': 'old', 'kind': 'agent_failed', 'message': 'old failure'}]})
 
     def test_broken_link_fails_closed(self):
         self.write_report()
@@ -191,6 +191,7 @@ class PublishFlowTests(unittest.TestCase):
         self.assertEqual(status['source_health'][0]['key'], 'blog')
         self.assertTrue(status['last_checks']['link_check_ok'])
         self.assertEqual(status['last_error'], '')
+        self.assertEqual(status['alerts'], [])
 
     def test_record_failure_adds_alert_with_run_url(self):
         publish.write_json(self.data / 'status.json', {'history': []})

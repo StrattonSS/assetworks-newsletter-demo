@@ -88,7 +88,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         path = urlparse(self.path).path
         if path == '/api/health':
-            has_keys = bool(os.getenv('GROQ_API_KEY') or os.getenv('OPENROUTER_API_KEY'))
+            has_keys = bool(os.getenv('GROQ_API_KEY') or os.getenv('OPENROUTER_API_KEY') or os.getenv('GEMINI_API_KEY') or (os.getenv('CLOUDFLARE_ACCOUNT_ID') and os.getenv('CLOUDFLARE_API_TOKEN')))
             self.send_json(200, {'ok': True, 'mode': 'local', 'ai_ready': has_keys, 'email_ready': email_ready(),
                                  'state_ready': True, 'schedule_ready': True,
                                  'required_approvals': desk_store.required_approvals()})
@@ -177,7 +177,7 @@ def main():
     port = int(os.getenv('PORT', PORT))
     server = http.server.ThreadingHTTPServer((HOST, port), Handler)
     print('Local editorial desk: http://%s:%d' % (HOST, port))
-    print('AI keys found:', bool(os.getenv('GROQ_API_KEY') or os.getenv('OPENROUTER_API_KEY')))
+    print('AI keys found:', bool(os.getenv('GROQ_API_KEY') or os.getenv('OPENROUTER_API_KEY') or os.getenv('GEMINI_API_KEY') or (os.getenv('CLOUDFLARE_ACCOUNT_ID') and os.getenv('CLOUDFLARE_API_TOKEN'))))
     print('Email keys found:', email_ready())
     start_scheduler()
     try:
