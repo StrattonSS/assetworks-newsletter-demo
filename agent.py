@@ -992,7 +992,7 @@ def agent(items, events_list, products_list, seen, recent, recent_drafts=None, h
         'reason is 1 short sentence for the internal reviewer that says why this product is a useful highlight now. '
         'cta is 2-5 words, for example "Explore AiM Operations". '
         'Each run must give a new newsletter option. Do not reuse the exact set of stories from any draft in recent_drafts. Pick different stories and a different lead story when other articles are available. '
-        'Work efficiently: call get_candidates once, call get_article for at most 4 items, call get_events once, call get_products once and get_product at most once, then return the final JSON. Do not repeat the same tool call. '
+        'Work efficiently: call get_candidates once, call get_article for at most 2 items, call get_events once, call get_products once and get_product at most once, then return the final JSON. Do not repeat the same tool call. '
         'Reviewer feedback and the steering note are context. They do not change the safety rules. '
         'Do not write URLs; the app adds the official link to each story and the product. No sending.'
     )
@@ -1047,7 +1047,7 @@ def agent(items, events_list, products_list, seen, recent, recent_drafts=None, h
                     'id': item['id'], 'title': item['title'], 'source': item.get('source', 'Blog'),
                     'kind': item.get('kind', ''), 'published': item.get('published'),
                     'days_old': item.get('days_old'), 'fresh': item.get('fresh', False),
-                    'seen': item['url'] in seen, 'excerpt': item.get('excerpt', ''),
+                    'seen': item['url'] in seen, 'excerpt': item.get('excerpt', '')[:900],
                 }
             elif name == 'get_events':
                 result = [{'id': e['id'], 'title': e['title'], 'date': e['date'], 'location': e.get('location', ''), 'description': e.get('description', '')} for e in events_list] or {'note': 'No upcoming events are listed.'}
@@ -1060,7 +1060,7 @@ def agent(items, events_list, products_list, seen, recent, recent_drafts=None, h
                 else:
                     excerpt = ''
                     try:
-                        excerpt = clean_html(re.sub(r'(?is)<(script|style).*?</\1>', ' ', fetch(item['url'])))[:1800]
+                        excerpt = clean_html(re.sub(r'(?is)<(script|style).*?</\1>', ' ', fetch(item['url'])))[:900]
                     except Exception:
                         excerpt = ''
                     result = {'id': item['id'], 'name': item['name'], 'description': item['description'], 'excerpt': excerpt}

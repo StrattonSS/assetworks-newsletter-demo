@@ -155,7 +155,7 @@ class ModelSwapTests(unittest.TestCase):
         self.assertEqual(calls[1][1], provider.FALLBACK_MODEL)
         self.assertNotIn('paid', ' '.join(model for _, model in calls))
         statuses = [(e['provider'], e['status']) for e in gw.events]
-        self.assertEqual(statuses, [('groq', 'failed'), ('openrouter', 'success')])
+        self.assertEqual(statuses, [('groq', 'failed'), ('gemini', 'failed'), ('cloudflare', 'failed'), ('openrouter', 'success')])
 
     def test_both_routes_fail_closed(self):
         def transport(url, key, body):

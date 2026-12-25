@@ -11,8 +11,8 @@ def ok_transport(model=None, calls=None):
     return transport
 
 
-def rate_limited(url, body='', headers=None):
-    return urllib.error.HTTPError(url, 429, 'rate limit', headers or {}, io.BytesIO(body.encode('utf-8')))
+def rate_limited(url, body='', headers=None, code=429):
+    return urllib.error.HTTPError(url, code, 'rate limit', headers or {}, io.BytesIO(body.encode('utf-8')))
 
 
 class Tests(unittest.TestCase):
@@ -40,12 +40,12 @@ class Tests(unittest.TestCase):
         self.assertEqual(g.active, 'openrouter')
         self.assertEqual(g.events[-1]['model_returned'], 'free-provider-model')
 
-    def test_falls_through_openrouter_to_gemini(self):
+    def test_falls_through_groq_to_gemini(self):
         calls = []
 
         def transport(url, key, body):
             calls.append((url, body['model']))
-            if 'groq.com' in url or 'openrouter.ai' in url:
+            if 'groq.com' in url:
                 raise urllib.error.HTTPError(url, 429, 'rate limit', {}, None)
             return {'model': body['model'], 'choices': [{'message': {'role': 'assistant', 'content': 'gemini ok'}}]}
 
@@ -55,10 +55,11 @@ class Tests(unittest.TestCase):
             msg = g.chat([{'role': 'user', 'content': 'hi'}], [])
         self.assertEqual(msg['content'], 'gemini ok')
         self.assertEqual(g.active, 'gemini')
+        self.assertEqual(len(calls), 2)
         self.assertEqual(calls[-1][1], GEMINI_MODEL)
         self.assertIn('generativelanguage.googleapis.com/v1beta/openai/chat/completions', calls[-1][0])
         self.assertEqual([(e['provider'], e['status']) for e in g.events],
-                         [('groq', 'failed'), ('openrouter', 'failed'), ('gemini', 'success')])
+                         [('groq', 'failed'), ('gemini', 'success')])
         self.assertEqual(g.events[0]['http_status'], 429)
         self.assertIn('HTTP 429', g.events[0]['error'])
 
@@ -238,7 +239,43 @@ class Tests(unittest.TestCase):
         self.assertEqual(sleeps, [2.0])
         self.assertEqual(g.active, 'openrouter')
         self.assertEqual([(e['provider'], e['status']) for e in g.events],
-                         [('groq', 'rate_limited'), ('groq', 'failed'), ('openrouter', 'success')])
+                         [('groq', 'rate_limited'), ('groq', 'failed'), ('gemini', 'failed'), ('cloudflare', 'failed'), ('openrouter', 'success')])
+
+    def test_groq_413_rate_limit_waits_and_retries(self):
+        calls = []
+        sleeps = []
+
+        def transport(url, key, body):
+            calls.append(url)
+            if len(calls) == 1:
+                raise rate_limited(url, 'tokens per minute (TPM). Please try again in 5s.', code=413)
+            return {'model': body['model'], 'choices': [{'message': {'role': 'assistant', 'content': 'ok'}}]}
+
+        env = {'GROQ_API_KEY': 'g'}
+        with patch.dict(os.environ, env, clear=True):
+            g = Gateway(transport, sleep=sleeps.append)
+            msg = g.chat([], [])
+        self.assertEqual(msg['content'], 'ok')
+        self.assertEqual(sleeps, [5.0])
+        self.assertEqual(g.active, 'groq')
+        self.assertEqual(g.events[0]['status'], 'rate_limited')
+        self.assertEqual(g.events[0]['http_status'], 413)
+
+    def test_too_large_413_fails_over_without_wait(self):
+        sleeps = []
+
+        def transport(url, key, body):
+            if 'groq.com' in url:
+                raise rate_limited(url, 'Request too large for model on tokens per minute (TPM). Please try again in 5s.', code=413)
+            return {'model': body['model'], 'choices': [{'message': {'role': 'assistant', 'content': 'gemini ok'}}]}
+
+        env = {'GROQ_API_KEY': 'g', 'GEMINI_API_KEY': 'gem'}
+        with patch.dict(os.environ, env, clear=True):
+            g = Gateway(transport, sleep=sleeps.append)
+            msg = g.chat([], [])
+        self.assertEqual(msg['content'], 'gemini ok')
+        self.assertEqual(sleeps, [])
+        self.assertEqual(g.active, 'gemini')
 
     def test_total_wait_budget_stops_more_waits(self):
         sleeps = []

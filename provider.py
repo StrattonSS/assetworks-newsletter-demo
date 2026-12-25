@@ -2,16 +2,16 @@
 
 Order:
 1. Groq (primary): openai/gpt-oss-120b on the free tier.
-2. OpenRouter free instruct models (pinned free IDs; never a paid model).
-3. Google Gemini free tier: gemini-3.8-flash (OpenAI-compatible endpoint).
-4. Cloudflare Workers AI free allowance: @cf/openai/gpt-oss-120b.
+2. Google Gemini free tier: gemini-3.8-flash (OpenAI-compatible endpoint).
+3. Cloudflare Workers AI free allowance: @cf/openai/gpt-oss-120b.
+4. OpenRouter free instruct models (pinned free IDs; never a paid model).
 
 On an error, missing key, rate limit, truncated reply, or bad reply, the gateway
 tries the next route for that call. The route that answers becomes the active
 route for the rest of the run, so a busy free tier does not slow every call.
 If every route fails, the gateway fails closed.
 """
-import datetime, email.utils, json, os, re, time, urllib.error, urllib.request
+import datetime, email.utils, json, os, re, threading, time, urllib.error, urllib.request
 
 GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions'
 OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions'
@@ -30,7 +30,7 @@ OPENROUTER_MODELS = (
 FALLBACK_MODEL = OPENROUTER_MODELS[0]
 GEMINI_MODEL = 'gemini-3.8-flash'
 CLOUDFLARE_MODEL = '@cf/openai/gpt-oss-120b'
-PROVIDERS = ('groq', 'openrouter', 'gemini', 'cloudflare')
+PROVIDERS = ('groq', 'gemini', 'cloudflare', 'openrouter')
 ROUTES = {
     'groq': ('GROQ_API_KEY', GROQ_URL, 'GROQ_MODEL', PRIMARY_MODEL),
     'openrouter': ('OPENROUTER_API_KEY', OPENROUTER_URL, None, FALLBACK_MODEL),
@@ -183,8 +183,23 @@ class Gateway:
             timeout = 45
         request = urllib.request.Request(url, data=json.dumps(body).encode('utf-8'), method='POST', headers={
             'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json', 'User-Agent': 'AssetWorksNewsletterPrototype/1.0'})
-        with urllib.request.urlopen(request, timeout=timeout) as response:
-            return json.load(response)
+        result = {}
+
+        def fetch():
+            try:
+                with urllib.request.urlopen(request, timeout=timeout) as response:
+                    result['value'] = json.load(response)
+            except Exception as exc:
+                result['error'] = exc
+
+        worker = threading.Thread(target=fetch, daemon=True)
+        worker.start()
+        worker.join(timeout)
+        if worker.is_alive():
+            raise TimeoutError('model request timed out after %ds' % timeout)
+        if 'error' in result:
+            raise result['error']
+        return result.get('value')
 
     def _request(self, provider, messages, tools, model=None):
         if provider == 'openrouter' and model is None:
@@ -223,7 +238,9 @@ class Gateway:
             result = self.transport(url, key, body)
         except urllib.error.HTTPError as ex:
             detail = ' '.join(ex.read(500).decode('utf-8', 'replace').split())
-            wait = rate_limit_wait(detail, getattr(ex, 'headers', None)) if ex.code == 429 else None
+            wait = None
+            if ex.code in (413, 429) and not (ex.code == 413 and 'request too large' in detail.lower()):
+                wait = rate_limit_wait(detail, getattr(ex, 'headers', None))
             raise ProviderError('HTTP ' + str(ex.code) + ': ' + detail[:400], ex.code, wait_seconds=wait) from None
         if not isinstance(result, dict) or not result.get('choices'):
             raise ProviderError('Malformed response from ' + provider)
@@ -253,8 +270,8 @@ class Gateway:
             short_wait = (wait is not None and not is_daily_limit(str(exc))
                           and self.max_wait > 0 and 0 <= wait <= self.max_wait
                           and self.waited + wait <= self.max_total_wait)
-            if exc.status == 429 and short_wait:
-                self.events.append({'provider': provider, 'status': 'rate_limited', 'http_status': 429,
+            if exc.status in (413, 429) and short_wait:
+                self.events.append({'provider': provider, 'status': 'rate_limited', 'http_status': exc.status,
                                     'wait_seconds': round(float(wait), 2), 'error': str(exc)[:400]})
                 self.waited += wait
                 print('[model] %s rate limited; waiting %.1fs' % (provider, wait), flush=True)
