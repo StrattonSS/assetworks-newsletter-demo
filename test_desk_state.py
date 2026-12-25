@@ -9,6 +9,9 @@ ROOT = pathlib.Path(__file__).parent
 SPEC = importlib.util.spec_from_file_location('desk_api', ROOT / 'api' / 'desk.py')
 desk_api = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(desk_api)
+CLICK_SPEC = importlib.util.spec_from_file_location('click_api', ROOT / 'api' / 'click.py')
+click_api = importlib.util.module_from_spec(CLICK_SPEC)
+CLICK_SPEC.loader.exec_module(click_api)
 
 NOW = '2026-12-24T18:00:00Z'
 
@@ -112,6 +115,58 @@ class FeedbackTests(unittest.TestCase):
             merged = module.merge_decision(merged, {'status': 'approved'}, now=NOW, approver='bob', required=2)
             self.assertEqual(merged['status'], 'approved')
             self.assertEqual(len(merged['approvals']), 2)
+
+
+class ClickTests(unittest.TestCase):
+    def sample_drafts(self):
+        return {'drafts': [{
+            'id': 'agent-1',
+            'subject': 'Campus update',
+            'stories': [{'heading': 'Post one', 'url': 'https://www.goassetworks.com/blog/post-one'}],
+            'events': [],
+            'events_url': 'https://www.goassetworks.com/events',
+            'spotlight': None,
+        }]}
+
+    def test_allowed_link_counts_and_blocks_other_sites(self):
+        drafts = self.sample_drafts()
+        label, kind = click_api.resolve_target(drafts, 'agent-1', 'https://www.goassetworks.com/blog/post-one')
+        self.assertEqual(label, 'Post one')
+        self.assertEqual(kind, 'story')
+
+    def test_unknown_link_is_rejected(self):
+        drafts = self.sample_drafts()
+        with self.assertRaises(ValueError):
+            click_api.resolve_target(drafts, 'agent-1', 'https://evil.example/phish')
+        with self.assertRaises(ValueError):
+            click_api.resolve_target(drafts, 'missing', 'https://evil.example/phish')
+        label, kind = click_api.resolve_target(drafts, 'missing', 'https://www.goassetworks.com/blog/old-post')
+        self.assertEqual(kind, 'link')
+
+    def test_update_counts_clicks_per_link(self):
+        url = 'https://www.goassetworks.com/blog/post-one'
+        doc = click_api.update_clicks_doc({}, 'agent-1', url, 'Post one', 'story', '2026-12-25T00:00:00Z')
+        doc = click_api.update_clicks_doc(doc, 'agent-1', url, 'Post one', 'story', '2026-12-25T00:05:00Z')
+        doc = click_api.update_clicks_doc(doc, 'agent-1', 'https://www.goassetworks.com/events', 'Events calendar', 'events', '2026-12-25T00:06:00Z')
+        entry = doc['drafts']['agent-1']
+        self.assertEqual(entry['clicks'], 3)
+        self.assertEqual(entry['links'][url]['clicks'], 2)
+        self.assertEqual(entry['links']['https://www.goassetworks.com/events']['clicks'], 1)
+        self.assertEqual(entry['links'][url]['first_at'], '2026-12-25T00:00:00Z')
+        self.assertEqual(entry['links'][url]['last_at'], '2026-12-25T00:05:00Z')
+
+    def test_local_click_writes_file(self):
+        import json, tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            data = pathlib.Path(tmp)
+            (data / 'drafts.json').write_text(json.dumps(self.sample_drafts()), encoding='utf8')
+            dest = click_api.handle_local_click('agent-1', 'https://www.goassetworks.com/blog/post-one', data,
+                                                now='2026-12-25T00:00:00Z')
+            self.assertEqual(dest, 'https://www.goassetworks.com/blog/post-one')
+            doc = json.loads((data / 'clicks.json').read_text(encoding='utf8'))
+            self.assertEqual(doc['drafts']['agent-1']['clicks'], 1)
+            with self.assertRaises(ValueError):
+                click_api.handle_local_click('agent-1', 'https://evil.example/phish', data)
 
 
 class DispatchTests(unittest.TestCase):

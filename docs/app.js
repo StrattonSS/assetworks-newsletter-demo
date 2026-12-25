@@ -3,6 +3,7 @@
 
   var DATA_URL = 'data/drafts.json';
   var STATUS_URL = 'data/status.json';
+  var CLICKS_URL = 'data/clicks.json';
   var DECISIONS_KEY = 'aw-editorial-decisions-v1';
   var IMPORTS_KEY = 'aw-editorial-imports-v2';
   var API_CONFIG_KEY = 'aw-editorial-api-v1';
@@ -22,6 +23,7 @@
 
   var remoteDrafts = [];
   var remoteStatus = null;
+  var remoteClicks = {};
   var localDecisions = load(DECISIONS_KEY, {});
   var decisions = localDecisions;
   var syncMsg = '';
@@ -512,7 +514,8 @@
           engagement: decision.engagement && typeof decision.engagement === 'object' ? decision.engagement : null,
           history: Array.isArray(decision.history) ? decision.history.filter(function (h) { return h && typeof h === 'object'; }) : [],
           checks: d.checks && typeof d.checks === 'object' ? d.checks : null,
-          email_checks: d.email_checks && typeof d.email_checks === 'object' ? d.email_checks : null
+          email_checks: d.email_checks && typeof d.email_checks === 'object' ? d.email_checks : null,
+          clicks: remoteClicks[d.id] && typeof remoteClicks[d.id] === 'object' ? remoteClicks[d.id] : null
         };
       });
     merged.sort(function (a, b) {
@@ -1495,52 +1498,32 @@
 
     function addEngagementBox() {
       if (d.status !== 'sent') return;
-      var eng = d.engagement || {};
-      var opensIn = el('input', { type: 'number', id: 'engagement-opens-' + d.id, min: '0', step: '1' });
-      opensIn.value = typeof eng.opens === 'number' ? String(eng.opens) : '';
-      var clicksIn = el('input', { type: 'number', id: 'engagement-clicks-' + d.id, min: '0', step: '1' });
-      clicksIn.value = typeof eng.clicks === 'number' ? String(eng.clicks) : '';
-      var storySel = el('select', { id: 'engagement-story-' + d.id });
-      storySel.append(el('option', { value: '' }, 'Choose the best story (optional)'));
-      d.stories.forEach(function (s) {
-        var name = s.source_title || s.heading || s.url;
-        storySel.append(el('option', { value: name }, name));
-      });
-      if (eng.top_story) storySel.value = eng.top_story;
-      var engNote = el('input', { type: 'text', id: 'engagement-note-' + d.id, placeholder: 'What worked or did not work' });
-      engNote.value = typeof eng.note === 'string' ? eng.note : '';
+      var clicks = d.clicks || {};
+      var total = typeof clicks.clicks === 'number' ? clicks.clicks : 0;
       var box = el('div', { class: 'engagement-box' },
-        el('p', { class: 'engagement-title' }, 'Engagement snapshot'),
-        el('div', { class: 'engagement-grid' },
-          el('label', { for: 'engagement-opens-' + d.id }, 'Opens', opensIn),
-          el('label', { for: 'engagement-clicks-' + d.id }, 'Clicks', clicksIn),
-          el('label', { for: 'engagement-story-' + d.id }, 'Best story', storySel),
-          el('label', { for: 'engagement-note-' + d.id }, 'Note', engNote)
-        ),
-        el('div', { class: 'actions' },
-          el('button', {
-            type: 'button', class: 'btn btn-small',
-            onclick: function () {
-              var opens = parseInt(opensIn.value, 10);
-              var clicks = parseInt(clicksIn.value, 10);
-              setDecision(d.id, { engagement: {
-                opens: opens > 0 ? opens : 0,
-                clicks: clicks > 0 ? clicks : 0,
-                top_story: storySel.value || '',
-                note: engNote.value.trim(),
-                by: apiConfig.username || 'local',
-                at: new Date().toISOString()
-              } });
-            }
-          }, 'Save engagement')
-        )
-      );
-      if (d.engagement) {
+        el('p', { class: 'engagement-title' }, 'Link clicks'));
+      if (!total) {
+        box.append(el('p', { class: 'engagement-saved' }, 'No link clicks yet. Links in sent emails use the click counter.'));
+      } else {
         box.append(el('p', { class: 'engagement-saved' },
-          'Saved: ' + (typeof eng.opens === 'number' ? eng.opens : 0) + ' opens, ' +
-          (typeof eng.clicks === 'number' ? eng.clicks : 0) + ' clicks' +
-          (eng.top_story ? '. Best story: ' + eng.top_story : '') +
-          (eng.note ? '. Note: ' + eng.note : '')));
+          total + ' click' + (total === 1 ? '' : 's') + ' on links in this issue'));
+        var links = clicks.links && typeof clicks.links === 'object' ? Object.keys(clicks.links).map(function (url) {
+          var item = clicks.links[url] || {};
+          return {
+            url: url,
+            label: text(item.label) || url,
+            count: typeof item.clicks === 'number' ? item.clicks : 0
+          };
+        }).sort(function (a, b) { return b.count - a.count; }) : [];
+        if (links.length) {
+          var list = el('ul', { class: 'click-list' });
+          links.forEach(function (item) {
+            list.append(el('li', null,
+              el('span', { class: 'click-label' }, item.label),
+              el('span', { class: 'click-count' }, String(item.count))));
+          });
+          box.append(list);
+        }
       }
       area.append(box);
     }
@@ -2395,11 +2378,14 @@
   function loadData() {
     return Promise.all([
       loadJson(DATA_URL).catch(function () { return null; }),
-      loadJson(STATUS_URL).catch(function () { return null; })
+      loadJson(STATUS_URL).catch(function () { return null; }),
+      loadJson(CLICKS_URL).catch(function () { return null; })
     ]).then(function (results) {
       var dataDoc = results[0];
       remoteStatus = results[1];
+      var clicksDoc = results[2];
       remoteDrafts = dataDoc && Array.isArray(dataDoc.drafts) ? dataDoc.drafts : [];
+      remoteClicks = clicksDoc && clicksDoc.drafts && typeof clicksDoc.drafts === 'object' ? clicksDoc.drafts : {};
       render();
       return loadDesk();
     });

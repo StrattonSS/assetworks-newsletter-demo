@@ -3,6 +3,9 @@
   "functions": {
     "api/desk.py": {
       "maxDuration": 30
+    },
+    "api/click.py": {
+      "maxDuration": 15
     }
   }
 }

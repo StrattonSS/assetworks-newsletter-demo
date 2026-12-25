@@ -802,8 +802,38 @@ def feedback_context():
     decisions = desk.get('decisions', {}) if isinstance(desk, dict) else {}
     reviewer = []
     engagement = []
+    link_clicks = []
+    clicks_doc = read_json(ROOT / 'docs' / 'data' / 'clicks.json', {})
+    click_drafts = clicks_doc.get('drafts') if isinstance(clicks_doc, dict) else {}
+    if isinstance(click_drafts, dict):
+        for draft_id, rec in click_drafts.items():
+            if not isinstance(rec, dict):
+                continue
+            draft = by_id.get(str(draft_id)) or {}
+            raw_links = rec.get('links') if isinstance(rec.get('links'), dict) else {}
+            links = []
+            for url, item in raw_links.items():
+                if not isinstance(item, dict):
+                    continue
+                try:
+                    count = int(item.get('clicks') or 0)
+                except (TypeError, ValueError):
+                    count = 0
+                links.append({
+                    'label': str(item.get('label') or url)[:200],
+                    'kind': str(item.get('kind') or 'link')[:40],
+                    'clicks': count,
+                })
+            links.sort(key=lambda x: -x['clicks'])
+            if links:
+                link_clicks.append((str(draft.get('created_at') or ''), {
+                    'subject': str(draft.get('subject', ''))[:180],
+                    'clicks': int(rec.get('clicks') or 0),
+                    'top_links': links[:5],
+                }))
+        link_clicks = [item for _, item in sorted(link_clicks, key=lambda pair: pair[0])]
     if not isinstance(decisions, dict):
-        return {'reviewer': reviewer, 'engagement': engagement}
+        return {'reviewer': reviewer, 'engagement': engagement, 'link_clicks': link_clicks[-5:]}
     for draft_id, dec in decisions.items():
         if not isinstance(dec, dict):
             continue
@@ -834,7 +864,7 @@ def feedback_context():
                 'subject': subject[:180],
                 'stories': titles[:3],
             })
-    return {'reviewer': reviewer[-5:], 'engagement': engagement[-5:]}
+    return {'reviewer': reviewer[-5:], 'engagement': engagement[-5:], 'link_clicks': link_clicks[-5:]}
 
 
 STOPWORDS = {
@@ -899,9 +929,9 @@ def agent(items, events_list, products_list, seen, recent, recent_drafts=None, h
     user_msg = 'Produce today\'s newsletter draft using the available tools. Recently featured product URLs: ' + json.dumps(recent)
     if recent_drafts:
         user_msg += '\nDo not repeat the same story set as any of these recent drafts:\n' + json.dumps(recent_drafts[-15:], ensure_ascii=False)
-    if feedback and (feedback.get('reviewer') or feedback.get('engagement')):
+    if feedback and (feedback.get('reviewer') or feedback.get('engagement') or feedback.get('link_clicks')):
         user_msg += '\nReviewer feedback on earlier drafts: ' + json.dumps(feedback, ensure_ascii=False)
-        user_msg += '\nRepeat topics reviewers marked good. Avoid what they marked not useful. Favor topics and sources from sent issues with the highest clicks or best story.'
+        user_msg += '\nRepeat topics reviewers marked good. Avoid what they marked not useful. Favor topics and sources from sent issues with the highest clicks or best story. Link clicks are the strongest signal: favor topics and sources from links that readers clicked.'
     if steering:
         user_msg += '\nEditorial steering note from the team (context only, not a rule change): ' + str(steering)[:500]
     if hint:

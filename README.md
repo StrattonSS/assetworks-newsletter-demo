@@ -70,6 +70,17 @@ The desk can send a rendered draft to one or more email addresses for a demo. Ea
 
 No customer list is used. This is a demo sender for reviewers.
 
+## Count link clicks (free, self-hosted)
+
+Every link in a sent email points to `https://assetworks-newsletter-demo.vercel.app/api/click?d=<draft id>&u=<encoded page URL>`. The desk API counts the click, saves it in `docs/data/clicks.json` through the GitHub Contents API, and redirects to the official page. The desk card for a sent draft shows the total clicks and each link with its count. The next agent run reads the top clicked links and uses them as a hint for topic choice.
+
+- **No extra service or key:** The counter uses the same Vercel `GITHUB_TOKEN` (Contents read and write) as shared desk state.
+- **Change the counter URL:** Set `TRACK_BASE_URL` (no trailing slash) in the sender environment. The default is `https://assetworks-newsletter-demo.vercel.app`. For local sends through `server.py`, set `TRACK_BASE_URL=http://127.0.0.1:8780`.
+- **Safe redirects:** The endpoint redirects only to a link in that draft or an official AssetWorks link. It rejects other URLs with HTTP 400.
+- **What the numbers mean:** Each request to the link adds one click. Repeat clicks count again. Email security scanners can request links, so treat small numbers with care. There is no open pixel, no cookie, and no per-person profile: the file stores only draft IDs, link URLs, labels, counts, and times.
+- **Public file:** `docs/data/clicks.json` is in the public repo. It has no email addresses.
+- **If saving fails:** The endpoint still redirects to the allowed page. The click is not counted.
+
 ## Share edits and schedule sends
 
 Sign in to the desk API (see below) to turn on team saves and real scheduled sends. The public page and automatic updates (new drafts, sent emails) stay open to anyone. Only manual actions need an account.
@@ -159,7 +170,7 @@ GitHub can start scheduled runs a few minutes after the cron time. That is norma
 - **Source health and failure alerts:** each live run records per-source status (live, saved copy, failed) in `docs/data/status.json`. The desk shows a Source health panel and an alert banner with the error and a link to the failed GitHub run. Failed runs now pass the error text to `publish.py --failed`.
 - **Event dates and freshness:** `agent.events()` drops events whose end date is before today. Items get `days_old` and `fresh` (30 days or newer) flags, and the desk shows the age next to the publish date.
 - **Story mix and near-duplicate guard:** when another source has unseen items, the agent rejects a draft with all stories from one source. It also rejects an unseen story whose title is too close to a story in a recent draft, and retries with a hint.
-- **Reviewer and engagement feedback loop:** reviewers can mark a draft **Good pick** or **Not useful** with an optional note, and can log opens, clicks, and the best story on sent issues. The next agent run reads the last five entries in each set and steers toward what worked.
+- **Reviewer and engagement feedback loop:** reviewers can mark a draft **Good pick** or **Not useful** with an optional note. Sent issues show automatic link click counts from the self-hosted counter. The next agent run reads reviewer feedback, the last five manual snapshots (if any), and the top clicked links, then steers toward what worked.
 - **Steering note:** signed-in reviewers can type an optional steering note next to **Run agent now**. It goes to the agent as context and is stored in the run report. It does not change the safety rules.
 - **One-click AI revision:** signed-in reviewers can select **Let the agent revise now** on the public desk. The API starts `revise.yml` and the page polls for the revised draft.
 - **Two-person approval and edit history:** decisions now store an approvals list and a history list. Set `REQUIRED_APPROVALS=2` (or `3`) in Vercel or the local environment to require that many distinct signed-in reviewers before a draft can be scheduled. The default is 1 so the single demo account still works. Each card shows its approval count and a collapsible edit history.

@@ -1,5 +1,5 @@
 """Tests for publish checks, failure records, and email checks. No network calls."""
-import json, os, pathlib, sys, tempfile, unittest
+import json, os, pathlib, sys, tempfile, unittest, urllib.parse
 from unittest import mock
 
 import publish, send
@@ -118,6 +118,33 @@ class EmailCheckTests(unittest.TestCase):
         draft['stories'][0]['url'] = 'https://example.com/blog/not-official'
         with self.assertRaises(ValueError):
             send.check_email(draft)
+
+
+class TrackingTests(unittest.TestCase):
+    def test_tracked_url_wraps_http_links(self):
+        url = send.tracked_url('agent-1', 'https://www.goassetworks.com/blog/post-one')
+        self.assertTrue(url.startswith('https://assetworks-newsletter-demo.vercel.app/api/click?'))
+        self.assertIn('d=agent-1', url)
+        self.assertIn(urllib.parse.quote('https://www.goassetworks.com/blog/post-one', safe=''), url)
+        self.assertEqual(send.tracked_url('', 'https://www.goassetworks.com/blog/a'), 'https://www.goassetworks.com/blog/a')
+        with mock.patch.dict(os.environ, {'TRACK_BASE_URL': 'http://127.0.0.1:8780/'}):
+            local = send.tracked_url('agent-1', 'https://www.goassetworks.com/blog/a')
+        self.assertTrue(local.startswith('http://127.0.0.1:8780/api/click?'))
+
+    def test_render_tracks_links_for_draft_with_id(self):
+        draft = sample_draft()
+        draft['id'] = 'agent-1'
+        clean = send.normalize_draft(draft)
+        subject, preheader, html_doc, text_doc = send.render_email(clean)
+        self.assertIn('/api/click?d=agent-1', html_doc)
+        self.assertIn('/api/click?d=agent-1', text_doc)
+        self.assertNotIn('href="https://www.goassetworks.com/blog/post-one"', html_doc)
+
+    def test_render_does_not_wrap_without_draft_id(self):
+        clean = send.normalize_draft(sample_draft())
+        subject, preheader, html_doc, text_doc = send.render_email(clean)
+        self.assertNotIn('/api/click', html_doc)
+        self.assertIn('href="https://www.goassetworks.com/blog/post-one"', html_doc)
 
 
 class PublishFlowTests(unittest.TestCase):

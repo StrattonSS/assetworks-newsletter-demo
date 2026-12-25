@@ -74,6 +74,7 @@ DEFAULT_ORIGINS = ('https://strattonss.github.io', 'https://assetworks-newslette
 DEFAULT_ORIGIN_PATTERNS = (r'^https://assetworks-newsletter-demo(?:-[a-z0-9-]+)?\.vercel\.app$',)
 STATE_PATH = 'state/desk.json'
 DRAFTS_PATH = 'docs/data/drafts.json'
+TRACK_BASE_URL = 'https://assetworks-newsletter-demo.vercel.app'
 ALLOWED_STATUSES = ('pending', 'approved', 'rejected', 'scheduled')
 SEND_FIELDS = ('sent_at', 'sent_count', 'sent_to', 'send_error', 'failed_at')
 
@@ -194,10 +195,24 @@ def _esc(value):
     return html.escape(str(value or ''), quote=True)
 
 
+def track_base():
+    return (os.getenv('TRACK_BASE_URL', '').strip() or TRACK_BASE_URL).rstrip('/')
+
+
+def tracked_url(draft_id, url):
+    """Return a click-counter link for a draft, or the URL when there is no draft ID."""
+    did = clean_text(draft_id, 120)
+    target = str(url or '').strip()
+    if not did or not target.startswith(('https://', 'http://')):
+        return target
+    return track_base() + '/api/click?d=' + urllib.parse.quote(did, safe='') + '&u=' + urllib.parse.quote(target, safe='')
+
+
 def render_email(draft):
     """Return (subject, preheader, html, text) for a clean draft."""
     subject = draft['subject']
     preheader = draft.get('preheader', '')
+    did = draft.get('id', '')
     esc = _esc
     parts = [
         '<!doctype html><html lang="en"><head><meta charset="utf-8">',
@@ -221,7 +236,7 @@ def render_email(draft):
         parts.append('<div style="padding:18px 28px 4px;border-top:1px solid #e9eef2;margin:0 0 0">')
         parts.append('<h2 style="margin:0 0 8px;font-size:18px;line-height:1.35;color:#323e48">' + esc(s['heading']) + '</h2>')
         parts.append('<p style="margin:0 0 14px;font-size:14px;line-height:1.65;color:#4c5a66">' + esc(s['summary']) + '</p>')
-        parts.append('<p style="margin:0 0 14px"><a href="' + esc(s['url']) + '" style="display:inline-block;background:#8e1537;color:#ffffff;'
+        parts.append('<p style="margin:0 0 14px"><a href="' + esc(tracked_url(did, s['url'])) + '" style="display:inline-block;background:#8e1537;color:#ffffff;'
                      'padding:10px 18px;border-radius:6px;font-size:13px;font-weight:bold;text-decoration:none">' + esc(s['cta']) + ' &rarr;</a></p>')
         parts.append('</div>')
 
@@ -236,9 +251,9 @@ def render_email(draft):
                 parts.append('<p style="margin:0 0 5px;font-size:12.5px;font-weight:bold;color:#5f6c77">' + esc(meta).replace('&amp;middot;', '&middot;') + '</p>')
             if e.get('description'):
                 parts.append('<p style="margin:0 0 6px;font-size:13.5px;line-height:1.55;color:#4c5a66">' + esc(e['description']) + '</p>')
-            parts.append('<p style="margin:0 0 8px"><a href="' + esc(e['url']) + '" style="color:#8e1537;font-size:13px;font-weight:bold;text-decoration:none">Event details &rarr;</a></p>')
+            parts.append('<p style="margin:0 0 8px"><a href="' + esc(tracked_url(did, e['url'])) + '" style="color:#8e1537;font-size:13px;font-weight:bold;text-decoration:none">Event details &rarr;</a></p>')
             parts.append('</div>')
-        parts.append('<p style="margin:8px 0 12px"><a href="' + esc(draft['events_url']) + '" style="color:#8e1537;font-size:13px;font-weight:bold;text-decoration:none">View the events calendar &rarr;</a></p>')
+        parts.append('<p style="margin:8px 0 12px"><a href="' + esc(tracked_url(did, draft['events_url'])) + '" style="color:#8e1537;font-size:13px;font-weight:bold;text-decoration:none">View the events calendar &rarr;</a></p>')
         parts.append('</div>')
 
     spot = draft.get('spotlight')
@@ -247,7 +262,7 @@ def render_email(draft):
         parts.append('<p style="margin:0 0 4px;font-size:11px;font-weight:bold;color:#8e1537">Product spotlight</p>')
         parts.append('<h2 style="margin:0 0 8px;font-size:18px;line-height:1.35;color:#323e48">' + esc(spot['heading']) + '</h2>')
         parts.append('<p style="margin:0 0 14px;font-size:14px;line-height:1.65;color:#4c5a66">' + esc(spot['summary']) + '</p>')
-        parts.append('<p style="margin:0 0 14px"><a href="' + esc(spot['url']) + '" style="display:inline-block;background:#8e1537;color:#ffffff;'
+        parts.append('<p style="margin:0 0 14px"><a href="' + esc(tracked_url(did, spot['url'])) + '" style="display:inline-block;background:#8e1537;color:#ffffff;'
                      'padding:10px 18px;border-radius:6px;font-size:13px;font-weight:bold;text-decoration:none">' + esc(spot['cta']) + ' &rarr;</a></p>')
         parts.append('</div>')
 
@@ -256,7 +271,7 @@ def render_email(draft):
     parts.append('<p style="margin:0 0 4px;font-size:11px;font-weight:bold;color:#8e1537">Get in touch</p>')
     parts.append('<h2 style="margin:0 0 8px;font-size:18px;line-height:1.3;color:#323e48">' + esc(c['heading']) + '</h2>')
     parts.append('<p style="margin:0 0 14px;font-size:14px;line-height:1.6;color:#4c5a66">' + esc(c['summary']) + '</p>')
-    parts.append('<p style="margin:0 0 16px"><a href="' + esc(CONTACT_URL) + '" style="display:inline-block;background:#8e1537;color:#ffffff;'
+    parts.append('<p style="margin:0 0 16px"><a href="' + esc(tracked_url(did, CONTACT_URL)) + '" style="display:inline-block;background:#8e1537;color:#ffffff;'
                  'padding:11px 22px;border-radius:6px;font-size:14px;font-weight:bold;text-decoration:none">' + esc(c['button']) + ' &rarr;</a></p>')
     parts.append('<div style="padding-top:12px;border-top:1px solid #e6c5cf;font-size:12.5px;line-height:1.6;color:#4c5a66">')
     parts.append('<p style="margin:0 0 3px"><strong style="color:#323e48">Office:</strong> ' + esc(c['address']) + '</p>')
@@ -267,26 +282,26 @@ def render_email(draft):
 
     parts.append('<div style="padding:16px 28px 20px;background:#f2f5f7;border-top:1px solid #dce3e8;font-size:11px;line-height:1.55;color:#5f6c77">')
     parts.append('<p style="margin:0 0 3px">Demo preview sent from the AssetWorks Facilities editorial desk.</p>')
-    parts.append('<p style="margin:0">AssetWorks Facilities &middot; <a href="' + esc(CONTACT_URL) + '" style="color:#8e1537">Contact us</a></p>')
+    parts.append('<p style="margin:0">AssetWorks Facilities &middot; <a href="' + esc(tracked_url(did, CONTACT_URL)) + '" style="color:#8e1537">Contact us</a></p>')
     parts.append('</div>')
     parts.append('</div></div></body></html>')
     html_doc = ''.join(parts)
 
     lines = [subject, '', draft['intro'], '']
     for s in draft['stories']:
-        lines += [s['heading'], s['summary'], s['cta'] + ': ' + s['url'], '']
+        lines += [s['heading'], s['summary'], s['cta'] + ': ' + tracked_url(did, s['url']), '']
     if draft['events']:
         lines.append('Upcoming events')
         for e in draft['events']:
             lines.append('- ' + e['title'] + ((' | ' + e['date']) if e.get('date') else '') + ((' | ' + e['location']) if e.get('location') else ''))
             if e.get('description'):
                 lines.append('  ' + e['description'])
-            lines.append('  ' + e['url'])
-        lines += ['View the events calendar: ' + draft['events_url'], '']
+            lines.append('  ' + tracked_url(did, e['url']))
+        lines += ['View the events calendar: ' + tracked_url(did, draft['events_url']), '']
     if spot:
-        lines += ['Product spotlight: ' + spot['product'], spot['heading'], spot['summary'], spot['cta'] + ': ' + spot['url'], '']
+        lines += ['Product spotlight: ' + spot['product'], spot['heading'], spot['summary'], spot['cta'] + ': ' + tracked_url(did, spot['url']), '']
     lines += [
-        'Get in touch: ' + c['heading'], c['summary'], c['button'] + ': ' + CONTACT_URL,
+        'Get in touch: ' + c['heading'], c['summary'], c['button'] + ': ' + tracked_url(did, CONTACT_URL),
         'Office: ' + c['address'], 'Phone: ' + c['phone'],
         'Sales: ' + c['sales_email'], 'Support: ' + c['support_email'], '',
         'Demo preview sent from the AssetWorks Facilities editorial desk.',

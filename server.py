@@ -3,8 +3,8 @@
 Run: python server.py      (then open http://127.0.0.1:8780)
 The GitHub Pages site has no server. There, the page shows the manual workflow steps instead.
 """
-import http.server, json, os, pathlib, subprocess, sys, threading
-from urllib.parse import urlparse
+import http.server, importlib.util, json, os, pathlib, subprocess, sys, threading
+from urllib.parse import parse_qs, urlparse
 
 import desk_store, scheduler
 from compile import compile_draft
@@ -17,6 +17,9 @@ HOST, PORT = '127.0.0.1', 8780
 MAX_BODY = 80000
 ROOT_DIR = pathlib.Path(__file__).parent
 RUN_LOCK = threading.Lock()
+CLICK_SPEC = importlib.util.spec_from_file_location('click_api', ROOT / 'api' / 'click.py')
+click_api = importlib.util.module_from_spec(CLICK_SPEC)
+CLICK_SPEC.loader.exec_module(click_api)
 
 
 def run_agent_now(steering=''):
@@ -87,6 +90,29 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def do_GET(self):
         path = urlparse(self.path).path
+        if path == '/api/click':
+            query = parse_qs(urlparse(self.path).query)
+            draft_id, target = click_api.clicked_url(query)
+            try:
+                dest = click_api.handle_local_click(draft_id, target, DOCS / 'data')
+            except ValueError:
+                self.send_json(400, {'ok': False, 'error': 'Link is not allowed'})
+                return
+            except Exception:
+                try:
+                    drafts_doc = click_api.read_local_json(DOCS / 'data' / 'drafts.json', {'drafts': []})
+                    click_api.resolve_target(drafts_doc, draft_id, target)
+                except Exception:
+                    self.send_json(400, {'ok': False, 'error': 'Link is not allowed'})
+                    return
+                dest = target
+            self.send_response(302)
+            self.send_header('Location', dest)
+            self.send_header('Cache-Control', 'no-store')
+            self.send_header('Referrer-Policy', 'no-referrer')
+            self.send_header('Content-Length', '0')
+            self.end_headers()
+            return
         if path == '/api/health':
             has_keys = bool(os.getenv('GROQ_API_KEY') or os.getenv('OPENROUTER_API_KEY') or os.getenv('GEMINI_API_KEY') or (os.getenv('CLOUDFLARE_ACCOUNT_ID') and os.getenv('CLOUDFLARE_API_TOKEN')))
             self.send_json(200, {'ok': True, 'mode': 'local', 'ai_ready': has_keys, 'email_ready': email_ready(),

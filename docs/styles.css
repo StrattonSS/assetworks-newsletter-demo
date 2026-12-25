@@ -1981,6 +1981,37 @@ body.modal-open { overflow: hidden; }
   overflow-wrap: anywhere;
 }
 
+.click-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.click-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+  border-top: 1px solid #d9e2e8;
+  font-family: "Open Sans", "Segoe UI", system-ui, sans-serif;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.click-list li:first-child {
+  border-top: 0;
+}
+
+.click-label {
+  overflow-wrap: anywhere;
+}
+
+.click-count {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 .history-box {
   margin: 16px 0 0;
   padding: 10px 14px;
