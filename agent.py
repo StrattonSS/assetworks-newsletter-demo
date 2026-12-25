@@ -999,7 +999,19 @@ def agent(items, events_list, products_list, seen, recent, recent_drafts=None, h
     )
     user_msg = 'Produce today\'s newsletter draft using the available tools. Recently featured product URLs: ' + json.dumps(recent)
     if recent_drafts:
-        user_msg += '\nDo not repeat the same story set as any of these recent drafts:\n' + json.dumps(recent_drafts[-15:], ensure_ascii=False)
+        # Keep this small so the prompt stays under free-tier per-request limits.
+        compact_drafts = []
+        for d in recent_drafts[-8:]:
+            if not isinstance(d, dict):
+                continue
+            stories = d.get('stories') if isinstance(d.get('stories'), list) else []
+            compact_drafts.append({
+                'subject': str(d.get('subject', ''))[:140],
+                'stories': [str(s.get('title') or s.get('heading') or '')[:140] for s in stories if isinstance(s, dict)][:5],
+                'spotlight': str(d.get('spotlight', ''))[:80],
+            })
+        if compact_drafts:
+            user_msg += '\nDo not repeat the same story set as any of these recent drafts:\n' + json.dumps(compact_drafts, ensure_ascii=False)
     if feedback and any(feedback.get(k) for k in ('reviewer', 'engagement', 'link_clicks', 'click_insights')):
         user_msg += '\nReviewer feedback on earlier drafts: ' + json.dumps(feedback, ensure_ascii=False)
         user_msg += '\nRepeat topics reviewers marked good. Avoid what they marked not useful. Favor topics and sources from sent issues with the highest clicks or best story. Link clicks are the strongest signal: favor topics and sources from links that readers clicked. click_insights only counts links with repeated clicks and gives more weight to recent issues.'
@@ -1041,7 +1053,7 @@ def agent(items, events_list, products_list, seen, recent, recent_drafts=None, h
             rawargs = call['function'].get('arguments') or {}
             args = json.loads(rawargs) if isinstance(rawargs, str) else rawargs
             if name == 'get_candidates':
-                result = [{'id': i['id'], 'title': i['title'], 'source': i.get('source', 'Blog'), 'kind': i.get('kind', ''), 'published': i.get('published'), 'days_old': i.get('days_old'), 'fresh': i.get('fresh', False), 'seen': i['url'] in seen} for i in items]
+                result = [{'id': i['id'], 'title': i['title'], 'source': i.get('source', 'Blog'), 'kind': i.get('kind', ''), 'published': i.get('published'), 'fresh': i.get('fresh', False), 'seen': i['url'] in seen} for i in items]
             elif name == 'get_article':
                 item = next((i for i in items if i['id'] == str(args.get('id'))), None)
                 result = {'error': 'unknown ID'} if item is None else {
