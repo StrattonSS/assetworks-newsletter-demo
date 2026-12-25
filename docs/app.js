@@ -1813,7 +1813,7 @@
         when,
         el('label', { for: 'when-to-' + d.id }, 'Send to email addresses'),
         whenTo,
-        el('p', { class: 'hint' }, 'Separate addresses with commas. Up to 20 addresses. The sender checks for due drafts every few minutes, even when no page is open. The email uses the saved edits and story order.'),
+        el('p', { class: 'hint' }, 'Separate addresses with commas. Up to 200 addresses. The sender checks for due drafts every few minutes, even when no page is open. Schedule to subscribers copies the list in the Subscribers panel now. The email uses the saved edits and story order.'),
         el('div', { class: 'test-settings' },
           el('label', { for: 'ab-subject-' + d.id }, 'Subject B (optional A/B test)'),
           abIn,
@@ -1832,21 +1832,29 @@
         errorEl,
         d.notes ? el('p', { class: 'meta' }, 'Notes: ' + d.notes) : null
       );
+      function scheduleTo(raw) {
+        errorEl.hidden = true;
+        if (!when.value) { fail('Choose a date and time.'); return; }
+        var date = new Date(when.value);
+        if (isNaN(date.getTime())) { fail('Choose a valid date and time.'); return; }
+        if (date.getTime() <= Date.now()) { fail('Choose a future time.'); return; }
+        if (!raw || (Array.isArray(raw) && !raw.length)) { fail('Add at least one email address for the scheduled send.'); return; }
+        setDecision(d.id, { status: 'scheduled', scheduled: date.toISOString(), recipients: raw });
+      }
       area.append(el('div', { class: 'actions' },
         el('button', {
           type: 'button',
           class: 'btn',
+          onclick: function () { scheduleTo(whenTo.value.trim()); }
+        }, 'Schedule'),
+        el('button', {
+          type: 'button',
+          class: 'btn secondary',
           onclick: function () {
-            errorEl.hidden = true;
-            if (!when.value) { fail('Choose a date and time.'); return; }
-            var date = new Date(when.value);
-            if (isNaN(date.getTime())) { fail('Choose a valid date and time.'); return; }
-            if (date.getTime() <= Date.now()) { fail('Choose a future time.'); return; }
-            var to = whenTo.value.trim();
-            if (!to) { fail('Add at least one email address for the scheduled send.'); return; }
-            setDecision(d.id, { status: 'scheduled', scheduled: date.toISOString(), recipients: to });
+            if (!subscribers.length) { fail('No subscribers yet. Add addresses in the Subscribers panel.'); return; }
+            scheduleTo(subscribers.slice());
           }
-        }, 'Schedule')
+        }, 'Schedule to subscribers')
       ));
     } else if (d.status === 'scheduled') {
       addPreviewRow(false);

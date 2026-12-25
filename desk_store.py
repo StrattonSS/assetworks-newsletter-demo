@@ -9,7 +9,7 @@ import copy, datetime, json, os, pathlib, re
 ROOT = pathlib.Path(__file__).parent
 STATE_PATH = ROOT / 'state' / 'desk.json'
 DATA = ROOT / 'docs' / 'data'
-MAX_RECIPIENTS = 20
+MAX_RECIPIENTS = 200
 MAX_TEXT = 2000
 EMAIL_RE = re.compile(r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$')
 ALLOWED_STATUSES = ('pending', 'approved', 'rejected', 'scheduled')
