@@ -2575,8 +2575,9 @@
     return String(s.last_run || '') + '|' + String(work.draft_id || '') + '|' + top;
   }
 
-  function waitForAgentRun(before) {
+  function waitForAgentRun(before, startedAt) {
     var tries = 0;
+    var started = Number(startedAt) || Date.now();
     window.clearInterval(runPollTimer);
     runPollTimer = window.setInterval(function () {
       tries += 1;
@@ -2587,7 +2588,9 @@
         var dataDoc = results[0];
         var status = results[1];
         var drafts = dataDoc && Array.isArray(dataDoc.drafts) ? dataDoc.drafts : [];
-        if (runStamp(status, drafts) !== before) {
+        var ranAt = Date.parse(String((status && status.last_run) || ''));
+        var fresh = isNaN(ranAt) || ranAt >= started - 10000;
+        if (runStamp(status, drafts) !== before && fresh) {
           window.clearInterval(runPollTimer);
           runPollTimer = null;
           return loadData().then(function () {
@@ -2634,6 +2637,7 @@
           return;
         }
         var before = runStamp(remoteStatus, remoteDrafts);
+        var startedAt = Date.now();
         var steering = steeringNoteEl ? steeringNoteEl.value.trim() : '';
         runningAgent = true;
         runProgress = { stage: 'Starting the run on GitHub', detail: '', error: '', steps: [] };
@@ -2646,7 +2650,7 @@
           runAgentTone = 'hint';
           renderRunAgent();
           startRemoteProgressPoll();
-          waitForAgentRun(before);
+          waitForAgentRun(before, startedAt);
         }).catch(function (err) {
           runningAgent = false;
           runAgentMsg = err.message || String(err);
