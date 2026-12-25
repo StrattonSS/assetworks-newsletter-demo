@@ -35,6 +35,15 @@
   },
   "history": [
     {
+      "run_at": "2026-12-25T21:44:14+00:00",
+      "status": "sent",
+      "subject": "Balancing Workloads, Mobile Field Efficiency, and Getting Started with AssetWorks",
+      "stories": 3,
+      "recipients": 1,
+      "draft_id": "agent-20261225213629-3f6c188557",
+      "mode": "PREVIEW EMAIL"
+    },
+    {
       "run_at": "2026-12-25T21:36:29+00:00",
       "status": "success",
       "subject": "Balancing Workloads, Mobile Field Efficiency, and Getting Started with AssetWorks",
@@ -164,29 +173,13 @@
       "mode": "",
       "model": "",
       "error": "FAILED CLOSED: Could not build a unique draft after 3 tries: Model reply was not JSON"
-    },
-    {
-      "run_at": "2026-12-25T01:17:01+00:00",
-      "status": "success",
-      "subject": "Campus Facilities: Cybersecurity Risks, PM Scheduling, and Mobile Work Orders",
-      "stories": 3,
-      "events": 1,
-      "spotlight": "AiM Real Estate & Property Management",
-      "archive_fallback": false,
-      "mode": "LIVE CLOUD WITH FREE FALLBACK",
-      "model": "OpenRouter: nvidia/nemotron-3.5-super-vl:free",
-      "draft_id": "agent-20261225011701-a200fff72a",
-      "checked": 65,
-      "skipped": 14,
-      "tokens": 44276
     }
   ],
   "last_send": {
-    "draft_id": "agent-20261223223900-3d78d415c8",
-    "at": "2026-12-24T16:20:17+00:00",
+    "draft_id": "agent-20261225213629-3f6c188557",
+    "at": "2026-12-25T21:44:14+00:00",
     "recipients": 1,
-    "subject": "Capital planning gaps, IWMS adoption lessons, and CMMS basics for campuses",
-    "mode": "SCHEDULED EMAIL"
+    "subject": "Balancing Workloads, Mobile Field Efficiency, and Getting Started with AssetWorks"
   },
   "last_compile": {
     "at": "2026-12-23T19:53:24+00:00",
