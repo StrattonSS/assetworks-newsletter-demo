@@ -25,6 +25,43 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Check private store settings
+        env:
+          PRIVATE_REPO: ${{ vars.PRIVATE_REPO || secrets.PRIVATE_REPO }}
+          PRIVATE_GITHUB_TOKEN: ${{ secrets.PRIVATE_GITHUB_TOKEN }}
+        run: |
+          repo="${PRIVATE_REPO//[[:space:]]/}"
+          if [ -z "$repo" ]; then
+            echo "PRIVATE_REPO is empty. Add it as an Actions variable or secret (for example StrattonSS/newsletter-private)."
+            exit 1
+          fi
+          case "$repo" in
+            \"*|\'*|*\"|*\')
+              echo "PRIVATE_REPO has quotes. Remove the quotes around the value."
+              exit 1
+              ;;
+          esac
+          if ! printf '%s' "$repo" | grep -Eq '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$'; then
+            echo "PRIVATE_REPO is not in owner/repo form (length ${#repo})."
+            exit 1
+          fi
+          tok="${PRIVATE_GITHUB_TOKEN//[[:space:]]/}"
+          if [ -z "$tok" ]; then
+            echo "PRIVATE_GITHUB_TOKEN is empty. Add it as an Actions secret in this public repo."
+            exit 1
+          fi
+          case "$tok" in
+            \"*|\'*|*\"|*\')
+              echo "PRIVATE_GITHUB_TOKEN has quotes. Paste the token without quotes."
+              exit 1
+              ;;
+          esac
+          if ! printf '%s' "$tok" | grep -Eq '^(gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,})$'; then
+            echo "PRIVATE_GITHUB_TOKEN does not look like a GitHub token (length ${#tok}). Paste the raw token value, not a name, URL, or command."
+            exit 1
+          fi
+          echo "Private store settings look valid. Repository: $repo"
+
       - name: Send due scheduled drafts
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
