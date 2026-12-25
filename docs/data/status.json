@@ -1,11 +1,11 @@
 {
-  "last_run": "2026-12-25T01:17:01+00:00",
-  "status": "success",
-  "subject": "Campus Facilities: Cybersecurity Risks, PM Scheduling, and Mobile Work Orders",
-  "stories": 3,
-  "mode": "LIVE CLOUD WITH FREE FALLBACK",
-  "model": "OpenRouter: nvidia/nemotron-3.5-super-vl:free",
-  "draft_id": "agent-20261225011701-a200fff72a",
+  "last_run": "2026-12-25T05:46:21+00:00",
+  "status": "failed",
+  "subject": "",
+  "stories": 0,
+  "mode": "",
+  "model": "",
+  "draft_id": "",
   "work": {
     "checked": 65,
     "skipped": 14,
@@ -34,6 +34,15 @@
     ]
   },
   "history": [
+    {
+      "run_at": "2026-12-25T05:46:21+00:00",
+      "status": "failed",
+      "subject": "",
+      "stories": 0,
+      "mode": "",
+      "model": "",
+      "error": "FAILED CLOSED: Could not build a unique draft after 3 tries: Model reply was not JSON"
+    },
     {
       "run_at": "2026-12-25T01:17:01+00:00",
       "status": "success",
@@ -167,16 +176,6 @@
       "checked": 8,
       "skipped": 6,
       "tokens": 36460
-    },
-    {
-      "run_at": "2026-12-23T19:53:24+00:00",
-      "status": "compiled",
-      "subject": "Unify Campus Operations: IWMS, CMMS, and AiM Solutions",
-      "stories": 3,
-      "mode": "WEEKLY COMPILE",
-      "model": "Groq: openai/gpt-oss-120b",
-      "draft_id": "compiled-20261223195324-b980954901",
-      "tokens": 5297
     }
   ],
   "last_send": {
@@ -195,8 +194,15 @@
     "spotlight": true,
     "model": "Groq: openai/gpt-oss-120b"
   },
-  "alerts": [],
-  "last_error": "",
+  "alerts": [
+    {
+      "at": "2026-12-25T05:46:21+00:00",
+      "kind": "agent_failed",
+      "message": "FAILED CLOSED: Could not build a unique draft after 3 tries: Model reply was not JSON",
+      "run_url": "https://github.com/StrattonSS/assetworks-newsletter-demo/actions/runs/51732695509"
+    }
+  ],
+  "last_error": "FAILED CLOSED: Could not build a unique draft after 3 tries: Model reply was not JSON",
   "source_health": [
     {
       "source": "Blog",
