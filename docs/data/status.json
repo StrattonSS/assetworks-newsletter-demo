@@ -1,35 +1,54 @@
 {
-  "last_run": "2026-12-25T21:31:33+00:00",
-  "status": "failed",
-  "subject": "",
-  "stories": 0,
-  "mode": "",
-  "model": "",
-  "draft_id": "",
+  "last_run": "2026-12-25T21:36:29+00:00",
+  "status": "success",
+  "subject": "Balancing Workloads, Mobile Field Efficiency, and Getting Started with AssetWorks",
+  "stories": 3,
+  "mode": "LIVE CLOUD WITH FREE FALLBACK",
+  "model": "Groq: openai/gpt-oss-120b",
+  "draft_id": "agent-20261225213629-3f6c188557",
   "work": {
     "checked": 65,
-    "skipped": 26,
-    "unseen": 39,
-    "stories": 2,
+    "skipped": 28,
+    "unseen": 37,
+    "stories": 3,
     "events": 1,
-    "spotlight": "AiM Assessment & Needs Analysis",
+    "spotlight": "Go Work Management",
     "archive_fallback": false,
-    "tool_calls": 8,
-    "model_calls": 11,
-    "tokens": 88318,
+    "tool_calls": 7,
+    "model_calls": 18,
+    "tokens": 49222,
     "fallback_used": false,
     "chosen": [
       {
-        "title": "Turn Inspection Checklists into Corrective Work",
-        "url": "https://fac.goassetworks.com/assetworld-breakouts#turn-inspection-checklists-into-corrective-work"
+        "title": "Optimize Scheduling and Workloading with Facility Services",
+        "url": "https://fac.goassetworks.com/assetworld-breakouts#optimize-scheduling-and-workloading-with-facility-services"
       },
       {
-        "title": "Five Stages to Implementing a Winning Facility Management Strategy",
-        "url": "https://www.goassetworks.com/blog/five-stages-to-implementing-a-winning-facility-management-strategy"
+        "title": "GO: Apps",
+        "url": "https://fac.goassetworks.com/assetworld-breakouts#go-apps"
+      },
+      {
+        "title": "AssetWorks Solutions 101",
+        "url": "https://fac.goassetworks.com/ace#assetworks-solutions-101"
       }
     ]
   },
   "history": [
+    {
+      "run_at": "2026-12-25T21:36:29+00:00",
+      "status": "success",
+      "subject": "Balancing Workloads, Mobile Field Efficiency, and Getting Started with AssetWorks",
+      "stories": 3,
+      "events": 1,
+      "spotlight": "Go Work Management",
+      "archive_fallback": false,
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "model": "Groq: openai/gpt-oss-120b",
+      "draft_id": "agent-20261225213629-3f6c188557",
+      "checked": 65,
+      "skipped": 28,
+      "tokens": 49222
+    },
     {
       "run_at": "2026-12-25T21:31:33+00:00",
       "status": "failed",
@@ -160,15 +179,6 @@
       "checked": 65,
       "skipped": 14,
       "tokens": 44276
-    },
-    {
-      "run_at": "2026-12-24T19:33:17+00:00",
-      "status": "failed",
-      "subject": "",
-      "stories": 0,
-      "mode": "",
-      "model": "",
-      "error": "| openrouter: HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"metadata\":{\"headers\":{\"X-RateLimit-Limit\":\"50\",\"X-RateLim"
     }
   ],
   "last_send": {
@@ -187,33 +197,8 @@
     "spotlight": true,
     "model": "Groq: openai/gpt-oss-120b"
   },
-  "alerts": [
-    {
-      "at": "2026-12-25T21:31:33+00:00",
-      "kind": "agent_failed",
-      "message": "FAILED CLOSED: All configured routes unavailable: openrouter: model request timed out after 45s",
-      "run_url": "https://github.com/StrattonSS/assetworks-newsletter-demo/actions/runs/51850717642"
-    },
-    {
-      "at": "2026-12-25T21:22:55+00:00",
-      "kind": "agent_failed",
-      "message": "FAILED CLOSED: All configured routes unavailable: groq: HTTP 413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8377, please reduce your message size a",
-      "run_url": "https://github.com/StrattonSS/assetworks-newsletter-demo/actions/runs/51849843082"
-    },
-    {
-      "at": "2026-12-25T21:20:05+00:00",
-      "kind": "agent_failed",
-      "message": "FAILED CLOSED: All configured routes unavailable: openrouter: model request timed out after 45s",
-      "run_url": "https://github.com/StrattonSS/assetworks-newsletter-demo/actions/runs/51849280857"
-    },
-    {
-      "at": "2026-12-25T21:16:14+00:00",
-      "kind": "agent_failed",
-      "message": "FAILED CLOSED: All configured routes unavailable: cloudflare: cloudflare returned an empty reply | openrouter: model request timed out after 45s",
-      "run_url": "https://github.com/StrattonSS/assetworks-newsletter-demo/actions/runs/51848788629"
-    }
-  ],
-  "last_error": "FAILED CLOSED: All configured routes unavailable: openrouter: model request timed out after 45s",
+  "alerts": [],
+  "last_error": "",
   "source_health": [
     {
       "source": "Blog",
@@ -222,7 +207,7 @@
       "count": 18,
       "error": "",
       "note": "",
-      "updated": "2026-12-25T18:14:42+00:00"
+      "updated": "2026-12-25T21:36:29+00:00"
     },
     {
       "source": "Case study",
@@ -231,7 +216,7 @@
       "count": 4,
       "error": "",
       "note": "",
-      "updated": "2026-12-25T18:14:42+00:00"
+      "updated": "2026-12-25T21:36:29+00:00"
     },
     {
       "source": "Learning Center",
@@ -240,7 +225,7 @@
       "count": 2,
       "error": "",
       "note": "",
-      "updated": "2026-12-25T18:14:42+00:00"
+      "updated": "2026-12-25T21:36:29+00:00"
     },
     {
       "source": "AssetWorld",
@@ -249,7 +234,7 @@
       "count": 18,
       "error": "",
       "note": "",
-      "updated": "2026-12-25T18:14:42+00:00"
+      "updated": "2026-12-25T21:36:29+00:00"
     },
     {
       "source": "ACE training",
@@ -258,7 +243,7 @@
       "count": 19,
       "error": "",
       "note": "",
-      "updated": "2026-12-25T18:14:42+00:00"
+      "updated": "2026-12-25T21:36:29+00:00"
     },
     {
       "source": "YouTube",
@@ -267,7 +252,7 @@
       "count": 5,
       "error": "",
       "note": "",
-      "updated": "2026-12-25T18:14:42+00:00"
+      "updated": "2026-12-25T21:36:29+00:00"
     },
     {
       "source": "Events",
@@ -276,7 +261,7 @@
       "count": 0,
       "error": "",
       "note": "No upcoming events found",
-      "updated": "2026-12-25T18:14:42+00:00"
+      "updated": "2026-12-25T21:36:29+00:00"
     },
     {
       "source": "Products",
@@ -285,7 +270,7 @@
       "count": 30,
       "error": "",
       "note": "",
-      "updated": "2026-12-25T18:14:42+00:00"
+      "updated": "2026-12-25T21:36:29+00:00"
     },
     {
       "source": "AssetWorld event",
@@ -294,14 +279,14 @@
       "count": 1,
       "error": "",
       "note": "",
-      "updated": "2026-12-25T18:14:42+00:00"
+      "updated": "2026-12-25T21:36:29+00:00"
     }
   ],
   "last_checks": {
     "link_check_ok": true,
-    "claims": 0,
+    "claims": 1,
     "email_ok": true,
-    "checked_at": "2026-12-25T18:14:43+00:00"
+    "checked_at": "2026-12-25T21:36:30+00:00"
   },
   "last_revision": {
     "draft_id": "agent-20261225072847-6266420d68",

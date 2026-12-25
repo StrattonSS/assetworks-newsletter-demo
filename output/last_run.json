@@ -1,12 +1,12 @@
 {
-  "ran_at": "2026-12-25T18:14:42+00:00",
+  "ran_at": "2026-12-25T21:36:29+00:00",
   "status": "ok",
   "mode": "live",
   "candidates_checked": 65,
-  "skipped_seen": 26,
-  "unseen": 39,
-  "stories": 2,
+  "skipped_seen": 28,
+  "unseen": 37,
+  "stories": 3,
   "events": 1,
-  "spotlight": "AiM Assessment & Needs Analysis",
+  "spotlight": "Go Work Management",
   "archive_fallback": false
 }

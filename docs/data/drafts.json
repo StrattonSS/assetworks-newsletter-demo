@@ -1,6 +1,234 @@
 {
   "drafts": [
     {
+      "id": "agent-20261225213629-3f6c188557",
+      "created_at": "2026-12-25T21:36:29+00:00",
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "subject": "Balancing Workloads, Mobile Field Efficiency, and Getting Started with AssetWorks",
+      "preheader": "Learn how to spread service work evenly, empower technicians on iOS, and master the basics of AssetWorks solutions.",
+      "intro": "This edition brings practical tips for fair crew scheduling, a look at the powerful GO mobile apps, and a quick-start course for anyone new to AssetWorks. Plus, an upcoming AssetWorld event you won’t want to miss.",
+      "stories": [
+        {
+          "heading": "Optimize Scheduling and Workloading with Facility Services",
+          "summary": "Discover how to plan routine service work so every custodian carries a fair share. The session shows you how to build task‑based assignments, review staffing across the week, and rebalance workloads before they hit the daily board.",
+          "reason": "Provides actionable guidance for campuses struggling with uneven maintenance workloads.",
+          "cta": "Learn More",
+          "url": "https://fac.goassetworks.com/assetworld-breakouts#optimize-scheduling-and-workloading-with-facility-services",
+          "source": "AssetWorld",
+          "source_title": "Optimize Scheduling and Workloading with Facility Services",
+          "published": ""
+        },
+        {
+          "heading": "GO: Apps",
+          "summary": "Explore GO Work Management, the iOS‑optimized app that lets technicians access, update, and complete work orders from their mobile devices. Record labor hours, material usage, notes, and photos in real time, cutting admin time and boosting data accuracy.",
+          "reason": "Highlights a mobile solution that improves field productivity for facilities teams.",
+          "cta": "Explore GO",
+          "url": "https://fac.goassetworks.com/assetworld-breakouts#go-apps",
+          "source": "AssetWorld",
+          "source_title": "GO: Apps",
+          "published": ""
+        },
+        {
+          "heading": "AssetWorks Solutions 101",
+          "summary": "Designed for newcomers, this ACE training course covers the essentials of AssetWorks’ core platforms—ReADY, AiM, and Go. It helps employees, managers, and leaders quickly understand how the solutions work together.",
+          "reason": "Offers a concise onboarding resource for teams adopting AssetWorks tools.",
+          "cta": "Start Course",
+          "url": "https://fac.goassetworks.com/ace#assetworks-solutions-101",
+          "source": "ACE training",
+          "source_title": "AssetWorks Solutions 101",
+          "published": ""
+        }
+      ],
+      "events": [
+        {
+          "title": "AssetWorld 2027",
+          "date": "April 6 - 9, 2027",
+          "location": "Kansas City, MO",
+          "description": "Join AssetWorld 2027 to connect with facilities professionals, share insights, and enhance your use of AssetWorks solutions through collaborative learning and networking. Register now. InterContinental Kansas City at the Plaza.",
+          "url": "https://fac.goassetworks.com/assetworld-registration"
+        }
+      ],
+      "events_url": "https://www.goassetworks.com/events",
+      "spotlight": {
+        "heading": "Go Work Management",
+        "summary": "Go Work Management delivers real‑time, secure access to work order data on iPhone, iPad, and iTouch devices. Users can browse assignments, start/stop time clocks, log materials, update status, add notes, map locations, and capture field photos—all from a mobile‑optimized interface.",
+        "reason": "Spotlights a mobile field service tool that directly supports the workload‑balancing story.",
+        "cta": "Explore Go Work",
+        "product": "Go Work Management",
+        "url": "https://www.goassetworks.com/go-work-management"
+      },
+      "contact": {
+        "heading": "Let’s talk about your campus",
+        "summary": "Interested in learning more about how AssetWorks can help your higher education institution? Schedule discovery with one of our experts.",
+        "button": "Let’s talk",
+        "url": "https://www.goassetworks.com/contact-us",
+        "phone": "(800) 659-9001",
+        "sales_email": "facilitysales@assetworks.com",
+        "support_email": "facilitysupport@assetworks.com",
+        "address": "1000 Central Pkwy N #269, San Antonio, TX 78232"
+      },
+      "checks": {
+        "links": [
+          {
+            "url": "https://fac.goassetworks.com/assetworld-breakouts#optimize-scheduling-and-workloading-with-facility-services",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://fac.goassetworks.com/assetworld-breakouts#go-apps",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://fac.goassetworks.com/ace#assetworks-solutions-101",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://www.goassetworks.com/go-work-management",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          }
+        ],
+        "claims": [
+          {
+            "field": "story 3 heading",
+            "claim": "101"
+          }
+        ],
+        "link_check_ok": true,
+        "checked_at": "2026-12-25T21:36:30+00:00"
+      },
+      "email_checks": {
+        "ok": true,
+        "checks": [
+          {
+            "id": "subject_length",
+            "label": "Subject length",
+            "ok": false,
+            "level": "warn",
+            "detail": "81 characters (aim for 25-70)."
+          },
+          {
+            "id": "subject_case",
+            "label": "Subject is not all caps",
+            "ok": true,
+            "level": "warn",
+            "detail": "Balancing Workloads, Mobile Field Efficiency, and Getting Started with AssetWork"
+          },
+          {
+            "id": "preheader",
+            "label": "Preview text",
+            "ok": true,
+            "level": "warn",
+            "detail": "115 characters (aim for 30-140)."
+          },
+          {
+            "id": "intro_length",
+            "label": "Intro length",
+            "ok": true,
+            "level": "warn",
+            "detail": "213 characters (aim for 40-700)."
+          },
+          {
+            "id": "story_count",
+            "label": "Story count",
+            "ok": true,
+            "level": "warn",
+            "detail": "3 stories (aim for 2-5)."
+          },
+          {
+            "id": "story_links",
+            "label": "Every story has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "All story links are official."
+          },
+          {
+            "id": "spotlight",
+            "label": "Spotlight has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "https://www.goassetworks.com/go-work-management"
+          },
+          {
+            "id": "lang",
+            "label": "HTML language is set",
+            "ok": true,
+            "level": "error",
+            "detail": "lang=\"en\" is set."
+          },
+          {
+            "id": "viewport",
+            "label": "Mobile viewport is set",
+            "ok": true,
+            "level": "warn",
+            "detail": "Viewport meta tag present."
+          },
+          {
+            "id": "title",
+            "label": "HTML has a title",
+            "ok": true,
+            "level": "warn",
+            "detail": "Title tag present."
+          },
+          {
+            "id": "single_h1",
+            "label": "One main heading",
+            "ok": true,
+            "level": "warn",
+            "detail": "1 h1 headings."
+          },
+          {
+            "id": "image_alt",
+            "label": "Images have alt text",
+            "ok": true,
+            "level": "error",
+            "detail": "No images without alt text."
+          },
+          {
+            "id": "link_text",
+            "label": "Links have text and safe targets",
+            "ok": true,
+            "level": "error",
+            "detail": "All 12 links are safe and have text."
+          },
+          {
+            "id": "legal_footer",
+            "label": "Email has an unsubscribe link and mailing address",
+            "ok": true,
+            "level": "error",
+            "detail": "Unsubscribe link and address are present."
+          },
+          {
+            "id": "spam_words",
+            "label": "No common spam trigger words",
+            "ok": true,
+            "level": "warn",
+            "detail": "No common trigger words."
+          },
+          {
+            "id": "plain_text",
+            "label": "Plain-text version is clean",
+            "ok": true,
+            "level": "error",
+            "detail": "Plain-text version has text and links."
+          },
+          {
+            "id": "word_count",
+            "label": "Total word count",
+            "ok": true,
+            "level": "warn",
+            "detail": "206 words (aim for 150-1000)."
+          }
+        ]
+      }
+    },
+    {
       "id": "agent-20261225181442-b58420697b",
       "created_at": "2026-12-25T18:14:42+00:00",
       "mode": "LIVE CLOUD WITH FREE FALLBACK",
