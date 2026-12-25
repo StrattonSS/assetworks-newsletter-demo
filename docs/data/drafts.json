@@ -1,6 +1,215 @@
 {
   "drafts": [
     {
+      "id": "agent-20261225011701-a200fff72a",
+      "created_at": "2026-12-25T01:17:01+00:00",
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "subject": "Campus Facilities: Cybersecurity Risks, PM Scheduling, and Mobile Work Orders",
+      "preheader": "New insights for higher ed facilities leaders on legacy tech, preventive maintenance, and mobile field operations.",
+      "intro": "This week we look at how legacy facilities technology can open cybersecurity doors, how to fine-tune preventive maintenance scheduling, and how mobile apps empower field crews.",
+      "stories": [
+        {
+          "heading": "Why Legacy Technology Increases Cybersecurity Risk in Facilities Management",
+          "summary": "This blog post explains why cybersecurity is now a shared priority for facilities leaders, not just IT. It covers how interconnected facilities systems house asset data, capital planning records, and compliance information that make them valuable targets for cyber threats.",
+          "reason": "Cybersecurity is a growing concern for campus facilities teams managing interconnected systems.",
+          "cta": "Read the blog post",
+          "url": "https://www.goassetworks.com/blog/why-legacy-technology-increases-cybersecurity-risk-in-facilities-management",
+          "source": "Blog",
+          "source_title": "Why Legacy Technology Increases Cybersecurity Risk in Facilities Management",
+          "published": "2024-06-06"
+        },
+        {
+          "heading": "Balance Workloads and Boost Efficiency with PM Scheduling",
+          "summary": "This AssetWorld session shows how to fine-tune preventive maintenance templates and schedules to balance workloads and use resources better. It covers frequency types, generation dates, historical completion data, and automation for scheduling and communication.",
+          "reason": "Efficient PM scheduling helps campus facilities teams make the most of limited staffing and resources.",
+          "cta": "Watch the AssetWorld session",
+          "url": "https://fac.goassetworks.com/assetworld-breakouts#balance-workloads-and-boost-efficiency-with-pm-scheduling",
+          "source": "AssetWorld",
+          "source_title": "Balance Workloads and Boost Efficiency with PM Scheduling",
+          "published": ""
+        },
+        {
+          "heading": "AssetWorks Connect Mobile App",
+          "summary": "This video demo shows how the Connect Mobile App lets field crews create and update work orders from phones or tablets, capture photos and signatures, and work offline with syncing when back online. It also covers dashboards for tracking job progress and response times.",
+          "reason": "Mobile work order tools can help campus maintenance teams reduce delays and improve accountability.",
+          "cta": "Watch the demo video",
+          "url": "https://www.youtube.com/watch?v=Kd2HsuuUhn8",
+          "source": "YouTube",
+          "source_title": "AssetWorks Connect Mobile App",
+          "published": "2026-01-14"
+        }
+      ],
+      "events": [
+        {
+          "title": "AssetWorld 2027",
+          "date": "April 6 - 9, 2027",
+          "location": "Kansas City, MO",
+          "description": "Join AssetWorld 2027 to connect with facilities professionals, share insights, and enhance your use of AssetWorks solutions through collaborative learning and networking. Register now. InterContinental Kansas City at the Plaza.",
+          "url": "https://fac.goassetworks.com/assetworld-registration"
+        }
+      ],
+      "events_url": "https://www.goassetworks.com/events",
+      "spotlight": {
+        "heading": "AiM Real Estate & Property Management",
+        "summary": "AiM Real Estate & Property Management centralizes property, building, and asset data in one system for facilities and real estate teams. It supports lease management and tracking, property management, accounting, and budgeting across your portfolio.",
+        "reason": "This product helps higher ed facilities leaders gain control over real estate and property portfolios from a single platform.",
+        "cta": "Explore AiM Real Estate",
+        "product": "AiM Real Estate & Property Management",
+        "url": "https://www.goassetworks.com/aim-real-estate-property-management"
+      },
+      "contact": {
+        "heading": "Let’s talk about your campus",
+        "summary": "Interested in learning more about how AssetWorks can help your higher education institution? Schedule discovery with one of our experts.",
+        "button": "Let’s talk",
+        "url": "https://www.goassetworks.com/contact-us",
+        "phone": "(800) 659-9001",
+        "sales_email": "facilitysales@assetworks.com",
+        "support_email": "facilitysupport@assetworks.com",
+        "address": "1000 Central Pkwy N #269, San Antonio, TX 78232"
+      },
+      "checks": {
+        "links": [
+          {
+            "url": "https://www.goassetworks.com/blog/why-legacy-technology-increases-cybersecurity-risk-in-facilities-management",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://fac.goassetworks.com/assetworld-breakouts#balance-workloads-and-boost-efficiency-with-pm-scheduling",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://www.youtube.com/watch?v=Kd2HsuuUhn8",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://www.goassetworks.com/aim-real-estate-property-management",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          }
+        ],
+        "claims": [],
+        "link_check_ok": true,
+        "checked_at": "2026-12-25T01:17:02+00:00"
+      },
+      "email_checks": {
+        "ok": true,
+        "checks": [
+          {
+            "id": "subject_length",
+            "label": "Subject length",
+            "ok": false,
+            "level": "warn",
+            "detail": "77 characters (aim for 25-70)."
+          },
+          {
+            "id": "subject_case",
+            "label": "Subject is not all caps",
+            "ok": true,
+            "level": "warn",
+            "detail": "Campus Facilities: Cybersecurity Risks, PM Scheduling, and Mobile Work Orders"
+          },
+          {
+            "id": "preheader",
+            "label": "Preview text",
+            "ok": true,
+            "level": "warn",
+            "detail": "114 characters (aim for 30-140)."
+          },
+          {
+            "id": "intro_length",
+            "label": "Intro length",
+            "ok": true,
+            "level": "warn",
+            "detail": "176 characters (aim for 40-700)."
+          },
+          {
+            "id": "story_count",
+            "label": "Story count",
+            "ok": true,
+            "level": "warn",
+            "detail": "3 stories (aim for 2-5)."
+          },
+          {
+            "id": "story_links",
+            "label": "Every story has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "All story links are official."
+          },
+          {
+            "id": "spotlight",
+            "label": "Spotlight has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "https://www.goassetworks.com/aim-real-estate-property-management"
+          },
+          {
+            "id": "lang",
+            "label": "HTML language is set",
+            "ok": true,
+            "level": "error",
+            "detail": "lang=\"en\" is set."
+          },
+          {
+            "id": "viewport",
+            "label": "Mobile viewport is set",
+            "ok": true,
+            "level": "warn",
+            "detail": "Viewport meta tag present."
+          },
+          {
+            "id": "title",
+            "label": "HTML has a title",
+            "ok": true,
+            "level": "warn",
+            "detail": "Title tag present."
+          },
+          {
+            "id": "single_h1",
+            "label": "One main heading",
+            "ok": true,
+            "level": "warn",
+            "detail": "1 h1 headings."
+          },
+          {
+            "id": "image_alt",
+            "label": "Images have alt text",
+            "ok": true,
+            "level": "error",
+            "detail": "No images without alt text."
+          },
+          {
+            "id": "link_text",
+            "label": "Links have text and safe targets",
+            "ok": true,
+            "level": "error",
+            "detail": "All 11 links are safe and have text."
+          },
+          {
+            "id": "plain_text",
+            "label": "Plain-text version is clean",
+            "ok": true,
+            "level": "error",
+            "detail": "Plain-text version has text and links."
+          },
+          {
+            "id": "word_count",
+            "label": "Total word count",
+            "ok": true,
+            "level": "warn",
+            "detail": "216 words (aim for 150-1000)."
+          }
+        ]
+      }
+    },
+    {
       "id": "agent-20261224181851-774d60bb17",
       "created_at": "2026-12-24T18:18:51+00:00",
       "mode": "LIVE CLOUD WITH FREE FALLBACK",

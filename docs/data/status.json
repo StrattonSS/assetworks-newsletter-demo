@@ -1,39 +1,54 @@
 {
-  "last_run": "2026-12-24T19:33:17+00:00",
-  "status": "failed",
-  "subject": "",
-  "stories": 0,
-  "mode": "",
-  "model": "",
-  "draft_id": "",
+  "last_run": "2026-12-25T01:17:01+00:00",
+  "status": "success",
+  "subject": "Campus Facilities: Cybersecurity Risks, PM Scheduling, and Mobile Work Orders",
+  "stories": 3,
+  "mode": "LIVE CLOUD WITH FREE FALLBACK",
+  "model": "OpenRouter: nvidia/nemotron-3.5-super-vl:free",
+  "draft_id": "agent-20261225011701-a200fff72a",
   "work": {
     "checked": 65,
-    "skipped": 11,
-    "unseen": 54,
+    "skipped": 14,
+    "unseen": 51,
     "stories": 3,
-    "events": 3,
-    "spotlight": "AiM Operations & Maintenance",
+    "events": 1,
+    "spotlight": "AiM Real Estate & Property Management",
     "archive_fallback": false,
     "tool_calls": 8,
-    "model_calls": 11,
-    "tokens": 82682,
+    "model_calls": 6,
+    "tokens": 44276,
     "fallback_used": false,
     "chosen": [
       {
-        "title": "The Real Value Behind Special Interest Groups (SIGs) at AssetWorks Facilities",
-        "url": "https://www.goassetworks.com/blog/the-real-value-behind-special-interest-groups-sigs-at-assetworks-facilites"
+        "title": "Why Legacy Technology Increases Cybersecurity Risk in Facilities Management",
+        "url": "https://www.goassetworks.com/blog/why-legacy-technology-increases-cybersecurity-risk-in-facilities-management"
       },
       {
-        "title": "Shining a Light on Facilities Data",
-        "url": "https://www.goassetworks.com/hubfs/Asset%20Works/Prospecting%20Assets/University%20of%20Florida%20X%20AssetWorks_f.pdf"
+        "title": "Balance Workloads and Boost Efficiency with PM Scheduling",
+        "url": "https://fac.goassetworks.com/assetworld-breakouts#balance-workloads-and-boost-efficiency-with-pm-scheduling"
       },
       {
-        "title": "How Organizations Are Achieving ROI With Modern Facilities Management Software",
-        "url": "https://www.youtube.com/watch?v=WD1bJf_cXv8"
+        "title": "AssetWorks Connect Mobile App",
+        "url": "https://www.youtube.com/watch?v=Kd2HsuuUhn8"
       }
     ]
   },
   "history": [
+    {
+      "run_at": "2026-12-25T01:17:01+00:00",
+      "status": "success",
+      "subject": "Campus Facilities: Cybersecurity Risks, PM Scheduling, and Mobile Work Orders",
+      "stories": 3,
+      "events": 1,
+      "spotlight": "AiM Real Estate & Property Management",
+      "archive_fallback": false,
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "model": "OpenRouter: nvidia/nemotron-3.5-super-vl:free",
+      "draft_id": "agent-20261225011701-a200fff72a",
+      "checked": 65,
+      "skipped": 14,
+      "tokens": 44276
+    },
     {
       "run_at": "2026-12-24T19:33:17+00:00",
       "status": "failed",
@@ -162,15 +177,6 @@
       "model": "Groq: openai/gpt-oss-120b",
       "draft_id": "compiled-20261223195324-b980954901",
       "tokens": 5297
-    },
-    {
-      "run_at": "2026-12-23T00:47:47+00:00",
-      "status": "sent",
-      "subject": "Capital planning gaps, AI-ready data, and IWMS centralization for campuses",
-      "stories": 3,
-      "recipients": 1,
-      "draft_id": "agent-20261223003807-3deae77f8e",
-      "mode": "PREVIEW EMAIL"
     }
   ],
   "last_send": {
@@ -189,19 +195,86 @@
     "spotlight": true,
     "model": "Groq: openai/gpt-oss-120b"
   },
-  "alerts": [
+  "alerts": [],
+  "last_error": "",
+  "source_health": [
     {
-      "at": "2026-12-24T19:33:17+00:00",
-      "kind": "agent_failed",
-      "message": "| openrouter: HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"metadata\":{\"headers\":{\"X-RateLimit-Limit\":\"50\",\"X-RateLim",
-      "run_url": "https://github.com/StrattonSS/assetworks-newsletter-demo/actions/runs/51653621131"
+      "source": "Blog",
+      "key": "blog",
+      "status": "live",
+      "count": 18,
+      "error": "",
+      "updated": "2026-12-25T01:17:01+00:00"
     },
     {
-      "at": "2026-12-24T19:31:57+00:00",
-      "kind": "agent_failed",
-      "message": "FAILED CLOSED: Both configured routes unavailable: openrouter: HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"metadata",
-      "run_url": "https://github.com/StrattonSS/assetworks-newsletter-demo/actions/runs/51652729489"
+      "source": "Case study",
+      "key": "case_studies",
+      "status": "live",
+      "count": 4,
+      "error": "",
+      "updated": "2026-12-25T01:17:01+00:00"
+    },
+    {
+      "source": "Learning Center",
+      "key": "resources",
+      "status": "live",
+      "count": 2,
+      "error": "",
+      "updated": "2026-12-25T01:17:01+00:00"
+    },
+    {
+      "source": "AssetWorld",
+      "key": "assetworld",
+      "status": "live",
+      "count": 18,
+      "error": "",
+      "updated": "2026-12-25T01:17:01+00:00"
+    },
+    {
+      "source": "ACE training",
+      "key": "ace",
+      "status": "live",
+      "count": 19,
+      "error": "",
+      "updated": "2026-12-25T01:17:01+00:00"
+    },
+    {
+      "source": "YouTube",
+      "key": "videos",
+      "status": "live",
+      "count": 5,
+      "error": "",
+      "updated": "2026-12-25T01:17:01+00:00"
+    },
+    {
+      "source": "Events",
+      "key": "events",
+      "status": "failed",
+      "count": 0,
+      "error": "No upcoming events found",
+      "updated": "2026-12-25T01:17:01+00:00"
+    },
+    {
+      "source": "Products",
+      "key": "products",
+      "status": "live",
+      "count": 30,
+      "error": "",
+      "updated": "2026-12-25T01:17:01+00:00"
+    },
+    {
+      "source": "AssetWorld event",
+      "key": "assetworld_event",
+      "status": "live",
+      "count": 1,
+      "error": "",
+      "updated": "2026-12-25T01:17:01+00:00"
     }
   ],
-  "last_error": "| openrouter: HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"metadata\":{\"headers\":{\"X-RateLimit-Limit\":\"50\",\"X-RateLim"
+  "last_checks": {
+    "link_check_ok": true,
+    "claims": 0,
+    "email_ok": true,
+    "checked_at": "2026-12-25T01:17:02+00:00"
+  }
 }
