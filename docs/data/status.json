@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-25T21:20:05+00:00",
+  "last_run": "2026-12-25T21:22:55+00:00",
   "status": "failed",
   "subject": "",
   "stories": 0,
@@ -30,6 +30,15 @@
     ]
   },
   "history": [
+    {
+      "run_at": "2026-12-25T21:22:55+00:00",
+      "status": "failed",
+      "subject": "",
+      "stories": 0,
+      "mode": "",
+      "model": "",
+      "error": "FAILED CLOSED: All configured routes unavailable: groq: HTTP 413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8377, please reduce your message size a"
+    },
     {
       "run_at": "2026-12-25T21:20:05+00:00",
       "status": "failed",
@@ -160,21 +169,6 @@
       "mode": "",
       "model": "",
       "error": "FAILED CLOSED: Both configured routes unavailable: openrouter: HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day: https://openrouter.ai/settings/credits?utm_source=api&utm_campaign=free_daily_limit\",\"code\":429,\"metadata"
-    },
-    {
-      "run_at": "2026-12-24T18:18:51+00:00",
-      "status": "success",
-      "subject": "Campus Facilities Insights: Trends, Data, ROI, and O&M Solutions",
-      "stories": 3,
-      "events": 3,
-      "spotlight": "AiM Operations & Maintenance",
-      "archive_fallback": false,
-      "mode": "LIVE CLOUD WITH FREE FALLBACK",
-      "model": "OpenRouter: nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
-      "draft_id": "agent-20261224181851-774d60bb17",
-      "checked": 65,
-      "skipped": 11,
-      "tokens": 82682
     }
   ],
   "last_send": {
@@ -195,6 +189,12 @@
   },
   "alerts": [
     {
+      "at": "2026-12-25T21:22:55+00:00",
+      "kind": "agent_failed",
+      "message": "FAILED CLOSED: All configured routes unavailable: groq: HTTP 413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8377, please reduce your message size a",
+      "run_url": "https://github.com/StrattonSS/assetworks-newsletter-demo/actions/runs/51849843082"
+    },
+    {
       "at": "2026-12-25T21:20:05+00:00",
       "kind": "agent_failed",
       "message": "FAILED CLOSED: All configured routes unavailable: openrouter: model request timed out after 45s",
@@ -207,7 +207,7 @@
       "run_url": "https://github.com/StrattonSS/assetworks-newsletter-demo/actions/runs/51848788629"
     }
   ],
-  "last_error": "FAILED CLOSED: All configured routes unavailable: openrouter: model request timed out after 45s",
+  "last_error": "FAILED CLOSED: All configured routes unavailable: groq: HTTP 413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8377, please reduce your message size a",
   "source_health": [
     {
       "source": "Blog",
