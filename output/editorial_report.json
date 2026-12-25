@@ -1,7 +1,7 @@
 {
   "mode": "FAILED CLOSED",
   "status": "FAILED CLOSED",
-  "error": "All configured routes unavailable: groq: HTTP 413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8377, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}} | gemini: HTTP 503: [{ \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } } ] | cloudflare: HTTP 429: {\"errors\":[{\"message\":\"AiError: AiError: you have used up your daily free allocation of 10,000 neurons, please upgrade to Cloudflare's Workers Paid plan if you would like to continue usage. (c9e4105f-883c-4cb4-a83e-d17e7352bdef)\",\"code\":4006}],\"success\":false,\"result\":{},\"messages\":[]} | openrouter: model request timed out after 45s",
+  "error": "All configured routes unavailable: openrouter: model request timed out after 45s",
   "provider_trace": [
     {
       "provider": "groq",
@@ -9,23 +9,138 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.019501158,
-        "prompt_tokens": 4240,
-        "prompt_time": 0.118504129,
-        "completion_tokens": 180,
-        "completion_time": 0.285665822,
-        "total_tokens": 4420,
-        "total_time": 0.404169951,
+        "queue_time": 0.019772594,
+        "prompt_tokens": 1918,
+        "prompt_time": 0.023229375,
+        "completion_tokens": 175,
+        "completion_time": 0.281128046,
+        "total_tokens": 2093,
+        "total_time": 0.304357421,
+        "prompt_tokens_details": {
+          "cached_tokens": 1024
+        },
         "completion_tokens_details": {
-          "reasoning_tokens": 161
+          "reasoning_tokens": 156
         }
       }
     },
     {
       "provider": "groq",
+      "model_requested": "openai/gpt-oss-120b",
+      "model_returned": "openai/gpt-oss-120b",
+      "status": "success",
+      "usage": {
+        "queue_time": 0.020107333,
+        "prompt_tokens": 5347,
+        "prompt_time": 0.08519381,
+        "completion_tokens": 401,
+        "completion_time": 0.615454475,
+        "total_tokens": 5748,
+        "total_time": 0.700648285,
+        "prompt_tokens_details": {
+          "cached_tokens": 1792
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 380
+        }
+      }
+    },
+    {
+      "provider": "groq",
+      "status": "rate_limited",
+      "http_status": 429,
+      "wait_seconds": 21.0,
+      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 4862, Requested 5901. Please try again in 20.7225s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
+    },
+    {
+      "provider": "groq",
+      "model_requested": "openai/gpt-oss-120b",
+      "model_returned": "openai/gpt-oss-120b",
+      "status": "success",
+      "usage": {
+        "queue_time": 0.019959182,
+        "prompt_tokens": 5589,
+        "prompt_time": 0.017970257,
+        "completion_tokens": 334,
+        "completion_time": 0.573068512,
+        "total_tokens": 5923,
+        "total_time": 0.591038769,
+        "prompt_tokens_details": {
+          "cached_tokens": 5120
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 316
+        }
+      }
+    },
+    {
+      "provider": "groq",
+      "status": "rate_limited",
+      "http_status": 429,
+      "wait_seconds": 7.0,
+      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 2758, Requested 6161. Please try again in 6.8925s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
+    },
+    {
+      "provider": "groq",
+      "model_requested": "openai/gpt-oss-120b",
+      "model_returned": "openai/gpt-oss-120b",
+      "status": "success",
+      "usage": {
+        "queue_time": 0.020092497,
+        "prompt_tokens": 5760,
+        "prompt_time": 0.014436563,
+        "completion_tokens": 344,
+        "completion_time": 0.564981779,
+        "total_tokens": 6104,
+        "total_time": 0.579418342,
+        "prompt_tokens_details": {
+          "cached_tokens": 5376
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 326
+        }
+      }
+    },
+    {
+      "provider": "groq",
+      "status": "rate_limited",
+      "http_status": 429,
+      "wait_seconds": 6.0,
+      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 2448, Requested 6333. Please try again in 5.8575s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
+    },
+    {
+      "provider": "groq",
+      "model_requested": "openai/gpt-oss-120b",
+      "model_returned": "openai/gpt-oss-120b",
+      "status": "success",
+      "usage": {
+        "queue_time": 0.020391555,
+        "prompt_tokens": 6015,
+        "prompt_time": 0.016370293,
+        "completion_tokens": 697,
+        "completion_time": 1.126002038,
+        "total_tokens": 6712,
+        "total_time": 1.142372331,
+        "prompt_tokens_details": {
+          "cached_tokens": 5632
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 683
+        }
+      }
+    },
+    {
+      "provider": "groq",
+      "status": "rate_limited",
+      "http_status": 429,
+      "wait_seconds": 8.0,
+      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 2549, Requested 6466. Please try again in 7.612499999s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
+    },
+    {
+      "provider": "groq",
       "status": "failed",
-      "http_status": 413,
-      "error": "HTTP 413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8377, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
+      "http_status": 429,
+      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 1470, Requested 6819. Please try again in 2.1675s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
     },
     {
       "provider": "gemini",
@@ -37,7 +152,65 @@
       "provider": "cloudflare",
       "status": "failed",
       "http_status": 429,
-      "error": "HTTP 429: {\"errors\":[{\"message\":\"AiError: AiError: you have used up your daily free allocation of 10,000 neurons, please upgrade to Cloudflare's Workers Paid plan if you would like to continue usage. (c9e4105f-883c-4cb4-a83e-d17e7352bdef)\",\"code\":4006}],\"success\":false,\"result\":{},\"messages\":[]}"
+      "error": "HTTP 429: {\"errors\":[{\"message\":\"AiError: AiError: you have used up your daily free allocation of 10,000 neurons, please upgrade to Cloudflare's Workers Paid plan if you would like to continue usage. (1acc7b67-7514-4c21-92d8-4cd4828a016e)\",\"code\":4006}],\"success\":false,\"result\":{},\"messages\":[]}"
+    },
+    {
+      "provider": "openrouter",
+      "model_requested": "recursive/flint-v1.1:free",
+      "model_returned": "recursive/flint-v1.1:free",
+      "status": "success",
+      "usage": {
+        "prompt_tokens": 6104,
+        "completion_tokens": 5,
+        "total_tokens": 6109,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "provider": "openrouter",
+      "model_requested": "recursive/flint-v1.1:free",
+      "model_returned": "recursive/flint-v1.1:free",
+      "status": "success",
+      "usage": {
+        "prompt_tokens": 6772,
+        "completion_tokens": 11,
+        "total_tokens": 6783,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 6016,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
     },
     {
       "provider": "openrouter",
