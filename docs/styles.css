@@ -1160,6 +1160,7 @@ a { color: var(--burgundy); }
 .badge.sent { background: var(--ok-bg); color: var(--ok); }
 .badge.send_failed { background: #f9e2e8; color: var(--burgundy); }
 .badge.ready_for_delivery { background: var(--slate); color: var(--white); }
+.badge.discarded { background: #e6ebef; color: var(--slate); }
 
 .tag {
   display: inline-block;

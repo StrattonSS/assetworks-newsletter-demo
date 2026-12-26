@@ -79,7 +79,7 @@ DEFAULT_ORIGIN_PATTERNS = (r'^https://assetworks-newsletter-demo(?:-[a-z0-9-]+)?
 STATE_PATH = 'state/desk.json'
 DRAFTS_PATH = 'docs/data/drafts.json'
 TRACK_BASE_URL = 'https://assetworks-newsletter-demo.vercel.app'
-ALLOWED_STATUSES = ('pending', 'approved', 'rejected', 'scheduled')
+ALLOWED_STATUSES = ('pending', 'approved', 'rejected', 'scheduled', 'discarded')
 SEND_FIELDS = ('sent_at', 'sent_count', 'sent_to', 'send_error', 'failed_at')
 STATUS_PATH = 'docs/data/status.json'
 SEND_HISTORY_LIMIT = 12
@@ -698,7 +698,7 @@ def merge_decision(existing, patch, now=None, approver=None, required=None):
     detail = ''
     if 'status' in clean:
         target = clean['status']
-        if target in ('pending', 'approved', 'rejected'):
+        if target in ('pending', 'approved', 'rejected', 'discarded'):
             if 'scheduled' not in clean:
                 merged.pop('scheduled', None)
             if 'recipients' not in clean:
@@ -726,6 +726,10 @@ def merge_decision(existing, patch, now=None, approver=None, required=None):
             merged.pop('approvals', None)
             approvals = []
             action = 'Rejected' if target == 'rejected' else 'Moved to review'
+        elif target == 'discarded':
+            merged.pop('approvals', None)
+            approvals = []
+            action = 'Discarded draft'
         elif target == 'scheduled':
             if required > 1 and len(approvals) < required:
                 raise ValueError('This draft needs %d approvals before it can be scheduled.' % required)

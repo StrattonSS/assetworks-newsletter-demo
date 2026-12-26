@@ -13,7 +13,7 @@ MAX_RECIPIENTS = 200
 SEND_CLAIM_TTL_SECONDS = 900
 MAX_TEXT = 2000
 EMAIL_RE = re.compile(r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$')
-ALLOWED_STATUSES = ('pending', 'approved', 'rejected', 'scheduled')
+ALLOWED_STATUSES = ('pending', 'approved', 'rejected', 'scheduled', 'discarded')
 PATCH_KEYS = ('status', 'notes', 'scheduled', 'recipients', 'edits', 'edits_at', 'order', 'feedback', 'engagement', 'ab_subject', 'consent_tracking')
 SEND_FIELDS = ('sent_at', 'sent_count', 'sent_to', 'send_error', 'failed_at')
 HISTORY_LIMIT = 20
@@ -311,7 +311,7 @@ def merge_decision(existing, patch, now=None, approver=None, required=None):
     detail = ''
     if 'status' in clean:
         target = clean['status']
-        if target in ('pending', 'approved', 'rejected'):
+        if target in ('pending', 'approved', 'rejected', 'discarded'):
             if 'scheduled' not in clean:
                 merged.pop('scheduled', None)
             if 'recipients' not in clean:
@@ -339,6 +339,10 @@ def merge_decision(existing, patch, now=None, approver=None, required=None):
             merged.pop('approvals', None)
             approvals = []
             action = 'Rejected' if target == 'rejected' else 'Moved to review'
+        elif target == 'discarded':
+            merged.pop('approvals', None)
+            approvals = []
+            action = 'Discarded draft'
         elif target == 'scheduled':
             if required > 1 and len(approvals) < required:
                 raise ValueError('This draft needs %d approvals before it can be scheduled.' % required)

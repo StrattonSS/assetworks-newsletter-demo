@@ -18,7 +18,8 @@
     scheduled: 'Scheduled',
     send_failed: 'Send failed',
     sent: 'Sent',
-    ready_for_delivery: 'Ready for delivery'
+    ready_for_delivery: 'Ready for delivery',
+    discarded: 'Discarded'
   };
 
   var remoteDrafts = [];
@@ -77,6 +78,9 @@
   var reviewListEl = document.getElementById('review-list');
   var scheduledListEl = document.getElementById('scheduled-list');
   var sentListEl = document.getElementById('sent-list');
+  var discardedSectionEl = document.getElementById('discarded');
+  var discardedListEl = document.getElementById('discarded-list');
+  var discardedCountEl = document.getElementById('discarded-count');
   var reviewCountEl = document.getElementById('review-count');
   var scheduledCountEl = document.getElementById('scheduled-count');
   var sentCountEl = document.getElementById('sent-count');
@@ -1780,6 +1784,20 @@
       }).join(', '));
     }
 
+    function discardDraft() {
+      if (!window.confirm('Discard this draft? It moves to Discarded drafts and is not sent. You can restore it later.')) return;
+      editing[d.id] = false;
+      setDecision(d.id, { status: 'discarded' });
+    }
+
+    function discardButton() {
+      return el('button', {
+        type: 'button',
+        class: 'btn secondary',
+        onclick: discardDraft
+      }, 'Discard draft');
+    }
+
     if (d.status === 'pending' || d.status === 'rejected') {
       addPreviewRow(true);
       if (editing[d.id]) {
@@ -1823,7 +1841,8 @@
               if (!notes.value.trim()) { fail('Add notes so the agent knows what to change.'); return; }
               setDecision(d.id, { status: 'rejected', notes: notes.value.trim() });
             }
-          }, 'Request revisions')
+          }, 'Request revisions'),
+          discardButton()
         )
       );
       if (d.status === 'rejected') addReviseBox();
@@ -1882,7 +1901,8 @@
             if (!subscribers.length) { fail('No subscribers yet. Add addresses in the Subscribers panel.'); return; }
             scheduleTo(subscribers.slice());
           }
-        }, 'Schedule to subscribers')
+        }, 'Schedule to subscribers'),
+        discardButton()
       ));
     } else if (d.status === 'scheduled') {
       addPreviewRow(false);
@@ -1944,6 +1964,19 @@
       appendAll(area,
         el('p', null, 'Scheduled time reached. Sign in to the desk API to send scheduled drafts.'),
         d.notes ? el('p', { class: 'meta' }, 'Notes: ' + d.notes) : null
+      );
+    } else if (d.status === 'discarded') {
+      appendAll(area,
+        el('p', { class: 'meta' }, 'This draft is discarded. It is not approved and it is not sent.'),
+        d.notes ? el('p', { class: 'meta' }, 'Notes: ' + d.notes) : null,
+        errorEl,
+        el('div', { class: 'actions' },
+          el('button', {
+            type: 'button',
+            class: 'btn secondary',
+            onclick: function () { setDecision(d.id, { status: 'pending' }); }
+          }, 'Restore to review')
+        )
       );
     } else {
       appendAll(area,el('p', { class: 'hint' }, 'Unknown draft status: ' + d.status));
@@ -2355,6 +2388,10 @@
       return String(b.sent_at || '').localeCompare(String(a.sent_at || ''));
     });
     sent = sent.slice(0, 25);
+    var discarded = drafts.filter(function (d) { return d.status === 'discarded'; });
+    discarded.sort(function (a, b) {
+      return String(b.at || b.created_at || '').localeCompare(String(a.at || a.created_at || ''));
+    });
     var failed = drafts.filter(function (d) { return d.status === 'send_failed'; });
 
     statReviewEl.textContent = String(review.length);
@@ -2377,6 +2414,11 @@
     renderSection(sentListEl, sentCountEl, sent,
       'No sent emails yet. A scheduled draft moves here after the email goes out.', false);
     sentCountEl.textContent = sent.length + ' sent';
+    if (discardedSectionEl) discardedSectionEl.hidden = !discarded.length;
+    if (discardedListEl && discardedCountEl) {
+      renderSection(discardedListEl, discardedCountEl, discarded,
+        'No discarded drafts.', false);
+    }
   }
 
   function isTestClickId(id) {

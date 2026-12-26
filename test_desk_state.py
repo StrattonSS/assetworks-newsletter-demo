@@ -128,6 +128,20 @@ class FeedbackTests(unittest.TestCase):
             self.assertEqual(merged['status'], 'approved')
             self.assertEqual(len(merged['approvals']), 2)
 
+    def test_discard_clears_approvals_and_schedule(self):
+        for module in (desk_store, desk_api):
+            start = {'status': 'approved', 'approvals': [{'by': 'alice', 'at': NOW}],
+                     'scheduled': '2026-12-27T09:00:00Z', 'recipients': ['a@example.com']}
+            merged = module.merge_decision(start, {'status': 'discarded'}, now=NOW, approver='alice')
+            self.assertEqual(merged['status'], 'discarded')
+            self.assertNotIn('approvals', merged)
+            self.assertNotIn('scheduled', merged)
+            self.assertNotIn('recipients', merged)
+            self.assertEqual(merged['history'][-1]['action'], 'Discarded draft')
+            restored = module.merge_decision(merged, {'status': 'pending'}, now=NOW, approver='alice')
+            self.assertEqual(restored['status'], 'pending')
+            self.assertEqual(restored['history'][-1]['action'], 'Moved to review')
+
 
 class ClickTests(unittest.TestCase):
     def sample_drafts(self):
