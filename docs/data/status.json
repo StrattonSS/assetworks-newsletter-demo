@@ -35,6 +35,15 @@
   },
   "history": [
     {
+      "run_at": "2026-12-26T14:00:09+00:00",
+      "status": "sent",
+      "subject": "Balancing Workloads, Mobile Field Efficiency, and Getting Started with AssetWorks",
+      "stories": 3,
+      "draft_id": "agent-20261225213629-3f6c188557",
+      "mode": "SCHEDULED EMAIL",
+      "recipients": 2
+    },
+    {
       "run_at": "2026-12-25T23:25:04+00:00",
       "status": "sent",
       "subject": "Campus Facilities: From Inspection to Action & Assessment Insights",
@@ -156,24 +165,13 @@
       "checked": 65,
       "skipped": 20,
       "tokens": 76505
-    },
-    {
-      "run_at": "2026-12-25T15:14:57+00:00",
-      "status": "revised",
-      "subject": "Campus Facilities: Award Winners, Service Innovation, and Space Cost Insights",
-      "stories": 3,
-      "mode": "REVIEW REVISION",
-      "model": "Groq: openai/gpt-oss-120b",
-      "draft_id": "agent-20261225072847-6266420d68",
-      "revision": 1,
-      "tokens": 3644
     }
   ],
   "last_send": {
-    "draft_id": "agent-20261225181442-b58420697b",
-    "at": "2026-12-25T23:25:04+00:00",
-    "recipients": 1,
-    "subject": "Campus Facilities: From Inspection to Action & Assessment Insights",
+    "draft_id": "agent-20261225213629-3f6c188557",
+    "at": "2026-12-26T14:00:09+00:00",
+    "recipients": 2,
+    "subject": "Balancing Workloads, Mobile Field Efficiency, and Getting Started with AssetWorks",
     "mode": "SCHEDULED EMAIL"
   },
   "last_compile": {
