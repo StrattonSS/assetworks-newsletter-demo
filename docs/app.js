@@ -2386,51 +2386,33 @@
   function renderClickReport() {
     if (!clickReportEl || !clickReportListEl) return;
     var hideTest = clickHideTestEl ? !!clickHideTestEl.checked : true;
-    var ids = Object.keys(remoteClicks || {}).filter(function (id) {
-      var entry = remoteClicks[id];
+    var entries = Object.keys(remoteClicks || {}).map(function (id) {
+      return { id: id, entry: remoteClicks[id] };
+    }).filter(function (row) {
+      var entry = row.entry;
       if (!entry || typeof entry !== 'object') return false;
-      if (hideTest && isTestClickId(id)) return false;
+      if (hideTest && isTestClickId(row.id)) return false;
       return Number(entry.clicks || 0) > 0 || Number(entry.opens || 0) > 0;
     });
-    if (!ids.length) {
+    if (!entries.length) {
       clickReportEl.hidden = true;
       clickReportListEl.replaceChildren();
       return;
     }
+    entries.sort(function (a, b) {
+      var at = String(a.entry.last_click_at || a.entry.last_open_at || '');
+      var bt = String(b.entry.last_click_at || b.entry.last_open_at || '');
+      return bt.localeCompare(at);
+    });
     clickReportEl.hidden = false;
     clickReportListEl.replaceChildren();
     var totalClicks = 0;
     var totalOpens = 0;
-    var byLink = {};
-    var byKind = {};
-    ids.forEach(function (id) {
-      var entry = remoteClicks[id] || {};
-      var subject = '';
-      (remoteDrafts || []).forEach(function (x) {
-        if (x && x.id === id) subject = text(x.subject);
-      });
+    var people = {};
+    entries.forEach(function (row) {
+      var entry = row.entry;
       totalClicks += Number(entry.clicks || 0);
       totalOpens += Number(entry.opens || 0);
-      var links = entry.links && typeof entry.links === 'object' ? entry.links : {};
-      Object.keys(links).forEach(function (url) {
-        var item = links[url] || {};
-        if (!byLink[url]) {
-          byLink[url] = {
-            label: text(item.label) || url,
-            kind: text(item.kind) || 'link',
-            clicks: 0,
-            issues: []
-          };
-        }
-        var count = Number(item.clicks || 0);
-        byLink[url].clicks += count;
-        if (subject && byLink[url].issues.indexOf(subject) === -1) byLink[url].issues.push(subject);
-        byKind[byLink[url].kind] = (byKind[byLink[url].kind] || 0) + count;
-      });
-    });
-    var people = {};
-    ids.forEach(function (id) {
-      var entry = remoteClicks[id] || {};
       var list = entry.people && typeof entry.people === 'object' ? entry.people : {};
       Object.keys(list).forEach(function (key) { people[key] = true; });
     });
@@ -2438,28 +2420,46 @@
     clickReportListEl.append(el('p', { class: 'engagement-saved' },
       totalClicks + ' click' + (totalClicks === 1 ? '' : 's') + ', ' + totalOpens + ' open' + (totalOpens === 1 ? '' : 's') +
       (peopleCount ? ', ' + peopleCount + ' tracked ' + (peopleCount === 1 ? 'person' : 'people') : '') +
-      ' across ' + ids.length + ' issue' + (ids.length === 1 ? '' : 's') + '.'));
-    var kinds = Object.keys(byKind).sort(function (a, b) { return byKind[b] - byKind[a]; });
-    if (kinds.length) {
-      clickReportListEl.append(el('p', { class: 'meta' }, 'By type: ' + kinds.map(function (k) {
-        return k + ' ' + byKind[k];
-      }).join(', ')));
-    }
-    var rows = Object.keys(byLink).map(function (url) {
-      return { url: url, item: byLink[url] };
-    }).sort(function (a, b) {
-      return b.item.clicks - a.item.clicks;
-    }).slice(0, 12);
-    if (rows.length) {
-      var list = el('ul', { class: 'click-list' });
-      rows.forEach(function (row) {
-        var label = row.item.label + (row.item.issues.length ? ' \u2014 ' + row.item.issues.slice(0, 2).join('; ') : '');
-        list.append(el('li', null,
-          el('span', { class: 'click-label' }, label),
-          el('span', { class: 'click-count' }, String(row.item.clicks))));
+      ' across ' + entries.length + ' email' + (entries.length === 1 ? '' : 's') + '.'));
+    entries.forEach(function (row) {
+      var entry = row.entry;
+      var subject = '';
+      (remoteDrafts || []).forEach(function (x) {
+        if (x && x.id === row.id) subject = text(x.subject);
       });
-      clickReportListEl.append(list);
-    }
+      var clicks = Number(entry.clicks || 0);
+      var opens = Number(entry.opens || 0);
+      var block = el('div', { class: 'click-issue' },
+        el('p', { class: 'click-issue-title' },
+          (subject || 'Draft ' + row.id) +
+          ' \u00b7 ' + clicks + ' click' + (clicks === 1 ? '' : 's') +
+          ', ' + opens + ' open' + (opens === 1 ? '' : 's')))
+      var links = entry.links && typeof entry.links === 'object' ? entry.links : {};
+      var rows = Object.keys(links).map(function (url) {
+        var item = links[url] || {};
+        return {
+          url: url,
+          label: text(item.label) || url,
+          clicks: Number(item.clicks || 0)
+        };
+      }).filter(function (item) {
+        return item.clicks > 0;
+      }).sort(function (a, b) {
+        return b.clicks - a.clicks;
+      });
+      if (!rows.length) {
+        block.append(el('p', { class: 'meta' }, 'No link clicks in this email yet.'));
+      } else {
+        var list = el('ul', { class: 'click-list' });
+        rows.forEach(function (item) {
+          list.append(el('li', null,
+            el('span', { class: 'click-label', title: item.url }, item.label),
+            el('span', { class: 'click-count' }, String(item.clicks))));
+        });
+        block.append(list);
+      }
+      clickReportListEl.append(block);
+    });
   }
 
   function renderSubscribers() {

@@ -2079,6 +2079,22 @@ body.modal-open { overflow: hidden; }
   margin-top: 8px;
 }
 
+.click-issue {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: var(--white);
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+}
+
+.click-issue-title {
+  margin: 0;
+  font-family: "Open Sans", "Segoe UI", system-ui, sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--slate);
+}
+
 .checkbox-row {
   display: inline-flex;
   align-items: center;
