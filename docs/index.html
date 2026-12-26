@@ -118,6 +118,12 @@
         <input id="subscriber-email" type="email" placeholder="name@example.com" autocomplete="off" spellcheck="false">
         <button type="button" id="subscriber-add" class="btn btn-small">Add subscriber</button>
       </div>
+      <div class="subscriber-import-row">
+        <label for="subscriber-csv">Import from a CSV file</label>
+        <input id="subscriber-csv" type="file" accept=".csv,text/csv">
+        <button type="button" id="subscriber-import" class="btn btn-small secondary">Import CSV</button>
+      </div>
+      <p class="hint">The file can have one email address per line or a column of addresses. Header rows and other columns are ignored. The list holds up to 200 addresses. Addresses already on the list are skipped.</p>
       <p id="subscriber-msg" class="run-msg" role="status"></p>
       <div id="subscriber-list" class="subscriber-list"></div>
     </section>

@@ -254,6 +254,28 @@ class UpgradeTrackingTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 desk_api.handle_subscribers({'op': 'add', 'email': 'a@example.com'})
 
+    def test_parse_subscriber_csv(self):
+        text = 'Name,Email\nAlice,alice@example.com\nBob,<bob@example.com>\nDup,ALICE@example.com\nBad,bob@\n'
+        for module in (desk_store, desk_api):
+            emails, invalid = module.parse_subscriber_csv(text)
+            self.assertEqual(emails, ['alice@example.com', 'bob@example.com'])
+            self.assertEqual(invalid, 1)
+            with self.assertRaises(ValueError):
+                module.parse_subscriber_csv('Name,Email\nAlice,none\n')
+
+    def test_import_adds_new_and_skips_duplicates(self):
+        saved = []
+        with mock.patch.object(desk_api, 'private_settings', return_value=True), \
+             mock.patch.object(desk_api, 'load_subscribers', return_value=['old@example.com']), \
+             mock.patch.object(desk_api, 'save_subscribers', side_effect=lambda items: saved.append(list(items)) or items):
+            result = desk_api.handle_subscribers({'op': 'import', 'csv': 'old@example.com\nnew@example.com\nnew@example.com\n'})
+            self.assertTrue(result['ok'])
+            self.assertEqual(result['added'], 1)
+            self.assertEqual(result['duplicates'], 1)
+            self.assertEqual(saved, [['old@example.com', 'new@example.com']])
+            with self.assertRaises(ValueError):
+                desk_api.handle_subscribers({'op': 'import', 'csv': 'Name\nAlice\n'})
+
 
 class VercelScheduledSendTests(unittest.TestCase):
     def sample_draft(self):

@@ -4,7 +4,7 @@ The state lives in one JSON file so every connected reviewer sees the same edits
 approved drafts, and schedules. The local server uses state/desk.json on disk.
 The remote API stores the same file in the GitHub repo through the Contents API.
 """
-import copy, datetime, json, os, pathlib, re
+import copy, csv, datetime, io, json, os, pathlib, re
 
 ROOT = pathlib.Path(__file__).parent
 STATE_PATH = ROOT / 'state' / 'desk.json'
@@ -92,6 +92,32 @@ def claim_is_active(decision, now=None):
         when = when.replace(tzinfo=datetime.timezone.utc)
     age = (when - at).total_seconds()
     return -60 <= age < SEND_CLAIM_TTL_SECONDS
+
+
+def parse_subscriber_csv(text):
+    """Read email addresses from CSV text. Returns (emails, invalid_count)."""
+    if not isinstance(text, str) or not text.strip():
+        raise ValueError('The CSV file is empty.')
+    if len(text) > 500000:
+        raise ValueError('The CSV file is too large. The limit is 500 KB.')
+    out = []
+    seen = set()
+    invalid = 0
+    for row in csv.reader(io.StringIO(text)):
+        for cell in row:
+            value = str(cell or '').strip().strip('<>').strip()
+            if not value:
+                continue
+            if EMAIL_RE.match(value):
+                key = value.lower()
+                if key not in seen:
+                    seen.add(key)
+                    out.append(value)
+            elif '@' in value:
+                invalid += 1
+    if not out:
+        raise ValueError('No email addresses found in the CSV file.')
+    return out, invalid
 
 
 def parse_recipients(raw):

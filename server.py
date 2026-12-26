@@ -238,10 +238,23 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 elif op == 'remove':
                     email = str(payload.get('email') or '').strip().lower()
                     items = [x for x in items if x.lower() != email]
-                if op in ('add', 'remove'):
+                extra = {}
+                if op == 'import':
+                    emails, invalid = desk_store.parse_subscriber_csv(payload.get('csv'))
+                    if not emails:
+                        raise ValueError('No email addresses found in the CSV file.')
+                    have = {x.lower() for x in items}
+                    new = [x for x in emails if x.lower() not in have]
+                    if len(items) + len(new) > desk_store.MAX_RECIPIENTS:
+                        raise ValueError('The CSV adds %d new addresses. The list limit is %d and it has %d now.' % (len(new), desk_store.MAX_RECIPIENTS, len(items)))
+                    items = items + new
+                    extra = {'added': len(new), 'duplicates': len(emails) - len(new), 'invalid': invalid}
+                if op in ('add', 'remove', 'import'):
                     sub_path.parent.mkdir(parents=True, exist_ok=True)
                     sub_path.write_text(json.dumps({'subscribers': items}, indent=2) + '\n', encoding='utf8')
-                self.send_json(200, {'ok': True, 'subscribers': items, 'private_store': True})
+                result = {'ok': True, 'subscribers': items, 'private_store': True}
+                result.update(extra)
+                self.send_json(200, result)
                 return
             if path == '/api/send':
                 draft_id = str(payload.get('draft_id') or '')

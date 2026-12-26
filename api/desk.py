@@ -44,7 +44,7 @@ Environment variables:
 This file is self-contained on purpose, so the Vercel function has no local
 imports. The email rendering mirrors send.py.
 """
-import base64, copy, datetime, hashlib, hmac, html, json, os, re, time, urllib.error, urllib.parse, urllib.request
+import base64, copy, csv, datetime, hashlib, hmac, html, io, json, os, re, time, urllib.error, urllib.parse, urllib.request
 from http.server import BaseHTTPRequestHandler
 from urllib.parse import parse_qs, urlparse
 
@@ -1008,6 +1008,32 @@ def load_subscribers():
     return out
 
 
+def parse_subscriber_csv(text):
+    """Read email addresses from CSV text. Returns (emails, invalid_count)."""
+    if not isinstance(text, str) or not text.strip():
+        raise ValueError('The CSV file is empty.')
+    if len(text) > 500000:
+        raise ValueError('The CSV file is too large. The limit is 500 KB.')
+    out = []
+    seen = set()
+    invalid = 0
+    for row in csv.reader(io.StringIO(text)):
+        for cell in row:
+            value = str(cell or '').strip().strip('<>').strip()
+            if not value:
+                continue
+            if EMAIL_RE.match(value):
+                key = value.lower()
+                if key not in seen:
+                    seen.add(key)
+                    out.append(value)
+            elif '@' in value:
+                invalid += 1
+    if not out:
+        raise ValueError('No email addresses found in the CSV file.')
+    return out, invalid
+
+
 def save_subscribers(items):
     for _ in range(5):
         doc, sha = private_read_json('subscribers.json')
@@ -1043,6 +1069,20 @@ def handle_subscribers(payload):
         items = [x for x in items if x.lower() != email.lower()]
         save_subscribers(items)
         return {'ok': True, 'subscribers': items, 'private_store': True}
+    if op == 'import':
+        emails, invalid = parse_subscriber_csv(payload.get('csv'))
+        if not emails:
+            raise ValueError('No email addresses found in the CSV file.')
+        have = {x.lower() for x in items}
+        new = [x for x in emails if x.lower() not in have]
+        duplicates = len(emails) - len(new)
+        if len(items) + len(new) > MAX_SUBSCRIBERS:
+            raise ValueError('The CSV adds %d new addresses. The list limit is %d and it has %d now.' % (len(new), MAX_SUBSCRIBERS, len(items)))
+        if new:
+            items = items + new
+            save_subscribers(items)
+        return {'ok': True, 'subscribers': items, 'private_store': True,
+                'added': len(new), 'duplicates': duplicates, 'invalid': invalid}
     raise ValueError('Unknown subscriber action.')
 
 

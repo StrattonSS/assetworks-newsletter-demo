@@ -131,6 +131,8 @@
   var clickHideTestEl = document.getElementById('click-hide-test');
   var subscriberEmailEl = document.getElementById('subscriber-email');
   var subscriberAddEl = document.getElementById('subscriber-add');
+  var subscriberCsvEl = document.getElementById('subscriber-csv');
+  var subscriberImportEl = document.getElementById('subscriber-import');
   var subscriberListEl = document.getElementById('subscriber-list');
   var subscriberMsgEl = document.getElementById('subscriber-msg');
 
@@ -2512,6 +2514,8 @@
     }
     if (subscriberAddEl) subscriberAddEl.disabled = !localApi;
     if (subscriberEmailEl) subscriberEmailEl.disabled = !localApi;
+    if (subscriberImportEl) subscriberImportEl.disabled = !localApi;
+    if (subscriberCsvEl) subscriberCsvEl.disabled = !localApi;
     subscriberListEl.replaceChildren();
     if (!localApi) {
       subscriberListEl.append(el('p', { class: 'hint' }, 'Sign in above with your desk account to manage subscribers.'));
@@ -2579,6 +2583,54 @@
       subscriberMsgTone = 'error';
       renderSubscribers();
     });
+  }
+
+  function importSubscribersCsv() {
+    subscriberMsg = '';
+    subscriberMsgTone = '';
+    var file = subscriberCsvEl && subscriberCsvEl.files && subscriberCsvEl.files[0];
+    if (!file) {
+      subscriberMsg = 'Choose a CSV file to import.';
+      subscriberMsgTone = 'error';
+      renderSubscribers();
+      return;
+    }
+    if (file.size > 500000) {
+      subscriberMsg = 'The CSV file is too large. The limit is 500 KB.';
+      subscriberMsgTone = 'error';
+      renderSubscribers();
+      return;
+    }
+    subscriberMsg = 'Importing ' + file.name + '...';
+    subscriberMsgTone = 'hint';
+    renderSubscribers();
+    var reader = new FileReader();
+    reader.onload = function () {
+      deskPost('subscribers', { op: 'import', csv: String(reader.result || '') }).then(function (res) {
+        return res.json().catch(function () { return { ok: false, error: 'HTTP ' + res.status }; });
+      }).then(function (js) {
+        if (!js || !js.ok) throw new Error((js && js.error) || 'Could not import the CSV file.');
+        subscribers = Array.isArray(js.subscribers) ? js.subscribers : subscribers;
+        var added = Number(js.added || 0);
+        var parts = ['Imported ' + added + (added === 1 ? ' subscriber.' : ' subscribers.')];
+        if (js.duplicates) parts.push(Number(js.duplicates) + ' already on the list.');
+        if (js.invalid) parts.push(Number(js.invalid) + ' skipped because the address was not valid.');
+        subscriberMsg = parts.join(' ');
+        subscriberMsgTone = 'ok';
+        if (subscriberCsvEl) subscriberCsvEl.value = '';
+        renderSubscribers();
+      }).catch(function (err) {
+        subscriberMsg = err.message || String(err);
+        subscriberMsgTone = 'error';
+        renderSubscribers();
+      });
+    };
+    reader.onerror = function () {
+      subscriberMsg = 'Could not read the CSV file.';
+      subscriberMsgTone = 'error';
+      renderSubscribers();
+    };
+    reader.readAsText(file);
   }
 
   function parseReport(raw) {
@@ -3022,6 +3074,7 @@
         subscriberAction('add', subscriberEmailEl ? subscriberEmailEl.value : '');
       });
     }
+    if (subscriberImportEl) subscriberImportEl.addEventListener('click', importSubscribersCsv);
     if (subscriberEmailEl) {
       subscriberEmailEl.addEventListener('keydown', function (ev) {
         if (ev.key === 'Enter') {
