@@ -128,7 +128,6 @@
   var syncNoteEl = document.getElementById('sync-note');
   var clickReportEl = document.getElementById('click-report');
   var clickReportListEl = document.getElementById('click-report-list');
-  var clickHideTestEl = document.getElementById('click-hide-test');
   var subscriberEmailEl = document.getElementById('subscriber-email');
   var subscriberAddEl = document.getElementById('subscriber-add');
   var subscriberCsvEl = document.getElementById('subscriber-csv');
@@ -2431,13 +2430,12 @@
 
   function renderClickReport() {
     if (!clickReportEl || !clickReportListEl) return;
-    var hideTest = clickHideTestEl ? !!clickHideTestEl.checked : true;
     var entries = Object.keys(remoteClicks || {}).map(function (id) {
       return { id: id, entry: remoteClicks[id] };
     }).filter(function (row) {
       var entry = row.entry;
       if (!entry || typeof entry !== 'object') return false;
-      if (hideTest && isTestClickId(row.id)) return false;
+      if (isTestClickId(row.id)) return false;
       return Number(entry.clicks || 0) > 0 || Number(entry.opens || 0) > 0;
     });
     if (!entries.length) {
@@ -3070,7 +3068,6 @@
       });
     });
 
-    if (clickHideTestEl) clickHideTestEl.addEventListener('change', renderClickReport);
     if (subscriberAddEl) {
       subscriberAddEl.addEventListener('click', function () {
         subscriberAction('add', subscriberEmailEl ? subscriberEmailEl.value : '');
