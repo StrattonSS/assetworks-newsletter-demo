@@ -1183,6 +1183,26 @@ a { color: var(--burgundy); }
   color: var(--warn);
 }
 
+.schedule-tag {
+  background: #f9e2e8;
+  border-color: #e3b2bf;
+  color: var(--burgundy);
+}
+
+.schedule-cancel {
+  background: var(--white);
+  border-color: var(--burgundy);
+  color: var(--burgundy);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.schedule-cancel:hover,
+.schedule-cancel:focus {
+  background: var(--burgundy);
+  color: var(--white);
+}
+
 /* Revision and edit boxes */
 
 .revised-box {

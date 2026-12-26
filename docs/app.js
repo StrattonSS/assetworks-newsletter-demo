@@ -1323,7 +1323,6 @@
 
   function draftBrief(d) {
     var parts = [];
-    if (d.status === 'scheduled' && d.scheduled) parts.push('Scheduled for ' + formatDate(d.scheduled));
     if (d.status === 'sent') parts.push('Sent' + (d.sent_at ? ' ' + formatDate(d.sent_at) : '') + ' to ' + (d.sent_count || 0) + ((d.sent_count || 0) === 1 ? ' address' : ' addresses'));
     if (d.status === 'send_failed') parts.push('Scheduled send failed');
     if (d.stories.length) parts.push(d.stories.length + (d.stories.length === 1 ? ' story' : ' stories'));
@@ -1349,6 +1348,20 @@
     var header = el('div', { class: 'card-top' },
       el('div', { class: 'card-tags' },
         el('span', { class: 'badge ' + d.status }, STATUS_LABELS[d.status] || d.status),
+        d.status === 'scheduled' && d.scheduled
+          ? el('span', { class: 'tag schedule-tag' }, 'Scheduled for ' + formatDate(d.scheduled))
+          : null,
+        d.status === 'scheduled' && localApi
+          ? el('button', {
+              type: 'button',
+              class: 'tag schedule-cancel',
+              title: 'Cancel this scheduled send',
+              onclick: function (ev) {
+                ev.stopPropagation();
+                setDecision(d.id, { status: 'approved', scheduled: null });
+              }
+            }, 'Cancel send')
+          : null,
         d.edited ? el('span', { class: 'tag edit-tag' }, 'Edited by reviewer') : null,
         d.revision > 0 ? el('span', { class: 'tag rev-tag' }, 'Agent revision ' + d.revision) : null,
         d.compiled_from && d.compiled_from.length
