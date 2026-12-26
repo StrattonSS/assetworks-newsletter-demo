@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-26T03:23:59+00:00",
+  "updated_at": "2026-12-26T03:24:38+00:00",
   "drafts": {
     "test-open-verify": {
       "opens": 1,
@@ -15,7 +15,7 @@
       "opens": 1,
       "first_open_at": "2026-12-25T21:08:24+00:00",
       "last_open_at": "2026-12-25T21:08:24+00:00",
-      "clicks": 1,
+      "clicks": 2,
       "links": {
         "https://fac.goassetworks.com/assetworld-breakouts#turn-inspection-checklists-into-corrective-work": {
           "clicks": 1,
@@ -23,10 +23,17 @@
           "kind": "story",
           "first_at": "2026-12-26T03:23:59+00:00",
           "last_at": "2026-12-26T03:23:59+00:00"
+        },
+        "https://www.goassetworks.com/blog/five-stages-to-implementing-a-winning-facility-management-strategy": {
+          "clicks": 1,
+          "label": "Five Stages to Implementing a Winning Facility Management Strategy",
+          "kind": "story",
+          "first_at": "2026-12-26T03:24:38+00:00",
+          "last_at": "2026-12-26T03:24:38+00:00"
         }
       },
       "first_click_at": "2026-12-26T03:23:59+00:00",
-      "last_click_at": "2026-12-26T03:23:59+00:00"
+      "last_click_at": "2026-12-26T03:24:38+00:00"
     },
     "agent-20261225213629-3f6c188557": {
       "opens": 1,
