@@ -26,6 +26,7 @@
   var remoteStatus = null;
   var remoteClicks = {};
   var subscribers = [];
+  var discardingApproved = false;
   var subscriberMsg = '';
   var subscriberMsgTone = '';
   var localDecisions = load(DECISIONS_KEY, {});
@@ -91,6 +92,7 @@
   var statReviewEl = document.getElementById('stat-review');
   var statScheduledEl = document.getElementById('stat-scheduled');
   var statSentEl = document.getElementById('stat-sent');
+  var discardApprovedEl = document.getElementById('discard-approved');
   var failBannerEl = document.getElementById('fail-banner');
   var failTitleEl = document.getElementById('fail-title');
   var failListEl = document.getElementById('fail-list');
@@ -132,7 +134,9 @@
   var subscriberAddEl = document.getElementById('subscriber-add');
   var subscriberCsvEl = document.getElementById('subscriber-csv');
   var subscriberImportEl = document.getElementById('subscriber-import');
-  var subscriberListEl = document.getElementById('subscriber-list');
+  var subscriberCountEl = document.getElementById('subscriber-count');
+  var subscriberRemoveEmailEl = document.getElementById('subscriber-remove-email');
+  var subscriberRemoveBtnEl = document.getElementById('subscriber-remove');
   var subscriberMsgEl = document.getElementById('subscriber-msg');
 
   function load(key, fallback) {
@@ -537,6 +541,8 @@
           recipients: Array.isArray(decision.recipients) ? decision.recipients : (Array.isArray(d.recipients) ? d.recipients : []),
           sent_at: text(decision.sent_at),
           sent_count: typeof decision.sent_count === 'number' ? decision.sent_count : 0,
+          sent_to: Array.isArray(decision.sent_to) ? decision.sent_to.filter(function (x) { return typeof x === 'string'; }) : [],
+          sent_via: decision.sent_via === 'manual' ? 'manual' : (decision.sent_via === 'scheduled' ? 'scheduled' : ''),
           send_error: text(decision.send_error),
           revision: typeof d.revision === 'number' && d.revision > 0 ? d.revision : 0,
           revised_at: revisedAt,
@@ -607,6 +613,36 @@
 
   function setDecision(id, patch) {
     return persistDecision(id, patch);
+  }
+
+  function discardDraftAsk(d) {
+    if (!window.confirm('Discard this draft? It moves to Discarded drafts and is not sent. Any scheduled send is cancelled. You can restore it later.')) return;
+    editing[d.id] = false;
+    setDecision(d.id, { status: 'discarded' });
+  }
+
+  function discardApprovedDrafts() {
+    if (discardingApproved) return;
+    var ids = allDrafts().filter(function (d) { return d.status === 'approved'; }).map(function (d) { return d.id; });
+    if (!ids.length) return;
+    if (!window.confirm('Discard all ' + ids.length + ' approved ' + (ids.length === 1 ? 'draft' : 'drafts') + '? They move to Discarded drafts and are not sent. You can restore them later.')) return;
+    discardingApproved = true;
+    syncMsg = 'Discarding ' + ids.length + ' approved ' + (ids.length === 1 ? 'draft...' : 'drafts...');
+    syncTone = 'hint';
+    render();
+    var done = 0;
+    var chain = Promise.resolve();
+    ids.forEach(function (id) {
+      chain = chain.then(function () {
+        return setDecision(id, { status: 'discarded' }).then(function (ok) { if (ok) done += 1; });
+      });
+    });
+    chain.then(function () {
+      discardingApproved = false;
+      syncMsg = 'Discarded ' + done + ' approved ' + (done === 1 ? 'draft.' : 'drafts.');
+      syncTone = done ? 'ok' : 'error';
+      render();
+    });
   }
 
   function renderSync() {
@@ -1356,6 +1392,9 @@
         d.status === 'scheduled' && d.scheduled
           ? el('span', { class: 'tag schedule-tag' }, 'Scheduled for ' + formatDate(d.scheduled))
           : null,
+        d.status === 'sent'
+          ? el('span', { class: 'tag ' + (d.sent_via === 'manual' ? 'manual-tag' : 'schedule-tag') }, d.sent_via === 'manual' ? 'Manual send' : 'Scheduled send')
+          : null,
         d.status === 'scheduled' && localApi
           ? el('button', {
               type: 'button',
@@ -1366,6 +1405,28 @@
                 setDecision(d.id, { status: 'approved', scheduled: null });
               }
             }, 'Cancel send')
+          : null,
+        localApi && ['pending', 'rejected', 'approved', 'scheduled', 'send_failed'].indexOf(d.status) !== -1
+          ? el('button', {
+              type: 'button',
+              class: 'tag card-discard',
+              title: 'Discard this draft',
+              onclick: function (ev) {
+                ev.stopPropagation();
+                discardDraftAsk(d);
+              }
+            }, 'Discard')
+          : null,
+        d.status === 'discarded' && localApi
+          ? el('button', {
+              type: 'button',
+              class: 'tag card-restore',
+              title: 'Restore this draft to review',
+              onclick: function (ev) {
+                ev.stopPropagation();
+                setDecision(d.id, { status: 'pending' });
+              }
+            }, 'Restore to review')
           : null,
         d.edited ? el('span', { class: 'tag edit-tag' }, 'Edited by reviewer') : null,
         d.revision > 0 ? el('span', { class: 'tag rev-tag' }, 'Agent revision ' + d.revision) : null,
@@ -1788,9 +1849,7 @@
     }
 
     function discardDraft() {
-      if (!window.confirm('Discard this draft? It moves to Discarded drafts and is not sent. You can restore it later.')) return;
-      editing[d.id] = false;
-      setDecision(d.id, { status: 'discarded' });
+      discardDraftAsk(d);
     }
 
     function discardButton() {
@@ -1924,7 +1983,8 @@
             type: 'button',
             class: 'btn secondary',
             onclick: function () { setDecision(d.id, { status: 'approved', scheduled: null }); }
-          }, 'Cancel schedule')
+          }, 'Cancel schedule'),
+          discardButton()
         )
       );
     } else if (d.status === 'send_failed') {
@@ -1948,15 +2008,16 @@
             type: 'button',
             class: 'btn secondary',
             onclick: function () { setDecision(d.id, { status: 'approved', scheduled: null }); }
-          }, 'Cancel schedule')
+          }, 'Cancel schedule'),
+          discardButton()
         )
       );
     } else if (d.status === 'sent') {
       addPreviewRow(false);
-      var sentTo = Array.isArray(d.recipients) && d.recipients.length ? d.recipients.join(', ') : '';
+      var sentTo = d.sent_to.length ? d.sent_to.join(', ') : (Array.isArray(d.recipients) && d.recipients.length ? d.recipients.join(', ') : '');
       appendAll(area,
-        el('p', null, 'Sent ' + (d.sent_at ? formatDate(d.sent_at) : '') + ' to ' + (d.sent_count || 0) + ((d.sent_count || 0) === 1 ? ' address' : ' addresses') + '.'),
-        sentTo ? el('p', { class: 'meta' }, 'Recipients from the schedule: ' + sentTo) : null,
+        el('p', null, 'Sent ' + (d.sent_at ? formatDate(d.sent_at) : '') + ' (' + (d.sent_via === 'manual' ? 'manual send' : 'scheduled send') + ') to ' + (d.sent_count || 0) + ((d.sent_count || 0) === 1 ? ' address' : ' addresses') + '.'),
+        sentTo ? el('p', { class: 'meta' }, 'Recipients: ' + sentTo) : null,
         d.sent_at ? el('p', { class: 'meta' }, 'UTC: ' + d.sent_at) : null,
         approvalLine('Approved by'),
         d.notes ? el('p', { class: 'meta' }, 'Notes: ' + d.notes) : null
@@ -2006,6 +2067,7 @@
     }).then(function (js) {
       if (!js || !js.ok) throw new Error((js && js.error) || 'Unknown error');
       sending[d.id] = false;
+      if (js.decisions && typeof js.decisions === 'object' && !Array.isArray(js.decisions)) decisions = normalizeDecisions(js.decisions);
       var list = Array.isArray(js.sent_to) ? js.sent_to.join(', ') : '';
       sendResults[d.id] = 'Sent to ' + js.count + (js.count === 1 ? ' address' : ' addresses') + (list ? ': ' + list : '') + '.';
       sendDrafts[d.id] = '';
@@ -2396,6 +2458,12 @@
       return String(b.at || b.created_at || '').localeCompare(String(a.at || a.created_at || ''));
     });
     var failed = drafts.filter(function (d) { return d.status === 'send_failed'; });
+    var approvedOnly = drafts.filter(function (d) { return d.status === 'approved'; });
+    if (discardApprovedEl) {
+      discardApprovedEl.hidden = !localApi || !approvedOnly.length;
+      discardApprovedEl.disabled = discardingApproved;
+      discardApprovedEl.textContent = discardingApproved ? 'Discarding...' : 'Discard all approved';
+    }
 
     statReviewEl.textContent = String(review.length);
     statScheduledEl.textContent = String(scheduled.length);
@@ -2507,34 +2575,26 @@
   }
 
   function renderSubscribers() {
-    if (!subscriberListEl) return;
     if (subscriberMsgEl) {
       subscriberMsgEl.textContent = subscriberMsg;
       subscriberMsgEl.className = 'run-msg' + (subscriberMsgTone ? ' ' + subscriberMsgTone : '');
     }
     if (subscriberAddEl) subscriberAddEl.disabled = !localApi;
     if (subscriberEmailEl) subscriberEmailEl.disabled = !localApi;
+    if (subscriberRemoveBtnEl) subscriberRemoveBtnEl.disabled = !localApi;
+    if (subscriberRemoveEmailEl) subscriberRemoveEmailEl.disabled = !localApi;
     if (subscriberImportEl) subscriberImportEl.disabled = !localApi;
     if (subscriberCsvEl) subscriberCsvEl.disabled = !localApi;
-    subscriberListEl.replaceChildren();
+    if (!subscriberCountEl) return;
     if (!localApi) {
-      subscriberListEl.append(el('p', { class: 'hint' }, 'Sign in above with your desk account to manage subscribers.'));
+      subscriberCountEl.textContent = 'Sign in above with your desk account to manage subscribers.';
       return;
     }
     if (!subscribers.length) {
-      subscriberListEl.append(el('p', { class: 'hint' }, 'No subscribers yet. Add an email address to start an audience list in your private store.'));
+      subscriberCountEl.textContent = 'No subscribers yet. Add an email address or import a CSV file to start the list.';
       return;
     }
-    var list = el('ul', { class: 'click-list' });
-    subscribers.forEach(function (email) {
-      list.append(el('li', null,
-        el('span', { class: 'click-label' }, email),
-        el('button', {
-          type: 'button', class: 'btn btn-small secondary',
-          onclick: function () { subscriberAction('remove', email); }
-        }, 'Remove')));
-    });
-    subscriberListEl.append(list);
+    subscriberCountEl.textContent = subscribers.length + (subscribers.length === 1 ? ' subscriber on the list.' : ' subscribers on the list.') + ' Emails are hidden.';
   }
 
   function loadSubscribers() {
@@ -2569,14 +2629,31 @@
       renderSubscribers();
       return;
     }
+    if (op === 'remove' && !email) {
+      subscriberMsg = 'Type the email address to remove.';
+      subscriberMsgTone = 'error';
+      renderSubscribers();
+      return;
+    }
     deskPost('subscribers', { op: op, email: email }).then(function (res) {
       return res.json().catch(function () { return { ok: false, error: 'HTTP ' + res.status }; });
     }).then(function (js) {
       if (!js || !js.ok) throw new Error((js && js.error) || 'Could not save the subscriber list.');
       subscribers = Array.isArray(js.subscribers) ? js.subscribers : subscribers;
       if (op === 'add' && subscriberEmailEl) subscriberEmailEl.value = '';
-      subscriberMsg = op === 'add' ? 'Subscriber added.' : 'Subscriber removed.';
-      subscriberMsgTone = 'ok';
+      if (op === 'remove') {
+        if (js.removed === false) {
+          subscriberMsg = 'That email address is not on the list. No change.';
+          subscriberMsgTone = 'hint';
+        } else {
+          subscriberMsg = 'Subscriber removed.';
+          subscriberMsgTone = 'ok';
+          if (subscriberRemoveEmailEl) subscriberRemoveEmailEl.value = '';
+        }
+      } else {
+        subscriberMsg = 'Subscriber added.';
+        subscriberMsgTone = 'ok';
+      }
       renderSubscribers();
     }).catch(function (err) {
       subscriberMsg = err.message || String(err);
@@ -3068,9 +3145,23 @@
       });
     });
 
+    if (discardApprovedEl) discardApprovedEl.addEventListener('click', discardApprovedDrafts);
     if (subscriberAddEl) {
       subscriberAddEl.addEventListener('click', function () {
         subscriberAction('add', subscriberEmailEl ? subscriberEmailEl.value : '');
+      });
+    }
+    if (subscriberRemoveBtnEl) {
+      subscriberRemoveBtnEl.addEventListener('click', function () {
+        subscriberAction('remove', subscriberRemoveEmailEl ? subscriberRemoveEmailEl.value : '');
+      });
+    }
+    if (subscriberRemoveEmailEl) {
+      subscriberRemoveEmailEl.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') {
+          ev.preventDefault();
+          subscriberAction('remove', subscriberRemoveEmailEl.value);
+        }
       });
     }
     if (subscriberImportEl) subscriberImportEl.addEventListener('click', importSubscribersCsv);

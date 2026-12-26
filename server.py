@@ -229,6 +229,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                     doc = {}
                 items = [str(x).strip() for x in doc.get('subscribers', []) if isinstance(x, str) and EMAIL_RE.match(str(x).strip())]
                 op = str(payload.get('op') or 'list').strip().lower()
+                extra = {}
                 if op == 'add':
                     email = str(payload.get('email') or '').strip()
                     if not EMAIL_RE.match(email):
@@ -237,8 +238,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                         items.append(email)
                 elif op == 'remove':
                     email = str(payload.get('email') or '').strip().lower()
-                    items = [x for x in items if x.lower() != email]
-                extra = {}
+                    if not email:
+                        raise ValueError('Email address is missing.')
+                    kept = [x for x in items if x.lower() != email]
+                    extra['removed'] = len(kept) != len(items)
+                    items = kept
                 if op == 'import':
                     emails, invalid = desk_store.parse_subscriber_csv(payload.get('csv'))
                     if not emails:
@@ -271,12 +275,20 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                     if not to:
                         raise RuntimeError('No subscribers yet. Add addresses in the Subscribers panel.')
                 result = send_email(effective, to)
-                self.send_json(200, {
+                reply = {
                     'ok': True,
                     'count': result['count'],
                     'sent_to': result['sent_to'],
                     'subject': result['subject'],
-                })
+                }
+                try:
+                    decisions = dict(state['decisions'])
+                    decisions[draft_id] = desk_store.manual_send_decision(decisions.get(draft_id), result, user='reviewer')
+                    saved = desk_store.save_state({'decisions': decisions})
+                    reply['decisions'] = saved['decisions']
+                except Exception:
+                    pass
+                self.send_json(200, reply)
                 return
             if path == '/api/compile':
                 result = compile_draft(payload.get('selections'), str(payload.get('notes') or ''))

@@ -1184,13 +1184,28 @@ a { color: var(--burgundy); }
   color: var(--warn);
 }
 
+.section-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 .schedule-tag {
   background: #f9e2e8;
   border-color: #e3b2bf;
   color: var(--burgundy);
 }
 
-.schedule-cancel {
+.manual-tag {
+  background: var(--ok-bg);
+  border-color: #b7d9c4;
+  color: var(--ok);
+}
+
+.schedule-cancel,
+.card-discard,
+.card-restore {
   background: var(--white);
   border-color: var(--burgundy);
   color: var(--burgundy);

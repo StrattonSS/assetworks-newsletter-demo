@@ -80,7 +80,7 @@ STATE_PATH = 'state/desk.json'
 DRAFTS_PATH = 'docs/data/drafts.json'
 TRACK_BASE_URL = 'https://assetworks-newsletter-demo.vercel.app'
 ALLOWED_STATUSES = ('pending', 'approved', 'rejected', 'scheduled', 'discarded')
-SEND_FIELDS = ('sent_at', 'sent_count', 'sent_to', 'send_error', 'failed_at')
+SEND_FIELDS = ('sent_at', 'sent_count', 'sent_to', 'sent_via', 'send_error', 'failed_at')
 STATUS_PATH = 'docs/data/status.json'
 SEND_HISTORY_LIMIT = 12
 SEND_CLAIM_TTL_SECONDS = 900
@@ -1066,9 +1066,12 @@ def handle_subscribers(payload):
     if op == 'remove':
         if not email:
             raise ValueError('Email address is missing.')
-        items = [x for x in items if x.lower() != email.lower()]
-        save_subscribers(items)
-        return {'ok': True, 'subscribers': items, 'private_store': True}
+        kept = [x for x in items if x.lower() != email.lower()]
+        removed = len(kept) != len(items)
+        if removed:
+            items = kept
+            save_subscribers(items)
+        return {'ok': True, 'subscribers': items, 'private_store': True, 'removed': removed}
     if op == 'import':
         emails, invalid = parse_subscriber_csv(payload.get('csv'))
         if not emails:
@@ -1297,9 +1300,10 @@ def _finish_scheduled_send(draft_id, claimed, draft, result, error, at):
             'sent_at': at,
             'sent_count': result.get('count', 0),
             'sent_to': result.get('sent_to', []),
+            'sent_via': 'scheduled',
         })
     else:
-        for key in ('sent_at', 'sent_count', 'sent_to'):
+        for key in ('sent_at', 'sent_count', 'sent_to', 'sent_via'):
             dec.pop(key, None)
         dec.update({'status': 'send_failed', 'send_error': str(error)[:300], 'failed_at': at})
     wrote = False
@@ -1322,6 +1326,50 @@ def _finish_scheduled_send(draft_id, claimed, draft, result, error, at):
     except Exception:
         pass
     return wrote
+
+
+def record_manual_send(draft_id, result, user='', now=None):
+    """Mark a decision as sent after a signed-in manual send. Returns the decisions map."""
+    draft_id = clean_text(draft_id, 120)
+    if not draft_id:
+        raise ValueError('Draft ID is missing.')
+    at = now or _now_iso()
+    count = result.get('count', 0) if isinstance(result, dict) else 0
+    sent_to = list(result.get('sent_to', [])) if isinstance(result, dict) else []
+    for _ in range(5):
+        state, sha = state_read()
+        if not isinstance(state, dict):
+            state = {}
+        decisions = state.get('decisions') if isinstance(state.get('decisions'), dict) else {}
+        dec = decisions.get(draft_id) if isinstance(decisions.get(draft_id), dict) else {}
+        dec = dict(dec)
+        for key in ('send_claim', 'send_error', 'failed_at'):
+            dec.pop(key, None)
+        dec.update({
+            'status': 'sent',
+            'sent_at': at,
+            'sent_count': count,
+            'sent_to': sent_to,
+            'sent_via': 'manual',
+            'at': at,
+        })
+        history = dec.get('history') if isinstance(dec.get('history'), list) else []
+        history = list(history)
+        history.append({
+            'at': at,
+            'by': user or 'reviewer',
+            'action': 'Sent manually',
+            'detail': ('%d address' % count) + ('' if count == 1 else 'es'),
+        })
+        dec['history'] = history[-20:]
+        decisions[draft_id] = dec
+        next_state = dict(state)
+        next_state['decisions'] = decisions
+        next_state['updated_at'] = at
+        _, _, ok = state_write(next_state, sha, 'Mark manual newsletter send')
+        if ok:
+            return decisions
+    return None
 
 
 def send_due_from_vercel(state=None, now=None, transport=None):
@@ -1859,13 +1907,21 @@ class handler(BaseHTTPRequestHandler):
                     if not to:
                         raise RuntimeError('No subscribers yet. Add addresses in the Subscribers panel.')
                 result = send_email(draft, to)
-                self._json(200, {
+                decisions = None
+                try:
+                    decisions = record_manual_send(payload.get('draft_id'), result, username)
+                except Exception:
+                    pass
+                reply = {
                     'ok': True,
                     'count': result['count'],
                     'sent_to': result['sent_to'],
                     'skipped': result.get('skipped', []),
                     'subject': result['subject'],
-                })
+                }
+                if decisions is not None:
+                    reply['decisions'] = decisions
+                self._json(200, reply)
                 return
             self._json(400, {'ok': False, 'error': 'Unknown action'})
         except Exception as exc:

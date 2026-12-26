@@ -15,7 +15,7 @@ MAX_TEXT = 2000
 EMAIL_RE = re.compile(r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$')
 ALLOWED_STATUSES = ('pending', 'approved', 'rejected', 'scheduled', 'discarded')
 PATCH_KEYS = ('status', 'notes', 'scheduled', 'recipients', 'edits', 'edits_at', 'order', 'feedback', 'engagement', 'ab_subject', 'consent_tracking')
-SEND_FIELDS = ('sent_at', 'sent_count', 'sent_to', 'send_error', 'failed_at')
+SEND_FIELDS = ('sent_at', 'sent_count', 'sent_to', 'sent_via', 'send_error', 'failed_at')
 HISTORY_LIMIT = 20
 
 
@@ -467,6 +467,33 @@ def apply_decision(draft, decision):
         out['ab_subject'] = decision['ab_subject'][:180]
     out['consent_tracking'] = bool(decision.get('consent_tracking'))
     return out
+
+
+def manual_send_decision(decision, result, at=None, user='reviewer'):
+    """Return a decision marked sent by a manual send."""
+    at = at or now_iso()
+    dec = dict(decision) if isinstance(decision, dict) else {}
+    for key in ('send_claim', 'send_error', 'failed_at'):
+        dec.pop(key, None)
+    count = result.get('count', 0) if isinstance(result, dict) else 0
+    dec.update({
+        'status': 'sent',
+        'sent_at': at,
+        'sent_count': count,
+        'sent_to': list(result.get('sent_to', [])) if isinstance(result, dict) else [],
+        'sent_via': 'manual',
+        'at': at,
+    })
+    history = dec.get('history') if isinstance(dec.get('history'), list) else []
+    history = list(history)
+    history.append({
+        'at': at,
+        'by': user or 'reviewer',
+        'action': 'Sent manually',
+        'detail': ('%d address' % count) + ('' if count == 1 else 'es'),
+    })
+    dec['history'] = history[-HISTORY_LIMIT:]
+    return dec
 
 
 def load_state(path=STATE_PATH):

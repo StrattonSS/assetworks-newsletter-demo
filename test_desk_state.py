@@ -276,6 +276,30 @@ class UpgradeTrackingTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 desk_api.handle_subscribers({'op': 'import', 'csv': 'Name\nAlice\n'})
 
+    def test_remove_subscriber_by_email(self):
+        saved = []
+        data = ['a@example.com', 'b@example.com']
+
+        def fake_save(items):
+            saved.append(list(items))
+            data[:] = items
+            return items
+
+        with mock.patch.object(desk_api, 'private_settings', return_value=True), \
+             mock.patch.object(desk_api, 'load_subscribers', side_effect=lambda: list(data)), \
+             mock.patch.object(desk_api, 'save_subscribers', side_effect=fake_save):
+            result = desk_api.handle_subscribers({'op': 'remove', 'email': 'A@Example.com'})
+            self.assertTrue(result['ok'])
+            self.assertTrue(result['removed'])
+            self.assertEqual(result['subscribers'], ['b@example.com'])
+            self.assertEqual(saved, [['b@example.com']])
+            result = desk_api.handle_subscribers({'op': 'remove', 'email': 'nobody@example.com'})
+            self.assertFalse(result['removed'])
+            self.assertEqual(result['subscribers'], ['b@example.com'])
+            self.assertEqual(len(saved), 1)
+            with self.assertRaises(ValueError):
+                desk_api.handle_subscribers({'op': 'remove', 'email': ''})
+
 
 class VercelScheduledSendTests(unittest.TestCase):
     def sample_draft(self):
@@ -425,6 +449,53 @@ class DispatchTests(unittest.TestCase):
                 desk_api.dispatch_revise('agent-1-abc', '   ')
         finally:
             desk_api.dispatch_workflow = old
+
+
+class SentKindTests(unittest.TestCase):
+    def test_manual_send_decision_marks_sent(self):
+        dec = desk_store.manual_send_decision(
+            {'status': 'approved', 'approvals': [{'by': 'a', 'at': 'x'}]},
+            {'count': 1, 'sent_to': ['a@example.com']},
+            at='2026-12-26T17:00:00+00:00', user='me')
+        self.assertEqual(dec['status'], 'sent')
+        self.assertEqual(dec['sent_via'], 'manual')
+        self.assertEqual(dec['sent_at'], '2026-12-26T17:00:00+00:00')
+        self.assertEqual(dec['sent_count'], 1)
+        self.assertEqual(dec['sent_to'], ['a@example.com'])
+        self.assertEqual(dec['history'][-1]['action'], 'Sent manually')
+        self.assertEqual(dec['history'][-1]['by'], 'me')
+
+    def test_client_patch_cannot_set_sent_via(self):
+        merged = desk_store.merge_decision(None, {'status': 'approved', 'sent_via': 'manual'}, approver='me')
+        self.assertNotIn('sent_via', merged)
+
+    def test_record_manual_send_writes_decision(self):
+        state = {'decisions': {'agent-1': {'status': 'pending'}}}
+        writes = []
+
+        def fake_write(obj, sha, message, poster=None):
+            writes.append(obj)
+            return 200, '', True
+
+        with mock.patch.object(desk_api, 'state_read', return_value=(state, 'sha')), \
+             mock.patch.object(desk_api, 'state_write', side_effect=fake_write):
+            decisions = desk_api.record_manual_send(
+                'agent-1', {'count': 2, 'sent_to': ['a@example.com', 'b@example.com']},
+                user='me', now='2026-12-26T17:00:00+00:00')
+        self.assertEqual(len(writes), 1)
+        saved = decisions['agent-1']
+        self.assertEqual(saved['status'], 'sent')
+        self.assertEqual(saved['sent_via'], 'manual')
+        self.assertEqual(saved['sent_count'], 2)
+        self.assertEqual(saved['sent_to'], ['a@example.com', 'b@example.com'])
+
+    def test_scheduled_send_sets_scheduled_kind(self):
+        import scheduler
+        dec = scheduler.apply_sent({'status': 'scheduled'}, {'count': 1, 'sent_to': ['a@example.com']}, 't')
+        self.assertEqual(dec['sent_via'], 'scheduled')
+        failed = scheduler.apply_failed(dec, 'boom', 't2')
+        self.assertNotIn('sent_via', failed)
+        self.assertEqual(failed['status'], 'send_failed')
 
 
 if __name__ == '__main__':

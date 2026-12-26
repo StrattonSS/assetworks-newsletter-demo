@@ -59,13 +59,14 @@ def apply_sent(decision, result, at):
         'sent_at': at,
         'sent_count': result.get('count', 0),
         'sent_to': result.get('sent_to', []),
+        'sent_via': 'scheduled',
     })
     return dec
 
 
 def apply_failed(decision, error, at):
     dec = dict(decision)
-    for key in ('sent_at', 'sent_count', 'sent_to', 'send_claim'):
+    for key in ('sent_at', 'sent_count', 'sent_to', 'sent_via', 'send_claim'):
         dec.pop(key, None)
     dec.update({
         'status': 'send_failed',

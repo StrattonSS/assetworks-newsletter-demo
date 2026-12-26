@@ -113,11 +113,16 @@
         <p class="step-label">Audience</p>
         <h2 id="subscriber-title">Subscribers</h2>
       </div>
-      <p class="hint">The subscriber list is stored in your private store. Add reviewer or opt-in addresses only.</p>
+      <p class="hint">The subscriber list is stored in your private store. Emails are hidden on this page. Add reviewer or opt-in addresses only.</p>
       <div class="subscriber-add-row">
         <input id="subscriber-email" type="email" placeholder="name@example.com" autocomplete="off" spellcheck="false">
         <button type="button" id="subscriber-add" class="btn btn-small">Add subscriber</button>
       </div>
+      <div class="subscriber-add-row">
+        <input id="subscriber-remove-email" type="email" placeholder="name@example.com to remove" autocomplete="off" spellcheck="false">
+        <button type="button" id="subscriber-remove" class="btn btn-small secondary">Remove subscriber</button>
+      </div>
+      <p class="hint">To remove someone, type their email above. The address is removed only if it is on the list. People can also remove themselves with the unsubscribe link in any email.</p>
       <div class="subscriber-import-row">
         <label for="subscriber-csv">Import from a CSV file</label>
         <input id="subscriber-csv" type="file" accept=".csv,text/csv">
@@ -125,7 +130,7 @@
       </div>
       <p class="hint">The file can have one email address per line or a column of addresses. Header rows and other columns are ignored. The list holds up to 200 addresses. Addresses already on the list are skipped.</p>
       <p id="subscriber-msg" class="run-msg" role="status"></p>
-      <div id="subscriber-list" class="subscriber-list"></div>
+      <p id="subscriber-count" class="hint"></p>
     </section>
 
     <section id="review" class="board-section" aria-labelledby="review-title">
@@ -162,7 +167,10 @@
           <h2 id="scheduled-title">Approved &amp; scheduled</h2>
           <p class="section-hint">Approved drafts and scheduled sends. The scheduled sender runs on GitHub Actions within a few minutes of the send time. Sent emails move to Recently sent.</p>
         </div>
-        <span id="scheduled-count" class="count-pill">0 drafts</span>
+        <div class="section-tools">
+          <button type="button" id="discard-approved" class="btn btn-small secondary" hidden>Discard all approved</button>
+          <span id="scheduled-count" class="count-pill">0 drafts</span>
+        </div>
       </div>
       <div id="scheduled-list" class="card-grid"></div>
     </section>
