@@ -1406,7 +1406,7 @@
               }
             }, 'Cancel send')
           : null,
-        localApi && ['pending', 'rejected', 'approved', 'scheduled', 'send_failed'].indexOf(d.status) !== -1
+        localApi && ['pending', 'rejected', 'approved', 'scheduled', 'send_failed', 'ready_for_delivery'].indexOf(d.status) !== -1
           ? el('button', {
               type: 'button',
               class: 'tag card-discard',
@@ -2026,8 +2026,18 @@
     } else if (d.status === 'ready_for_delivery') {
       addPreviewRow(false);
       appendAll(area,
-        el('p', null, 'Scheduled time reached. Sign in to the desk API to send scheduled drafts.'),
-        d.notes ? el('p', { class: 'meta' }, 'Notes: ' + d.notes) : null
+        el('p', null, 'Scheduled time reached, but this card is not on the shared schedule. Cancel it to return it to approved, or discard it.'),
+        d.scheduled ? el('p', { class: 'meta' }, 'Was scheduled for ' + formatDate(d.scheduled)) : null,
+        d.notes ? el('p', { class: 'meta' }, 'Notes: ' + d.notes) : null,
+        errorEl,
+        el('div', { class: 'actions' },
+          el('button', {
+            type: 'button',
+            class: 'btn secondary',
+            onclick: function () { setDecision(d.id, { status: 'approved', scheduled: null }); }
+          }, 'Cancel schedule'),
+          discardButton()
+        )
       );
     } else if (d.status === 'discarded') {
       appendAll(area,
