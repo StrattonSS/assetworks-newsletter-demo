@@ -4,11 +4,11 @@ __pycache__/
 output/last_run.json
 output/progress.json
 state/desk.json
+state/subscribers.json
 
 # Never commit local credentials, recipient lists or state snapshots
 .env.*
 !.env.example
-state/
 *.sqlite
 *.sqlite3
 *.db
