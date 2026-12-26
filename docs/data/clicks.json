@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25T22:28:55+00:00",
+  "updated_at": "2026-12-26T03:23:59+00:00",
   "drafts": {
     "test-open-verify": {
       "opens": 1,
@@ -14,7 +14,19 @@
     "agent-20261225181442-b58420697b": {
       "opens": 1,
       "first_open_at": "2026-12-25T21:08:24+00:00",
-      "last_open_at": "2026-12-25T21:08:24+00:00"
+      "last_open_at": "2026-12-25T21:08:24+00:00",
+      "clicks": 1,
+      "links": {
+        "https://fac.goassetworks.com/assetworld-breakouts#turn-inspection-checklists-into-corrective-work": {
+          "clicks": 1,
+          "label": "Turn Inspection Checklists into Corrective Work",
+          "kind": "story",
+          "first_at": "2026-12-26T03:23:59+00:00",
+          "last_at": "2026-12-26T03:23:59+00:00"
+        }
+      },
+      "first_click_at": "2026-12-26T03:23:59+00:00",
+      "last_click_at": "2026-12-26T03:23:59+00:00"
     },
     "agent-20261225213629-3f6c188557": {
       "opens": 1,
