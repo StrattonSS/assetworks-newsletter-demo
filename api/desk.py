@@ -26,7 +26,7 @@ Environment variables:
     DESK_USERNAME     Account username (or use DESK_USERS JSON map)
     DESK_PASSWORD     Account password, or DESK_PASSWORD_HASH (PBKDF2; recommended)
     DESK_USERS        Optional JSON map of username to password or PBKDF2 hash
-    SESSION_SECRET    Random secret that signs login tokens (recommended)
+    SESSION_SECRET    Random secret that signs login tokens (required)
     SESSION_TTL_HOURS Token lifetime in hours (default 12)
     GITHUB_TOKEN      Fine-grained token with Actions + Contents read/write
     GITHUB_REPO       Default: StrattonSS/assetworks-newsletter-demo
@@ -1532,7 +1532,7 @@ def dispatch_compile(selections, notes='', poster=None):
 HASH_PREFIX = 'pbkdf2_sha256'
 DEFAULT_ITERATIONS = 210000
 
-# Built-in demo account. It works only while no account env vars are set.
+# Demo account is disabled by default. ALLOW_DEMO_LOGIN=1 enables it for local testing only.
 DEMO_USERNAME = 'facilitysupport@assetworks.com'
 DEMO_PASSWORD = 'admin'
 
@@ -1592,14 +1592,14 @@ def load_env_users():
 
 
 def demo_login_active():
-    """The demo account is on only when no real account is configured."""
-    return not bool(load_env_users())
+    """The demo account needs ALLOW_DEMO_LOGIN=1 and no real account configured."""
+    return os.getenv('ALLOW_DEMO_LOGIN', '').strip() == '1' and not bool(load_env_users())
 
 
 def load_users():
     """Return {username: secret}. Includes the demo account when no env account is set."""
     users = load_env_users()
-    if not users:
+    if not users and demo_login_active():
         users[DEMO_USERNAME] = DEMO_PASSWORD
     return users
 
@@ -1624,8 +1624,7 @@ def verify_login(username, password):
 def signing_key():
     secret = os.getenv('SESSION_SECRET', '').strip()
     if not secret:
-        raw = json.dumps({'users': sorted(load_users().items())}, sort_keys=True)
-        secret = 'desk-fallback:' + raw
+        raise AuthError('SESSION_SECRET must be configured to sign sessions.')
     return hashlib.sha256(secret.encode('utf8')).digest()
 
 

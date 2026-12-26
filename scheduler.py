@@ -332,6 +332,10 @@ def claim_remote_send(draft_id, at):
 
 def run_remote(now=None, transport=None):
     """Process due drafts using the GitHub API for shared state."""
+    if transport is None and os.getenv('ENABLE_REAL_EMAIL_SEND', '').strip() != '1':
+        raise RuntimeError('Real email sending disabled. Set ENABLE_REAL_EMAIL_SEND=1 only for an approved test.')
+    if transport is None and not os.getenv('PRIVATE_REPO', '').strip():
+        raise RuntimeError('Real email sending requires PRIVATE_REPO to keep recipient state private.')
     token, repo, ref, api = github_config()
     drafts_doc, _ = github_read(DRAFTS_PATH, token, repo, ref, api)
     if not isinstance(drafts_doc, dict):
