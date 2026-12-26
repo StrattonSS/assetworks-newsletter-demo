@@ -1,6 +1,229 @@
 {
   "drafts": [
     {
+      "id": "agent-20261226183512-29218626fd",
+      "created_at": "2026-12-26T18:35:12+00:00",
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "subject": "Streamline Crew Scheduling, Leverage AI Insights, and Elevate Asset Management",
+      "preheader": "New tools and demos to help campus facilities teams work smarter and faster.",
+      "intro": "Welcome to today’s Facilities Insights. We’ve gathered fresh resources to help you simplify crew coordination, tap into AI‑driven data, and get the most out of your asset management platform.",
+      "stories": [
+        {
+          "heading": "Run Your Crew's Day from One Board with Service Command Center",
+          "summary": "The Service Command Center consolidates check‑in, assignment, time entry, and job cards on a single drag‑and‑drop board, letting you balance crew workloads without juggling multiple screens. It also auto‑generates timecards and printable job cards to close out each day efficiently.",
+          "reason": "Provides a practical way for campuses to streamline crew scheduling and reduce screen switching, a common pain point for facilities teams.",
+          "cta": "Explore Service Center",
+          "url": "https://fac.goassetworks.com/assetworld-breakouts#run-your-crew-s-day-from-one-board-with-service-command-center",
+          "source": "AssetWorld",
+          "source_title": "Run Your Crew's Day from One Board with Service Command Center",
+          "published": ""
+        },
+        {
+          "heading": "AiM Lens: Find, Summarize, and Act on Your Data",
+          "summary": "AiM Lens is an AI assistant inside AiM WorkDesk that lets users retrieve and visualize data without building queries or reports. It turns simple prompts into charts, offers follow‑up refinements, and includes guidance for secure admin enablement and adoption planning.",
+          "reason": "Highlights a new AI‑driven tool that helps campuses quickly gain insights without complex reporting, aligning with interest in AI‑ready data.",
+          "cta": "Discover AiM Lens",
+          "url": "https://fac.goassetworks.com/assetworld-breakouts#aim-lens-find-summarize-and-act-on-your-data",
+          "source": "AssetWorld",
+          "source_title": "AiM Lens: Find, Summarize, and Act on Your Data",
+          "published": ""
+        },
+        {
+          "heading": "Facilities – AssetWorks EAM Software Demo",
+          "summary": "This demo showcases how the Enterprise Asset Management solution centralizes asset visibility, enables predictive maintenance, and automates compliance, helping facilities teams reduce downtime and cut costs. Real‑time tracking and optimized resource utilization let campuses do more with less.",
+          "reason": "Shows how EAM can boost productivity and cut costs, a priority for budget‑conscious facilities leaders.",
+          "cta": "Watch EAM Demo",
+          "url": "https://www.youtube.com/watch?v=6e8-8RySaHQ",
+          "source": "YouTube",
+          "source_title": "Facilities - AssetWorks EAM Software Demo",
+          "published": "2025-09-11"
+        }
+      ],
+      "events": [
+        {
+          "title": "AssetWorld 2027",
+          "date": "April 6 - 9, 2027",
+          "location": "Kansas City, MO",
+          "description": "Join AssetWorld 2027 to connect with facilities professionals, share insights, and enhance your use of AssetWorks solutions through collaborative learning and networking. Register now. InterContinental Kansas City at the Plaza.",
+          "url": "https://fac.goassetworks.com/assetworld-registration"
+        }
+      ],
+      "events_url": "https://www.goassetworks.com/events",
+      "spotlight": {
+        "heading": "AiM Team Scheduler",
+        "summary": "AiM Team Scheduler offers a graphical interface to filter, retrieve, and assign work across shops for up to a week. Drag jobs onto staff and days, update statuses, add notes, and keep daily assignments clear and balanced.",
+        "reason": "Provides a visual scheduling tool that helps campuses allocate labor efficiently, addressing common staffing challenges.",
+        "cta": "Explore Team Scheduler",
+        "product": "AiM Team Scheduler",
+        "url": "https://www.goassetworks.com/aim-team-scheduler"
+      },
+      "contact": {
+        "heading": "Let’s talk about your campus",
+        "summary": "Interested in learning more about how AssetWorks can help your higher education institution? Schedule discovery with one of our experts.",
+        "button": "Let’s talk",
+        "url": "https://www.goassetworks.com/contact-us",
+        "phone": "(800) 659-9001",
+        "sales_email": "facilitysales@assetworks.com",
+        "support_email": "facilitysupport@assetworks.com",
+        "address": "1000 Central Pkwy N #269, San Antonio, TX 78232"
+      },
+      "checks": {
+        "links": [
+          {
+            "url": "https://fac.goassetworks.com/assetworld-breakouts#run-your-crew-s-day-from-one-board-with-service-command-center",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://fac.goassetworks.com/assetworld-breakouts#aim-lens-find-summarize-and-act-on-your-data",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://www.youtube.com/watch?v=6e8-8RySaHQ",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://www.goassetworks.com/aim-team-scheduler",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          }
+        ],
+        "claims": [],
+        "link_check_ok": true,
+        "checked_at": "2026-12-26T18:35:13+00:00"
+      },
+      "email_checks": {
+        "ok": true,
+        "checks": [
+          {
+            "id": "subject_length",
+            "label": "Subject length",
+            "ok": false,
+            "level": "warn",
+            "detail": "78 characters (aim for 25-70)."
+          },
+          {
+            "id": "subject_case",
+            "label": "Subject is not all caps",
+            "ok": true,
+            "level": "warn",
+            "detail": "Streamline Crew Scheduling, Leverage AI Insights, and Elevate Asset Management"
+          },
+          {
+            "id": "preheader",
+            "label": "Preview text",
+            "ok": true,
+            "level": "warn",
+            "detail": "76 characters (aim for 30-140)."
+          },
+          {
+            "id": "intro_length",
+            "label": "Intro length",
+            "ok": true,
+            "level": "warn",
+            "detail": "191 characters (aim for 40-700)."
+          },
+          {
+            "id": "story_count",
+            "label": "Story count",
+            "ok": true,
+            "level": "warn",
+            "detail": "3 stories (aim for 2-5)."
+          },
+          {
+            "id": "story_links",
+            "label": "Every story has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "All story links are official."
+          },
+          {
+            "id": "spotlight",
+            "label": "Spotlight has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "https://www.goassetworks.com/aim-team-scheduler"
+          },
+          {
+            "id": "lang",
+            "label": "HTML language is set",
+            "ok": true,
+            "level": "error",
+            "detail": "lang=\"en\" is set."
+          },
+          {
+            "id": "viewport",
+            "label": "Mobile viewport is set",
+            "ok": true,
+            "level": "warn",
+            "detail": "Viewport meta tag present."
+          },
+          {
+            "id": "title",
+            "label": "HTML has a title",
+            "ok": true,
+            "level": "warn",
+            "detail": "Title tag present."
+          },
+          {
+            "id": "single_h1",
+            "label": "One main heading",
+            "ok": true,
+            "level": "warn",
+            "detail": "1 h1 headings."
+          },
+          {
+            "id": "image_alt",
+            "label": "Images have alt text",
+            "ok": true,
+            "level": "error",
+            "detail": "No images without alt text."
+          },
+          {
+            "id": "link_text",
+            "label": "Links have text and safe targets",
+            "ok": true,
+            "level": "error",
+            "detail": "All 12 links are safe and have text."
+          },
+          {
+            "id": "legal_footer",
+            "label": "Email has an unsubscribe link and mailing address",
+            "ok": true,
+            "level": "error",
+            "detail": "Unsubscribe link and address are present."
+          },
+          {
+            "id": "spam_words",
+            "label": "No common spam trigger words",
+            "ok": true,
+            "level": "warn",
+            "detail": "No common trigger words."
+          },
+          {
+            "id": "plain_text",
+            "label": "Plain-text version is clean",
+            "ok": true,
+            "level": "error",
+            "detail": "Plain-text version has text and links."
+          },
+          {
+            "id": "word_count",
+            "label": "Total word count",
+            "ok": true,
+            "level": "warn",
+            "detail": "223 words (aim for 150-1000)."
+          }
+        ]
+      }
+    },
+    {
       "id": "agent-20261225213629-3f6c188557",
       "created_at": "2026-12-25T21:36:29+00:00",
       "mode": "LIVE CLOUD WITH FREE FALLBACK",

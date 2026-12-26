@@ -1,12 +1,12 @@
 {
-  "ran_at": "2026-12-25T21:36:29+00:00",
+  "ran_at": "2026-12-26T18:35:12+00:00",
   "status": "ok",
   "mode": "live",
   "candidates_checked": 65,
-  "skipped_seen": 28,
-  "unseen": 37,
+  "skipped_seen": 31,
+  "unseen": 34,
   "stories": 3,
   "events": 1,
-  "spotlight": "Go Work Management",
+  "spotlight": "AiM Team Scheduler",
   "archive_fallback": false
 }
