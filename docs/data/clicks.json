@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-26T03:31:21+00:00",
+  "updated_at": "2026-12-26T16:11:14+00:00",
   "drafts": {
     "test-open-verify": {
       "opens": 1,
@@ -39,18 +39,18 @@
       "opens": 1,
       "first_open_at": "2026-12-25T21:44:16+00:00",
       "last_open_at": "2026-12-25T21:44:16+00:00",
-      "clicks": 1,
+      "clicks": 2,
       "links": {
         "https://fac.goassetworks.com/assetworld-breakouts#go-apps": {
-          "clicks": 1,
+          "clicks": 2,
           "label": "GO: Apps",
           "kind": "story",
           "first_at": "2026-12-26T03:31:21+00:00",
-          "last_at": "2026-12-26T03:31:21+00:00"
+          "last_at": "2026-12-26T16:11:14+00:00"
         }
       },
       "first_click_at": "2026-12-26T03:31:21+00:00",
-      "last_click_at": "2026-12-26T03:31:21+00:00"
+      "last_click_at": "2026-12-26T16:11:14+00:00"
     },
     "agent-20261225163310-ce44d8587b": {
       "opens": 1,
