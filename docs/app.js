@@ -1377,7 +1377,9 @@
         d.approvals.length ? el('span', { class: 'tag' }, 'Approvals ' + d.approvals.length + ' of ' + requiredApprovals) : null,
         d.feedback ? el('span', { class: 'tag' }, 'Feedback: ' + (d.feedback.rating === 'up' ? 'Good pick' : 'Not useful')) : null
       ),
-      d.created_at ? el('span', { class: 'card-date' }, 'Created ' + formatDate(d.created_at)) : null
+      d.status === 'sent' && d.sent_at
+        ? el('span', { class: 'card-date' }, 'Sent ' + formatDate(d.sent_at))
+        : (d.created_at ? el('span', { class: 'card-date' }, 'Created ' + formatDate(d.created_at)) : null)
     );
 
     var toggle = el('button', {
