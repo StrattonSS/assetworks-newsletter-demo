@@ -3,52 +3,41 @@
   "model": "Groq: openai/gpt-oss-120b; fallbacks: OpenRouter free instruct models, gemini-3.8-flash, Cloudflare Workers AI",
   "status": "PENDING MARKETING APPROVAL",
   "draft": {
-    "subject": "Optimizing Space Management and Capital Planning with AiM Tools",
-    "preheader": "Practical tips and training to boost your campus facilities strategy",
-    "intro": "This week we spotlight actionable resources to help higher‑education facilities teams streamline script development, unlock AiM IQ analytics, and build training without coding—key steps for smarter space management and capital planning.",
+    "subject": "New ACE Training Resources to Boost Your Campus Facilities Team",
+    "preheader": "Engaging, secure, and trackable learning experiences for facilities staff",
+    "intro": "AssetWorks is expanding the ACE training platform with fresh, interactive courses and tools designed to help campus facilities teams learn faster, stay secure, and measure progress—all without needing a separate LMS.",
     "stories": [
       {
-        "heading": "Script Smart: Get Your AiM Scripts Right the First Time",
-        "summary": "Every script request that returns for a fix delays projects; this session helps AiM administrators and database staff avoid rework and get scripts correct the first time.",
-        "reason": "Provides practical tips to reduce script rework, a common pain point for campus facilities IT teams.",
-        "cta": "Watch Session",
-        "url": "https://fac.goassetworks.com/assetworld-breakouts#script-smart-get-your-aim-scripts-right-the-first-time",
-        "source": "AssetWorld",
-        "source_title": "Script Smart: Get Your AiM Scripts Right the First Time",
+        "heading": "Interactive experiences for any learning style",
+        "summary": "Choose from more than 20 interactive elements—video, drag‑and‑drop, quizzes, and more—to design engaging lessons that match any learning style. The tools let you embed these activities directly into your training content for a highly immersive experience.",
+        "reason": "Facilities leaders can quickly create compelling training that improves adoption and skill retention.",
+        "cta": "Explore Interactives",
+        "url": "https://fac.goassetworks.com/ace#interactive-experiences-for-any-learning-style",
+        "source": "ACE training",
+        "source_title": "Interactive experiences for any learning style",
         "published": "",
         "from_archive": false
       },
       {
-        "heading": "AiM IQ",
-        "summary": "Deepen understanding of leveraging AiM IQ’s analytics within the platform and externally, helping facilities leaders turn data into actionable insights.",
-        "reason": "Highlights advanced analytics capabilities useful for capital planning and space‑management decisions.",
-        "cta": "Learn More",
-        "url": "https://fac.goassetworks.com/ace#aim-iq",
+        "heading": "Ease of access for your team",
+        "summary": "ACE now supports single sign‑on (SSO) with your campus identity provider, simplifying authentication for all SoftChalk users. This secure, streamlined access reduces login friction and helps keep training resources protected.",
+        "reason": "Secure, seamless login is critical for large campus teams managing sensitive facilities data.",
+        "cta": "Enable SSO",
+        "url": "https://fac.goassetworks.com/ace#ease-of-access-for-your-team",
         "source": "ACE training",
-        "source_title": "AiM IQ",
-        "published": "",
-        "from_archive": false
-      },
-      {
-        "heading": "No coding or design skills required",
-        "summary": "Shows how anyone can create training content using familiar Word‑style editors, enabling facilities teams to build internal learning without technical expertise.",
-        "reason": "Empowers staff to develop custom training, supporting adoption of new space‑management tools.",
-        "cta": "Explore Course",
-        "url": "https://fac.goassetworks.com/ace#no-coding-or-design-skills-required",
-        "source": "ACE training",
-        "source_title": "No coding or design skills required",
+        "source_title": "Ease of access for your team",
         "published": "",
         "from_archive": false
       }
     ],
     "events": [],
     "spotlight": {
-      "heading": "AiM Operations & Maintenance",
-      "summary": "AiM Operations and Maintenance helps organizations simplify facilities management by centralizing maintenance, assets, and inventory in one system. By improving visibility across the enterprise, AiM enables teams to reduce inventory carrying costs, increase asset availability, minimize equipment downtime, and lower overall facilities maintenance costs.",
+      "heading": "AiM Real Estate & Property Management",
+      "summary": "AiM Real Estate and Property Management software delivers a comprehensive business tool that enables facilities professionals and real estate managers to oversee every aspect of their portfolio, including real estate database management, lease management and tracking, property management, accounting, and budgeting.",
       "reason": "Highlighted from the official AssetWorks product list.",
-      "cta": "Explore AiM Operations & Maintenance",
-      "product": "AiM Operations & Maintenance",
-      "url": "https://www.goassetworks.com/aim-operations-maintenance"
+      "cta": "Explore AiM Real Estate &",
+      "product": "AiM Real Estate & Property Management",
+      "url": "https://www.goassetworks.com/aim-real-estate-property-management"
     },
     "contact": {
       "heading": "Let’s talk about your campus",
@@ -63,52 +52,41 @@
   },
   "drafts": [
     {
-      "subject": "Optimizing Space Management and Capital Planning with AiM Tools",
-      "preheader": "Practical tips and training to boost your campus facilities strategy",
-      "intro": "This week we spotlight actionable resources to help higher‑education facilities teams streamline script development, unlock AiM IQ analytics, and build training without coding—key steps for smarter space management and capital planning.",
+      "subject": "New ACE Training Resources to Boost Your Campus Facilities Team",
+      "preheader": "Engaging, secure, and trackable learning experiences for facilities staff",
+      "intro": "AssetWorks is expanding the ACE training platform with fresh, interactive courses and tools designed to help campus facilities teams learn faster, stay secure, and measure progress—all without needing a separate LMS.",
       "stories": [
         {
-          "heading": "Script Smart: Get Your AiM Scripts Right the First Time",
-          "summary": "Every script request that returns for a fix delays projects; this session helps AiM administrators and database staff avoid rework and get scripts correct the first time.",
-          "reason": "Provides practical tips to reduce script rework, a common pain point for campus facilities IT teams.",
-          "cta": "Watch Session",
-          "url": "https://fac.goassetworks.com/assetworld-breakouts#script-smart-get-your-aim-scripts-right-the-first-time",
-          "source": "AssetWorld",
-          "source_title": "Script Smart: Get Your AiM Scripts Right the First Time",
+          "heading": "Interactive experiences for any learning style",
+          "summary": "Choose from more than 20 interactive elements—video, drag‑and‑drop, quizzes, and more—to design engaging lessons that match any learning style. The tools let you embed these activities directly into your training content for a highly immersive experience.",
+          "reason": "Facilities leaders can quickly create compelling training that improves adoption and skill retention.",
+          "cta": "Explore Interactives",
+          "url": "https://fac.goassetworks.com/ace#interactive-experiences-for-any-learning-style",
+          "source": "ACE training",
+          "source_title": "Interactive experiences for any learning style",
           "published": "",
           "from_archive": false
         },
         {
-          "heading": "AiM IQ",
-          "summary": "Deepen understanding of leveraging AiM IQ’s analytics within the platform and externally, helping facilities leaders turn data into actionable insights.",
-          "reason": "Highlights advanced analytics capabilities useful for capital planning and space‑management decisions.",
-          "cta": "Learn More",
-          "url": "https://fac.goassetworks.com/ace#aim-iq",
+          "heading": "Ease of access for your team",
+          "summary": "ACE now supports single sign‑on (SSO) with your campus identity provider, simplifying authentication for all SoftChalk users. This secure, streamlined access reduces login friction and helps keep training resources protected.",
+          "reason": "Secure, seamless login is critical for large campus teams managing sensitive facilities data.",
+          "cta": "Enable SSO",
+          "url": "https://fac.goassetworks.com/ace#ease-of-access-for-your-team",
           "source": "ACE training",
-          "source_title": "AiM IQ",
-          "published": "",
-          "from_archive": false
-        },
-        {
-          "heading": "No coding or design skills required",
-          "summary": "Shows how anyone can create training content using familiar Word‑style editors, enabling facilities teams to build internal learning without technical expertise.",
-          "reason": "Empowers staff to develop custom training, supporting adoption of new space‑management tools.",
-          "cta": "Explore Course",
-          "url": "https://fac.goassetworks.com/ace#no-coding-or-design-skills-required",
-          "source": "ACE training",
-          "source_title": "No coding or design skills required",
+          "source_title": "Ease of access for your team",
           "published": "",
           "from_archive": false
         }
       ],
       "events": [],
       "spotlight": {
-        "heading": "AiM Operations & Maintenance",
-        "summary": "AiM Operations and Maintenance helps organizations simplify facilities management by centralizing maintenance, assets, and inventory in one system. By improving visibility across the enterprise, AiM enables teams to reduce inventory carrying costs, increase asset availability, minimize equipment downtime, and lower overall facilities maintenance costs.",
+        "heading": "AiM Real Estate & Property Management",
+        "summary": "AiM Real Estate and Property Management software delivers a comprehensive business tool that enables facilities professionals and real estate managers to oversee every aspect of their portfolio, including real estate database management, lease management and tracking, property management, accounting, and budgeting.",
         "reason": "Highlighted from the official AssetWorks product list.",
-        "cta": "Explore AiM Operations & Maintenance",
-        "product": "AiM Operations & Maintenance",
-        "url": "https://www.goassetworks.com/aim-operations-maintenance"
+        "cta": "Explore AiM Real Estate &",
+        "product": "AiM Real Estate & Property Management",
+        "url": "https://www.goassetworks.com/aim-real-estate-property-management"
       },
       "contact": {
         "heading": "Let’s talk about your campus",
@@ -136,13 +114,13 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.212212557,
-        "prompt_tokens": 1700,
-        "prompt_time": 0.045334091,
+        "queue_time": 0.078857277,
+        "prompt_tokens": 1650,
+        "prompt_time": 0.041831688,
         "completion_tokens": 33,
-        "completion_time": 0.050125234,
-        "total_tokens": 1733,
-        "total_time": 0.095459325,
+        "completion_time": 0.048797565,
+        "total_tokens": 1683,
+        "total_time": 0.090629253,
         "completion_tokens_details": {
           "reasoning_tokens": 14
         }
@@ -154,15 +132,15 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.169404241,
-        "prompt_tokens": 2226,
-        "prompt_time": 0.052520724,
-        "completion_tokens": 1188,
-        "completion_time": 1.611354296,
-        "total_tokens": 3414,
-        "total_time": 1.6638750199999999,
+        "queue_time": 0.201709894,
+        "prompt_tokens": 2192,
+        "prompt_time": 0.055902744,
+        "completion_tokens": 915,
+        "completion_time": 1.426328971,
+        "total_tokens": 3107,
+        "total_time": 1.482231715,
         "completion_tokens_details": {
-          "reasoning_tokens": 822
+          "reasoning_tokens": 603
         }
       }
     }
@@ -250,9 +228,9 @@
       "note": ""
     }
   ],
-  "steering": "Focus this week on space management and capital planning. Pick stories and a product spotlight from those topics when they are in the candidate list. Skip ACE training stories for this issue.",
-  "skipped_seen": 48,
-  "unseen": 17,
+  "steering": "",
+  "skipped_seen": 51,
+  "unseen": 14,
   "archive_fallback": false,
   "events_checked": 1,
   "products_checked": 30,

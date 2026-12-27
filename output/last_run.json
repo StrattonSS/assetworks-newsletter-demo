@@ -1,13 +1,13 @@
 {
-  "ran_at": "2026-12-27T06:06:42+00:00",
+  "ran_at": "2026-12-27T12:38:35+00:00",
   "status": "ok",
   "mode": "live",
   "candidates_checked": 65,
-  "skipped_seen": 48,
-  "unseen": 17,
-  "stories": 3,
+  "skipped_seen": 51,
+  "unseen": 14,
+  "stories": 2,
   "events": 0,
-  "spotlight": "AiM Operations & Maintenance",
+  "spotlight": "AiM Real Estate & Property Management",
   "archive_fallback": false,
   "drafts": 1
 }
