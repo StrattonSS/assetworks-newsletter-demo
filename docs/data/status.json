@@ -1,39 +1,69 @@
 {
-  "last_run": "2026-12-27T04:41:47+00:00",
-  "status": "failed",
-  "subject": "",
-  "stories": 0,
-  "mode": "",
-  "model": "",
-  "draft_id": "",
+  "last_run": "2026-12-27T04:47:35+00:00",
+  "status": "success",
+  "subject": "Campus Innovation: GIS Visualizations, Actionable Dashboards, and System Health",
+  "stories": 3,
+  "mode": "LIVE CLOUD WITH FREE FALLBACK",
+  "model": "Groq: openai/gpt-oss-120b",
+  "draft_id": "agent-20261227044735-0c1d1178ec",
   "work": {
     "checked": 62,
-    "skipped": 31,
-    "unseen": 31,
+    "skipped": 34,
+    "unseen": 28,
     "stories": 3,
-    "events": 1,
-    "spotlight": "ReADY Space",
+    "events": 0,
+    "spotlight": "AiM Work Order Estimating",
     "archive_fallback": false,
-    "tool_calls": 6,
-    "model_calls": 8,
-    "tokens": 45613,
-    "fallback_used": true,
+    "tool_calls": 4,
+    "model_calls": 10,
+    "tokens": 15714,
+    "fallback_used": false,
     "chosen": [
       {
-        "title": "Key Takeaways from AssetWorld 2026: Shaping Higher Ed Facilities Management",
-        "url": "https://www.goassetworks.com/blog/key-takeaways-from-assetworld-2026-shaping-higher-ed-facilities-management"
+        "title": "Assets | AssetWorks Office Hours",
+        "url": "https://www.youtube.com/watch?v=0EDuuL2q53I"
       },
       {
-        "title": "Key Players in Facility Management Software Rollouts",
-        "url": "https://www.goassetworks.com/blog/key-players-in-facility-management-software-rollouts"
+        "title": "Get Ready for Visualize with ArcGIS and AiM GIS Linkages",
+        "url": "https://fac.goassetworks.com/assetworld-breakouts#get-ready-for-visualize-with-arcgis-and-aim-gis-linkages"
       },
       {
-        "title": "AiM Add-Ons (Team Scheduler and More)",
-        "url": "https://fac.goassetworks.com/assetworld-breakouts#aim-add-ons-team-scheduler-and-more"
+        "title": "Build New WorkDesk Dashboards That Drive Action",
+        "url": "https://fac.goassetworks.com/assetworld-breakouts#build-new-workdesk-dashboards-that-drive-action"
       }
     ]
   },
   "history": [
+    {
+      "run_at": "2026-12-27T04:47:35+00:00",
+      "status": "success",
+      "subject": "Campus Innovation: GIS Visualizations, Actionable Dashboards, and System Health",
+      "stories": 3,
+      "events": 0,
+      "spotlight": "AiM Work Order Estimating",
+      "archive_fallback": false,
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "model": "Groq: openai/gpt-oss-120b",
+      "draft_id": "agent-20261227044735-0c1d1178ec",
+      "checked": 62,
+      "skipped": 34,
+      "tokens": 15714
+    },
+    {
+      "run_at": "2026-12-27T04:47:34+00:00",
+      "status": "success",
+      "subject": "Boost Campus Efficiency: SOPs for AI, Actionable Dashboards, and Service Request Tips",
+      "stories": 3,
+      "events": 1,
+      "spotlight": "AiM Space Management",
+      "archive_fallback": false,
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "model": "Groq: openai/gpt-oss-120b",
+      "draft_id": "agent-20261227044734-1055f6138a",
+      "checked": 62,
+      "skipped": 34,
+      "tokens": 15714
+    },
     {
       "run_at": "2026-12-27T04:41:47+00:00",
       "status": "failed",
@@ -129,30 +159,6 @@
       "mode": "",
       "model": "",
       "error": "FAILED CLOSED: All configured routes unavailable: cloudflare: model request timed out after 45s | openrouter: model request timed out after 45s"
-    },
-    {
-      "run_at": "2026-12-26T18:35:12+00:00",
-      "status": "success",
-      "subject": "Streamline Crew Scheduling, Leverage AI Insights, and Elevate Asset Management",
-      "stories": 3,
-      "events": 1,
-      "spotlight": "AiM Team Scheduler",
-      "archive_fallback": false,
-      "mode": "LIVE CLOUD WITH FREE FALLBACK",
-      "model": "Cloudflare: @cf/openai/gpt-oss-120b",
-      "draft_id": "agent-20261226183512-29218626fd",
-      "checked": 65,
-      "skipped": 31,
-      "tokens": 63120
-    },
-    {
-      "run_at": "2026-12-26T17:53:28+00:00",
-      "status": "failed",
-      "subject": "",
-      "stories": 0,
-      "mode": "",
-      "model": "",
-      "error": "FAILED CLOSED: All configured routes unavailable: cloudflare: cloudflare returned an empty reply | openrouter: model request timed out after 45s"
     }
   ],
   "last_send": {
@@ -171,39 +177,8 @@
     "spotlight": true,
     "model": "Groq: openai/gpt-oss-120b"
   },
-  "alerts": [
-    {
-      "at": "2026-12-27T04:41:47+00:00",
-      "kind": "agent_failed",
-      "message": "FAILED CLOSED: All configured routes unavailable: groq: HTTP 400: {\"error\":{\"message\":\"Tool choice is none, but model called a tool\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\"name\\\": \\\"container.exec\\\", \\\"arguments\\\": {\\\"cmd\\\":[\\\"bash\\\",\\\"-lc\\\",\\\"python - \\u003c",
-      "run_url": "https://github.com/StrattonSS/assetworks-newsletter-demo/actions/runs/52058036732"
-    },
-    {
-      "at": "2026-12-27T04:37:27+00:00",
-      "kind": "agent_failed",
-      "message": "FAILED CLOSED: Could not build a unique draft after 3 tries: Missing spotlight",
-      "run_url": "https://github.com/StrattonSS/assetworks-newsletter-demo/actions/runs/52057542551"
-    },
-    {
-      "at": "2026-12-27T04:29:23+00:00",
-      "kind": "agent_failed",
-      "message": "FAILED CLOSED: All configured routes unavailable: groq: HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 6852, Requested 6493. Please try again in 4",
-      "run_url": "https://github.com/StrattonSS/assetworks-newsletter-demo/actions/runs/52056267621"
-    },
-    {
-      "at": "2026-12-27T04:14:52+00:00",
-      "kind": "agent_failed",
-      "message": "FAILED CLOSED: All configured routes unavailable: groq: HTTP 413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8506, please reduce your message size a",
-      "run_url": "https://github.com/StrattonSS/assetworks-newsletter-demo/actions/runs/52055185343"
-    },
-    {
-      "at": "2026-12-27T03:28:59+00:00",
-      "kind": "agent_failed",
-      "message": "FAILED CLOSED: All configured routes unavailable: groq: HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 5621, Requested 5556. Please try again in 2",
-      "run_url": "https://github.com/StrattonSS/assetworks-newsletter-demo/actions/runs/52050196063"
-    }
-  ],
-  "last_error": "FAILED CLOSED: All configured routes unavailable: groq: HTTP 400: {\"error\":{\"message\":\"Tool choice is none, but model called a tool\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\"name\\\": \\\"container.exec\\\", \\\"arguments\\\": {\\\"cmd\\\":[\\\"bash\\\",\\\"-lc\\\",\\\"python - \\u003c",
+  "alerts": [],
+  "last_error": "",
   "source_health": [
     {
       "source": "Blog",
@@ -211,8 +186,8 @@
       "status": "live",
       "count": 18,
       "error": "",
-      "note": "",
-      "updated": "2026-12-27T03:21:44+00:00"
+      "note": "All 18 from cache",
+      "updated": "2026-12-27T04:47:35+00:00"
     },
     {
       "source": "Case study",
@@ -220,8 +195,8 @@
       "status": "live",
       "count": 4,
       "error": "",
-      "note": "",
-      "updated": "2026-12-27T03:21:44+00:00"
+      "note": "All 4 from cache",
+      "updated": "2026-12-27T04:47:35+00:00"
     },
     {
       "source": "Learning Center",
@@ -229,8 +204,8 @@
       "status": "live",
       "count": 2,
       "error": "",
-      "note": "",
-      "updated": "2026-12-27T03:21:44+00:00"
+      "note": "All 2 from cache",
+      "updated": "2026-12-27T04:47:35+00:00"
     },
     {
       "source": "AssetWorld",
@@ -238,8 +213,8 @@
       "status": "live",
       "count": 18,
       "error": "",
-      "note": "",
-      "updated": "2026-12-27T03:21:44+00:00"
+      "note": "All 18 from cache",
+      "updated": "2026-12-27T04:47:35+00:00"
     },
     {
       "source": "ACE training",
@@ -247,17 +222,17 @@
       "status": "live",
       "count": 19,
       "error": "",
-      "note": "",
-      "updated": "2026-12-27T03:21:44+00:00"
+      "note": "All 19 from cache",
+      "updated": "2026-12-27T04:47:35+00:00"
     },
     {
       "source": "YouTube",
       "key": "videos",
-      "status": "cache",
+      "status": "live",
       "count": 2,
-      "error": "No items",
-      "note": "",
-      "updated": "2026-12-27T03:21:44+00:00"
+      "error": "",
+      "note": "All 2 from cache",
+      "updated": "2026-12-27T04:47:35+00:00"
     },
     {
       "source": "Events",
@@ -266,7 +241,7 @@
       "count": 0,
       "error": "",
       "note": "No upcoming events found",
-      "updated": "2026-12-27T03:21:44+00:00"
+      "updated": "2026-12-27T04:47:35+00:00"
     },
     {
       "source": "Products",
@@ -274,8 +249,8 @@
       "status": "live",
       "count": 30,
       "error": "",
-      "note": "",
-      "updated": "2026-12-27T03:21:44+00:00"
+      "note": "All 30 from cache",
+      "updated": "2026-12-27T04:47:35+00:00"
     },
     {
       "source": "AssetWorld event",
@@ -284,14 +259,14 @@
       "count": 1,
       "error": "",
       "note": "",
-      "updated": "2026-12-27T03:21:44+00:00"
+      "updated": "2026-12-27T04:47:35+00:00"
     }
   ],
   "last_checks": {
     "link_check_ok": true,
     "claims": 0,
     "email_ok": true,
-    "checked_at": "2026-12-27T03:21:45+00:00"
+    "checked_at": "2026-12-27T04:47:35+00:00"
   },
   "last_revision": {
     "draft_id": "agent-20261225072847-6266420d68",

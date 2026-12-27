@@ -1,6 +1,444 @@
 {
   "drafts": [
     {
+      "id": "agent-20261227044735-0c1d1178ec",
+      "created_at": "2026-12-27T04:47:35+00:00",
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "subject": "Campus Innovation: GIS Visualizations, Actionable Dashboards, and System Health",
+      "preheader": "Prepare for Visualize 27.0, build smarter WorkDesk dashboards, and keep your AiM environment running clean.",
+      "intro": "Higher‑education facilities leaders, stay ahead of the curve with three fresh AssetWorks sessions that help you get ready for the next generation of Visualize, create dashboards that drive real action, and keep your AiM system healthy.",
+      "stories": [
+        {
+          "heading": "Assets | AssetWorks Office Hours",
+          "summary": "Josine Gossling shows how to track time and equipment across hundreds of small work orders using smarter AssetWorks tools. The video walks through practical steps to improve visibility and efficiency for campus maintenance teams.",
+          "reason": "Provides actionable tips for day‑to‑day work order management, a high‑interest area for facilities leaders.",
+          "cta": "Watch Now",
+          "url": "https://www.youtube.com/watch?v=0EDuuL2q53I",
+          "source": "YouTube",
+          "source_title": "Assets | AssetWorks Office Hours",
+          "published": "2025-08-14"
+        },
+        {
+          "heading": "Get Ready for Visualize with ArcGIS and AiM GIS Linkages",
+          "summary": "The upcoming Visualize 27.0 release brings full parity with the current product and new ArcGIS integration. This session shows how to prepare your campus GIS data now so you can leverage the next‑gen visual tools as soon as they launch.",
+          "reason": "GIS integration is a high‑interest topic for campuses planning campus‑wide mapping and analytics.",
+          "cta": "Read More",
+          "url": "https://fac.goassetworks.com/assetworld-breakouts#get-ready-for-visualize-with-arcgis-and-aim-gis-linkages",
+          "source": "AssetWorld",
+          "source_title": "Get Ready for Visualize with ArcGIS and AiM GIS Linkages",
+          "published": ""
+        },
+        {
+          "heading": "Build New WorkDesk Dashboards That Drive Action",
+          "summary": "The New WorkDesk replaces static Classic layouts with configurable widgets and role‑based dashboards. Learn best practices for designing dashboards that surface the right metrics and prompt immediate facility‑management actions.",
+          "reason": "Actionable dashboards have driven strong click‑throughs in recent issues.",
+          "cta": "Explore",
+          "url": "https://fac.goassetworks.com/assetworld-breakouts#build-new-workdesk-dashboards-that-drive-action",
+          "source": "AssetWorld",
+          "source_title": "Build New WorkDesk Dashboards That Drive Action",
+          "published": ""
+        }
+      ],
+      "events": [],
+      "events_url": "https://www.goassetworks.com/events",
+      "spotlight": {
+        "heading": "AiM Work Order Estimating",
+        "summary": "With AiM’s Estimating module, Estimators can be automatically tied to the projects and job to which they are providing estimates, eliminating the need to transcribe or export completed estimates from a silo system. Multi-price book support provides the organization flexibility for emerging standards and historical",
+        "reason": "Highlighted from the official AssetWorks product list.",
+        "cta": "Explore AiM Work Order Estimating",
+        "product": "AiM Work Order Estimating",
+        "url": "https://www.goassetworks.com/aim-work-order-estimating"
+      },
+      "contact": {
+        "heading": "Let’s talk about your campus",
+        "summary": "Interested in learning more about how AssetWorks can help your higher education institution? Schedule discovery with one of our experts.",
+        "button": "Let’s talk",
+        "url": "https://www.goassetworks.com/contact-us",
+        "phone": "(800) 659-9001",
+        "sales_email": "facilitysales@assetworks.com",
+        "support_email": "facilitysupport@assetworks.com",
+        "address": "1000 Central Pkwy N #269, San Antonio, TX 78232"
+      },
+      "checks": {
+        "links": [
+          {
+            "url": "https://www.youtube.com/watch?v=0EDuuL2q53I",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://fac.goassetworks.com/assetworld-breakouts#get-ready-for-visualize-with-arcgis-and-aim-gis-linkages",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://fac.goassetworks.com/assetworld-breakouts#build-new-workdesk-dashboards-that-drive-action",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://www.goassetworks.com/aim-work-order-estimating",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          }
+        ],
+        "claims": [],
+        "link_check_ok": true,
+        "checked_at": "2026-12-27T04:47:35+00:00"
+      },
+      "email_checks": {
+        "ok": true,
+        "checks": [
+          {
+            "id": "subject_length",
+            "label": "Subject length",
+            "ok": false,
+            "level": "warn",
+            "detail": "79 characters (aim for 25-70)."
+          },
+          {
+            "id": "subject_case",
+            "label": "Subject is not all caps",
+            "ok": true,
+            "level": "warn",
+            "detail": "Campus Innovation: GIS Visualizations, Actionable Dashboards, and System Health"
+          },
+          {
+            "id": "preheader",
+            "label": "Preview text",
+            "ok": true,
+            "level": "warn",
+            "detail": "107 characters (aim for 30-140)."
+          },
+          {
+            "id": "intro_length",
+            "label": "Intro length",
+            "ok": true,
+            "level": "warn",
+            "detail": "235 characters (aim for 40-700)."
+          },
+          {
+            "id": "story_count",
+            "label": "Story count",
+            "ok": true,
+            "level": "warn",
+            "detail": "3 stories (aim for 2-5)."
+          },
+          {
+            "id": "story_links",
+            "label": "Every story has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "All story links are official."
+          },
+          {
+            "id": "spotlight",
+            "label": "Spotlight has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "https://www.goassetworks.com/aim-work-order-estimating"
+          },
+          {
+            "id": "lang",
+            "label": "HTML language is set",
+            "ok": true,
+            "level": "error",
+            "detail": "lang=\"en\" is set."
+          },
+          {
+            "id": "viewport",
+            "label": "Mobile viewport is set",
+            "ok": true,
+            "level": "warn",
+            "detail": "Viewport meta tag present."
+          },
+          {
+            "id": "title",
+            "label": "HTML has a title",
+            "ok": true,
+            "level": "warn",
+            "detail": "Title tag present."
+          },
+          {
+            "id": "single_h1",
+            "label": "One main heading",
+            "ok": true,
+            "level": "warn",
+            "detail": "1 h1 headings."
+          },
+          {
+            "id": "image_alt",
+            "label": "Images have alt text",
+            "ok": true,
+            "level": "error",
+            "detail": "No images without alt text."
+          },
+          {
+            "id": "link_text",
+            "label": "Links have text and safe targets",
+            "ok": true,
+            "level": "error",
+            "detail": "All 10 links are safe and have text."
+          },
+          {
+            "id": "legal_footer",
+            "label": "Email has an unsubscribe link and mailing address",
+            "ok": true,
+            "level": "error",
+            "detail": "Unsubscribe link and address are present."
+          },
+          {
+            "id": "spam_words",
+            "label": "No common spam trigger words",
+            "ok": true,
+            "level": "warn",
+            "detail": "No common trigger words."
+          },
+          {
+            "id": "plain_text",
+            "label": "Plain-text version is clean",
+            "ok": true,
+            "level": "error",
+            "detail": "Plain-text version has text and links."
+          },
+          {
+            "id": "word_count",
+            "label": "Total word count",
+            "ok": true,
+            "level": "warn",
+            "detail": "219 words (aim for 150-1000)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "agent-20261227044734-1055f6138a",
+      "created_at": "2026-12-27T04:47:34+00:00",
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "subject": "Boost Campus Efficiency: SOPs for AI, Actionable Dashboards, and Service Request Tips",
+      "preheader": "Practical guidance to streamline requests, prepare for AI, and visualize performance on campus.",
+      "intro": "Welcome to this week’s Campus Facilities briefing. We’ve gathered fresh insights to help you improve service request handling, lay the groundwork for AI automation, and turn data into actionable dashboards—all while highlighting a powerful space‑management tool.",
+      "stories": [
+        {
+          "heading": "AssetWorks Office Hours – Facilities Service Requests",
+          "summary": "In this Office Hours video, Camron Cutler demonstrates how the Facilities Service Request Portal can streamline request intake, improve routing, and reduce response times for campus teams. Viewers learn practical steps to configure the portal for faster service delivery.",
+          "reason": "Offers actionable guidance on improving service request workflows, a daily challenge for facilities managers.",
+          "cta": "Watch the Video",
+          "url": "https://www.youtube.com/watch?v=NmznHc3s4Rg",
+          "source": "YouTube",
+          "source_title": "AssetWorks Office Hours - Facilities Service Requests - Camron Cutler",
+          "published": "2025-09-09"
+        },
+        {
+          "heading": "Write Down How You Work: SOPs That Get You Ready for AI",
+          "summary": "The AssetWorld workshop walks participants through documenting standard operating procedures, turning tacit knowledge into explicit steps that can be automated with AI. Attendees leave with a template to capture workflows and prepare for intelligent automation.",
+          "reason": "Helps campuses lay the groundwork for AI‑driven process improvements, building on recent interest in AI readiness.",
+          "cta": "Join the Workshop",
+          "url": "https://fac.goassetworks.com/assetworld-breakouts#write-down-how-you-work-sops-that-get-you-ready-for-ai",
+          "source": "AssetWorld",
+          "source_title": "Write Down How You Work: SOPs That Get You Ready for AI",
+          "published": ""
+        },
+        {
+          "heading": "Build New WorkDesk Dashboards That Drive Action",
+          "summary": "This session shows how the new WorkDesk replaces static layouts with configurable widgets and role‑based dashboards, enabling facilities teams to visualize key metrics and trigger timely actions. It includes tips for designing dashboards that focus on outcomes.",
+          "reason": "Provides practical tips for creating data‑driven dashboards that support decision‑making on campus.",
+          "cta": "Explore Dashboards",
+          "url": "https://fac.goassetworks.com/assetworld-breakouts#build-new-workdesk-dashboards-that-drive-action",
+          "source": "AssetWorld",
+          "source_title": "Build New WorkDesk Dashboards That Drive Action",
+          "published": ""
+        }
+      ],
+      "events": [
+        {
+          "title": "AssetWorld 2027",
+          "date": "April 6 - 9, 2027",
+          "location": "Kansas City, MO",
+          "description": "Join AssetWorld 2027 to connect with facilities professionals, share insights, and enhance your use of AssetWorks solutions through collaborative learning and networking. Register now. InterContinental Kansas City at the Plaza.",
+          "url": "https://fac.goassetworks.com/assetworld-registration"
+        }
+      ],
+      "events_url": "https://www.goassetworks.com/events",
+      "spotlight": {
+        "heading": "AiM Space Management",
+        "summary": "AiM Space Management delivers precise data on both owned and leased space, allowing institutions to calculate total space costs and optimize utilization across campuses. The solution integrates with existing systems to provide real‑time insights for strategic planning.",
+        "reason": "Addresses the ongoing need for accurate space cost analysis, a topic that resonates with recent reader interest.",
+        "cta": "Learn More",
+        "product": "AiM Space Management",
+        "url": "https://www.goassetworks.com/aim-space-management"
+      },
+      "contact": {
+        "heading": "Let’s talk about your campus",
+        "summary": "Interested in learning more about how AssetWorks can help your higher education institution? Schedule discovery with one of our experts.",
+        "button": "Let’s talk",
+        "url": "https://www.goassetworks.com/contact-us",
+        "phone": "(800) 659-9001",
+        "sales_email": "facilitysales@assetworks.com",
+        "support_email": "facilitysupport@assetworks.com",
+        "address": "1000 Central Pkwy N #269, San Antonio, TX 78232"
+      },
+      "checks": {
+        "links": [
+          {
+            "url": "https://www.youtube.com/watch?v=NmznHc3s4Rg",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://fac.goassetworks.com/assetworld-breakouts#write-down-how-you-work-sops-that-get-you-ready-for-ai",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://fac.goassetworks.com/assetworld-breakouts#build-new-workdesk-dashboards-that-drive-action",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://www.goassetworks.com/aim-space-management",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          }
+        ],
+        "claims": [],
+        "link_check_ok": true,
+        "checked_at": "2026-12-27T04:47:35+00:00"
+      },
+      "email_checks": {
+        "ok": true,
+        "checks": [
+          {
+            "id": "subject_length",
+            "label": "Subject length",
+            "ok": false,
+            "level": "warn",
+            "detail": "85 characters (aim for 25-70)."
+          },
+          {
+            "id": "subject_case",
+            "label": "Subject is not all caps",
+            "ok": true,
+            "level": "warn",
+            "detail": "Boost Campus Efficiency: SOPs for AI, Actionable Dashboards, and Service Request"
+          },
+          {
+            "id": "preheader",
+            "label": "Preview text",
+            "ok": true,
+            "level": "warn",
+            "detail": "95 characters (aim for 30-140)."
+          },
+          {
+            "id": "intro_length",
+            "label": "Intro length",
+            "ok": true,
+            "level": "warn",
+            "detail": "262 characters (aim for 40-700)."
+          },
+          {
+            "id": "story_count",
+            "label": "Story count",
+            "ok": true,
+            "level": "warn",
+            "detail": "3 stories (aim for 2-5)."
+          },
+          {
+            "id": "story_links",
+            "label": "Every story has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "All story links are official."
+          },
+          {
+            "id": "spotlight",
+            "label": "Spotlight has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "https://www.goassetworks.com/aim-space-management"
+          },
+          {
+            "id": "lang",
+            "label": "HTML language is set",
+            "ok": true,
+            "level": "error",
+            "detail": "lang=\"en\" is set."
+          },
+          {
+            "id": "viewport",
+            "label": "Mobile viewport is set",
+            "ok": true,
+            "level": "warn",
+            "detail": "Viewport meta tag present."
+          },
+          {
+            "id": "title",
+            "label": "HTML has a title",
+            "ok": true,
+            "level": "warn",
+            "detail": "Title tag present."
+          },
+          {
+            "id": "single_h1",
+            "label": "One main heading",
+            "ok": true,
+            "level": "warn",
+            "detail": "1 h1 headings."
+          },
+          {
+            "id": "image_alt",
+            "label": "Images have alt text",
+            "ok": true,
+            "level": "error",
+            "detail": "No images without alt text."
+          },
+          {
+            "id": "link_text",
+            "label": "Links have text and safe targets",
+            "ok": true,
+            "level": "error",
+            "detail": "All 12 links are safe and have text."
+          },
+          {
+            "id": "legal_footer",
+            "label": "Email has an unsubscribe link and mailing address",
+            "ok": true,
+            "level": "error",
+            "detail": "Unsubscribe link and address are present."
+          },
+          {
+            "id": "spam_words",
+            "label": "No common spam trigger words",
+            "ok": true,
+            "level": "warn",
+            "detail": "No common trigger words."
+          },
+          {
+            "id": "plain_text",
+            "label": "Plain-text version is clean",
+            "ok": true,
+            "level": "error",
+            "detail": "Plain-text version has text and links."
+          },
+          {
+            "id": "word_count",
+            "label": "Total word count",
+            "ok": true,
+            "level": "warn",
+            "detail": "225 words (aim for 150-1000)."
+          }
+        ]
+      }
+    },
+    {
       "id": "agent-20261227032144-a5031dd107",
       "created_at": "2026-12-27T03:21:44+00:00",
       "mode": "LIVE CLOUD WITH FREE FALLBACK",

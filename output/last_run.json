@@ -1,12 +1,13 @@
 {
-  "ran_at": "2026-12-27T03:21:43+00:00",
+  "ran_at": "2026-12-27T04:47:32+00:00",
   "status": "ok",
   "mode": "live",
   "candidates_checked": 62,
-  "skipped_seen": 31,
-  "unseen": 31,
+  "skipped_seen": 34,
+  "unseen": 28,
   "stories": 3,
   "events": 1,
-  "spotlight": "ReADY Space",
-  "archive_fallback": false
+  "spotlight": "AiM Space Management",
+  "archive_fallback": false,
+  "drafts": 2
 }
