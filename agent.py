@@ -1422,6 +1422,8 @@ def validate_draft(d, items, events_list, products_list, seen, recent=None):
     raw_stories = d.get('stories')
     if not isinstance(raw_stories, list) or len(raw_stories) > 3:
         raise ValueError('Invalid stories list')
+    if not raw_stories:
+        raise ValueError('Missing stories')
     if len(raw_stories) == 1 and len(items) >= 2:
         raise ValueError('Expected 2-3 stories when 2 or more articles exist')
     if len({str(s.get('id')) for s in raw_stories if isinstance(s, dict)}) != len(raw_stories):
@@ -1583,6 +1585,8 @@ def generate_draft(items, events_list, products_list, seen, recent, existing, ge
                 hint = problem + '. Include a "spotlight" object with id (from get_products), heading, summary, reason, cta.'
             elif 'event' in problem.lower():
                 hint = problem + '. Put only ID strings from get_events in "events", for example ["1","2"], or [] if no event fits.'
+            elif 'stor' in problem.lower():
+                hint = problem + '. Put 2 or 3 stories in "stories", each with an id from get_candidates, heading, summary, cta, reason.'
             else:
                 hint = problem + '. Return a complete valid JSON draft that uses only IDs from the tools.'
             continue

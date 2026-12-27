@@ -92,6 +92,23 @@ class DraftGuardTests(unittest.TestCase):
         self.assertIn('too close', calls[1])
         self.assertEqual(len(draft['stories']), 2)
 
+    def test_empty_stories_rejected_then_retried(self):
+        items, events_list, products_list = base_fixtures()
+        calls = []
+
+        def fake(items_, events_, products_, seen, recent, existing, hint='', feedback=None, steering=''):
+            calls.append(hint)
+            if len(calls) == 1:
+                data = reply(['1', '2'])
+                data['stories'] = []
+                return data, []
+            return reply(['1', '2']), []
+
+        draft, _ = agent.generate_draft(items, events_list, products_list, set(), [], [], generator=fake)
+        self.assertEqual(len(calls), 2)
+        self.assertIn('Missing stories', calls[1])
+        self.assertEqual(len(draft['stories']), 2)
+
     def test_validate_draft_ignores_model_urls(self):
         items, events_list, products_list = base_fixtures()
         data = reply(['1', '2'])
