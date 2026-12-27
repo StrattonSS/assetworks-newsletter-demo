@@ -974,6 +974,32 @@ def _near_duplicate(title_a, title_b):
     return len(ta & tb) / float(len(ta | tb)) >= 0.6
 
 
+def _final_messages(messages):
+    """Flatten tool calls and results into plain text for the last, no-tool turn.
+
+    Free models often try to call a tool again when the history is full of tool
+    calls, which some providers reject (for example Groq HTTP 400
+    tool_use_failed). A plain text history avoids that.
+    """
+    out = []
+    results = []
+    for m in messages:
+        role = m.get('role')
+        if role == 'assistant' and m.get('tool_calls'):
+            names = ', '.join(str((tc.get('function') or {}).get('name') or 'tool') for tc in m['tool_calls'])
+            content = m.get('content') if isinstance(m.get('content'), str) else ''
+            out.append({'role': 'assistant', 'content': content.strip() or ('I called: ' + names)})
+        elif role == 'tool':
+            results.append(str(m.get('content') or ''))
+        else:
+            out.append({'role': role, 'content': m.get('content') or ''})
+    if results:
+        out.append({'role': 'user', 'content':
+                    'Tool results from this run. Use only these facts. Do not call tools. '
+                    'Return only the final JSON object now.\n' + '\n'.join(results)})
+    return out
+
+
 def agent(items, events_list, products_list, seen, recent, recent_drafts=None, hint='', feedback=None, steering=''):
     tools = [
         {'type': 'function', 'function': {'name': name, 'description': desc, 'parameters': schema}}
@@ -1054,7 +1080,7 @@ def agent(items, events_list, products_list, seen, recent, recent_drafts=None, h
         if not tools_off and (len(trace) >= 6 or turn >= max_turns - 2):
             tools_off = True
             messages.append({'role': 'user', 'content': 'You have read enough. Stop calling tools and return the final JSON draft now.'})
-        msg = model(messages, [] if tools_off else tools)
+        msg = model(_final_messages(messages) if tools_off else messages, [] if tools_off else tools)
         messages.append(msg)
         content = msg.get('content') if isinstance(msg.get('content'), str) else ''
         if tools_off:
