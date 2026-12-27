@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-27T02:53:40+00:00",
+  "last_run": "2026-12-27T03:07:56+00:00",
   "status": "failed",
   "subject": "",
   "stories": 0,
@@ -34,6 +34,15 @@
     ]
   },
   "history": [
+    {
+      "run_at": "2026-12-27T03:07:56+00:00",
+      "status": "failed",
+      "subject": "",
+      "stories": 0,
+      "mode": "",
+      "model": "",
+      "error": "FAILED CLOSED: All configured routes unavailable: cloudflare: cloudflare returned an empty reply | openrouter: model request timed out after 35s"
+    },
     {
       "run_at": "2026-12-27T02:53:40+00:00",
       "status": "failed",
@@ -144,15 +153,6 @@
       "mode": "",
       "model": "",
       "error": "FAILED CLOSED: All configured routes unavailable: openrouter: model request timed out after 45s"
-    },
-    {
-      "run_at": "2026-12-25T21:16:14+00:00",
-      "status": "failed",
-      "subject": "",
-      "stories": 0,
-      "mode": "",
-      "model": "",
-      "error": "FAILED CLOSED: All configured routes unavailable: cloudflare: cloudflare returned an empty reply | openrouter: model request timed out after 45s"
     }
   ],
   "last_send": {
@@ -173,13 +173,19 @@
   },
   "alerts": [
     {
+      "at": "2026-12-27T03:07:56+00:00",
+      "kind": "agent_failed",
+      "message": "FAILED CLOSED: All configured routes unavailable: cloudflare: cloudflare returned an empty reply | openrouter: model request timed out after 35s",
+      "run_url": "https://github.com/StrattonSS/assetworks-newsletter-demo/actions/runs/52048225464"
+    },
+    {
       "at": "2026-12-27T02:53:40+00:00",
       "kind": "agent_failed",
       "message": "FAILED CLOSED: All configured routes unavailable: cloudflare: model request timed out after 45s | openrouter: model request timed out after 45s",
       "run_url": "https://github.com/StrattonSS/assetworks-newsletter-demo/actions/runs/52046599616"
     }
   ],
-  "last_error": "FAILED CLOSED: All configured routes unavailable: cloudflare: model request timed out after 45s | openrouter: model request timed out after 45s",
+  "last_error": "FAILED CLOSED: All configured routes unavailable: cloudflare: cloudflare returned an empty reply | openrouter: model request timed out after 35s",
   "source_health": [
     {
       "source": "Blog",
