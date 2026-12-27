@@ -3,41 +3,41 @@
   "model": "Groq: openai/gpt-oss-120b; fallbacks: OpenRouter free instruct models, gemini-3.8-flash, Cloudflare Workers AI",
   "status": "PENDING MARKETING APPROVAL",
   "draft": {
-    "subject": "New ACE Training Resources to Boost Your Campus Facilities Team",
-    "preheader": "Engaging, secure, and trackable learning experiences for facilities staff",
-    "intro": "AssetWorks is expanding the ACE training platform with fresh, interactive courses and tools designed to help campus facilities teams learn faster, stay secure, and measure progress—all without needing a separate LMS.",
+    "subject": "Boost Campus Facilities Training with New ACE Resources",
+    "preheader": "Explore fresh ACE courses and tools to upskill your facilities team.",
+    "intro": "AssetWorks’ ACE training platform now offers practical resources to help facilities teams integrate learning into daily operations and improve outcomes.",
     "stories": [
       {
-        "heading": "Interactive experiences for any learning style",
-        "summary": "Choose from more than 20 interactive elements—video, drag‑and‑drop, quizzes, and more—to design engaging lessons that match any learning style. The tools let you embed these activities directly into your training content for a highly immersive experience.",
-        "reason": "Facilities leaders can quickly create compelling training that improves adoption and skill retention.",
-        "cta": "Explore Interactives",
-        "url": "https://fac.goassetworks.com/ace#interactive-experiences-for-any-learning-style",
+        "heading": "No LMS? No problem",
+        "summary": "ACE lets you connect SoftChalk to your campus LMS or run it as a standalone authoring tool, giving departments flexibility to create and deliver training without existing LMS infrastructure.",
+        "reason": "Provides a quick win for campuses lacking LMS integration, a common pain point for facilities leaders.",
+        "cta": "Explore ACE Options",
+        "url": "https://fac.goassetworks.com/ace#no-lms-no-problem",
         "source": "ACE training",
-        "source_title": "Interactive experiences for any learning style",
+        "source_title": "No LMS? No problem",
         "published": "",
         "from_archive": false
       },
       {
-        "heading": "Ease of access for your team",
-        "summary": "ACE now supports single sign‑on (SSO) with your campus identity provider, simplifying authentication for all SoftChalk users. This secure, streamlined access reduces login friction and helps keep training resources protected.",
-        "reason": "Secure, seamless login is critical for large campus teams managing sensitive facilities data.",
-        "cta": "Enable SSO",
-        "url": "https://fac.goassetworks.com/ace#ease-of-access-for-your-team",
+        "heading": "Easily track course progress",
+        "summary": "The Score Center centralizes learning outcomes, and upcoming development will link this data with AiM, enabling facilities managers to monitor training impact alongside operational metrics.",
+        "reason": "Shows how training data can feed directly into facilities performance dashboards, aligning with AI‑ready data initiatives.",
+        "cta": "See Score Center",
+        "url": "https://fac.goassetworks.com/ace#easily-track-course-progress",
         "source": "ACE training",
-        "source_title": "Ease of access for your team",
+        "source_title": "Easily track course progress",
         "published": "",
         "from_archive": false
       }
     ],
     "events": [],
     "spotlight": {
-      "heading": "AiM Real Estate & Property Management",
-      "summary": "AiM Real Estate and Property Management software delivers a comprehensive business tool that enables facilities professionals and real estate managers to oversee every aspect of their portfolio, including real estate database management, lease management and tracking, property management, accounting, and budgeting.",
+      "heading": "AiM Lease Management",
+      "summary": "With AiM's Lease Management module, Lease managers benefit by being integrated to the Property and Space Management system, thereby staying current with location changes and square footage data, leading to more accurate leased area management and forecasting. Lease managers can automate the invoice & payment",
       "reason": "Highlighted from the official AssetWorks product list.",
-      "cta": "Explore AiM Real Estate &",
-      "product": "AiM Real Estate & Property Management",
-      "url": "https://www.goassetworks.com/aim-real-estate-property-management"
+      "cta": "Explore AiM Lease Management",
+      "product": "AiM Lease Management",
+      "url": "https://www.goassetworks.com/aim-lease-management"
     },
     "contact": {
       "heading": "Let’s talk about your campus",
@@ -52,41 +52,41 @@
   },
   "drafts": [
     {
-      "subject": "New ACE Training Resources to Boost Your Campus Facilities Team",
-      "preheader": "Engaging, secure, and trackable learning experiences for facilities staff",
-      "intro": "AssetWorks is expanding the ACE training platform with fresh, interactive courses and tools designed to help campus facilities teams learn faster, stay secure, and measure progress—all without needing a separate LMS.",
+      "subject": "Boost Campus Facilities Training with New ACE Resources",
+      "preheader": "Explore fresh ACE courses and tools to upskill your facilities team.",
+      "intro": "AssetWorks’ ACE training platform now offers practical resources to help facilities teams integrate learning into daily operations and improve outcomes.",
       "stories": [
         {
-          "heading": "Interactive experiences for any learning style",
-          "summary": "Choose from more than 20 interactive elements—video, drag‑and‑drop, quizzes, and more—to design engaging lessons that match any learning style. The tools let you embed these activities directly into your training content for a highly immersive experience.",
-          "reason": "Facilities leaders can quickly create compelling training that improves adoption and skill retention.",
-          "cta": "Explore Interactives",
-          "url": "https://fac.goassetworks.com/ace#interactive-experiences-for-any-learning-style",
+          "heading": "No LMS? No problem",
+          "summary": "ACE lets you connect SoftChalk to your campus LMS or run it as a standalone authoring tool, giving departments flexibility to create and deliver training without existing LMS infrastructure.",
+          "reason": "Provides a quick win for campuses lacking LMS integration, a common pain point for facilities leaders.",
+          "cta": "Explore ACE Options",
+          "url": "https://fac.goassetworks.com/ace#no-lms-no-problem",
           "source": "ACE training",
-          "source_title": "Interactive experiences for any learning style",
+          "source_title": "No LMS? No problem",
           "published": "",
           "from_archive": false
         },
         {
-          "heading": "Ease of access for your team",
-          "summary": "ACE now supports single sign‑on (SSO) with your campus identity provider, simplifying authentication for all SoftChalk users. This secure, streamlined access reduces login friction and helps keep training resources protected.",
-          "reason": "Secure, seamless login is critical for large campus teams managing sensitive facilities data.",
-          "cta": "Enable SSO",
-          "url": "https://fac.goassetworks.com/ace#ease-of-access-for-your-team",
+          "heading": "Easily track course progress",
+          "summary": "The Score Center centralizes learning outcomes, and upcoming development will link this data with AiM, enabling facilities managers to monitor training impact alongside operational metrics.",
+          "reason": "Shows how training data can feed directly into facilities performance dashboards, aligning with AI‑ready data initiatives.",
+          "cta": "See Score Center",
+          "url": "https://fac.goassetworks.com/ace#easily-track-course-progress",
           "source": "ACE training",
-          "source_title": "Ease of access for your team",
+          "source_title": "Easily track course progress",
           "published": "",
           "from_archive": false
         }
       ],
       "events": [],
       "spotlight": {
-        "heading": "AiM Real Estate & Property Management",
-        "summary": "AiM Real Estate and Property Management software delivers a comprehensive business tool that enables facilities professionals and real estate managers to oversee every aspect of their portfolio, including real estate database management, lease management and tracking, property management, accounting, and budgeting.",
+        "heading": "AiM Lease Management",
+        "summary": "With AiM's Lease Management module, Lease managers benefit by being integrated to the Property and Space Management system, thereby staying current with location changes and square footage data, leading to more accurate leased area management and forecasting. Lease managers can automate the invoice & payment",
         "reason": "Highlighted from the official AssetWorks product list.",
-        "cta": "Explore AiM Real Estate &",
-        "product": "AiM Real Estate & Property Management",
-        "url": "https://www.goassetworks.com/aim-real-estate-property-management"
+        "cta": "Explore AiM Lease Management",
+        "product": "AiM Lease Management",
+        "url": "https://www.goassetworks.com/aim-lease-management"
       },
       "contact": {
         "heading": "Let’s talk about your campus",
@@ -114,13 +114,13 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.078857277,
+        "queue_time": 0.221133206,
         "prompt_tokens": 1650,
-        "prompt_time": 0.041831688,
+        "prompt_time": 0.039500852,
         "completion_tokens": 33,
-        "completion_time": 0.048797565,
+        "completion_time": 0.046024458,
         "total_tokens": 1683,
-        "total_time": 0.090629253,
+        "total_time": 0.08552531,
         "completion_tokens_details": {
           "reasoning_tokens": 14
         }
@@ -132,15 +132,15 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.201709894,
-        "prompt_tokens": 2192,
-        "prompt_time": 0.055902744,
-        "completion_tokens": 915,
-        "completion_time": 1.426328971,
-        "total_tokens": 3107,
-        "total_time": 1.482231715,
+        "queue_time": 0.070747846,
+        "prompt_tokens": 2197,
+        "prompt_time": 0.140345969,
+        "completion_tokens": 737,
+        "completion_time": 1.087483743,
+        "total_tokens": 2934,
+        "total_time": 1.227829712,
         "completion_tokens_details": {
-          "reasoning_tokens": 603
+          "reasoning_tokens": 462
         }
       }
     }
@@ -229,8 +229,8 @@
     }
   ],
   "steering": "",
-  "skipped_seen": 51,
-  "unseen": 14,
+  "skipped_seen": 53,
+  "unseen": 12,
   "archive_fallback": false,
   "events_checked": 1,
   "products_checked": 30,

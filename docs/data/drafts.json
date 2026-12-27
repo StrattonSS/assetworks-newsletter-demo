@@ -1,6 +1,205 @@
 {
   "drafts": [
     {
+      "id": "agent-20261227175840-a28666619f",
+      "created_at": "2026-12-27T17:58:40+00:00",
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "subject": "Boost Campus Facilities Training with New ACE Resources",
+      "preheader": "Explore fresh ACE courses and tools to upskill your facilities team.",
+      "intro": "AssetWorks’ ACE training platform now offers practical resources to help facilities teams integrate learning into daily operations and improve outcomes.",
+      "stories": [
+        {
+          "heading": "No LMS? No problem",
+          "summary": "ACE lets you connect SoftChalk to your campus LMS or run it as a standalone authoring tool, giving departments flexibility to create and deliver training without existing LMS infrastructure.",
+          "reason": "Provides a quick win for campuses lacking LMS integration, a common pain point for facilities leaders.",
+          "cta": "Explore ACE Options",
+          "url": "https://fac.goassetworks.com/ace#no-lms-no-problem",
+          "source": "ACE training",
+          "source_title": "No LMS? No problem",
+          "published": ""
+        },
+        {
+          "heading": "Easily track course progress",
+          "summary": "The Score Center centralizes learning outcomes, and upcoming development will link this data with AiM, enabling facilities managers to monitor training impact alongside operational metrics.",
+          "reason": "Shows how training data can feed directly into facilities performance dashboards, aligning with AI‑ready data initiatives.",
+          "cta": "See Score Center",
+          "url": "https://fac.goassetworks.com/ace#easily-track-course-progress",
+          "source": "ACE training",
+          "source_title": "Easily track course progress",
+          "published": ""
+        }
+      ],
+      "events": [],
+      "events_url": "https://www.goassetworks.com/events",
+      "spotlight": {
+        "heading": "AiM Lease Management",
+        "summary": "With AiM's Lease Management module, Lease managers benefit by being integrated to the Property and Space Management system, thereby staying current with location changes and square footage data, leading to more accurate leased area management and forecasting. Lease managers can automate the invoice & payment",
+        "reason": "Highlighted from the official AssetWorks product list.",
+        "cta": "Explore AiM Lease Management",
+        "product": "AiM Lease Management",
+        "url": "https://www.goassetworks.com/aim-lease-management"
+      },
+      "contact": {
+        "heading": "Let’s talk about your campus",
+        "summary": "Interested in learning more about how AssetWorks can help your higher education institution? Schedule discovery with one of our experts.",
+        "button": "Let’s talk",
+        "url": "https://www.goassetworks.com/contact-us",
+        "phone": "(800) 659-9001",
+        "sales_email": "facilitysales@assetworks.com",
+        "support_email": "facilitysupport@assetworks.com",
+        "address": "1000 Central Pkwy N #269, San Antonio, TX 78232"
+      },
+      "checks": {
+        "links": [
+          {
+            "url": "https://fac.goassetworks.com/ace#no-lms-no-problem",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://fac.goassetworks.com/ace#easily-track-course-progress",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://www.goassetworks.com/aim-lease-management",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          }
+        ],
+        "claims": [],
+        "link_check_ok": true,
+        "checked_at": "2026-12-27T17:58:40+00:00"
+      },
+      "email_checks": {
+        "ok": true,
+        "checks": [
+          {
+            "id": "subject_length",
+            "label": "Subject length",
+            "ok": true,
+            "level": "warn",
+            "detail": "55 characters (aim for 25-70)."
+          },
+          {
+            "id": "subject_case",
+            "label": "Subject is not all caps",
+            "ok": true,
+            "level": "warn",
+            "detail": "Boost Campus Facilities Training with New ACE Resources"
+          },
+          {
+            "id": "preheader",
+            "label": "Preview text",
+            "ok": true,
+            "level": "warn",
+            "detail": "68 characters (aim for 30-140)."
+          },
+          {
+            "id": "intro_length",
+            "label": "Intro length",
+            "ok": true,
+            "level": "warn",
+            "detail": "152 characters (aim for 40-700)."
+          },
+          {
+            "id": "story_count",
+            "label": "Story count",
+            "ok": true,
+            "level": "warn",
+            "detail": "2 stories (aim for 2-5)."
+          },
+          {
+            "id": "story_links",
+            "label": "Every story has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "All story links are official."
+          },
+          {
+            "id": "spotlight",
+            "label": "Spotlight has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "https://www.goassetworks.com/aim-lease-management"
+          },
+          {
+            "id": "lang",
+            "label": "HTML language is set",
+            "ok": true,
+            "level": "error",
+            "detail": "lang=\"en\" is set."
+          },
+          {
+            "id": "viewport",
+            "label": "Mobile viewport is set",
+            "ok": true,
+            "level": "warn",
+            "detail": "Viewport meta tag present."
+          },
+          {
+            "id": "title",
+            "label": "HTML has a title",
+            "ok": true,
+            "level": "warn",
+            "detail": "Title tag present."
+          },
+          {
+            "id": "single_h1",
+            "label": "One main heading",
+            "ok": true,
+            "level": "warn",
+            "detail": "1 h1 headings."
+          },
+          {
+            "id": "image_alt",
+            "label": "Images have alt text",
+            "ok": true,
+            "level": "error",
+            "detail": "No images without alt text."
+          },
+          {
+            "id": "link_text",
+            "label": "Links have text and safe targets",
+            "ok": true,
+            "level": "error",
+            "detail": "All 9 links are safe and have text."
+          },
+          {
+            "id": "legal_footer",
+            "label": "Email has an unsubscribe link and mailing address",
+            "ok": true,
+            "level": "error",
+            "detail": "Unsubscribe link and address are present."
+          },
+          {
+            "id": "spam_words",
+            "label": "No common spam trigger words",
+            "ok": true,
+            "level": "warn",
+            "detail": "No common trigger words."
+          },
+          {
+            "id": "plain_text",
+            "label": "Plain-text version is clean",
+            "ok": true,
+            "level": "error",
+            "detail": "Plain-text version has text and links."
+          },
+          {
+            "id": "word_count",
+            "label": "Total word count",
+            "ok": false,
+            "level": "warn",
+            "detail": "138 words (aim for 150-1000)."
+          }
+        ]
+      }
+    },
+    {
       "id": "agent-20261227123837-5f3e7f48fe",
       "created_at": "2026-12-27T12:38:37+00:00",
       "mode": "LIVE CLOUD WITH FREE FALLBACK",

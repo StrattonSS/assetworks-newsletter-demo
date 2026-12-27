@@ -1,35 +1,50 @@
 {
-  "last_run": "2026-12-27T12:38:37+00:00",
+  "last_run": "2026-12-27T17:58:40+00:00",
   "status": "success",
-  "subject": "New ACE Training Resources to Boost Your Campus Facilities Team",
+  "subject": "Boost Campus Facilities Training with New ACE Resources",
   "stories": 2,
   "mode": "LIVE CLOUD WITH FREE FALLBACK",
   "model": "Groq: openai/gpt-oss-120b",
-  "draft_id": "agent-20261227123837-5f3e7f48fe",
+  "draft_id": "agent-20261227175840-a28666619f",
   "work": {
     "checked": 65,
-    "skipped": 51,
-    "unseen": 14,
+    "skipped": 53,
+    "unseen": 12,
     "stories": 2,
     "events": 0,
-    "spotlight": "AiM Real Estate & Property Management",
+    "spotlight": "AiM Lease Management",
     "archive_fallback": false,
     "tool_calls": 1,
     "model_calls": 2,
-    "tokens": 4790,
+    "tokens": 4617,
     "fallback_used": false,
     "chosen": [
       {
-        "title": "Interactive experiences for any learning style",
-        "url": "https://fac.goassetworks.com/ace#interactive-experiences-for-any-learning-style"
+        "title": "No LMS? No problem",
+        "url": "https://fac.goassetworks.com/ace#no-lms-no-problem"
       },
       {
-        "title": "Ease of access for your team",
-        "url": "https://fac.goassetworks.com/ace#ease-of-access-for-your-team"
+        "title": "Easily track course progress",
+        "url": "https://fac.goassetworks.com/ace#easily-track-course-progress"
       }
     ]
   },
   "history": [
+    {
+      "run_at": "2026-12-27T17:58:40+00:00",
+      "status": "success",
+      "subject": "Boost Campus Facilities Training with New ACE Resources",
+      "stories": 2,
+      "events": 0,
+      "spotlight": "AiM Lease Management",
+      "archive_fallback": false,
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "model": "Groq: openai/gpt-oss-120b",
+      "draft_id": "agent-20261227175840-a28666619f",
+      "checked": 65,
+      "skipped": 53,
+      "tokens": 4617
+    },
     {
       "run_at": "2026-12-27T12:38:37+00:00",
       "status": "success",
@@ -164,15 +179,6 @@
       "mode": "",
       "model": "",
       "error": "FAILED CLOSED: All configured routes unavailable: groq: HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 6852, Requested 6493. Please try again in 4"
-    },
-    {
-      "run_at": "2026-12-27T04:14:52+00:00",
-      "status": "failed",
-      "subject": "",
-      "stories": 0,
-      "mode": "",
-      "model": "",
-      "error": "FAILED CLOSED: All configured routes unavailable: groq: HTTP 413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 8506, please reduce your message size a"
     }
   ],
   "last_send": {
@@ -201,7 +207,7 @@
       "count": 18,
       "error": "",
       "note": "All 18 from cache",
-      "updated": "2026-12-27T12:38:37+00:00"
+      "updated": "2026-12-27T17:58:40+00:00"
     },
     {
       "source": "Case study",
@@ -210,7 +216,7 @@
       "count": 4,
       "error": "",
       "note": "All 4 from cache",
-      "updated": "2026-12-27T12:38:37+00:00"
+      "updated": "2026-12-27T17:58:40+00:00"
     },
     {
       "source": "Learning Center",
@@ -219,7 +225,7 @@
       "count": 2,
       "error": "",
       "note": "All 2 from cache",
-      "updated": "2026-12-27T12:38:37+00:00"
+      "updated": "2026-12-27T17:58:40+00:00"
     },
     {
       "source": "AssetWorld",
@@ -228,7 +234,7 @@
       "count": 18,
       "error": "",
       "note": "All 18 from cache",
-      "updated": "2026-12-27T12:38:37+00:00"
+      "updated": "2026-12-27T17:58:40+00:00"
     },
     {
       "source": "ACE training",
@@ -237,7 +243,7 @@
       "count": 19,
       "error": "",
       "note": "All 19 from cache",
-      "updated": "2026-12-27T12:38:37+00:00"
+      "updated": "2026-12-27T17:58:40+00:00"
     },
     {
       "source": "YouTube",
@@ -246,7 +252,7 @@
       "count": 5,
       "error": "",
       "note": "All 5 from cache",
-      "updated": "2026-12-27T12:38:37+00:00"
+      "updated": "2026-12-27T17:58:40+00:00"
     },
     {
       "source": "Events",
@@ -255,7 +261,7 @@
       "count": 0,
       "error": "",
       "note": "No upcoming events found",
-      "updated": "2026-12-27T12:38:37+00:00"
+      "updated": "2026-12-27T17:58:40+00:00"
     },
     {
       "source": "Products",
@@ -264,7 +270,7 @@
       "count": 30,
       "error": "",
       "note": "All 30 from cache",
-      "updated": "2026-12-27T12:38:37+00:00"
+      "updated": "2026-12-27T17:58:40+00:00"
     },
     {
       "source": "AssetWorld event",
@@ -273,14 +279,14 @@
       "count": 1,
       "error": "",
       "note": "",
-      "updated": "2026-12-27T12:38:37+00:00"
+      "updated": "2026-12-27T17:58:40+00:00"
     }
   ],
   "last_checks": {
     "link_check_ok": true,
     "claims": 0,
     "email_ok": true,
-    "checked_at": "2026-12-27T12:38:37+00:00"
+    "checked_at": "2026-12-27T17:58:40+00:00"
   },
   "last_revision": {
     "draft_id": "agent-20261225072847-6266420d68",
