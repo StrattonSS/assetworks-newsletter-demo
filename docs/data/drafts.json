@@ -1,6 +1,229 @@
 {
   "drafts": [
     {
+      "id": "agent-20261227032144-a5031dd107",
+      "created_at": "2026-12-27T03:21:44+00:00",
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "subject": "AssetWorld 2027 Preview, Software Rollout Insights, and ReADY Space Spotlight",
+      "preheader": "Key takeaways from AssetWorld 2026, rollout best‑practices, and a look at ReADY Space for campus space management.",
+      "intro": "As campuses gear up for the upcoming AssetWorld 2027, we’ve gathered fresh perspectives on higher‑ed facilities trends, practical guidance for software rollouts, and a spotlight on a tool that simplifies space planning.",
+      "stories": [
+        {
+          "heading": "Key Takeaways from AssetWorld 2026: Shaping Higher Ed Facilities Management",
+          "summary": "The post recaps AssetWorld 2026 highlights, covering integrated solutions such as real‑estate & lease management, space planning, operations & maintenance, construction, utility management, and strategic asset management, showing how these areas shape higher‑ed facilities.",
+          "reason": "Provides actionable insights from the last AssetWorld to help readers prepare for AssetWorld 2027.",
+          "cta": "Read More",
+          "url": "https://www.goassetworks.com/blog/key-takeaways-from-assetworld-2026-shaping-higher-ed-facilities-management",
+          "source": "Blog",
+          "source_title": "Key Takeaways from AssetWorld 2026: Shaping Higher Ed Facilities Management",
+          "published": "2021-06-09"
+        },
+        {
+          "heading": "Key Players in Facility Management Software Rollouts",
+          "summary": "The article identifies the major functional areas involved in facility‑management software rollouts—including real‑estate & lease management, space management, O&M, construction, assessment, utilities, and analytics—helping campuses map stakeholders before implementation.",
+          "reason": "Guides campuses planning new software deployments by clarifying stakeholder roles.",
+          "cta": "Learn More",
+          "url": "https://www.goassetworks.com/blog/key-players-in-facility-management-software-rollouts",
+          "source": "Blog",
+          "source_title": "Key Players in Facility Management Software Rollouts",
+          "published": "2021-01-06"
+        },
+        {
+          "heading": "AiM Add‑Ons (Team Scheduler and More)",
+          "summary": "The AssetWorld session demonstrates AiM add‑ons, especially Team Scheduler, which lets supervisors drag work‑order phases onto a visual board, assign multiple phases, and block leave, while also covering other add‑ons that can fill campus gaps.",
+          "reason": "Shows how new AiM add‑ons can boost scheduling efficiency for facilities teams.",
+          "cta": "Watch Session",
+          "url": "https://fac.goassetworks.com/assetworld-breakouts#aim-add-ons-team-scheduler-and-more",
+          "source": "AssetWorld",
+          "source_title": "AiM Add-Ons (Team Scheduler and More)",
+          "published": ""
+        }
+      ],
+      "events": [
+        {
+          "title": "AssetWorld 2027",
+          "date": "April 6 - 9, 2027",
+          "location": "Kansas City, MO",
+          "description": "Join AssetWorld 2027 to connect with facilities professionals, share insights, and enhance your use of AssetWorks solutions through collaborative learning and networking. Register now. InterContinental Kansas City at the Plaza.",
+          "url": "https://fac.goassetworks.com/assetworld-registration"
+        }
+      ],
+      "events_url": "https://www.goassetworks.com/events",
+      "spotlight": {
+        "heading": "ReADY Space",
+        "summary": "ReADY Space streamlines campus space planning, move coordination, and occupancy tracking, giving facilities teams a unified view to optimize space utilization.",
+        "reason": "Highlights a solution for space management as campuses address enrollment and space‑use challenges.",
+        "cta": "Explore ReADY Space",
+        "product": "ReADY Space",
+        "url": "https://www.goassetworks.com/ready-space"
+      },
+      "contact": {
+        "heading": "Let’s talk about your campus",
+        "summary": "Interested in learning more about how AssetWorks can help your higher education institution? Schedule discovery with one of our experts.",
+        "button": "Let’s talk",
+        "url": "https://www.goassetworks.com/contact-us",
+        "phone": "(800) 659-9001",
+        "sales_email": "facilitysales@assetworks.com",
+        "support_email": "facilitysupport@assetworks.com",
+        "address": "1000 Central Pkwy N #269, San Antonio, TX 78232"
+      },
+      "checks": {
+        "links": [
+          {
+            "url": "https://www.goassetworks.com/blog/key-takeaways-from-assetworld-2026-shaping-higher-ed-facilities-management",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://www.goassetworks.com/blog/key-players-in-facility-management-software-rollouts",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://fac.goassetworks.com/assetworld-breakouts#aim-add-ons-team-scheduler-and-more",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://www.goassetworks.com/ready-space",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          }
+        ],
+        "claims": [],
+        "link_check_ok": true,
+        "checked_at": "2026-12-27T03:21:45+00:00"
+      },
+      "email_checks": {
+        "ok": true,
+        "checks": [
+          {
+            "id": "subject_length",
+            "label": "Subject length",
+            "ok": false,
+            "level": "warn",
+            "detail": "77 characters (aim for 25-70)."
+          },
+          {
+            "id": "subject_case",
+            "label": "Subject is not all caps",
+            "ok": true,
+            "level": "warn",
+            "detail": "AssetWorld 2027 Preview, Software Rollout Insights, and ReADY Space Spotlight"
+          },
+          {
+            "id": "preheader",
+            "label": "Preview text",
+            "ok": true,
+            "level": "warn",
+            "detail": "114 characters (aim for 30-140)."
+          },
+          {
+            "id": "intro_length",
+            "label": "Intro length",
+            "ok": true,
+            "level": "warn",
+            "detail": "219 characters (aim for 40-700)."
+          },
+          {
+            "id": "story_count",
+            "label": "Story count",
+            "ok": true,
+            "level": "warn",
+            "detail": "3 stories (aim for 2-5)."
+          },
+          {
+            "id": "story_links",
+            "label": "Every story has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "All story links are official."
+          },
+          {
+            "id": "spotlight",
+            "label": "Spotlight has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "https://www.goassetworks.com/ready-space"
+          },
+          {
+            "id": "lang",
+            "label": "HTML language is set",
+            "ok": true,
+            "level": "error",
+            "detail": "lang=\"en\" is set."
+          },
+          {
+            "id": "viewport",
+            "label": "Mobile viewport is set",
+            "ok": true,
+            "level": "warn",
+            "detail": "Viewport meta tag present."
+          },
+          {
+            "id": "title",
+            "label": "HTML has a title",
+            "ok": true,
+            "level": "warn",
+            "detail": "Title tag present."
+          },
+          {
+            "id": "single_h1",
+            "label": "One main heading",
+            "ok": true,
+            "level": "warn",
+            "detail": "1 h1 headings."
+          },
+          {
+            "id": "image_alt",
+            "label": "Images have alt text",
+            "ok": true,
+            "level": "error",
+            "detail": "No images without alt text."
+          },
+          {
+            "id": "link_text",
+            "label": "Links have text and safe targets",
+            "ok": true,
+            "level": "error",
+            "detail": "All 12 links are safe and have text."
+          },
+          {
+            "id": "legal_footer",
+            "label": "Email has an unsubscribe link and mailing address",
+            "ok": true,
+            "level": "error",
+            "detail": "Unsubscribe link and address are present."
+          },
+          {
+            "id": "spam_words",
+            "label": "No common spam trigger words",
+            "ok": true,
+            "level": "warn",
+            "detail": "No common trigger words."
+          },
+          {
+            "id": "plain_text",
+            "label": "Plain-text version is clean",
+            "ok": true,
+            "level": "error",
+            "detail": "Plain-text version has text and links."
+          },
+          {
+            "id": "word_count",
+            "label": "Total word count",
+            "ok": true,
+            "level": "warn",
+            "detail": "186 words (aim for 150-1000)."
+          }
+        ]
+      }
+    },
+    {
       "id": "agent-20261226183512-29218626fd",
       "created_at": "2026-12-26T18:35:12+00:00",
       "mode": "LIVE CLOUD WITH FREE FALLBACK",
