@@ -526,6 +526,7 @@
         return {
           id: d.id,
           created_at: text(d.created_at),
+          run_source: d.run_source === 'manual' ? 'manual' : (d.run_source === 'scheduled' ? 'scheduled' : ''),
           mode: text(d.mode),
           subject: subject,
           preheader: preheader,
@@ -1390,6 +1391,12 @@
     var header = el('div', { class: 'card-top' },
       el('div', { class: 'card-tags' },
         el('span', { class: 'badge ' + d.status }, STATUS_LABELS[d.status] || d.status),
+        d.run_source === 'manual'
+          ? el('span', { class: 'tag manual-tag', title: 'Started by a person' }, 'Manual run')
+          : null,
+        d.run_source === 'scheduled'
+          ? el('span', { class: 'tag auto-tag', title: 'Started by the scheduled run' }, 'Automatic run')
+          : null,
         d.status === 'scheduled' && d.scheduled
           ? el('span', { class: 'tag schedule-tag' }, 'Scheduled to send ' + formatDate(d.scheduled))
           : null,

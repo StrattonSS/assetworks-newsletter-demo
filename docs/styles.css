@@ -1210,6 +1210,12 @@ a { color: var(--burgundy); }
   color: var(--ok);
 }
 
+.auto-tag {
+  background: #eef3fa;
+  border-color: #c3d3e8;
+  color: #2f5b8f;
+}
+
 .schedule-cancel,
 .card-discard,
 .card-restore {

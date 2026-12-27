@@ -43,6 +43,24 @@ def sample_draft():
     }
 
 
+class RunSourceTests(unittest.TestCase):
+    def test_event_name_sets_source(self):
+        with mock.patch.dict(os.environ, {'GITHUB_EVENT_NAME': 'schedule'}, clear=False):
+            os.environ.pop('RUN_SOURCE', None)
+            self.assertEqual(publish.run_source(), 'scheduled')
+        with mock.patch.dict(os.environ, {'GITHUB_EVENT_NAME': 'workflow_dispatch'}, clear=False):
+            os.environ.pop('RUN_SOURCE', None)
+            self.assertEqual(publish.run_source(), 'manual')
+
+    def test_run_source_env_wins(self):
+        with mock.patch.dict(os.environ, {'RUN_SOURCE': 'manual', 'GITHUB_EVENT_NAME': 'schedule'}):
+            self.assertEqual(publish.run_source(), 'manual')
+
+    def test_unknown_or_local_defaults_to_empty(self):
+        with mock.patch.dict(os.environ, {}, clear=True):
+            self.assertEqual(publish.run_source(), '')
+
+
 class LinkCheckTests(unittest.TestCase):
     def test_ok_and_broken_links(self):
         def fetcher(url):

@@ -3,6 +3,7 @@
     {
       "id": "agent-20261227192450-2b9ed25612",
       "created_at": "2026-12-27T19:24:50+00:00",
+      "run_source": "scheduled",
       "mode": "LIVE CLOUD WITH FREE FALLBACK",
       "subject": "New ACE Training Resources for Campus Facilities Teams",
       "preheader": "Explore upcoming courses, rollout schedule, and pricing for AssetWorks ACE",
@@ -218,6 +219,7 @@
     {
       "id": "agent-20261227175840-a28666619f",
       "created_at": "2026-12-27T17:58:40+00:00",
+      "run_source": "manual",
       "mode": "LIVE CLOUD WITH FREE FALLBACK",
       "subject": "Boost Campus Facilities Training with New ACE Resources",
       "preheader": "Explore fresh ACE courses and tools to upskill your facilities team.",
@@ -417,6 +419,7 @@
     {
       "id": "agent-20261227123837-5f3e7f48fe",
       "created_at": "2026-12-27T12:38:37+00:00",
+      "run_source": "scheduled",
       "mode": "LIVE CLOUD WITH FREE FALLBACK",
       "subject": "New ACE Training Resources to Boost Your Campus Facilities Team",
       "preheader": "Engaging, secure, and trackable learning experiences for facilities staff",
@@ -616,6 +619,7 @@
     {
       "id": "agent-20261227060643-d11d3d9e2e",
       "created_at": "2026-12-27T06:06:43+00:00",
+      "run_source": "manual",
       "mode": "LIVE CLOUD WITH FREE FALLBACK",
       "subject": "Optimizing Space Management and Capital Planning with AiM Tools",
       "preheader": "Practical tips and training to boost your campus facilities strategy",
@@ -831,6 +835,7 @@
     {
       "id": "agent-20261227060544-0ba8432d1a",
       "created_at": "2026-12-27T06:05:44+00:00",
+      "run_source": "manual",
       "mode": "LIVE CLOUD WITH FREE FALLBACK",
       "subject": "Optimize Your AiM Platform and Boost Business Automation Skills",
       "preheader": "System health checks, bulk data tools, and new automation training for campus facilities teams",
@@ -1046,6 +1051,7 @@
     {
       "id": "agent-20261227053835-82888e46a3",
       "created_at": "2026-12-27T05:38:35+00:00",
+      "run_source": "manual",
       "mode": "LIVE CLOUD WITH FREE FALLBACK",
       "subject": "Space Management Essentials: Better Requests, Upgraded Surveys, and Data Loading Tips",
       "preheader": "Upgrade your campus space workflow and data handling with new ReADY tools and bulk‑load guidance.",
@@ -1261,6 +1267,7 @@
     {
       "id": "agent-20261227044735-0c1d1178ec",
       "created_at": "2026-12-27T04:47:35+00:00",
+      "run_source": "manual",
       "mode": "LIVE CLOUD WITH FREE FALLBACK",
       "subject": "Campus Innovation: GIS Visualizations, Actionable Dashboards, and System Health",
       "preheader": "Prepare for Visualize 27.0, build smarter WorkDesk dashboards, and keep your AiM environment running clean.",
@@ -1476,6 +1483,7 @@
     {
       "id": "agent-20261227044734-1055f6138a",
       "created_at": "2026-12-27T04:47:34+00:00",
+      "run_source": "manual",
       "mode": "LIVE CLOUD WITH FREE FALLBACK",
       "subject": "Boost Campus Efficiency: SOPs for AI, Actionable Dashboards, and Service Request Tips",
       "preheader": "Practical guidance to streamline requests, prepare for AI, and visualize performance on campus.",
@@ -1699,6 +1707,7 @@
     {
       "id": "agent-20261227032144-a5031dd107",
       "created_at": "2026-12-27T03:21:44+00:00",
+      "run_source": "manual",
       "mode": "LIVE CLOUD WITH FREE FALLBACK",
       "subject": "AssetWorld 2027 Preview, Software Rollout Insights, and ReADY Space Spotlight",
       "preheader": "Key takeaways from AssetWorld 2026, rollout best‑practices, and a look at ReADY Space for campus space management.",
@@ -1922,6 +1931,7 @@
     {
       "id": "agent-20261226183512-29218626fd",
       "created_at": "2026-12-26T18:35:12+00:00",
+      "run_source": "manual",
       "mode": "LIVE CLOUD WITH FREE FALLBACK",
       "subject": "Streamline Crew Scheduling, Leverage AI Insights, and Elevate Asset Management",
       "preheader": "New tools and demos to help campus facilities teams work smarter and faster.",
@@ -2145,6 +2155,7 @@
     {
       "id": "agent-20261225213629-3f6c188557",
       "created_at": "2026-12-25T21:36:29+00:00",
+      "run_source": "manual",
       "mode": "LIVE CLOUD WITH FREE FALLBACK",
       "subject": "Balancing Workloads, Mobile Field Efficiency, and Getting Started with AssetWorks",
       "preheader": "Learn how to spread service work evenly, empower technicians on iOS, and master the basics of AssetWorks solutions.",
@@ -2373,6 +2384,7 @@
     {
       "id": "agent-20261225181442-b58420697b",
       "created_at": "2026-12-25T18:14:42+00:00",
+      "run_source": "scheduled",
       "mode": "LIVE CLOUD WITH FREE FALLBACK",
       "subject": "Campus Facilities: From Inspection to Action & Assessment Insights",
       "preheader": "Turn inspection findings into work orders and unlock data‑driven planning with AiM Assessment.",
@@ -2580,6 +2592,7 @@
     {
       "id": "agent-20261225163310-ce44d8587b",
       "created_at": "2026-12-25T16:33:10+00:00",
+      "run_source": "manual",
       "mode": "LIVE CLOUD WITH FREE FALLBACK",
       "subject": "Campus Facilities: Assessment Insights, Inventory Best Practices, and Sustainable Solutions",
       "preheader": "New lessons from on‑site assessments, inventory setup tips, and a green sustainability module to streamline campus projects.",
@@ -2803,6 +2816,7 @@
     {
       "id": "agent-20261225162909-4da51090ec",
       "created_at": "2026-12-25T16:29:09+00:00",
+      "run_source": "manual",
       "mode": "LIVE CLOUD WITH FREE FALLBACK",
       "subject": "Campus Facilities: Enrollment Outlook, Efficiency Wins, and Capital Projects Demo",
       "preheader": "Key insights on enrollment trends, cost‑saving successes, and a live Keystone walkthrough.",
@@ -3026,6 +3040,7 @@
     {
       "id": "agent-20261225072847-6266420d68",
       "created_at": "2026-12-25T07:28:47+00:00",
+      "run_source": "manual",
       "mode": "LIVE CLOUD WITH FREE FALLBACK",
       "subject": "Campus Facilities: Award Winners, Service Innovation, and Space Cost Insights",
       "preheader": "Celebrate top facilities solutions, explore smarter request handling, and see K‑12 space cost benchmarks.",
@@ -3261,6 +3276,7 @@
     {
       "id": "agent-20261225011701-a200fff72a",
       "created_at": "2026-12-25T01:17:01+00:00",
+      "run_source": "manual",
       "mode": "LIVE CLOUD WITH FREE FALLBACK",
       "subject": "Campus Facilities: Cybersecurity Risks, PM Scheduling, and Mobile Work Orders",
       "preheader": "New insights for higher ed facilities leaders on legacy tech, preventive maintenance, and mobile field operations.",
@@ -3470,6 +3486,7 @@
     {
       "id": "agent-20261224181851-774d60bb17",
       "created_at": "2026-12-24T18:18:51+00:00",
+      "run_source": "scheduled",
       "mode": "LIVE CLOUD WITH FREE FALLBACK",
       "subject": "Campus Facilities Insights: Trends, Data, ROI, and O&M Solutions",
       "preheader": "Explore how SIGs, data case studies, ROI webinars, and AiM Operations & Maintenance drive campus success.",
@@ -3552,6 +3569,7 @@
     {
       "id": "agent-20261224173357-517040a9b3",
       "created_at": "2026-12-24T17:33:57+00:00",
+      "run_source": "manual",
       "mode": "LIVE CLOUD WITH FREE FALLBACK",
       "subject": "2026 Facilities Management: Trends, Accessibility Deadline, and AiM IQ Insights",
       "preheader": "Stay ahead with the top 2026 trends, the DOJ digital accessibility deadline, and smart data tools.",
@@ -3634,6 +3652,7 @@
     {
       "id": "agent-20261224144829-6457a0f388",
       "created_at": "2026-12-24T14:48:29+00:00",
+      "run_source": "manual",
       "mode": "LIVE CLOUD WITH FREE FALLBACK",
       "subject": "Campus facilities data readiness, CMMS insights, and IWMS centralization",
       "preheader": "This week: assess your AI data foundation, evaluate CMMS needs, and centralize operations with IWMS best practices.",
@@ -3716,6 +3735,7 @@
     {
       "id": "agent-20261223223900-3d78d415c8",
       "created_at": "2026-12-23T22:39:00+00:00",
+      "run_source": "manual",
       "mode": "LIVE CLOUD WITH FREE FALLBACK",
       "subject": "Capital planning gaps, IWMS adoption lessons, and CMMS basics for campuses",
       "preheader": "Three campus facilities reads plus upcoming regional conferences and a capital planning spotlight",
@@ -3798,6 +3818,7 @@
     {
       "id": "agent-20261223223536-00915f706d",
       "created_at": "2026-12-23T22:35:36+00:00",
+      "run_source": "manual",
       "mode": "LIVE CLOUD WITH FREE FALLBACK",
       "subject": "Energy savings, unified platforms, and campus data",
       "preheader": "Energy software insights, a USC case study, conference picks, and a product spotlight.",
@@ -3868,6 +3889,7 @@
     {
       "id": "compiled-20261223195324-b980954901",
       "created_at": "2026-12-23T19:53:24+00:00",
+      "run_source": "manual",
       "mode": "WEEKLY COMPILE",
       "subject": "Unify Campus Operations: IWMS, CMMS, and AiM Solutions",
       "preheader": "Explore how integrated platforms and maintenance tools can streamline facilities, space, and asset management on campus.",
@@ -3969,6 +3991,7 @@
     {
       "id": "agent-20261223003807-3deae77f8e",
       "created_at": "2026-12-23T00:38:07+00:00",
+      "run_source": "manual",
       "mode": "LIVE CLOUD WITH FREE FALLBACK",
       "subject": "Capital planning gaps, AI-ready data, and IWMS centralization for campuses",
       "preheader": "This week: why capital planning software fails, AI data readiness, and how IWMS unifies facilities operations",
@@ -4048,6 +4071,7 @@
     {
       "id": "agent-20261222201250-ab4b44304e",
       "created_at": "2026-12-22T20:12:50+00:00",
+      "run_source": "manual",
       "mode": "LIVE CLOUD WITH FREE FALLBACK",
       "subject": "CMMS vs. IWMS: Choosing the Right Facilities Platform for Your Campus",
       "preheader": "Three new guides to help you evaluate, select, and successfully adopt facilities management software.",

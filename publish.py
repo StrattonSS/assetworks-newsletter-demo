@@ -15,6 +15,19 @@ def now_iso():
     return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')
 
 
+def run_source():
+    """Return 'manual' or 'scheduled' for the run that made this draft."""
+    value = os.getenv('RUN_SOURCE', '').strip().lower()
+    if value in ('manual', 'scheduled'):
+        return value
+    event = os.getenv('GITHUB_EVENT_NAME', '').strip().lower()
+    if event == 'schedule':
+        return 'scheduled'
+    if event == 'workflow_dispatch':
+        return 'manual'
+    return ''
+
+
 def read_json(path, default):
     try:
         return json.loads(path.read_text(encoding='utf8'))
@@ -407,6 +420,7 @@ def publish_one(report=None):
         entry = {
             'id': draft_id,
             'created_at': run_at,
+            'run_source': run_source(),
             'mode': mode,
             'subject': subject,
             'preheader': str(draft.get('preheader', ''))[:300],

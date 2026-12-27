@@ -306,6 +306,7 @@ def compile_draft(selections, notes='', transport=None, fetcher=None):
     entry = {
         'id': draft_id,
         'created_at': run_at,
+        'run_source': 'manual',
         'mode': 'WEEKLY COMPILE',
         'subject': revised['subject'],
         'preheader': revised['preheader'],
