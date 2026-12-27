@@ -1,6 +1,221 @@
 {
   "drafts": [
     {
+      "id": "agent-20261227060544-0ba8432d1a",
+      "created_at": "2026-12-27T06:05:44+00:00",
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "subject": "Optimize Your AiM Platform and Boost Business Automation Skills",
+      "preheader": "System health checks, bulk data tools, and new automation training for campus facilities teams",
+      "intro": "Keeping your AiM environment running smoothly and your staff skilled in automation is essential for modern campus facilities operations. This edition highlights practical sessions to clean up your system, choose the right bulk‑load tools, and deepen automation expertise.",
+      "stories": [
+        {
+          "heading": "Run a System Health Check on Your AiM Environment",
+          "summary": "Years of changes can leave AiM cluttered with old codes, stale records, and hidden settings that slow performance. This session shows how to identify and resolve those issues to keep your platform running efficiently.",
+          "reason": "Facilities leaders need a fast, reliable AiM system to support daily operations and upcoming projects.",
+          "cta": "Learn More",
+          "url": "https://fac.goassetworks.com/assetworld-breakouts#run-a-system-health-check-on-your-aim-environment",
+          "source": "AssetWorld",
+          "source_title": "Run a System Health Check on Your AiM Environment",
+          "published": ""
+        },
+        {
+          "heading": "Choose the Right Tool to Bulk Load and Update Data",
+          "summary": "Selecting the proper bulk‑load method saves time and prevents errors. The session compares AssetSync, SpaceSync, Standard Data Connectors, and ABPs, helping you match the tool to your data‑migration needs.",
+          "reason": "Accurate, up‑to‑date data is critical for space planning and budgeting on campus.",
+          "cta": "Register Now",
+          "url": "https://fac.goassetworks.com/assetworld-breakouts#choose-the-right-tool-to-bulk-load-and-update-data",
+          "source": "AssetWorld",
+          "source_title": "Choose the Right Tool to Bulk Load and Update Data",
+          "published": ""
+        },
+        {
+          "heading": "Business Automation (ACE Training)",
+          "summary": "Advance your team’s skills in Advanced Business Automation, Standard Data Connectors, and script development. The course equips facilities staff to automate routine tasks and improve workflow efficiency.",
+          "reason": "Automation reduces manual effort and frees staff to focus on strategic initiatives.",
+          "cta": "Explore Course",
+          "url": "https://fac.goassetworks.com/ace#business-automation",
+          "source": "ACE training",
+          "source_title": "Business Automation",
+          "published": ""
+        }
+      ],
+      "events": [],
+      "events_url": "https://www.goassetworks.com/events",
+      "spotlight": {
+        "heading": "AiM Capital Planning and Project Management",
+        "summary": "AiM Capital Planning and Project Management helps organizations increase fiscal controls and improve financial accountability for capital projects, reduce their risk profile through improved regulatory compliance, and streamline capital planning and management processes to reduce CAPEX and improve rates of return from capital investments. AiM",
+        "reason": "Highlighted from the official AssetWorks product list.",
+        "cta": "Explore AiM Capital Planning and",
+        "product": "AiM Capital Planning and Project Management",
+        "url": "https://www.goassetworks.com/aim-capital-planning-and-project-management"
+      },
+      "contact": {
+        "heading": "Let’s talk about your campus",
+        "summary": "Interested in learning more about how AssetWorks can help your higher education institution? Schedule discovery with one of our experts.",
+        "button": "Let’s talk",
+        "url": "https://www.goassetworks.com/contact-us",
+        "phone": "(800) 659-9001",
+        "sales_email": "facilitysales@assetworks.com",
+        "support_email": "facilitysupport@assetworks.com",
+        "address": "1000 Central Pkwy N #269, San Antonio, TX 78232"
+      },
+      "checks": {
+        "links": [
+          {
+            "url": "https://fac.goassetworks.com/assetworld-breakouts#run-a-system-health-check-on-your-aim-environment",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://fac.goassetworks.com/assetworld-breakouts#choose-the-right-tool-to-bulk-load-and-update-data",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://fac.goassetworks.com/ace#business-automation",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://www.goassetworks.com/aim-capital-planning-and-project-management",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          }
+        ],
+        "claims": [],
+        "link_check_ok": true,
+        "checked_at": "2026-12-27T06:05:44+00:00"
+      },
+      "email_checks": {
+        "ok": true,
+        "checks": [
+          {
+            "id": "subject_length",
+            "label": "Subject length",
+            "ok": true,
+            "level": "warn",
+            "detail": "63 characters (aim for 25-70)."
+          },
+          {
+            "id": "subject_case",
+            "label": "Subject is not all caps",
+            "ok": true,
+            "level": "warn",
+            "detail": "Optimize Your AiM Platform and Boost Business Automation Skills"
+          },
+          {
+            "id": "preheader",
+            "label": "Preview text",
+            "ok": true,
+            "level": "warn",
+            "detail": "94 characters (aim for 30-140)."
+          },
+          {
+            "id": "intro_length",
+            "label": "Intro length",
+            "ok": true,
+            "level": "warn",
+            "detail": "271 characters (aim for 40-700)."
+          },
+          {
+            "id": "story_count",
+            "label": "Story count",
+            "ok": true,
+            "level": "warn",
+            "detail": "3 stories (aim for 2-5)."
+          },
+          {
+            "id": "story_links",
+            "label": "Every story has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "All story links are official."
+          },
+          {
+            "id": "spotlight",
+            "label": "Spotlight has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "https://www.goassetworks.com/aim-capital-planning-and-project-management"
+          },
+          {
+            "id": "lang",
+            "label": "HTML language is set",
+            "ok": true,
+            "level": "error",
+            "detail": "lang=\"en\" is set."
+          },
+          {
+            "id": "viewport",
+            "label": "Mobile viewport is set",
+            "ok": true,
+            "level": "warn",
+            "detail": "Viewport meta tag present."
+          },
+          {
+            "id": "title",
+            "label": "HTML has a title",
+            "ok": true,
+            "level": "warn",
+            "detail": "Title tag present."
+          },
+          {
+            "id": "single_h1",
+            "label": "One main heading",
+            "ok": true,
+            "level": "warn",
+            "detail": "1 h1 headings."
+          },
+          {
+            "id": "image_alt",
+            "label": "Images have alt text",
+            "ok": true,
+            "level": "error",
+            "detail": "No images without alt text."
+          },
+          {
+            "id": "link_text",
+            "label": "Links have text and safe targets",
+            "ok": true,
+            "level": "error",
+            "detail": "All 10 links are safe and have text."
+          },
+          {
+            "id": "legal_footer",
+            "label": "Email has an unsubscribe link and mailing address",
+            "ok": true,
+            "level": "error",
+            "detail": "Unsubscribe link and address are present."
+          },
+          {
+            "id": "spam_words",
+            "label": "No common spam trigger words",
+            "ok": true,
+            "level": "warn",
+            "detail": "No common trigger words."
+          },
+          {
+            "id": "plain_text",
+            "label": "Plain-text version is clean",
+            "ok": true,
+            "level": "error",
+            "detail": "Plain-text version has text and links."
+          },
+          {
+            "id": "word_count",
+            "label": "Total word count",
+            "ok": true,
+            "level": "warn",
+            "detail": "211 words (aim for 150-1000)."
+          }
+        ]
+      }
+    },
+    {
       "id": "agent-20261227053835-82888e46a3",
       "created_at": "2026-12-27T05:38:35+00:00",
       "mode": "LIVE CLOUD WITH FREE FALLBACK",

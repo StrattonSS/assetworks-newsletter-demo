@@ -3,52 +3,52 @@
   "model": "Groq: openai/gpt-oss-120b; fallbacks: OpenRouter free instruct models, gemini-3.8-flash, Cloudflare Workers AI",
   "status": "PENDING MARKETING APPROVAL",
   "draft": {
-    "subject": "Space Management Essentials: Better Requests, Upgraded Surveys, and Data Loading Tips",
-    "preheader": "Upgrade your campus space workflow and data handling with new ReADY tools and bulk‑load guidance.",
-    "intro": "Effective space management starts with clear requests, modern survey tools, and reliable data updates. This edition highlights new ReADY capabilities, a quick guide to bulk‑load options, and a training course to deepen your request‑management skills.",
+    "subject": "Optimize Your AiM Platform and Boost Business Automation Skills",
+    "preheader": "System health checks, bulk data tools, and new automation training for campus facilities teams",
+    "intro": "Keeping your AiM environment running smoothly and your staff skilled in automation is essential for modern campus facilities operations. This edition highlights practical sessions to clean up your system, choose the right bulk‑load tools, and deepen automation expertise.",
     "stories": [
       {
-        "heading": "Get Better Requests from the Start with ReADY Request 2.0",
-        "summary": "ReADY Request 2.0 helps capture complete, accurate space requests, cutting follow‑up calls and delays while giving facilities teams more control over request details. The upgrade reduces frustration for requestors and streamlines the intake process.",
-        "reason": "Provides actionable improvements to space request quality for campuses.",
+        "heading": "Run a System Health Check on Your AiM Environment",
+        "summary": "Years of changes can leave AiM cluttered with old codes, stale records, and hidden settings that slow performance. This session shows how to identify and resolve those issues to keep your platform running efficiently.",
+        "reason": "Facilities leaders need a fast, reliable AiM system to support daily operations and upcoming projects.",
         "cta": "Learn More",
-        "url": "https://fac.goassetworks.com/assetworld-breakouts#get-better-requests-from-the-start-with-ready-request-2-0",
+        "url": "https://fac.goassetworks.com/assetworld-breakouts#run-a-system-health-check-on-your-aim-environment",
         "source": "AssetWorld",
-        "source_title": "Get Better Requests from the Start with ReADY Request 2.0",
+        "source_title": "Run a System Health Check on Your AiM Environment",
         "published": "",
         "from_archive": false
       },
       {
-        "heading": "Plan Your Move from ReADY Classic to ReADY Space 2.0",
-        "summary": "ReADY Space 2.0 rebuilds the platform on a modern foundation, offering institutions running space surveys a faster, more flexible toolset. It supports a smoother transition from the classic version and enhances data collection and analysis.",
-        "reason": "Helps campuses upgrade to the latest space‑management platform.",
-        "cta": "Explore Upgrade",
-        "url": "https://fac.goassetworks.com/assetworld-breakouts#plan-your-move-from-ready-classic-to-ready-space-2-0",
+        "heading": "Choose the Right Tool to Bulk Load and Update Data",
+        "summary": "Selecting the proper bulk‑load method saves time and prevents errors. The session compares AssetSync, SpaceSync, Standard Data Connectors, and ABPs, helping you match the tool to your data‑migration needs.",
+        "reason": "Accurate, up‑to‑date data is critical for space planning and budgeting on campus.",
+        "cta": "Register Now",
+        "url": "https://fac.goassetworks.com/assetworld-breakouts#choose-the-right-tool-to-bulk-load-and-update-data",
         "source": "AssetWorld",
-        "source_title": "Plan Your Move from ReADY Classic to ReADY Space 2.0",
+        "source_title": "Choose the Right Tool to Bulk Load and Update Data",
         "published": "",
         "from_archive": false
       },
       {
-        "heading": "ReADY Request (ACE Training Course)",
-        "summary": "The ACE training course on ReADY Request walks administrators through configuration and management, showing how to streamline business processes and improve communication across facilities teams. Participants gain hands‑on skills to maximize request accuracy and efficiency.",
-        "reason": "Equips staff with practical skills to get the most out of ReADY Request.",
-        "cta": "View Course",
-        "url": "https://fac.goassetworks.com/ace#ready-request",
+        "heading": "Business Automation (ACE Training)",
+        "summary": "Advance your team’s skills in Advanced Business Automation, Standard Data Connectors, and script development. The course equips facilities staff to automate routine tasks and improve workflow efficiency.",
+        "reason": "Automation reduces manual effort and frees staff to focus on strategic initiatives.",
+        "cta": "Explore Course",
+        "url": "https://fac.goassetworks.com/ace#business-automation",
         "source": "ACE training",
-        "source_title": "ReADY Request",
+        "source_title": "Business Automation",
         "published": "",
         "from_archive": false
       }
     ],
     "events": [],
     "spotlight": {
-      "heading": "ReADY Request",
-      "summary": "ReADY Request is a user-friendly, integrated facility service request solution that improves communication across your community and speeds up request to resolution. ReADY Request connects the requester, the facilities and services departments, and the technicians in the field for each service request.",
+      "heading": "AiM Capital Planning and Project Management",
+      "summary": "AiM Capital Planning and Project Management helps organizations increase fiscal controls and improve financial accountability for capital projects, reduce their risk profile through improved regulatory compliance, and streamline capital planning and management processes to reduce CAPEX and improve rates of return from capital investments. AiM",
       "reason": "Highlighted from the official AssetWorks product list.",
-      "cta": "Explore ReADY Request",
-      "product": "ReADY Request",
-      "url": "https://www.goassetworks.com/ready-request"
+      "cta": "Explore AiM Capital Planning and",
+      "product": "AiM Capital Planning and Project Management",
+      "url": "https://www.goassetworks.com/aim-capital-planning-and-project-management"
     },
     "contact": {
       "heading": "Let’s talk about your campus",
@@ -63,52 +63,52 @@
   },
   "drafts": [
     {
-      "subject": "Space Management Essentials: Better Requests, Upgraded Surveys, and Data Loading Tips",
-      "preheader": "Upgrade your campus space workflow and data handling with new ReADY tools and bulk‑load guidance.",
-      "intro": "Effective space management starts with clear requests, modern survey tools, and reliable data updates. This edition highlights new ReADY capabilities, a quick guide to bulk‑load options, and a training course to deepen your request‑management skills.",
+      "subject": "Optimize Your AiM Platform and Boost Business Automation Skills",
+      "preheader": "System health checks, bulk data tools, and new automation training for campus facilities teams",
+      "intro": "Keeping your AiM environment running smoothly and your staff skilled in automation is essential for modern campus facilities operations. This edition highlights practical sessions to clean up your system, choose the right bulk‑load tools, and deepen automation expertise.",
       "stories": [
         {
-          "heading": "Get Better Requests from the Start with ReADY Request 2.0",
-          "summary": "ReADY Request 2.0 helps capture complete, accurate space requests, cutting follow‑up calls and delays while giving facilities teams more control over request details. The upgrade reduces frustration for requestors and streamlines the intake process.",
-          "reason": "Provides actionable improvements to space request quality for campuses.",
+          "heading": "Run a System Health Check on Your AiM Environment",
+          "summary": "Years of changes can leave AiM cluttered with old codes, stale records, and hidden settings that slow performance. This session shows how to identify and resolve those issues to keep your platform running efficiently.",
+          "reason": "Facilities leaders need a fast, reliable AiM system to support daily operations and upcoming projects.",
           "cta": "Learn More",
-          "url": "https://fac.goassetworks.com/assetworld-breakouts#get-better-requests-from-the-start-with-ready-request-2-0",
+          "url": "https://fac.goassetworks.com/assetworld-breakouts#run-a-system-health-check-on-your-aim-environment",
           "source": "AssetWorld",
-          "source_title": "Get Better Requests from the Start with ReADY Request 2.0",
+          "source_title": "Run a System Health Check on Your AiM Environment",
           "published": "",
           "from_archive": false
         },
         {
-          "heading": "Plan Your Move from ReADY Classic to ReADY Space 2.0",
-          "summary": "ReADY Space 2.0 rebuilds the platform on a modern foundation, offering institutions running space surveys a faster, more flexible toolset. It supports a smoother transition from the classic version and enhances data collection and analysis.",
-          "reason": "Helps campuses upgrade to the latest space‑management platform.",
-          "cta": "Explore Upgrade",
-          "url": "https://fac.goassetworks.com/assetworld-breakouts#plan-your-move-from-ready-classic-to-ready-space-2-0",
+          "heading": "Choose the Right Tool to Bulk Load and Update Data",
+          "summary": "Selecting the proper bulk‑load method saves time and prevents errors. The session compares AssetSync, SpaceSync, Standard Data Connectors, and ABPs, helping you match the tool to your data‑migration needs.",
+          "reason": "Accurate, up‑to‑date data is critical for space planning and budgeting on campus.",
+          "cta": "Register Now",
+          "url": "https://fac.goassetworks.com/assetworld-breakouts#choose-the-right-tool-to-bulk-load-and-update-data",
           "source": "AssetWorld",
-          "source_title": "Plan Your Move from ReADY Classic to ReADY Space 2.0",
+          "source_title": "Choose the Right Tool to Bulk Load and Update Data",
           "published": "",
           "from_archive": false
         },
         {
-          "heading": "ReADY Request (ACE Training Course)",
-          "summary": "The ACE training course on ReADY Request walks administrators through configuration and management, showing how to streamline business processes and improve communication across facilities teams. Participants gain hands‑on skills to maximize request accuracy and efficiency.",
-          "reason": "Equips staff with practical skills to get the most out of ReADY Request.",
-          "cta": "View Course",
-          "url": "https://fac.goassetworks.com/ace#ready-request",
+          "heading": "Business Automation (ACE Training)",
+          "summary": "Advance your team’s skills in Advanced Business Automation, Standard Data Connectors, and script development. The course equips facilities staff to automate routine tasks and improve workflow efficiency.",
+          "reason": "Automation reduces manual effort and frees staff to focus on strategic initiatives.",
+          "cta": "Explore Course",
+          "url": "https://fac.goassetworks.com/ace#business-automation",
           "source": "ACE training",
-          "source_title": "ReADY Request",
+          "source_title": "Business Automation",
           "published": "",
           "from_archive": false
         }
       ],
       "events": [],
       "spotlight": {
-        "heading": "ReADY Request",
-        "summary": "ReADY Request is a user-friendly, integrated facility service request solution that improves communication across your community and speeds up request to resolution. ReADY Request connects the requester, the facilities and services departments, and the technicians in the field for each service request.",
+        "heading": "AiM Capital Planning and Project Management",
+        "summary": "AiM Capital Planning and Project Management helps organizations increase fiscal controls and improve financial accountability for capital projects, reduce their risk profile through improved regulatory compliance, and streamline capital planning and management processes to reduce CAPEX and improve rates of return from capital investments. AiM",
         "reason": "Highlighted from the official AssetWorks product list.",
-        "cta": "Explore ReADY Request",
-        "product": "ReADY Request",
-        "url": "https://www.goassetworks.com/ready-request"
+        "cta": "Explore AiM Capital Planning and",
+        "product": "AiM Capital Planning and Project Management",
+        "url": "https://www.goassetworks.com/aim-capital-planning-and-project-management"
       },
       "contact": {
         "heading": "Let’s talk about your campus",
@@ -136,13 +136,13 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.067860413,
-        "prompt_tokens": 1700,
-        "prompt_time": 0.040349403,
+        "queue_time": 0.147325294,
+        "prompt_tokens": 1650,
+        "prompt_time": 0.039085457,
         "completion_tokens": 33,
-        "completion_time": 0.045995169,
-        "total_tokens": 1733,
-        "total_time": 0.086344572,
+        "completion_time": 0.046390972,
+        "total_tokens": 1683,
+        "total_time": 0.085476429,
         "completion_tokens_details": {
           "reasoning_tokens": 14
         }
@@ -154,47 +154,18 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.137822718,
-        "prompt_tokens": 2306,
-        "prompt_time": 0.055186573,
-        "completion_tokens": 1719,
-        "completion_time": 2.3155448290000002,
-        "total_tokens": 4025,
-        "total_time": 2.370731402,
+        "queue_time": 0.224575533,
+        "prompt_tokens": 2205,
+        "prompt_time": 0.023946308,
+        "completion_tokens": 1020,
+        "completion_time": 1.4263354,
+        "total_tokens": 3225,
+        "total_time": 1.450281708,
+        "prompt_tokens_details": {
+          "cached_tokens": 1280
+        },
         "completion_tokens_details": {
-          "reasoning_tokens": 1272
-        }
-      }
-    },
-    {
-      "provider": "groq",
-      "status": "rate_limited",
-      "http_status": 429,
-      "wait_seconds": 2.0,
-      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 5371, Requested 2786. Please try again in 1.1775s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
-    },
-    {
-      "provider": "groq",
-      "status": "rate_limited",
-      "http_status": 429,
-      "wait_seconds": 7.0,
-      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 5096, Requested 3736. Please try again in 6.239999999s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
-    },
-    {
-      "provider": "groq",
-      "model_requested": "openai/gpt-oss-120b",
-      "model_returned": "openai/gpt-oss-120b",
-      "status": "success",
-      "usage": {
-        "queue_time": 0.221434282,
-        "prompt_tokens": 2753,
-        "prompt_time": 0.081145972,
-        "completion_tokens": 1566,
-        "completion_time": 2.106243088,
-        "total_tokens": 4319,
-        "total_time": 2.18738906,
-        "completion_tokens_details": {
-          "reasoning_tokens": 1118
+          "reasoning_tokens": 605
         }
       }
     }
@@ -255,7 +226,7 @@
       "status": "live",
       "count": 5,
       "error": "",
-      "note": "3 new, 2 saved"
+      "note": "All 5 from cache"
     },
     {
       "source": "Events",
@@ -282,9 +253,9 @@
       "note": ""
     }
   ],
-  "steering": "Focus this week on space management and capital planning. Pick stories and a product spotlight from those topics when they are in the candidate list. Skip ACE training stories for this issue.",
-  "skipped_seen": 42,
-  "unseen": 23,
+  "steering": "",
+  "skipped_seen": 45,
+  "unseen": 20,
   "archive_fallback": false,
   "events_checked": 1,
   "products_checked": 30,

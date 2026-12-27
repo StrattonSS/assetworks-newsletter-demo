@@ -1,13 +1,13 @@
 {
-  "ran_at": "2026-12-27T05:38:34+00:00",
+  "ran_at": "2026-12-27T06:05:42+00:00",
   "status": "ok",
   "mode": "live",
   "candidates_checked": 65,
-  "skipped_seen": 42,
-  "unseen": 23,
+  "skipped_seen": 45,
+  "unseen": 20,
   "stories": 3,
   "events": 0,
-  "spotlight": "ReADY Request",
+  "spotlight": "AiM Capital Planning and Project Management",
   "archive_fallback": false,
   "drafts": 1
 }
