@@ -153,18 +153,17 @@ class TwoTurnTests(unittest.TestCase):
             model_calls.append(bool(tools))
             if len(model_calls) == 1:
                 return first
-            for m in messages:
-                if m.get('role') == 'tool':
-                    captured[m.get('tool_call_id')] = json.loads(m['content'])
+            captured['final_request'] = json.dumps(messages)
             return final
 
         with mock.patch.object(agent, 'model', side_effect=fake_model):
             out, trace = agent.agent(items, events_list, products_list, set(), [], [])
-        self.assertEqual(model_calls, [True, True])
+        # Call 1 has tools; call 2 has no tools and carries the tool results as text.
+        self.assertEqual(model_calls, [True, False])
         self.assertEqual(out['subject'], 'Campus facilities update')
         self.assertEqual([t['tool'] for t in trace], ['get_candidates', 'get_events', 'get_products'])
-        self.assertEqual(captured['c1'][0]['excerpt'], 'Facts.')
-        self.assertIn('description', captured['c3'][0])
+        self.assertIn('Facts.', captured['final_request'])
+        self.assertIn('description', captured['final_request'])
 
     def test_candidate_list_prefers_unseen_fresh_items_and_is_capped(self):
         items = []
@@ -188,18 +187,17 @@ class RepairTests(unittest.TestCase):
         first_reply = {'role': 'assistant', 'content': json.dumps(reply(['1', '3']))}
         fixed_reply = {'role': 'assistant', 'content': json.dumps(reply(['1', '2']))}
         tool_flags = []
+        replies = [first_reply, fixed_reply]
 
         def fake_model(messages, tools):
             tool_flags.append(bool(tools))
-            if not tools:
-                return fixed_reply
-            if any(m.get('role') == 'tool' for m in messages):
-                return first_reply
-            return tool_call
+            if tools:
+                return tool_call
+            return replies.pop(0)
 
         with mock.patch.object(agent, 'model', side_effect=fake_model):
             draft, _ = agent.generate_draft(items, events_list, products_list, set(), [], [])
-        self.assertEqual(tool_flags, [True, True, False])
+        self.assertEqual(tool_flags, [True, False, False])
         self.assertEqual([s['url'] for s in draft['stories']], [items[0]['url'], items[1]['url']])
 
     def test_draft_count_reads_cli_and_env(self):

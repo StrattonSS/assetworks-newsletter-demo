@@ -167,29 +167,28 @@ class ParallelResearchTests(CacheTestBase):
 
 
 class ToolReadTests(CacheTestBase):
-    def test_get_product_reads_cache_and_never_fetches(self):
+    def test_tool_turn_reads_cache_and_final_turn_has_no_tools(self):
         items, events_list, products_list = base_fixtures()
-        url = products_list[0]['url']
-        agent.write_json(agent.PRODUCTS_CACHE, {'products': [
-            {'url': url, 'name': products_list[0]['name'], 'description': 'Saved product description from cache.'}]})
         first = {'role': 'assistant', 'content': '', 'tool_calls': [
-            {'id': 'p1', 'type': 'function', 'function': {'name': 'get_product', 'arguments': json.dumps({'id': '1'})}}]}
+            {'id': 'c1', 'type': 'function', 'function': {'name': 'get_candidates', 'arguments': '{}'}},
+            {'id': 'c3', 'type': 'function', 'function': {'name': 'get_products', 'arguments': '{}'}}]}
         final = {'role': 'assistant', 'content': json.dumps(reply(['1', '2']))}
-        queue = [first, final]
-        tool_results = []
+        flags = []
+        last_request = []
 
         def fake_model(messages, tools):
-            message = queue.pop(0)
-            if not queue:
-                tool_results.extend(m for m in messages if m.get('role') == 'tool')
-            return message
+            flags.append(bool(tools))
+            if tools:
+                return first
+            last_request.append(json.dumps(messages))
+            return final
 
         with mock.patch.object(agent, 'model', side_effect=fake_model):
             with mock.patch.object(agent, 'fetch', side_effect=AssertionError('fetch should not run')):
                 agent.agent(items, events_list, products_list, set(), [], [])
-        data = json.loads(tool_results[0]['content'])
-        self.assertEqual(data['description'], products_list[0]['description'])
-        self.assertEqual(data['excerpt'], 'Saved product description from cache.')
+        self.assertEqual(flags, [True, False])
+        self.assertIn('Facts.', last_request[0])
+        self.assertIn('Business intelligence for facilities.', last_request[0])
 
 
 class RevisionCacheTests(CacheTestBase):
