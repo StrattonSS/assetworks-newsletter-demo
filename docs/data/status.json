@@ -1,39 +1,54 @@
 {
-  "last_run": "2026-12-27T06:05:44+00:00",
+  "last_run": "2026-12-27T06:06:43+00:00",
   "status": "success",
-  "subject": "Optimize Your AiM Platform and Boost Business Automation Skills",
+  "subject": "Optimizing Space Management and Capital Planning with AiM Tools",
   "stories": 3,
   "mode": "LIVE CLOUD WITH FREE FALLBACK",
   "model": "Groq: openai/gpt-oss-120b",
-  "draft_id": "agent-20261227060544-0ba8432d1a",
+  "draft_id": "agent-20261227060643-d11d3d9e2e",
   "work": {
     "checked": 65,
-    "skipped": 45,
-    "unseen": 20,
+    "skipped": 48,
+    "unseen": 17,
     "stories": 3,
     "events": 0,
-    "spotlight": "AiM Capital Planning and Project Management",
+    "spotlight": "AiM Operations & Maintenance",
     "archive_fallback": false,
     "tool_calls": 1,
     "model_calls": 2,
-    "tokens": 4908,
+    "tokens": 5147,
     "fallback_used": false,
     "chosen": [
       {
-        "title": "Run a System Health Check on Your AiM Environment",
-        "url": "https://fac.goassetworks.com/assetworld-breakouts#run-a-system-health-check-on-your-aim-environment"
+        "title": "Script Smart: Get Your AiM Scripts Right the First Time",
+        "url": "https://fac.goassetworks.com/assetworld-breakouts#script-smart-get-your-aim-scripts-right-the-first-time"
       },
       {
-        "title": "Choose the Right Tool to Bulk Load and Update Data",
-        "url": "https://fac.goassetworks.com/assetworld-breakouts#choose-the-right-tool-to-bulk-load-and-update-data"
+        "title": "AiM IQ",
+        "url": "https://fac.goassetworks.com/ace#aim-iq"
       },
       {
-        "title": "Business Automation",
-        "url": "https://fac.goassetworks.com/ace#business-automation"
+        "title": "No coding or design skills required",
+        "url": "https://fac.goassetworks.com/ace#no-coding-or-design-skills-required"
       }
     ]
   },
   "history": [
+    {
+      "run_at": "2026-12-27T06:06:43+00:00",
+      "status": "success",
+      "subject": "Optimizing Space Management and Capital Planning with AiM Tools",
+      "stories": 3,
+      "events": 0,
+      "spotlight": "AiM Operations & Maintenance",
+      "archive_fallback": false,
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "model": "Groq: openai/gpt-oss-120b",
+      "draft_id": "agent-20261227060643-d11d3d9e2e",
+      "checked": 65,
+      "skipped": 48,
+      "tokens": 5147
+    },
     {
       "run_at": "2026-12-27T06:05:44+00:00",
       "status": "success",
@@ -156,21 +171,6 @@
       "mode": "",
       "model": "",
       "error": "FAILED CLOSED: All configured routes unavailable: groq: HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 5621, Requested 5556. Please try again in 2"
-    },
-    {
-      "run_at": "2026-12-27T03:21:44+00:00",
-      "status": "success",
-      "subject": "AssetWorld 2027 Preview, Software Rollout Insights, and ReADY Space Spotlight",
-      "stories": 3,
-      "events": 1,
-      "spotlight": "ReADY Space",
-      "archive_fallback": false,
-      "mode": "LIVE CLOUD WITH FREE FALLBACK",
-      "model": "Cloudflare: @cf/openai/gpt-oss-120b",
-      "draft_id": "agent-20261227032144-a5031dd107",
-      "checked": 62,
-      "skipped": 31,
-      "tokens": 45613
     }
   ],
   "last_send": {
@@ -199,7 +199,7 @@
       "count": 18,
       "error": "",
       "note": "All 18 from cache",
-      "updated": "2026-12-27T06:05:44+00:00"
+      "updated": "2026-12-27T06:06:43+00:00"
     },
     {
       "source": "Case study",
@@ -208,7 +208,7 @@
       "count": 4,
       "error": "",
       "note": "All 4 from cache",
-      "updated": "2026-12-27T06:05:44+00:00"
+      "updated": "2026-12-27T06:06:43+00:00"
     },
     {
       "source": "Learning Center",
@@ -217,7 +217,7 @@
       "count": 2,
       "error": "",
       "note": "All 2 from cache",
-      "updated": "2026-12-27T06:05:44+00:00"
+      "updated": "2026-12-27T06:06:43+00:00"
     },
     {
       "source": "AssetWorld",
@@ -226,7 +226,7 @@
       "count": 18,
       "error": "",
       "note": "All 18 from cache",
-      "updated": "2026-12-27T06:05:44+00:00"
+      "updated": "2026-12-27T06:06:43+00:00"
     },
     {
       "source": "ACE training",
@@ -235,7 +235,7 @@
       "count": 19,
       "error": "",
       "note": "All 19 from cache",
-      "updated": "2026-12-27T06:05:44+00:00"
+      "updated": "2026-12-27T06:06:43+00:00"
     },
     {
       "source": "YouTube",
@@ -244,7 +244,7 @@
       "count": 5,
       "error": "",
       "note": "All 5 from cache",
-      "updated": "2026-12-27T06:05:44+00:00"
+      "updated": "2026-12-27T06:06:43+00:00"
     },
     {
       "source": "Events",
@@ -253,7 +253,7 @@
       "count": 0,
       "error": "",
       "note": "No upcoming events found",
-      "updated": "2026-12-27T06:05:44+00:00"
+      "updated": "2026-12-27T06:06:43+00:00"
     },
     {
       "source": "Products",
@@ -262,7 +262,7 @@
       "count": 30,
       "error": "",
       "note": "All 30 from cache",
-      "updated": "2026-12-27T06:05:44+00:00"
+      "updated": "2026-12-27T06:06:43+00:00"
     },
     {
       "source": "AssetWorld event",
@@ -271,14 +271,14 @@
       "count": 1,
       "error": "",
       "note": "",
-      "updated": "2026-12-27T06:05:44+00:00"
+      "updated": "2026-12-27T06:06:43+00:00"
     }
   ],
   "last_checks": {
     "link_check_ok": true,
     "claims": 0,
     "email_ok": true,
-    "checked_at": "2026-12-27T06:05:44+00:00"
+    "checked_at": "2026-12-27T06:06:44+00:00"
   },
   "last_revision": {
     "draft_id": "agent-20261225072847-6266420d68",

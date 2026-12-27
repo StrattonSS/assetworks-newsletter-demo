@@ -1,6 +1,221 @@
 {
   "drafts": [
     {
+      "id": "agent-20261227060643-d11d3d9e2e",
+      "created_at": "2026-12-27T06:06:43+00:00",
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "subject": "Optimizing Space Management and Capital Planning with AiM Tools",
+      "preheader": "Practical tips and training to boost your campus facilities strategy",
+      "intro": "This week we spotlight actionable resources to help higher‑education facilities teams streamline script development, unlock AiM IQ analytics, and build training without coding—key steps for smarter space management and capital planning.",
+      "stories": [
+        {
+          "heading": "Script Smart: Get Your AiM Scripts Right the First Time",
+          "summary": "Every script request that returns for a fix delays projects; this session helps AiM administrators and database staff avoid rework and get scripts correct the first time.",
+          "reason": "Provides practical tips to reduce script rework, a common pain point for campus facilities IT teams.",
+          "cta": "Watch Session",
+          "url": "https://fac.goassetworks.com/assetworld-breakouts#script-smart-get-your-aim-scripts-right-the-first-time",
+          "source": "AssetWorld",
+          "source_title": "Script Smart: Get Your AiM Scripts Right the First Time",
+          "published": ""
+        },
+        {
+          "heading": "AiM IQ",
+          "summary": "Deepen understanding of leveraging AiM IQ’s analytics within the platform and externally, helping facilities leaders turn data into actionable insights.",
+          "reason": "Highlights advanced analytics capabilities useful for capital planning and space‑management decisions.",
+          "cta": "Learn More",
+          "url": "https://fac.goassetworks.com/ace#aim-iq",
+          "source": "ACE training",
+          "source_title": "AiM IQ",
+          "published": ""
+        },
+        {
+          "heading": "No coding or design skills required",
+          "summary": "Shows how anyone can create training content using familiar Word‑style editors, enabling facilities teams to build internal learning without technical expertise.",
+          "reason": "Empowers staff to develop custom training, supporting adoption of new space‑management tools.",
+          "cta": "Explore Course",
+          "url": "https://fac.goassetworks.com/ace#no-coding-or-design-skills-required",
+          "source": "ACE training",
+          "source_title": "No coding or design skills required",
+          "published": ""
+        }
+      ],
+      "events": [],
+      "events_url": "https://www.goassetworks.com/events",
+      "spotlight": {
+        "heading": "AiM Operations & Maintenance",
+        "summary": "AiM Operations and Maintenance helps organizations simplify facilities management by centralizing maintenance, assets, and inventory in one system. By improving visibility across the enterprise, AiM enables teams to reduce inventory carrying costs, increase asset availability, minimize equipment downtime, and lower overall facilities maintenance costs.",
+        "reason": "Highlighted from the official AssetWorks product list.",
+        "cta": "Explore AiM Operations & Maintenance",
+        "product": "AiM Operations & Maintenance",
+        "url": "https://www.goassetworks.com/aim-operations-maintenance"
+      },
+      "contact": {
+        "heading": "Let’s talk about your campus",
+        "summary": "Interested in learning more about how AssetWorks can help your higher education institution? Schedule discovery with one of our experts.",
+        "button": "Let’s talk",
+        "url": "https://www.goassetworks.com/contact-us",
+        "phone": "(800) 659-9001",
+        "sales_email": "facilitysales@assetworks.com",
+        "support_email": "facilitysupport@assetworks.com",
+        "address": "1000 Central Pkwy N #269, San Antonio, TX 78232"
+      },
+      "checks": {
+        "links": [
+          {
+            "url": "https://fac.goassetworks.com/assetworld-breakouts#script-smart-get-your-aim-scripts-right-the-first-time",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://fac.goassetworks.com/ace#aim-iq",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://fac.goassetworks.com/ace#no-coding-or-design-skills-required",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://www.goassetworks.com/aim-operations-maintenance",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          }
+        ],
+        "claims": [],
+        "link_check_ok": true,
+        "checked_at": "2026-12-27T06:06:44+00:00"
+      },
+      "email_checks": {
+        "ok": true,
+        "checks": [
+          {
+            "id": "subject_length",
+            "label": "Subject length",
+            "ok": true,
+            "level": "warn",
+            "detail": "63 characters (aim for 25-70)."
+          },
+          {
+            "id": "subject_case",
+            "label": "Subject is not all caps",
+            "ok": true,
+            "level": "warn",
+            "detail": "Optimizing Space Management and Capital Planning with AiM Tools"
+          },
+          {
+            "id": "preheader",
+            "label": "Preview text",
+            "ok": true,
+            "level": "warn",
+            "detail": "68 characters (aim for 30-140)."
+          },
+          {
+            "id": "intro_length",
+            "label": "Intro length",
+            "ok": true,
+            "level": "warn",
+            "detail": "236 characters (aim for 40-700)."
+          },
+          {
+            "id": "story_count",
+            "label": "Story count",
+            "ok": true,
+            "level": "warn",
+            "detail": "3 stories (aim for 2-5)."
+          },
+          {
+            "id": "story_links",
+            "label": "Every story has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "All story links are official."
+          },
+          {
+            "id": "spotlight",
+            "label": "Spotlight has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "https://www.goassetworks.com/aim-operations-maintenance"
+          },
+          {
+            "id": "lang",
+            "label": "HTML language is set",
+            "ok": true,
+            "level": "error",
+            "detail": "lang=\"en\" is set."
+          },
+          {
+            "id": "viewport",
+            "label": "Mobile viewport is set",
+            "ok": true,
+            "level": "warn",
+            "detail": "Viewport meta tag present."
+          },
+          {
+            "id": "title",
+            "label": "HTML has a title",
+            "ok": true,
+            "level": "warn",
+            "detail": "Title tag present."
+          },
+          {
+            "id": "single_h1",
+            "label": "One main heading",
+            "ok": true,
+            "level": "warn",
+            "detail": "1 h1 headings."
+          },
+          {
+            "id": "image_alt",
+            "label": "Images have alt text",
+            "ok": true,
+            "level": "error",
+            "detail": "No images without alt text."
+          },
+          {
+            "id": "link_text",
+            "label": "Links have text and safe targets",
+            "ok": true,
+            "level": "error",
+            "detail": "All 10 links are safe and have text."
+          },
+          {
+            "id": "legal_footer",
+            "label": "Email has an unsubscribe link and mailing address",
+            "ok": true,
+            "level": "error",
+            "detail": "Unsubscribe link and address are present."
+          },
+          {
+            "id": "spam_words",
+            "label": "No common spam trigger words",
+            "ok": true,
+            "level": "warn",
+            "detail": "No common trigger words."
+          },
+          {
+            "id": "plain_text",
+            "label": "Plain-text version is clean",
+            "ok": true,
+            "level": "error",
+            "detail": "Plain-text version has text and links."
+          },
+          {
+            "id": "word_count",
+            "label": "Total word count",
+            "ok": true,
+            "level": "warn",
+            "detail": "174 words (aim for 150-1000)."
+          }
+        ]
+      }
+    },
+    {
       "id": "agent-20261227060544-0ba8432d1a",
       "created_at": "2026-12-27T06:05:44+00:00",
       "mode": "LIVE CLOUD WITH FREE FALLBACK",

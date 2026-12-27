@@ -3,52 +3,52 @@
   "model": "Groq: openai/gpt-oss-120b; fallbacks: OpenRouter free instruct models, gemini-3.8-flash, Cloudflare Workers AI",
   "status": "PENDING MARKETING APPROVAL",
   "draft": {
-    "subject": "Optimize Your AiM Platform and Boost Business Automation Skills",
-    "preheader": "System health checks, bulk data tools, and new automation training for campus facilities teams",
-    "intro": "Keeping your AiM environment running smoothly and your staff skilled in automation is essential for modern campus facilities operations. This edition highlights practical sessions to clean up your system, choose the right bulk‑load tools, and deepen automation expertise.",
+    "subject": "Optimizing Space Management and Capital Planning with AiM Tools",
+    "preheader": "Practical tips and training to boost your campus facilities strategy",
+    "intro": "This week we spotlight actionable resources to help higher‑education facilities teams streamline script development, unlock AiM IQ analytics, and build training without coding—key steps for smarter space management and capital planning.",
     "stories": [
       {
-        "heading": "Run a System Health Check on Your AiM Environment",
-        "summary": "Years of changes can leave AiM cluttered with old codes, stale records, and hidden settings that slow performance. This session shows how to identify and resolve those issues to keep your platform running efficiently.",
-        "reason": "Facilities leaders need a fast, reliable AiM system to support daily operations and upcoming projects.",
+        "heading": "Script Smart: Get Your AiM Scripts Right the First Time",
+        "summary": "Every script request that returns for a fix delays projects; this session helps AiM administrators and database staff avoid rework and get scripts correct the first time.",
+        "reason": "Provides practical tips to reduce script rework, a common pain point for campus facilities IT teams.",
+        "cta": "Watch Session",
+        "url": "https://fac.goassetworks.com/assetworld-breakouts#script-smart-get-your-aim-scripts-right-the-first-time",
+        "source": "AssetWorld",
+        "source_title": "Script Smart: Get Your AiM Scripts Right the First Time",
+        "published": "",
+        "from_archive": false
+      },
+      {
+        "heading": "AiM IQ",
+        "summary": "Deepen understanding of leveraging AiM IQ’s analytics within the platform and externally, helping facilities leaders turn data into actionable insights.",
+        "reason": "Highlights advanced analytics capabilities useful for capital planning and space‑management decisions.",
         "cta": "Learn More",
-        "url": "https://fac.goassetworks.com/assetworld-breakouts#run-a-system-health-check-on-your-aim-environment",
-        "source": "AssetWorld",
-        "source_title": "Run a System Health Check on Your AiM Environment",
-        "published": "",
-        "from_archive": false
-      },
-      {
-        "heading": "Choose the Right Tool to Bulk Load and Update Data",
-        "summary": "Selecting the proper bulk‑load method saves time and prevents errors. The session compares AssetSync, SpaceSync, Standard Data Connectors, and ABPs, helping you match the tool to your data‑migration needs.",
-        "reason": "Accurate, up‑to‑date data is critical for space planning and budgeting on campus.",
-        "cta": "Register Now",
-        "url": "https://fac.goassetworks.com/assetworld-breakouts#choose-the-right-tool-to-bulk-load-and-update-data",
-        "source": "AssetWorld",
-        "source_title": "Choose the Right Tool to Bulk Load and Update Data",
-        "published": "",
-        "from_archive": false
-      },
-      {
-        "heading": "Business Automation (ACE Training)",
-        "summary": "Advance your team’s skills in Advanced Business Automation, Standard Data Connectors, and script development. The course equips facilities staff to automate routine tasks and improve workflow efficiency.",
-        "reason": "Automation reduces manual effort and frees staff to focus on strategic initiatives.",
-        "cta": "Explore Course",
-        "url": "https://fac.goassetworks.com/ace#business-automation",
+        "url": "https://fac.goassetworks.com/ace#aim-iq",
         "source": "ACE training",
-        "source_title": "Business Automation",
+        "source_title": "AiM IQ",
+        "published": "",
+        "from_archive": false
+      },
+      {
+        "heading": "No coding or design skills required",
+        "summary": "Shows how anyone can create training content using familiar Word‑style editors, enabling facilities teams to build internal learning without technical expertise.",
+        "reason": "Empowers staff to develop custom training, supporting adoption of new space‑management tools.",
+        "cta": "Explore Course",
+        "url": "https://fac.goassetworks.com/ace#no-coding-or-design-skills-required",
+        "source": "ACE training",
+        "source_title": "No coding or design skills required",
         "published": "",
         "from_archive": false
       }
     ],
     "events": [],
     "spotlight": {
-      "heading": "AiM Capital Planning and Project Management",
-      "summary": "AiM Capital Planning and Project Management helps organizations increase fiscal controls and improve financial accountability for capital projects, reduce their risk profile through improved regulatory compliance, and streamline capital planning and management processes to reduce CAPEX and improve rates of return from capital investments. AiM",
+      "heading": "AiM Operations & Maintenance",
+      "summary": "AiM Operations and Maintenance helps organizations simplify facilities management by centralizing maintenance, assets, and inventory in one system. By improving visibility across the enterprise, AiM enables teams to reduce inventory carrying costs, increase asset availability, minimize equipment downtime, and lower overall facilities maintenance costs.",
       "reason": "Highlighted from the official AssetWorks product list.",
-      "cta": "Explore AiM Capital Planning and",
-      "product": "AiM Capital Planning and Project Management",
-      "url": "https://www.goassetworks.com/aim-capital-planning-and-project-management"
+      "cta": "Explore AiM Operations & Maintenance",
+      "product": "AiM Operations & Maintenance",
+      "url": "https://www.goassetworks.com/aim-operations-maintenance"
     },
     "contact": {
       "heading": "Let’s talk about your campus",
@@ -63,52 +63,52 @@
   },
   "drafts": [
     {
-      "subject": "Optimize Your AiM Platform and Boost Business Automation Skills",
-      "preheader": "System health checks, bulk data tools, and new automation training for campus facilities teams",
-      "intro": "Keeping your AiM environment running smoothly and your staff skilled in automation is essential for modern campus facilities operations. This edition highlights practical sessions to clean up your system, choose the right bulk‑load tools, and deepen automation expertise.",
+      "subject": "Optimizing Space Management and Capital Planning with AiM Tools",
+      "preheader": "Practical tips and training to boost your campus facilities strategy",
+      "intro": "This week we spotlight actionable resources to help higher‑education facilities teams streamline script development, unlock AiM IQ analytics, and build training without coding—key steps for smarter space management and capital planning.",
       "stories": [
         {
-          "heading": "Run a System Health Check on Your AiM Environment",
-          "summary": "Years of changes can leave AiM cluttered with old codes, stale records, and hidden settings that slow performance. This session shows how to identify and resolve those issues to keep your platform running efficiently.",
-          "reason": "Facilities leaders need a fast, reliable AiM system to support daily operations and upcoming projects.",
+          "heading": "Script Smart: Get Your AiM Scripts Right the First Time",
+          "summary": "Every script request that returns for a fix delays projects; this session helps AiM administrators and database staff avoid rework and get scripts correct the first time.",
+          "reason": "Provides practical tips to reduce script rework, a common pain point for campus facilities IT teams.",
+          "cta": "Watch Session",
+          "url": "https://fac.goassetworks.com/assetworld-breakouts#script-smart-get-your-aim-scripts-right-the-first-time",
+          "source": "AssetWorld",
+          "source_title": "Script Smart: Get Your AiM Scripts Right the First Time",
+          "published": "",
+          "from_archive": false
+        },
+        {
+          "heading": "AiM IQ",
+          "summary": "Deepen understanding of leveraging AiM IQ’s analytics within the platform and externally, helping facilities leaders turn data into actionable insights.",
+          "reason": "Highlights advanced analytics capabilities useful for capital planning and space‑management decisions.",
           "cta": "Learn More",
-          "url": "https://fac.goassetworks.com/assetworld-breakouts#run-a-system-health-check-on-your-aim-environment",
-          "source": "AssetWorld",
-          "source_title": "Run a System Health Check on Your AiM Environment",
-          "published": "",
-          "from_archive": false
-        },
-        {
-          "heading": "Choose the Right Tool to Bulk Load and Update Data",
-          "summary": "Selecting the proper bulk‑load method saves time and prevents errors. The session compares AssetSync, SpaceSync, Standard Data Connectors, and ABPs, helping you match the tool to your data‑migration needs.",
-          "reason": "Accurate, up‑to‑date data is critical for space planning and budgeting on campus.",
-          "cta": "Register Now",
-          "url": "https://fac.goassetworks.com/assetworld-breakouts#choose-the-right-tool-to-bulk-load-and-update-data",
-          "source": "AssetWorld",
-          "source_title": "Choose the Right Tool to Bulk Load and Update Data",
-          "published": "",
-          "from_archive": false
-        },
-        {
-          "heading": "Business Automation (ACE Training)",
-          "summary": "Advance your team’s skills in Advanced Business Automation, Standard Data Connectors, and script development. The course equips facilities staff to automate routine tasks and improve workflow efficiency.",
-          "reason": "Automation reduces manual effort and frees staff to focus on strategic initiatives.",
-          "cta": "Explore Course",
-          "url": "https://fac.goassetworks.com/ace#business-automation",
+          "url": "https://fac.goassetworks.com/ace#aim-iq",
           "source": "ACE training",
-          "source_title": "Business Automation",
+          "source_title": "AiM IQ",
+          "published": "",
+          "from_archive": false
+        },
+        {
+          "heading": "No coding or design skills required",
+          "summary": "Shows how anyone can create training content using familiar Word‑style editors, enabling facilities teams to build internal learning without technical expertise.",
+          "reason": "Empowers staff to develop custom training, supporting adoption of new space‑management tools.",
+          "cta": "Explore Course",
+          "url": "https://fac.goassetworks.com/ace#no-coding-or-design-skills-required",
+          "source": "ACE training",
+          "source_title": "No coding or design skills required",
           "published": "",
           "from_archive": false
         }
       ],
       "events": [],
       "spotlight": {
-        "heading": "AiM Capital Planning and Project Management",
-        "summary": "AiM Capital Planning and Project Management helps organizations increase fiscal controls and improve financial accountability for capital projects, reduce their risk profile through improved regulatory compliance, and streamline capital planning and management processes to reduce CAPEX and improve rates of return from capital investments. AiM",
+        "heading": "AiM Operations & Maintenance",
+        "summary": "AiM Operations and Maintenance helps organizations simplify facilities management by centralizing maintenance, assets, and inventory in one system. By improving visibility across the enterprise, AiM enables teams to reduce inventory carrying costs, increase asset availability, minimize equipment downtime, and lower overall facilities maintenance costs.",
         "reason": "Highlighted from the official AssetWorks product list.",
-        "cta": "Explore AiM Capital Planning and",
-        "product": "AiM Capital Planning and Project Management",
-        "url": "https://www.goassetworks.com/aim-capital-planning-and-project-management"
+        "cta": "Explore AiM Operations & Maintenance",
+        "product": "AiM Operations & Maintenance",
+        "url": "https://www.goassetworks.com/aim-operations-maintenance"
       },
       "contact": {
         "heading": "Let’s talk about your campus",
@@ -136,13 +136,13 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.147325294,
-        "prompt_tokens": 1650,
-        "prompt_time": 0.039085457,
+        "queue_time": 0.212212557,
+        "prompt_tokens": 1700,
+        "prompt_time": 0.045334091,
         "completion_tokens": 33,
-        "completion_time": 0.046390972,
-        "total_tokens": 1683,
-        "total_time": 0.085476429,
+        "completion_time": 0.050125234,
+        "total_tokens": 1733,
+        "total_time": 0.095459325,
         "completion_tokens_details": {
           "reasoning_tokens": 14
         }
@@ -154,18 +154,15 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.224575533,
-        "prompt_tokens": 2205,
-        "prompt_time": 0.023946308,
-        "completion_tokens": 1020,
-        "completion_time": 1.4263354,
-        "total_tokens": 3225,
-        "total_time": 1.450281708,
-        "prompt_tokens_details": {
-          "cached_tokens": 1280
-        },
+        "queue_time": 0.169404241,
+        "prompt_tokens": 2226,
+        "prompt_time": 0.052520724,
+        "completion_tokens": 1188,
+        "completion_time": 1.611354296,
+        "total_tokens": 3414,
+        "total_time": 1.6638750199999999,
         "completion_tokens_details": {
-          "reasoning_tokens": 605
+          "reasoning_tokens": 822
         }
       }
     }
@@ -253,9 +250,9 @@
       "note": ""
     }
   ],
-  "steering": "",
-  "skipped_seen": 45,
-  "unseen": 20,
+  "steering": "Focus this week on space management and capital planning. Pick stories and a product spotlight from those topics when they are in the candidate list. Skip ACE training stories for this issue.",
+  "skipped_seen": 48,
+  "unseen": 17,
   "archive_fallback": false,
   "events_checked": 1,
   "products_checked": 30,

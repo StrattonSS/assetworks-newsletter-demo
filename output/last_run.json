@@ -1,13 +1,13 @@
 {
-  "ran_at": "2026-12-27T06:05:42+00:00",
+  "ran_at": "2026-12-27T06:06:42+00:00",
   "status": "ok",
   "mode": "live",
   "candidates_checked": 65,
-  "skipped_seen": 45,
-  "unseen": 20,
+  "skipped_seen": 48,
+  "unseen": 17,
   "stories": 3,
   "events": 0,
-  "spotlight": "AiM Capital Planning and Project Management",
+  "spotlight": "AiM Operations & Maintenance",
   "archive_fallback": false,
   "drafts": 1
 }
