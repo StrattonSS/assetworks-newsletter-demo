@@ -10,6 +10,11 @@ on:
         required: false
         type: string
         default: ''
+      count:
+        description: 'How many drafts to create in this run (1 to 3)'
+        required: false
+        type: string
+        default: '1'
 
 permissions:
   contents: write
@@ -21,7 +26,7 @@ concurrency:
 jobs:
   run-agent:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -39,9 +44,11 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           STEERING_NOTE: ${{ inputs.steering }}
+          DRAFT_COUNT: ${{ inputs.count }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Spread 8 runs a day across the free tiers with small, fast runs.
           MODEL_ROTATE: '1'
+          MODEL_HEALTH_FILE: 'state/provider_health.json'
           MODEL_HTTP_TIMEOUT: '35'
           MODEL_RUN_BUDGET: '300'
           RATE_LIMIT_MAX_WAIT: '20'

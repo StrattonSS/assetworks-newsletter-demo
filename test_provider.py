@@ -1,4 +1,4 @@
-import io, os, unittest, urllib.error
+import io, json, os, pathlib, tempfile, unittest, urllib.error
 from unittest.mock import patch
 from provider import Gateway, PRIMARY_MODEL, FALLBACK_MODEL, OPENROUTER_MODELS, GEMINI_MODEL, CLOUDFLARE_MODEL, ProviderError, is_daily_limit, rate_limit_wait
 
@@ -13,6 +13,60 @@ def ok_transport(model=None, calls=None):
 
 def rate_limited(url, body='', headers=None, code=429):
     return urllib.error.HTTPError(url, code, 'rate limit', headers or {}, io.BytesIO(body.encode('utf-8')))
+
+
+class HealthTests(unittest.TestCase):
+    def test_failed_provider_goes_to_the_back_on_the_next_run(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / 'provider_health.json'
+            calls = []
+
+            def transport(url, key, body):
+                calls.append(url)
+                if 'groq.com' in url:
+                    raise urllib.error.URLError('down')
+                return {'model': body['model'], 'choices': [{'message': {'role': 'assistant', 'content': 'ok'}}]}
+
+            env = {'GROQ_API_KEY': 'g', 'GEMINI_API_KEY': 'gem', 'MODEL_HEALTH_FILE': str(path)}
+            with patch.dict(os.environ, env, clear=True):
+                first = Gateway(transport)
+                first.chat([{'role': 'user', 'content': 'hi'}], [])
+            health = json.loads(path.read_text(encoding='utf8'))
+            self.assertEqual(health['last_active'], 'gemini')
+            self.assertTrue(health['providers']['groq']['cooldown_until'])
+            self.assertEqual(health['providers']['gemini']['status'], 'ok')
+            self.assertEqual(health['providers']['gemini']['cooldown_until'], '')
+
+            calls.clear()
+            with patch.dict(os.environ, env, clear=True):
+                second = Gateway(transport)
+                second.chat([{'role': 'user', 'content': 'hi'}], [])
+            self.assertEqual(len(calls), 1)
+            self.assertIn('generativelanguage', calls[0])
+
+    def test_daily_limit_sets_a_long_cooldown(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / 'provider_health.json'
+
+            def transport(url, key, body):
+                if 'openrouter' in url:
+                    raise rate_limited(url, '{"error":{"message":"free-models-per-day limit"}}')
+                raise urllib.error.URLError('down')
+
+            env = {'GROQ_API_KEY': 'g', 'OPENROUTER_API_KEY': 'o', 'MODEL_HEALTH_FILE': str(path)}
+            with patch.dict(os.environ, env, clear=True):
+                gateway = Gateway(transport)
+                with self.assertRaises(ProviderError):
+                    gateway.chat([{'role': 'user', 'content': 'hi'}], [])
+            health = json.loads(path.read_text(encoding='utf8'))
+            self.assertEqual(health['providers']['openrouter']['status'], 'daily')
+            self.assertTrue(health['providers']['openrouter']['cooldown_until'])
+
+    def test_no_health_file_writes_nothing(self):
+        with patch.dict(os.environ, {'GROQ_API_KEY': 'g'}, clear=True):
+            gateway = Gateway(ok_transport())
+            gateway.chat([{'role': 'user', 'content': 'hi'}], [])
+        self.assertIsNone(gateway.health_path)
 
 
 class Tests(unittest.TestCase):

@@ -11,7 +11,7 @@ tries the next route for that call. The route that answers becomes the active
 route for the rest of the run, so a busy free tier does not slow every call.
 If every route fails, the gateway fails closed.
 """
-import datetime, email.utils, json, os, re, threading, time, urllib.error, urllib.request
+import datetime, email.utils, json, os, pathlib, re, threading, time, urllib.error, urllib.request
 
 GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions'
 OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions'
@@ -36,6 +36,33 @@ ROUTES = {
     'openrouter': ('OPENROUTER_API_KEY', OPENROUTER_URL, None, FALLBACK_MODEL),
     'gemini': ('GEMINI_API_KEY', GEMINI_URL, 'GEMINI_MODEL', GEMINI_MODEL),
 }
+
+
+# How long a provider stays at the back of the ring after a failure.
+COOLDOWN_SECONDS = {
+    'daily': 12 * 3600,
+    'rate_limit': 10 * 60,
+    'timeout': 15 * 60,
+    'error': 15 * 60,
+}
+
+
+def _now_utc():
+    return datetime.datetime.now(datetime.timezone.utc)
+
+
+def _iso(when):
+    return when.astimezone(datetime.timezone.utc).isoformat(timespec='seconds')
+
+
+def _parse_time(value):
+    try:
+        when = datetime.datetime.fromisoformat(str(value).replace('Z', '+00:00'))
+        if when.tzinfo is None:
+            when = when.replace(tzinfo=datetime.timezone.utc)
+        return when
+    except (TypeError, ValueError):
+        return None
 
 
 class ProviderError(RuntimeError):
@@ -212,6 +239,85 @@ class Gateway:
             self.time_budget = max(0, min(900, int(os.getenv('MODEL_RUN_BUDGET', '600'))))
         except ValueError:
             self.time_budget = 600
+        self.health_path = self._health_path()
+        self.health = self._load_health()
+
+    @staticmethod
+    def _health_path():
+        """Optional file that remembers provider health between runs (MODEL_HEALTH_FILE)."""
+        raw = os.getenv('MODEL_HEALTH_FILE', '').strip()
+        if not raw:
+            return None
+        return pathlib.Path(raw)
+
+    def _load_health(self):
+        doc = {}
+        if self.health_path is not None:
+            try:
+                loaded = json.loads(self.health_path.read_text(encoding='utf8'))
+                if isinstance(loaded, dict):
+                    doc = loaded
+            except (OSError, ValueError):
+                doc = {}
+        providers = doc.get('providers') if isinstance(doc.get('providers'), dict) else {}
+        doc['providers'] = {p: v for p, v in providers.items() if p in PROVIDERS and isinstance(v, dict)}
+        return doc
+
+    def _save_health(self):
+        if self.health_path is None:
+            return
+        try:
+            self.health_path.parent.mkdir(parents=True, exist_ok=True)
+            self.health['updated'] = _iso(_now_utc())
+            tmp = self.health_path.with_suffix(self.health_path.suffix + '.tmp')
+            tmp.write_text(json.dumps(self.health, indent=2, ensure_ascii=False) + '\n', encoding='utf8')
+            tmp.replace(self.health_path)
+        except OSError:
+            pass
+
+    def _cooling(self, provider, now):
+        """True when a provider failed recently and should be tried last."""
+        entry = self.health['providers'].get(provider) or {}
+        until = _parse_time(entry.get('cooldown_until'))
+        return bool(until and until > now)
+
+    @staticmethod
+    def _cooldown_kind(exc):
+        status = getattr(exc, 'status', None)
+        text = str(exc or '')
+        if is_daily_limit(text):
+            return 'daily'
+        if status in (429, 413):
+            return 'rate_limit'
+        if isinstance(exc, (TimeoutError, OSError)) or status is None:
+            return 'timeout'
+        return 'error'
+
+    def _record_success(self, provider):
+        now = _now_utc()
+        entry = dict(self.health['providers'].get(provider) or {})
+        entry.update({'status': 'ok', 'ok_at': _iso(now), 'cooldown_until': '', 'error': '', 'fails': 0})
+        self.health['providers'][provider] = entry
+        self.health['last_active'] = provider
+        self._save_health()
+
+    def _record_failure(self, provider, exc):
+        text = str(exc or '')
+        low = text.lower()
+        if 'key missing' in low or 'account id missing' in low:
+            return
+        now = _now_utc()
+        kind = self._cooldown_kind(exc)
+        entry = dict(self.health['providers'].get(provider) or {})
+        entry.update({
+            'status': kind,
+            'fail_at': _iso(now),
+            'fails': int(entry.get('fails') or 0) + 1,
+            'cooldown_until': _iso(now + datetime.timedelta(seconds=COOLDOWN_SECONDS.get(kind, 900))),
+            'error': ' '.join(text.split())[:160],
+        })
+        self.health['providers'][provider] = entry
+        self._save_health()
 
     @staticmethod
     def _start_provider():
@@ -344,21 +450,31 @@ class Gateway:
         start = PROVIDERS.index(self.active) if self.active in PROVIDERS else 0
         # Try every route once, in a ring from the active one. A route that was
         # skipped or failed earlier in the run gets another chance at the end.
-        order = [PROVIDERS[(start + k) % len(PROVIDERS)] for k in range(len(PROVIDERS))]
+        ring = [PROVIDERS[(start + k) % len(PROVIDERS)] for k in range(len(PROVIDERS))]
+        now = _now_utc()
+        # Providers that failed recently go to the back of the ring, so a dead
+        # free route does not cost a timeout on every call.
+        cooling = [p for p in ring if self._cooling(p, now)]
+        order = [p for p in ring if p not in cooling] + cooling
         errors = []
         for provider in order:
             left = self._time_left()
             if left is not None and left <= 0:
                 errors.append('time budget exceeded')
                 break
+            if provider in cooling:
+                until = (self.health['providers'].get(provider) or {}).get('cooldown_until', '')
+                print('[model] %s is in cooldown until %s; trying it last' % (provider, until), flush=True)
             try:
                 msg = self._attempt(provider, messages, tools)
                 self.active = provider
+                self._record_success(provider)
                 last = self.events[-1] if self.events else {}
                 print('[model] %s answered (%s)' % (provider, last.get('model_returned') or last.get('model_requested') or '?'), flush=True)
                 return msg
             except (ProviderError, OSError, ValueError, KeyError) as exc:
                 self.events.append({'provider': provider, 'status': 'failed', 'http_status': getattr(exc, 'status', None), 'error': str(exc)[:400]})
+                self._record_failure(provider, exc)
                 errors.append(provider + ': ' + str(exc))
                 print('[model] %s failed: %s' % (provider, str(exc)[:160]), flush=True)
         raise ProviderError('All configured routes unavailable: ' + ' | '.join(errors))

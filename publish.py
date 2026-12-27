@@ -237,6 +237,16 @@ def main():
         record_failure(error)
         return
 
+    report = read_json(OUT / 'editorial_report.json', None)
+    drafts_list = report.get('drafts') if isinstance(report, dict) else None
+    if isinstance(drafts_list, list) and len(drafts_list) > 1:
+        for one in drafts_list:
+            publish_one(dict(report, draft=one))
+        return
+    publish_one(report)
+
+
+def publish_one(report=None):
     drafts_doc = read_json(DATA / 'drafts.json', {'drafts': []})
     drafts = drafts_doc.get('drafts', []) if isinstance(drafts_doc, dict) else []
     if not isinstance(drafts, list):
@@ -279,7 +289,8 @@ def main():
         print('No new posts. No draft added.')
         return
 
-    report = read_json(OUT / 'editorial_report.json', None)
+    if not isinstance(report, dict):
+        report = read_json(OUT / 'editorial_report.json', None)
     draft = report.get('draft') if isinstance(report, dict) else None
     if not isinstance(draft, dict):
         raise SystemExit('No draft found in output/editorial_report.json')

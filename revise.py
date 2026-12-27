@@ -4,7 +4,7 @@ Used by server.py (local demo) and by the manual \"Revise newsletter draft\" wor
 """
 import argparse, datetime, json, os, pathlib, re, sys
 
-from agent import BASE, fetch, published_date, seen_urls
+from agent import BASE, cached_excerpt, fetch, published_date, seen_urls
 from provider import Gateway
 from publish import add_history, model_label, now_iso, read_json, route_summary, write_json
 
@@ -37,6 +37,10 @@ def clean_text(value, limit):
 
 
 def source_text(url):
+    """Return saved source text from the content cache first, then fetch the official page."""
+    cached = cached_excerpt(url)
+    if cached:
+        return cached[:SOURCE_CHARS]
     if not isinstance(url, str) or not url.startswith(BASE + '/blog/'):
         return ''
     try:
@@ -223,8 +227,17 @@ def revise_draft(draft_id, notes, transport=None):
         })
 
     gateway = Gateway(transport=transport)
-    message = gateway.chat(build_messages(draft, notes, sources), [])
-    revised = validate_reply(parse_json_reply(message.get('content')), draft)
+    messages = build_messages(draft, notes, sources)
+    message = gateway.chat(messages, [])
+    try:
+        revised = validate_reply(parse_json_reply(message.get('content')), draft)
+    except ValueError as exc:
+        retry = messages + [
+            {'role': 'assistant', 'content': message.get('content') or ''},
+            {'role': 'user', 'content': 'Your last reply was rejected: %s. Return only the corrected JSON object with the same story IDs and the same spotlight product.' % str(exc)[:200]},
+        ]
+        message = gateway.chat(retry, [])
+        revised = validate_reply(parse_json_reply(message.get('content')), draft)
 
     revision = int(draft.get('revision') or 0) + 1
     run_at = now_iso()

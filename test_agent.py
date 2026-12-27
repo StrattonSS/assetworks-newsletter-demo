@@ -1,6 +1,8 @@
 """Tests for agent.py date filter, freshness, feedback, mix, and duplicate guards."""
 import datetime
+import json
 import os
+import sys
 import unittest
 from unittest import mock
 
@@ -133,6 +135,83 @@ class AgentLoopTests(unittest.TestCase):
         self.assertEqual(len(calls), 2)
         self.assertIn('iteration limit', calls[1].lower())
         self.assertEqual(len(draft['stories']), 2)
+
+
+class TwoTurnTests(unittest.TestCase):
+    def test_candidate_list_has_excerpts_and_draft_needs_only_two_calls(self):
+        items, events_list, products_list = base_fixtures()
+        first = {'role': 'assistant', 'content': '', 'tool_calls': [
+            {'id': 'c1', 'type': 'function', 'function': {'name': 'get_candidates', 'arguments': '{}'}},
+            {'id': 'c2', 'type': 'function', 'function': {'name': 'get_events', 'arguments': '{}'}},
+            {'id': 'c3', 'type': 'function', 'function': {'name': 'get_products', 'arguments': '{}'}},
+        ]}
+        final = {'role': 'assistant', 'content': json.dumps(reply(['1', '2']))}
+        model_calls = []
+        captured = {}
+
+        def fake_model(messages, tools):
+            model_calls.append(bool(tools))
+            if len(model_calls) == 1:
+                return first
+            for m in messages:
+                if m.get('role') == 'tool':
+                    captured[m.get('tool_call_id')] = json.loads(m['content'])
+            return final
+
+        with mock.patch.object(agent, 'model', side_effect=fake_model):
+            out, trace = agent.agent(items, events_list, products_list, set(), [], [])
+        self.assertEqual(model_calls, [True, True])
+        self.assertEqual(out['subject'], 'Campus facilities update')
+        self.assertEqual([t['tool'] for t in trace], ['get_candidates', 'get_events', 'get_products'])
+        self.assertEqual(captured['c1'][0]['excerpt'], 'Facts.')
+        self.assertIn('description', captured['c3'][0])
+
+    def test_candidate_list_prefers_unseen_fresh_items_and_is_capped(self):
+        items = []
+        for n in range(20):
+            items.append({'id': str(n + 1), 'title': 'Campus story %d' % n,
+                          'url': 'https://www.goassetworks.com/blog/post-%d' % n,
+                          'source': 'Blog', 'excerpt': 'Excerpt %d' % n,
+                          'published': '2026-12-%02d' % ((n % 28) + 1), 'fresh': n % 2 == 0})
+        seen = {'https://www.goassetworks.com/blog/post-%d' % n for n in range(10)}
+        rows = agent._tool_candidates(items, seen)
+        self.assertEqual(len(rows), agent.TOOL_CANDIDATE_LIMIT)
+        self.assertTrue(all(not r['seen'] for r in rows[:10]))
+        self.assertTrue(all('excerpt' in r for r in rows))
+
+
+class RepairTests(unittest.TestCase):
+    def test_validation_retry_repairs_in_one_call_without_rerunning_tools(self):
+        items, events_list, products_list = base_fixtures()
+        tool_call = {'role': 'assistant', 'content': '', 'tool_calls': [
+            {'id': 'c1', 'type': 'function', 'function': {'name': 'get_candidates', 'arguments': '{}'}}]}
+        first_reply = {'role': 'assistant', 'content': json.dumps(reply(['1', '3']))}
+        fixed_reply = {'role': 'assistant', 'content': json.dumps(reply(['1', '2']))}
+        tool_flags = []
+
+        def fake_model(messages, tools):
+            tool_flags.append(bool(tools))
+            if not tools:
+                return fixed_reply
+            if any(m.get('role') == 'tool' for m in messages):
+                return first_reply
+            return tool_call
+
+        with mock.patch.object(agent, 'model', side_effect=fake_model):
+            draft, _ = agent.generate_draft(items, events_list, products_list, set(), [], [])
+        self.assertEqual(tool_flags, [True, True, False])
+        self.assertEqual([s['url'] for s in draft['stories']], [items[0]['url'], items[1]['url']])
+
+    def test_draft_count_reads_cli_and_env(self):
+        with mock.patch.object(sys, 'argv', ['agent.py', '--count', '3']):
+            self.assertEqual(agent._draft_count(), 3)
+        with mock.patch.object(sys, 'argv', ['agent.py']):
+            with mock.patch.dict(os.environ, {'DRAFT_COUNT': '2'}):
+                self.assertEqual(agent._draft_count(), 2)
+            with mock.patch.dict(os.environ, {'DRAFT_COUNT': '9'}):
+                self.assertEqual(agent._draft_count(), 3)
+            with mock.patch.dict(os.environ, {'DRAFT_COUNT': 'bad'}):
+                self.assertEqual(agent._draft_count(), 1)
 
 
 class SourceHealthTests(unittest.TestCase):
