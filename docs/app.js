@@ -1347,11 +1347,13 @@
     if (!d.history || !d.history.length) return null;
     var list = el('ul', { class: 'history-list' });
     d.history.slice().reverse().forEach(function (h) {
+      var detail = text(h.detail);
+      if (/^\d{4}-\d{2}-\d{2}T/.test(detail)) detail = formatDate(detail);
       list.append(el('li', null,
         (h.at ? formatDate(h.at) : '') +
         ' \u00b7 ' + (h.by || 'reviewer') +
         ' \u00b7 ' + (h.action || 'Updated') +
-        (h.detail ? ': ' + h.detail : '')
+        (detail ? ': ' + detail : '')
       ));
     });
     return el('details', { class: 'history-box' },
@@ -1362,6 +1364,7 @@
 
   function draftBrief(d) {
     var parts = [];
+    if (d.status === 'scheduled' && d.scheduled) parts.push('Scheduled to send ' + formatDate(d.scheduled));
     if (d.status === 'sent') parts.push('Sent' + (d.sent_at ? ' ' + formatDate(d.sent_at) : '') + ' to ' + (d.sent_count || 0) + ((d.sent_count || 0) === 1 ? ' address' : ' addresses'));
     if (d.status === 'send_failed') parts.push('Scheduled send failed');
     if (d.stories.length) parts.push(d.stories.length + (d.stories.length === 1 ? ' story' : ' stories'));
@@ -1388,7 +1391,7 @@
       el('div', { class: 'card-tags' },
         el('span', { class: 'badge ' + d.status }, STATUS_LABELS[d.status] || d.status),
         d.status === 'scheduled' && d.scheduled
-          ? el('span', { class: 'tag schedule-tag' }, 'Scheduled for ' + formatDate(d.scheduled))
+          ? el('span', { class: 'tag schedule-tag' }, 'Scheduled to send ' + formatDate(d.scheduled))
           : null,
         d.status === 'sent'
           ? el('span', { class: 'tag ' + (d.sent_via === 'manual' ? 'manual-tag' : 'schedule-tag') }, d.sent_via === 'manual' ? 'Manual send' : 'Scheduled send')
@@ -1437,7 +1440,9 @@
       ),
       d.status === 'sent' && d.sent_at
         ? el('span', { class: 'card-date' }, 'Sent ' + formatDate(d.sent_at))
-        : (d.created_at ? el('span', { class: 'card-date' }, 'Created ' + formatDate(d.created_at)) : null)
+        : (d.status === 'scheduled' && d.scheduled
+          ? el('span', { class: 'card-date' }, 'Scheduled to send ' + formatDate(d.scheduled))
+          : (d.created_at ? el('span', { class: 'card-date' }, 'Created ' + formatDate(d.created_at)) : null))
     );
 
     var toggle = el('button', {
@@ -1960,7 +1965,7 @@
       addPreviewRow(false);
       var toList = Array.isArray(d.recipients) ? d.recipients.join(', ') : '';
       appendAll(area,
-        el('p', null, 'Scheduled for ' + formatDate(d.scheduled) + ' (your local time, 9:00 AM on the chosen date).'),
+        el('p', { class: 'schedule-when' }, 'Scheduled to send ' + formatDate(d.scheduled) + ' (your local time, 9:00 AM on the chosen date).'),
         el('p', { class: 'meta' }, 'UTC: ' + d.scheduled),
         el('p', { class: 'meta' }, 'Will send to: ' + (toList || (localApi ? 'No recipients set.' : 'Hidden until you sign in.'))),
         el('p', { class: 'hint' }, 'The sender checks for due drafts every few minutes and starts soon after the due time. This card changes to Sent after the email goes out.'),

@@ -1197,6 +1197,13 @@ a { color: var(--burgundy); }
   color: var(--burgundy);
 }
 
+.schedule-when {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--burgundy);
+}
+
 .manual-tag {
   background: var(--ok-bg);
   border-color: #b7d9c4;
