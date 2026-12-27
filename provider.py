@@ -342,7 +342,9 @@ class Gateway:
             raise ProviderError('Model run time budget exceeded')
         self.calls += 1
         start = PROVIDERS.index(self.active) if self.active in PROVIDERS else 0
-        order = list(PROVIDERS[start:])
+        # Try every route once, in a ring from the active one. A route that was
+        # skipped or failed earlier in the run gets another chance at the end.
+        order = [PROVIDERS[(start + k) % len(PROVIDERS)] for k in range(len(PROVIDERS))]
         errors = []
         for provider in order:
             left = self._time_left()
