@@ -1,6 +1,221 @@
 {
   "drafts": [
     {
+      "id": "agent-20261227053835-82888e46a3",
+      "created_at": "2026-12-27T05:38:35+00:00",
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "subject": "Space Management Essentials: Better Requests, Upgraded Surveys, and Data Loading Tips",
+      "preheader": "Upgrade your campus space workflow and data handling with new ReADY tools and bulk‑load guidance.",
+      "intro": "Effective space management starts with clear requests, modern survey tools, and reliable data updates. This edition highlights new ReADY capabilities, a quick guide to bulk‑load options, and a training course to deepen your request‑management skills.",
+      "stories": [
+        {
+          "heading": "Get Better Requests from the Start with ReADY Request 2.0",
+          "summary": "ReADY Request 2.0 helps capture complete, accurate space requests, cutting follow‑up calls and delays while giving facilities teams more control over request details. The upgrade reduces frustration for requestors and streamlines the intake process.",
+          "reason": "Provides actionable improvements to space request quality for campuses.",
+          "cta": "Learn More",
+          "url": "https://fac.goassetworks.com/assetworld-breakouts#get-better-requests-from-the-start-with-ready-request-2-0",
+          "source": "AssetWorld",
+          "source_title": "Get Better Requests from the Start with ReADY Request 2.0",
+          "published": ""
+        },
+        {
+          "heading": "Plan Your Move from ReADY Classic to ReADY Space 2.0",
+          "summary": "ReADY Space 2.0 rebuilds the platform on a modern foundation, offering institutions running space surveys a faster, more flexible toolset. It supports a smoother transition from the classic version and enhances data collection and analysis.",
+          "reason": "Helps campuses upgrade to the latest space‑management platform.",
+          "cta": "Explore Upgrade",
+          "url": "https://fac.goassetworks.com/assetworld-breakouts#plan-your-move-from-ready-classic-to-ready-space-2-0",
+          "source": "AssetWorld",
+          "source_title": "Plan Your Move from ReADY Classic to ReADY Space 2.0",
+          "published": ""
+        },
+        {
+          "heading": "ReADY Request (ACE Training Course)",
+          "summary": "The ACE training course on ReADY Request walks administrators through configuration and management, showing how to streamline business processes and improve communication across facilities teams. Participants gain hands‑on skills to maximize request accuracy and efficiency.",
+          "reason": "Equips staff with practical skills to get the most out of ReADY Request.",
+          "cta": "View Course",
+          "url": "https://fac.goassetworks.com/ace#ready-request",
+          "source": "ACE training",
+          "source_title": "ReADY Request",
+          "published": ""
+        }
+      ],
+      "events": [],
+      "events_url": "https://www.goassetworks.com/events",
+      "spotlight": {
+        "heading": "ReADY Request",
+        "summary": "ReADY Request is a user-friendly, integrated facility service request solution that improves communication across your community and speeds up request to resolution. ReADY Request connects the requester, the facilities and services departments, and the technicians in the field for each service request.",
+        "reason": "Highlighted from the official AssetWorks product list.",
+        "cta": "Explore ReADY Request",
+        "product": "ReADY Request",
+        "url": "https://www.goassetworks.com/ready-request"
+      },
+      "contact": {
+        "heading": "Let’s talk about your campus",
+        "summary": "Interested in learning more about how AssetWorks can help your higher education institution? Schedule discovery with one of our experts.",
+        "button": "Let’s talk",
+        "url": "https://www.goassetworks.com/contact-us",
+        "phone": "(800) 659-9001",
+        "sales_email": "facilitysales@assetworks.com",
+        "support_email": "facilitysupport@assetworks.com",
+        "address": "1000 Central Pkwy N #269, San Antonio, TX 78232"
+      },
+      "checks": {
+        "links": [
+          {
+            "url": "https://fac.goassetworks.com/assetworld-breakouts#get-better-requests-from-the-start-with-ready-request-2-0",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://fac.goassetworks.com/assetworld-breakouts#plan-your-move-from-ready-classic-to-ready-space-2-0",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://fac.goassetworks.com/ace#ready-request",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://www.goassetworks.com/ready-request",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          }
+        ],
+        "claims": [],
+        "link_check_ok": true,
+        "checked_at": "2026-12-27T05:38:35+00:00"
+      },
+      "email_checks": {
+        "ok": true,
+        "checks": [
+          {
+            "id": "subject_length",
+            "label": "Subject length",
+            "ok": false,
+            "level": "warn",
+            "detail": "85 characters (aim for 25-70)."
+          },
+          {
+            "id": "subject_case",
+            "label": "Subject is not all caps",
+            "ok": true,
+            "level": "warn",
+            "detail": "Space Management Essentials: Better Requests, Upgraded Surveys, and Data Loading"
+          },
+          {
+            "id": "preheader",
+            "label": "Preview text",
+            "ok": true,
+            "level": "warn",
+            "detail": "97 characters (aim for 30-140)."
+          },
+          {
+            "id": "intro_length",
+            "label": "Intro length",
+            "ok": true,
+            "level": "warn",
+            "detail": "250 characters (aim for 40-700)."
+          },
+          {
+            "id": "story_count",
+            "label": "Story count",
+            "ok": true,
+            "level": "warn",
+            "detail": "3 stories (aim for 2-5)."
+          },
+          {
+            "id": "story_links",
+            "label": "Every story has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "All story links are official."
+          },
+          {
+            "id": "spotlight",
+            "label": "Spotlight has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "https://www.goassetworks.com/ready-request"
+          },
+          {
+            "id": "lang",
+            "label": "HTML language is set",
+            "ok": true,
+            "level": "error",
+            "detail": "lang=\"en\" is set."
+          },
+          {
+            "id": "viewport",
+            "label": "Mobile viewport is set",
+            "ok": true,
+            "level": "warn",
+            "detail": "Viewport meta tag present."
+          },
+          {
+            "id": "title",
+            "label": "HTML has a title",
+            "ok": true,
+            "level": "warn",
+            "detail": "Title tag present."
+          },
+          {
+            "id": "single_h1",
+            "label": "One main heading",
+            "ok": true,
+            "level": "warn",
+            "detail": "1 h1 headings."
+          },
+          {
+            "id": "image_alt",
+            "label": "Images have alt text",
+            "ok": true,
+            "level": "error",
+            "detail": "No images without alt text."
+          },
+          {
+            "id": "link_text",
+            "label": "Links have text and safe targets",
+            "ok": true,
+            "level": "error",
+            "detail": "All 10 links are safe and have text."
+          },
+          {
+            "id": "legal_footer",
+            "label": "Email has an unsubscribe link and mailing address",
+            "ok": true,
+            "level": "error",
+            "detail": "Unsubscribe link and address are present."
+          },
+          {
+            "id": "spam_words",
+            "label": "No common spam trigger words",
+            "ok": true,
+            "level": "warn",
+            "detail": "No common trigger words."
+          },
+          {
+            "id": "plain_text",
+            "label": "Plain-text version is clean",
+            "ok": true,
+            "level": "error",
+            "detail": "Plain-text version has text and links."
+          },
+          {
+            "id": "word_count",
+            "label": "Total word count",
+            "ok": true,
+            "level": "warn",
+            "detail": "219 words (aim for 150-1000)."
+          }
+        ]
+      }
+    },
+    {
       "id": "agent-20261227044735-0c1d1178ec",
       "created_at": "2026-12-27T04:47:35+00:00",
       "mode": "LIVE CLOUD WITH FREE FALLBACK",

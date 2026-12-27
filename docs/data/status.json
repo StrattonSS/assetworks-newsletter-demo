@@ -1,39 +1,54 @@
 {
-  "last_run": "2026-12-27T05:28:41+00:00",
-  "status": "failed",
-  "subject": "",
-  "stories": 0,
-  "mode": "",
-  "model": "",
-  "draft_id": "",
+  "last_run": "2026-12-27T05:38:35+00:00",
+  "status": "success",
+  "subject": "Space Management Essentials: Better Requests, Upgraded Surveys, and Data Loading Tips",
+  "stories": 3,
+  "mode": "LIVE CLOUD WITH FREE FALLBACK",
+  "model": "Groq: openai/gpt-oss-120b",
+  "draft_id": "agent-20261227053835-82888e46a3",
   "work": {
-    "checked": 62,
-    "skipped": 34,
-    "unseen": 28,
+    "checked": 65,
+    "skipped": 42,
+    "unseen": 23,
     "stories": 3,
     "events": 0,
-    "spotlight": "AiM Work Order Estimating",
+    "spotlight": "ReADY Request",
     "archive_fallback": false,
-    "tool_calls": 4,
-    "model_calls": 10,
-    "tokens": 15714,
+    "tool_calls": 1,
+    "model_calls": 5,
+    "tokens": 10077,
     "fallback_used": false,
     "chosen": [
       {
-        "title": "Assets | AssetWorks Office Hours",
-        "url": "https://www.youtube.com/watch?v=0EDuuL2q53I"
+        "title": "Get Better Requests from the Start with ReADY Request 2.0",
+        "url": "https://fac.goassetworks.com/assetworld-breakouts#get-better-requests-from-the-start-with-ready-request-2-0"
       },
       {
-        "title": "Get Ready for Visualize with ArcGIS and AiM GIS Linkages",
-        "url": "https://fac.goassetworks.com/assetworld-breakouts#get-ready-for-visualize-with-arcgis-and-aim-gis-linkages"
+        "title": "Plan Your Move from ReADY Classic to ReADY Space 2.0",
+        "url": "https://fac.goassetworks.com/assetworld-breakouts#plan-your-move-from-ready-classic-to-ready-space-2-0"
       },
       {
-        "title": "Build New WorkDesk Dashboards That Drive Action",
-        "url": "https://fac.goassetworks.com/assetworld-breakouts#build-new-workdesk-dashboards-that-drive-action"
+        "title": "ReADY Request",
+        "url": "https://fac.goassetworks.com/ace#ready-request"
       }
     ]
   },
   "history": [
+    {
+      "run_at": "2026-12-27T05:38:35+00:00",
+      "status": "success",
+      "subject": "Space Management Essentials: Better Requests, Upgraded Surveys, and Data Loading Tips",
+      "stories": 3,
+      "events": 0,
+      "spotlight": "ReADY Request",
+      "archive_fallback": false,
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "model": "Groq: openai/gpt-oss-120b",
+      "draft_id": "agent-20261227053835-82888e46a3",
+      "checked": 65,
+      "skipped": 42,
+      "tokens": 10077
+    },
     {
       "run_at": "2026-12-27T05:28:41+00:00",
       "status": "failed",
@@ -150,15 +165,6 @@
       "mode": "",
       "model": "",
       "error": "FAILED CLOSED: All configured routes unavailable: cloudflare: cloudflare returned an empty reply | openrouter: model request timed out after 35s | groq: HTTP 400: {\"error\":{\"message\":\"Tool choice is none, but model called a tool\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_genera"
-    },
-    {
-      "run_at": "2026-12-27T03:13:09+00:00",
-      "status": "failed",
-      "subject": "",
-      "stories": 0,
-      "mode": "",
-      "model": "",
-      "error": "FAILED CLOSED: Model call budget exceeded"
     }
   ],
   "last_send": {
@@ -177,21 +183,8 @@
     "spotlight": true,
     "model": "Groq: openai/gpt-oss-120b"
   },
-  "alerts": [
-    {
-      "at": "2026-12-27T05:28:41+00:00",
-      "kind": "agent_failed",
-      "message": "Email check failed: Every story has text and an official link",
-      "run_url": "https://github.com/StrattonSS/assetworks-newsletter-demo/actions/runs/52062794000"
-    },
-    {
-      "at": "2026-12-27T05:28:41+00:00",
-      "kind": "email_check_failed",
-      "message": "Email check failed: Every story has text and an official link",
-      "run_url": "https://github.com/StrattonSS/assetworks-newsletter-demo/actions/runs/52062794000"
-    }
-  ],
-  "last_error": "Email check failed: Every story has text and an official link",
+  "alerts": [],
+  "last_error": "",
   "source_health": [
     {
       "source": "Blog",
@@ -200,7 +193,7 @@
       "count": 18,
       "error": "",
       "note": "All 18 from cache",
-      "updated": "2026-12-27T04:47:35+00:00"
+      "updated": "2026-12-27T05:38:35+00:00"
     },
     {
       "source": "Case study",
@@ -209,7 +202,7 @@
       "count": 4,
       "error": "",
       "note": "All 4 from cache",
-      "updated": "2026-12-27T04:47:35+00:00"
+      "updated": "2026-12-27T05:38:35+00:00"
     },
     {
       "source": "Learning Center",
@@ -218,7 +211,7 @@
       "count": 2,
       "error": "",
       "note": "All 2 from cache",
-      "updated": "2026-12-27T04:47:35+00:00"
+      "updated": "2026-12-27T05:38:35+00:00"
     },
     {
       "source": "AssetWorld",
@@ -227,7 +220,7 @@
       "count": 18,
       "error": "",
       "note": "All 18 from cache",
-      "updated": "2026-12-27T04:47:35+00:00"
+      "updated": "2026-12-27T05:38:35+00:00"
     },
     {
       "source": "ACE training",
@@ -236,16 +229,16 @@
       "count": 19,
       "error": "",
       "note": "All 19 from cache",
-      "updated": "2026-12-27T04:47:35+00:00"
+      "updated": "2026-12-27T05:38:35+00:00"
     },
     {
       "source": "YouTube",
       "key": "videos",
       "status": "live",
-      "count": 2,
+      "count": 5,
       "error": "",
-      "note": "All 2 from cache",
-      "updated": "2026-12-27T04:47:35+00:00"
+      "note": "3 new, 2 saved",
+      "updated": "2026-12-27T05:38:35+00:00"
     },
     {
       "source": "Events",
@@ -254,7 +247,7 @@
       "count": 0,
       "error": "",
       "note": "No upcoming events found",
-      "updated": "2026-12-27T04:47:35+00:00"
+      "updated": "2026-12-27T05:38:35+00:00"
     },
     {
       "source": "Products",
@@ -263,7 +256,7 @@
       "count": 30,
       "error": "",
       "note": "All 30 from cache",
-      "updated": "2026-12-27T04:47:35+00:00"
+      "updated": "2026-12-27T05:38:35+00:00"
     },
     {
       "source": "AssetWorld event",
@@ -272,14 +265,14 @@
       "count": 1,
       "error": "",
       "note": "",
-      "updated": "2026-12-27T04:47:35+00:00"
+      "updated": "2026-12-27T05:38:35+00:00"
     }
   ],
   "last_checks": {
     "link_check_ok": true,
     "claims": 0,
     "email_ok": true,
-    "checked_at": "2026-12-27T04:47:35+00:00"
+    "checked_at": "2026-12-27T05:38:35+00:00"
   },
   "last_revision": {
     "draft_id": "agent-20261225072847-6266420d68",

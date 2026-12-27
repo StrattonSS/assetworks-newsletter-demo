@@ -37,7 +37,7 @@
       "kind": "Case study"
     }
   ],
-  "updated": "2026-12-27T05:27:53+00:00",
+  "updated": "2026-12-27T05:38:19+00:00",
   "resources": [
     {
       "id": "1",
@@ -398,6 +398,33 @@
   "videos": [
     {
       "id": "1",
+      "title": "How Organizations Are Achieving ROI With Modern Facilities Management Software",
+      "url": "https://www.youtube.com/watch?v=WD1bJf_cXv8",
+      "excerpt": "In this webinar, you can expect to learn about: - How organizations are driving measurable ROI with modern facilities management software - The most impactful use cases AssetWorks sees across facilities and asset management teams - How automation and standardized workflows reduce operating and maintenance costs - Key facilities KPIs used to track and communicate ROI to leadership - And much more!",
+      "published": "2026-02-12",
+      "source": "YouTube",
+      "kind": "Video"
+    },
+    {
+      "id": "2",
+      "title": "AssetWorks Connect Mobile App",
+      "url": "https://www.youtube.com/watch?v=Kd2HsuuUhn8",
+      "excerpt": "Empower your maintenance team wherever they are with the Connect Mobile App by AssetWorks — your all-in-one field companion for faster, smarter work. This demo shows how mobile tools transform facilities operations with real-time data, seamless job tracking, and increased accountability. What You’ll Experience in This Demo: - Field crews creating and updating work orders right from their phones or tablets - Capturing photos, location, signatures — all in the field, no more back‐and‐forth - Offline mode so work continues even without connectivity, with updates syncing when back online - Intuitive dashboards and metrics to monitor job progress, response times, and performance Why Upgrade to Connect Mobile: - Boost productivity by reducing delays and paperwork - Improve accuracy and accountability in maintenance processes - Enhance transparency for managers and stakeholders - Deliver faster, higher-quality service to your facilities Don’t miss how Connect Mobile turns your field team into your most efficient asset.",
+      "published": "2026-01-14",
+      "source": "YouTube",
+      "kind": "Video"
+    },
+    {
+      "id": "3",
+      "title": "Facilities - AssetWorks EAM Software Demo",
+      "url": "https://www.youtube.com/watch?v=6e8-8RySaHQ",
+      "excerpt": "Unlock the power of smarter facilities management with our Enterprise Asset Management (EAM) solution. In this demo, see how you can streamline operations, reduce downtime, and maximize efficiency across all your facilities. From real-time asset tracking to predictive maintenance, our EAM platform gives your team the tools to stay ahead—boosting productivity while cutting costs. Key Benefits Highlighted in This Demo: - Centralized asset visibility - Proactive maintenance scheduling - Improved compliance & safety - Optimized resource utilization Whether you’re managing campuses, offices, or industrial sites, our EAM solution helps you do more with less—empowering facilities teams to focus on what matters most. Watch now to see how our platform transforms facilities management into a competitive advantage.",
+      "published": "2025-09-11",
+      "source": "YouTube",
+      "kind": "Video"
+    },
+    {
+      "id": "4",
       "title": "AssetWorks Office Hours - Facilities Service Requests - Camron Cutler",
       "url": "https://www.youtube.com/watch?v=NmznHc3s4Rg",
       "excerpt": "In this episode of AssetWorks Office Hours, Camron Cutler walks through how organizations are using the Facilities Service Request Portal to streamline operations and improve efficiency. The portal provides a clear view of the Who, What, and Where of working with assets—making it easier for teams to submit, manage, and track requests. This approach not only simplifies processes for staff in the field, but also ensures that leadership gets the insights they need to make informed decisions and allocate resources effectively. Tune in to learn how the Facilities Service Request Portal can help your organization save time, improve communication, and maximize efficiency.",
@@ -406,7 +433,7 @@
       "kind": "Office Hours"
     },
     {
-      "id": "2",
+      "id": "5",
       "title": "Assets | AssetWorks Office Hours",
       "url": "https://www.youtube.com/watch?v=0EDuuL2q53I",
       "excerpt": "Tracking time and equipment across hundreds of small work orders? There’s a smarter way. Join Josine Gossling in our latest office hours video to learn how virtual assets help simplify complex, large-scale operations like snow plowing, mowing, and vegetation control. See how organizations use this flexible approach to capture the data they need—without overloading their field techs or their systems.",

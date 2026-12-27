@@ -3,26 +3,52 @@
   "model": "Groq: openai/gpt-oss-120b; fallbacks: OpenRouter free instruct models, gemini-3.8-flash, Cloudflare Workers AI",
   "status": "PENDING MARKETING APPROVAL",
   "draft": {
-    "subject": "Space Management Updates & Capital Planning Tools for Campus Facilities",
-    "preheader": "New ReADY features and a capital planning solution to streamline your campus projects.",
-    "intro": "This week we spotlight the latest ReADY enhancements that simplify space requests and surveys, and introduce a powerful capital planning product to help you tighten fiscal controls across campus projects.",
-    "stories": [],
-    "events": [
+    "subject": "Space Management Essentials: Better Requests, Upgraded Surveys, and Data Loading Tips",
+    "preheader": "Upgrade your campus space workflow and data handling with new ReADY tools and bulk‑load guidance.",
+    "intro": "Effective space management starts with clear requests, modern survey tools, and reliable data updates. This edition highlights new ReADY capabilities, a quick guide to bulk‑load options, and a training course to deepen your request‑management skills.",
+    "stories": [
       {
-        "title": "AssetWorld 2027",
-        "date": "April 6 - 9, 2027",
-        "location": "Kansas City, MO",
-        "description": "Join AssetWorld 2027 to connect with facilities professionals, share insights, and enhance your use of AssetWorks solutions through collaborative learning and networking. Register now. InterContinental Kansas City at the Plaza.",
-        "url": "https://fac.goassetworks.com/assetworld-registration"
+        "heading": "Get Better Requests from the Start with ReADY Request 2.0",
+        "summary": "ReADY Request 2.0 helps capture complete, accurate space requests, cutting follow‑up calls and delays while giving facilities teams more control over request details. The upgrade reduces frustration for requestors and streamlines the intake process.",
+        "reason": "Provides actionable improvements to space request quality for campuses.",
+        "cta": "Learn More",
+        "url": "https://fac.goassetworks.com/assetworld-breakouts#get-better-requests-from-the-start-with-ready-request-2-0",
+        "source": "AssetWorld",
+        "source_title": "Get Better Requests from the Start with ReADY Request 2.0",
+        "published": "",
+        "from_archive": false
+      },
+      {
+        "heading": "Plan Your Move from ReADY Classic to ReADY Space 2.0",
+        "summary": "ReADY Space 2.0 rebuilds the platform on a modern foundation, offering institutions running space surveys a faster, more flexible toolset. It supports a smoother transition from the classic version and enhances data collection and analysis.",
+        "reason": "Helps campuses upgrade to the latest space‑management platform.",
+        "cta": "Explore Upgrade",
+        "url": "https://fac.goassetworks.com/assetworld-breakouts#plan-your-move-from-ready-classic-to-ready-space-2-0",
+        "source": "AssetWorld",
+        "source_title": "Plan Your Move from ReADY Classic to ReADY Space 2.0",
+        "published": "",
+        "from_archive": false
+      },
+      {
+        "heading": "ReADY Request (ACE Training Course)",
+        "summary": "The ACE training course on ReADY Request walks administrators through configuration and management, showing how to streamline business processes and improve communication across facilities teams. Participants gain hands‑on skills to maximize request accuracy and efficiency.",
+        "reason": "Equips staff with practical skills to get the most out of ReADY Request.",
+        "cta": "View Course",
+        "url": "https://fac.goassetworks.com/ace#ready-request",
+        "source": "ACE training",
+        "source_title": "ReADY Request",
+        "published": "",
+        "from_archive": false
       }
     ],
+    "events": [],
     "spotlight": {
-      "heading": "AiM Capital Planning and Project Management",
-      "summary": "AiM Capital Planning and Project Management helps organizations increase fiscal controls and improve financial oversight of capital projects. The solution links budgeting, forecasting, and project execution to keep campus investments on track.",
-      "reason": "Capital planning is a top priority for facilities leaders this week and the product has not been featured recently.",
-      "cta": "Explore Capital Planning",
-      "product": "AiM Capital Planning and Project Management",
-      "url": "https://www.goassetworks.com/aim-capital-planning-and-project-management"
+      "heading": "ReADY Request",
+      "summary": "ReADY Request is a user-friendly, integrated facility service request solution that improves communication across your community and speeds up request to resolution. ReADY Request connects the requester, the facilities and services departments, and the technicians in the field for each service request.",
+      "reason": "Highlighted from the official AssetWorks product list.",
+      "cta": "Explore ReADY Request",
+      "product": "ReADY Request",
+      "url": "https://www.goassetworks.com/ready-request"
     },
     "contact": {
       "heading": "Let’s talk about your campus",
@@ -37,26 +63,52 @@
   },
   "drafts": [
     {
-      "subject": "Space Management Updates & Capital Planning Tools for Campus Facilities",
-      "preheader": "New ReADY features and a capital planning solution to streamline your campus projects.",
-      "intro": "This week we spotlight the latest ReADY enhancements that simplify space requests and surveys, and introduce a powerful capital planning product to help you tighten fiscal controls across campus projects.",
-      "stories": [],
-      "events": [
+      "subject": "Space Management Essentials: Better Requests, Upgraded Surveys, and Data Loading Tips",
+      "preheader": "Upgrade your campus space workflow and data handling with new ReADY tools and bulk‑load guidance.",
+      "intro": "Effective space management starts with clear requests, modern survey tools, and reliable data updates. This edition highlights new ReADY capabilities, a quick guide to bulk‑load options, and a training course to deepen your request‑management skills.",
+      "stories": [
         {
-          "title": "AssetWorld 2027",
-          "date": "April 6 - 9, 2027",
-          "location": "Kansas City, MO",
-          "description": "Join AssetWorld 2027 to connect with facilities professionals, share insights, and enhance your use of AssetWorks solutions through collaborative learning and networking. Register now. InterContinental Kansas City at the Plaza.",
-          "url": "https://fac.goassetworks.com/assetworld-registration"
+          "heading": "Get Better Requests from the Start with ReADY Request 2.0",
+          "summary": "ReADY Request 2.0 helps capture complete, accurate space requests, cutting follow‑up calls and delays while giving facilities teams more control over request details. The upgrade reduces frustration for requestors and streamlines the intake process.",
+          "reason": "Provides actionable improvements to space request quality for campuses.",
+          "cta": "Learn More",
+          "url": "https://fac.goassetworks.com/assetworld-breakouts#get-better-requests-from-the-start-with-ready-request-2-0",
+          "source": "AssetWorld",
+          "source_title": "Get Better Requests from the Start with ReADY Request 2.0",
+          "published": "",
+          "from_archive": false
+        },
+        {
+          "heading": "Plan Your Move from ReADY Classic to ReADY Space 2.0",
+          "summary": "ReADY Space 2.0 rebuilds the platform on a modern foundation, offering institutions running space surveys a faster, more flexible toolset. It supports a smoother transition from the classic version and enhances data collection and analysis.",
+          "reason": "Helps campuses upgrade to the latest space‑management platform.",
+          "cta": "Explore Upgrade",
+          "url": "https://fac.goassetworks.com/assetworld-breakouts#plan-your-move-from-ready-classic-to-ready-space-2-0",
+          "source": "AssetWorld",
+          "source_title": "Plan Your Move from ReADY Classic to ReADY Space 2.0",
+          "published": "",
+          "from_archive": false
+        },
+        {
+          "heading": "ReADY Request (ACE Training Course)",
+          "summary": "The ACE training course on ReADY Request walks administrators through configuration and management, showing how to streamline business processes and improve communication across facilities teams. Participants gain hands‑on skills to maximize request accuracy and efficiency.",
+          "reason": "Equips staff with practical skills to get the most out of ReADY Request.",
+          "cta": "View Course",
+          "url": "https://fac.goassetworks.com/ace#ready-request",
+          "source": "ACE training",
+          "source_title": "ReADY Request",
+          "published": "",
+          "from_archive": false
         }
       ],
+      "events": [],
       "spotlight": {
-        "heading": "AiM Capital Planning and Project Management",
-        "summary": "AiM Capital Planning and Project Management helps organizations increase fiscal controls and improve financial oversight of capital projects. The solution links budgeting, forecasting, and project execution to keep campus investments on track.",
-        "reason": "Capital planning is a top priority for facilities leaders this week and the product has not been featured recently.",
-        "cta": "Explore Capital Planning",
-        "product": "AiM Capital Planning and Project Management",
-        "url": "https://www.goassetworks.com/aim-capital-planning-and-project-management"
+        "heading": "ReADY Request",
+        "summary": "ReADY Request is a user-friendly, integrated facility service request solution that improves communication across your community and speeds up request to resolution. ReADY Request connects the requester, the facilities and services departments, and the technicians in the field for each service request.",
+        "reason": "Highlighted from the official AssetWorks product list.",
+        "cta": "Explore ReADY Request",
+        "product": "ReADY Request",
+        "url": "https://www.goassetworks.com/ready-request"
       },
       "contact": {
         "heading": "Let’s talk about your campus",
@@ -75,73 +127,24 @@
     {
       "tool": "get_candidates",
       "arguments": {}
-    },
-    {
-      "tool": "get_events",
-      "arguments": {}
-    },
-    {
-      "tool": "get_products",
-      "arguments": {}
     }
   ],
   "provider_trace": [
     {
-      "provider": "gemini",
-      "status": "failed",
-      "http_status": 503,
-      "error": "HTTP 503: [{ \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } } ]"
-    },
-    {
-      "provider": "openrouter",
-      "model_requested": "recursive/flint-v1.1:free",
-      "model_returned": "recursive/flint-v1.1:free",
-      "status": "success",
-      "usage": {
-        "prompt_tokens": 1708,
-        "completion_tokens": 27,
-        "total_tokens": 1735,
-        "cost": 0,
-        "is_byok": false,
-        "prompt_tokens_details": {
-          "cached_tokens": 0,
-          "cache_write_tokens": 0,
-          "audio_tokens": 0,
-          "video_tokens": 0
-        },
-        "cost_details": {
-          "upstream_inference_cost": 0,
-          "upstream_inference_prompt_cost": 0,
-          "upstream_inference_completions_cost": 0
-        },
-        "completion_tokens_details": {
-          "reasoning_tokens": 0,
-          "image_tokens": 0,
-          "audio_tokens": 0
-        }
-      }
-    },
-    {
-      "provider": "openrouter",
-      "status": "failed",
-      "http_status": null,
-      "error": "model request timed out after 35s"
-    },
-    {
       "provider": "groq",
       "model_requested": "openai/gpt-oss-120b",
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.221062719,
-        "prompt_tokens": 2705,
-        "prompt_time": 0.063187262,
-        "completion_tokens": 1288,
-        "completion_time": 1.727401349,
-        "total_tokens": 3993,
-        "total_time": 1.790588611,
+        "queue_time": 0.067860413,
+        "prompt_tokens": 1700,
+        "prompt_time": 0.040349403,
+        "completion_tokens": 33,
+        "completion_time": 0.045995169,
+        "total_tokens": 1733,
+        "total_time": 0.086344572,
         "completion_tokens_details": {
-          "reasoning_tokens": 842
+          "reasoning_tokens": 14
         }
       }
     },
@@ -151,27 +154,59 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.169855381,
-        "prompt_tokens": 3148,
-        "prompt_time": 0.073643566,
-        "completion_tokens": 749,
-        "completion_time": 1.02478655,
-        "total_tokens": 3897,
-        "total_time": 1.098430116,
+        "queue_time": 0.137822718,
+        "prompt_tokens": 2306,
+        "prompt_time": 0.055186573,
+        "completion_tokens": 1719,
+        "completion_time": 2.3155448290000002,
+        "total_tokens": 4025,
+        "total_time": 2.370731402,
         "completion_tokens_details": {
-          "reasoning_tokens": 579
+          "reasoning_tokens": 1272
+        }
+      }
+    },
+    {
+      "provider": "groq",
+      "status": "rate_limited",
+      "http_status": 429,
+      "wait_seconds": 2.0,
+      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 5371, Requested 2786. Please try again in 1.1775s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
+    },
+    {
+      "provider": "groq",
+      "status": "rate_limited",
+      "http_status": 429,
+      "wait_seconds": 7.0,
+      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 5096, Requested 3736. Please try again in 6.239999999s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
+    },
+    {
+      "provider": "groq",
+      "model_requested": "openai/gpt-oss-120b",
+      "model_returned": "openai/gpt-oss-120b",
+      "status": "success",
+      "usage": {
+        "queue_time": 0.221434282,
+        "prompt_tokens": 2753,
+        "prompt_time": 0.081145972,
+        "completion_tokens": 1566,
+        "completion_time": 2.106243088,
+        "total_tokens": 4319,
+        "total_time": 2.18738906,
+        "completion_tokens_details": {
+          "reasoning_tokens": 1118
         }
       }
     }
   ],
-  "candidates_checked": 62,
+  "candidates_checked": 65,
   "sources_checked": {
     "Blog": 18,
     "Case study": 4,
     "Learning Center": 1,
     "AssetWorld": 18,
     "ACE training": 19,
-    "YouTube": 2
+    "YouTube": 5
   },
   "source_health": [
     {
@@ -218,9 +253,9 @@
       "source": "YouTube",
       "key": "videos",
       "status": "live",
-      "count": 2,
+      "count": 5,
       "error": "",
-      "note": "All 2 from cache"
+      "note": "3 new, 2 saved"
     },
     {
       "source": "Events",
@@ -248,9 +283,9 @@
     }
   ],
   "steering": "Focus this week on space management and capital planning. Pick stories and a product spotlight from those topics when they are in the candidate list. Skip ACE training stories for this issue.",
-  "skipped_seen": 39,
+  "skipped_seen": 42,
   "unseen": 23,
-  "archive_fallback": true,
+  "archive_fallback": false,
   "events_checked": 1,
   "products_checked": 30,
   "candidates": [
@@ -916,6 +951,39 @@
     },
     {
       "id": "61",
+      "title": "How Organizations Are Achieving ROI With Modern Facilities Management Software",
+      "url": "https://www.youtube.com/watch?v=WD1bJf_cXv8",
+      "excerpt": "In this webinar, you can expect to learn about: - How organizations are driving measurable ROI with modern facilities management software - The most impactful use cases AssetWorks sees across facilities and asset management teams - How automation and standardized workflows reduce operating and maintenance costs - Key facilities KPIs used to track and communicate ROI to leadership - And much more!",
+      "published": "2026-02-12",
+      "source": "YouTube",
+      "kind": "Video",
+      "days_old": 318,
+      "fresh": false
+    },
+    {
+      "id": "62",
+      "title": "AssetWorks Connect Mobile App",
+      "url": "https://www.youtube.com/watch?v=Kd2HsuuUhn8",
+      "excerpt": "Empower your maintenance team wherever they are with the Connect Mobile App by AssetWorks — your all-in-one field companion for faster, smarter work. This demo shows how mobile tools transform facilities operations with real-time data, seamless job tracking, and increased accountability. What You’ll Experience in This Demo: - Field crews creating and updating work orders right from their phones or tablets - Capturing photos, location, signatures — all in the field, no more back‐and‐forth - Offline mode so work continues even without connectivity, with updates syncing when back online - Intuitive dashboards and metrics to monitor job progress, response times, and performance Why Upgrade to Connect Mobile: - Boost productivity by reducing delays and paperwork - Improve accuracy and accountability in maintenance processes - Enhance transparency for managers and stakeholders - Deliver faster, higher-quality service to your facilities Don’t miss how Connect Mobile turns your field team into your most efficient asset.",
+      "published": "2026-01-14",
+      "source": "YouTube",
+      "kind": "Video",
+      "days_old": 347,
+      "fresh": false
+    },
+    {
+      "id": "63",
+      "title": "Facilities - AssetWorks EAM Software Demo",
+      "url": "https://www.youtube.com/watch?v=6e8-8RySaHQ",
+      "excerpt": "Unlock the power of smarter facilities management with our Enterprise Asset Management (EAM) solution. In this demo, see how you can streamline operations, reduce downtime, and maximize efficiency across all your facilities. From real-time asset tracking to predictive maintenance, our EAM platform gives your team the tools to stay ahead—boosting productivity while cutting costs. Key Benefits Highlighted in This Demo: - Centralized asset visibility - Proactive maintenance scheduling - Improved compliance & safety - Optimized resource utilization Whether you’re managing campuses, offices, or industrial sites, our EAM solution helps you do more with less—empowering facilities teams to focus on what matters most. Watch now to see how our platform transforms facilities management into a competitive advantage.",
+      "published": "2025-09-11",
+      "source": "YouTube",
+      "kind": "Video",
+      "days_old": 472,
+      "fresh": false
+    },
+    {
+      "id": "64",
       "title": "AssetWorks Office Hours - Facilities Service Requests - Camron Cutler",
       "url": "https://www.youtube.com/watch?v=NmznHc3s4Rg",
       "excerpt": "In this episode of AssetWorks Office Hours, Camron Cutler walks through how organizations are using the Facilities Service Request Portal to streamline operations and improve efficiency. The portal provides a clear view of the Who, What, and Where of working with assets—making it easier for teams to submit, manage, and track requests. This approach not only simplifies processes for staff in the field, but also ensures that leadership gets the insights they need to make informed decisions and allocate resources effectively. Tune in to learn how the Facilities Service Request Portal can help your organization save time, improve communication, and maximize efficiency.",
@@ -926,7 +994,7 @@
       "fresh": false
     },
     {
-      "id": "62",
+      "id": "65",
       "title": "Assets | AssetWorks Office Hours",
       "url": "https://www.youtube.com/watch?v=0EDuuL2q53I",
       "excerpt": "Tracking time and equipment across hundreds of small work orders? There’s a smarter way. Join Josine Gossling in our latest office hours video to learn how virtual assets help simplify complex, large-scale operations like snow plowing, mowing, and vegetation control. See how organizations use this flexible approach to capture the data they need—without overloading their field techs or their systems.",
