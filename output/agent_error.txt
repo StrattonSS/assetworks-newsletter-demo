@@ -1,1 +1,1 @@
-FAILED CLOSED: All configured routes unavailable: cloudflare: cloudflare returned an empty reply | openrouter: model request timed out after 35s
+FAILED CLOSED: Model call budget exceeded
