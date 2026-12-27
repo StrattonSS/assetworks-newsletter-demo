@@ -1,13 +1,13 @@
 {
-  "ran_at": "2026-12-27T04:47:32+00:00",
+  "ran_at": "2026-12-27T05:28:39+00:00",
   "status": "ok",
   "mode": "live",
   "candidates_checked": 62,
-  "skipped_seen": 34,
-  "unseen": 28,
-  "stories": 3,
+  "skipped_seen": 39,
+  "unseen": 23,
+  "stories": 0,
   "events": 1,
-  "spotlight": "AiM Space Management",
-  "archive_fallback": false,
-  "drafts": 2
+  "spotlight": "AiM Capital Planning and Project Management",
+  "archive_fallback": true,
+  "drafts": 1
 }

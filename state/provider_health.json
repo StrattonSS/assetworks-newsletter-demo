@@ -2,9 +2,9 @@
   "providers": {
     "gemini": {
       "status": "error",
-      "fail_at": "2026-12-27T04:46:17+00:00",
-      "fails": 9,
-      "cooldown_until": "2026-12-27T05:01:17+00:00",
+      "fail_at": "2026-12-27T05:27:57+00:00",
+      "fails": 10,
+      "cooldown_until": "2026-12-27T05:42:57+00:00",
       "error": "HTTP 503: [{ \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again late"
     },
     "cloudflare": {
@@ -16,21 +16,21 @@
     },
     "openrouter": {
       "status": "timeout",
-      "ok_at": "2026-12-27T04:46:22+00:00",
-      "cooldown_until": "2026-12-27T05:01:57+00:00",
+      "ok_at": "2026-12-27T05:28:00+00:00",
+      "cooldown_until": "2026-12-27T05:43:35+00:00",
       "error": "model request timed out after 35s",
       "fails": 1,
-      "fail_at": "2026-12-27T04:46:57+00:00"
+      "fail_at": "2026-12-27T05:28:35+00:00"
     },
     "groq": {
       "status": "ok",
-      "ok_at": "2026-12-27T04:47:32+00:00",
+      "ok_at": "2026-12-27T05:28:39+00:00",
       "cooldown_until": "",
       "error": "",
       "fails": 0,
       "fail_at": "2026-12-27T04:41:08+00:00"
     }
   },
-  "updated": "2026-12-27T04:47:32+00:00",
+  "updated": "2026-12-27T05:28:39+00:00",
   "last_active": "groq"
 }

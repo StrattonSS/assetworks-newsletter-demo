@@ -3,44 +3,10 @@
   "model": "Groq: openai/gpt-oss-120b; fallbacks: OpenRouter free instruct models, gemini-3.8-flash, Cloudflare Workers AI",
   "status": "PENDING MARKETING APPROVAL",
   "draft": {
-    "subject": "Boost Campus Efficiency: SOPs for AI, Actionable Dashboards, and Service Request Tips",
-    "preheader": "Practical guidance to streamline requests, prepare for AI, and visualize performance on campus.",
-    "intro": "Welcome to this week’s Campus Facilities briefing. We’ve gathered fresh insights to help you improve service request handling, lay the groundwork for AI automation, and turn data into actionable dashboards—all while highlighting a powerful space‑management tool.",
-    "stories": [
-      {
-        "heading": "AssetWorks Office Hours – Facilities Service Requests",
-        "summary": "In this Office Hours video, Camron Cutler demonstrates how the Facilities Service Request Portal can streamline request intake, improve routing, and reduce response times for campus teams. Viewers learn practical steps to configure the portal for faster service delivery.",
-        "reason": "Offers actionable guidance on improving service request workflows, a daily challenge for facilities managers.",
-        "cta": "Watch the Video",
-        "url": "https://www.youtube.com/watch?v=NmznHc3s4Rg",
-        "source": "YouTube",
-        "source_title": "AssetWorks Office Hours - Facilities Service Requests - Camron Cutler",
-        "published": "2025-09-09",
-        "from_archive": false
-      },
-      {
-        "heading": "Write Down How You Work: SOPs That Get You Ready for AI",
-        "summary": "The AssetWorld workshop walks participants through documenting standard operating procedures, turning tacit knowledge into explicit steps that can be automated with AI. Attendees leave with a template to capture workflows and prepare for intelligent automation.",
-        "reason": "Helps campuses lay the groundwork for AI‑driven process improvements, building on recent interest in AI readiness.",
-        "cta": "Join the Workshop",
-        "url": "https://fac.goassetworks.com/assetworld-breakouts#write-down-how-you-work-sops-that-get-you-ready-for-ai",
-        "source": "AssetWorld",
-        "source_title": "Write Down How You Work: SOPs That Get You Ready for AI",
-        "published": "",
-        "from_archive": false
-      },
-      {
-        "heading": "Build New WorkDesk Dashboards That Drive Action",
-        "summary": "This session shows how the new WorkDesk replaces static layouts with configurable widgets and role‑based dashboards, enabling facilities teams to visualize key metrics and trigger timely actions. It includes tips for designing dashboards that focus on outcomes.",
-        "reason": "Provides practical tips for creating data‑driven dashboards that support decision‑making on campus.",
-        "cta": "Explore Dashboards",
-        "url": "https://fac.goassetworks.com/assetworld-breakouts#build-new-workdesk-dashboards-that-drive-action",
-        "source": "AssetWorld",
-        "source_title": "Build New WorkDesk Dashboards That Drive Action",
-        "published": "",
-        "from_archive": false
-      }
-    ],
+    "subject": "Space Management Updates & Capital Planning Tools for Campus Facilities",
+    "preheader": "New ReADY features and a capital planning solution to streamline your campus projects.",
+    "intro": "This week we spotlight the latest ReADY enhancements that simplify space requests and surveys, and introduce a powerful capital planning product to help you tighten fiscal controls across campus projects.",
+    "stories": [],
     "events": [
       {
         "title": "AssetWorld 2027",
@@ -51,12 +17,12 @@
       }
     ],
     "spotlight": {
-      "heading": "AiM Space Management",
-      "summary": "AiM Space Management delivers precise data on both owned and leased space, allowing institutions to calculate total space costs and optimize utilization across campuses. The solution integrates with existing systems to provide real‑time insights for strategic planning.",
-      "reason": "Addresses the ongoing need for accurate space cost analysis, a topic that resonates with recent reader interest.",
-      "cta": "Learn More",
-      "product": "AiM Space Management",
-      "url": "https://www.goassetworks.com/aim-space-management"
+      "heading": "AiM Capital Planning and Project Management",
+      "summary": "AiM Capital Planning and Project Management helps organizations increase fiscal controls and improve financial oversight of capital projects. The solution links budgeting, forecasting, and project execution to keep campus investments on track.",
+      "reason": "Capital planning is a top priority for facilities leaders this week and the product has not been featured recently.",
+      "cta": "Explore Capital Planning",
+      "product": "AiM Capital Planning and Project Management",
+      "url": "https://www.goassetworks.com/aim-capital-planning-and-project-management"
     },
     "contact": {
       "heading": "Let’s talk about your campus",
@@ -71,44 +37,10 @@
   },
   "drafts": [
     {
-      "subject": "Boost Campus Efficiency: SOPs for AI, Actionable Dashboards, and Service Request Tips",
-      "preheader": "Practical guidance to streamline requests, prepare for AI, and visualize performance on campus.",
-      "intro": "Welcome to this week’s Campus Facilities briefing. We’ve gathered fresh insights to help you improve service request handling, lay the groundwork for AI automation, and turn data into actionable dashboards—all while highlighting a powerful space‑management tool.",
-      "stories": [
-        {
-          "heading": "AssetWorks Office Hours – Facilities Service Requests",
-          "summary": "In this Office Hours video, Camron Cutler demonstrates how the Facilities Service Request Portal can streamline request intake, improve routing, and reduce response times for campus teams. Viewers learn practical steps to configure the portal for faster service delivery.",
-          "reason": "Offers actionable guidance on improving service request workflows, a daily challenge for facilities managers.",
-          "cta": "Watch the Video",
-          "url": "https://www.youtube.com/watch?v=NmznHc3s4Rg",
-          "source": "YouTube",
-          "source_title": "AssetWorks Office Hours - Facilities Service Requests - Camron Cutler",
-          "published": "2025-09-09",
-          "from_archive": false
-        },
-        {
-          "heading": "Write Down How You Work: SOPs That Get You Ready for AI",
-          "summary": "The AssetWorld workshop walks participants through documenting standard operating procedures, turning tacit knowledge into explicit steps that can be automated with AI. Attendees leave with a template to capture workflows and prepare for intelligent automation.",
-          "reason": "Helps campuses lay the groundwork for AI‑driven process improvements, building on recent interest in AI readiness.",
-          "cta": "Join the Workshop",
-          "url": "https://fac.goassetworks.com/assetworld-breakouts#write-down-how-you-work-sops-that-get-you-ready-for-ai",
-          "source": "AssetWorld",
-          "source_title": "Write Down How You Work: SOPs That Get You Ready for AI",
-          "published": "",
-          "from_archive": false
-        },
-        {
-          "heading": "Build New WorkDesk Dashboards That Drive Action",
-          "summary": "This session shows how the new WorkDesk replaces static layouts with configurable widgets and role‑based dashboards, enabling facilities teams to visualize key metrics and trigger timely actions. It includes tips for designing dashboards that focus on outcomes.",
-          "reason": "Provides practical tips for creating data‑driven dashboards that support decision‑making on campus.",
-          "cta": "Explore Dashboards",
-          "url": "https://fac.goassetworks.com/assetworld-breakouts#build-new-workdesk-dashboards-that-drive-action",
-          "source": "AssetWorld",
-          "source_title": "Build New WorkDesk Dashboards That Drive Action",
-          "published": "",
-          "from_archive": false
-        }
-      ],
+      "subject": "Space Management Updates & Capital Planning Tools for Campus Facilities",
+      "preheader": "New ReADY features and a capital planning solution to streamline your campus projects.",
+      "intro": "This week we spotlight the latest ReADY enhancements that simplify space requests and surveys, and introduce a powerful capital planning product to help you tighten fiscal controls across campus projects.",
+      "stories": [],
       "events": [
         {
           "title": "AssetWorld 2027",
@@ -119,71 +51,12 @@
         }
       ],
       "spotlight": {
-        "heading": "AiM Space Management",
-        "summary": "AiM Space Management delivers precise data on both owned and leased space, allowing institutions to calculate total space costs and optimize utilization across campuses. The solution integrates with existing systems to provide real‑time insights for strategic planning.",
-        "reason": "Addresses the ongoing need for accurate space cost analysis, a topic that resonates with recent reader interest.",
-        "cta": "Learn More",
-        "product": "AiM Space Management",
-        "url": "https://www.goassetworks.com/aim-space-management"
-      },
-      "contact": {
-        "heading": "Let’s talk about your campus",
-        "summary": "Interested in learning more about how AssetWorks can help your higher education institution? Schedule discovery with one of our experts.",
-        "button": "Let’s talk",
-        "url": "https://www.goassetworks.com/contact-us",
-        "phone": "(800) 659-9001",
-        "sales_email": "facilitysales@assetworks.com",
-        "support_email": "facilitysupport@assetworks.com",
-        "address": "1000 Central Pkwy N #269, San Antonio, TX 78232"
-      }
-    },
-    {
-      "subject": "Campus Innovation: GIS Visualizations, Actionable Dashboards, and System Health",
-      "preheader": "Prepare for Visualize 27.0, build smarter WorkDesk dashboards, and keep your AiM environment running clean.",
-      "intro": "Higher‑education facilities leaders, stay ahead of the curve with three fresh AssetWorks sessions that help you get ready for the next generation of Visualize, create dashboards that drive real action, and keep your AiM system healthy.",
-      "stories": [
-        {
-          "heading": "Assets | AssetWorks Office Hours",
-          "summary": "Josine Gossling shows how to track time and equipment across hundreds of small work orders using smarter AssetWorks tools. The video walks through practical steps to improve visibility and efficiency for campus maintenance teams.",
-          "reason": "Provides actionable tips for day‑to‑day work order management, a high‑interest area for facilities leaders.",
-          "cta": "Watch Now",
-          "url": "https://www.youtube.com/watch?v=0EDuuL2q53I",
-          "source": "YouTube",
-          "source_title": "Assets | AssetWorks Office Hours",
-          "published": "2025-08-14",
-          "from_archive": false
-        },
-        {
-          "heading": "Get Ready for Visualize with ArcGIS and AiM GIS Linkages",
-          "summary": "The upcoming Visualize 27.0 release brings full parity with the current product and new ArcGIS integration. This session shows how to prepare your campus GIS data now so you can leverage the next‑gen visual tools as soon as they launch.",
-          "reason": "GIS integration is a high‑interest topic for campuses planning campus‑wide mapping and analytics.",
-          "cta": "Read More",
-          "url": "https://fac.goassetworks.com/assetworld-breakouts#get-ready-for-visualize-with-arcgis-and-aim-gis-linkages",
-          "source": "AssetWorld",
-          "source_title": "Get Ready for Visualize with ArcGIS and AiM GIS Linkages",
-          "published": "",
-          "from_archive": false
-        },
-        {
-          "heading": "Build New WorkDesk Dashboards That Drive Action",
-          "summary": "The New WorkDesk replaces static Classic layouts with configurable widgets and role‑based dashboards. Learn best practices for designing dashboards that surface the right metrics and prompt immediate facility‑management actions.",
-          "reason": "Actionable dashboards have driven strong click‑throughs in recent issues.",
-          "cta": "Explore",
-          "url": "https://fac.goassetworks.com/assetworld-breakouts#build-new-workdesk-dashboards-that-drive-action",
-          "source": "AssetWorld",
-          "source_title": "Build New WorkDesk Dashboards That Drive Action",
-          "published": "",
-          "from_archive": false
-        }
-      ],
-      "events": [],
-      "spotlight": {
-        "heading": "AiM Work Order Estimating",
-        "summary": "With AiM’s Estimating module, Estimators can be automatically tied to the projects and job to which they are providing estimates, eliminating the need to transcribe or export completed estimates from a silo system. Multi-price book support provides the organization flexibility for emerging standards and historical",
-        "reason": "Highlighted from the official AssetWorks product list.",
-        "cta": "Explore AiM Work Order Estimating",
-        "product": "AiM Work Order Estimating",
-        "url": "https://www.goassetworks.com/aim-work-order-estimating"
+        "heading": "AiM Capital Planning and Project Management",
+        "summary": "AiM Capital Planning and Project Management helps organizations increase fiscal controls and improve financial oversight of capital projects. The solution links budgeting, forecasting, and project execution to keep campus investments on track.",
+        "reason": "Capital planning is a top priority for facilities leaders this week and the product has not been featured recently.",
+        "cta": "Explore Capital Planning",
+        "product": "AiM Capital Planning and Project Management",
+        "url": "https://www.goassetworks.com/aim-capital-planning-and-project-management"
       },
       "contact": {
         "heading": "Let’s talk about your campus",
@@ -210,10 +83,6 @@
     {
       "tool": "get_products",
       "arguments": {}
-    },
-    {
-      "tool": "get_candidates",
-      "arguments": {}
     }
   ],
   "provider_trace": [
@@ -224,20 +93,14 @@
       "error": "HTTP 503: [{ \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } } ]"
     },
     {
-      "provider": "cloudflare",
-      "status": "failed",
-      "http_status": 429,
-      "error": "HTTP 429: {\"errors\":[{\"message\":\"AiError: AiError: you have used up your daily free allocation of 10,000 neurons, please upgrade to Cloudflare's Workers Paid plan if you would like to continue usage. (c0b452fe-78d1-44f3-ad21-6461d49af138)\",\"code\":4006}],\"success\":false,\"result\":{},\"messages\":[]}"
-    },
-    {
       "provider": "openrouter",
       "model_requested": "recursive/flint-v1.1:free",
       "model_returned": "recursive/flint-v1.1:free",
       "status": "success",
       "usage": {
-        "prompt_tokens": 1658,
+        "prompt_tokens": 1708,
         "completion_tokens": 27,
-        "total_tokens": 1685,
+        "total_tokens": 1735,
         "cost": 0,
         "is_byok": false,
         "prompt_tokens_details": {
@@ -270,18 +133,15 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.221311834,
-        "prompt_tokens": 2736,
-        "prompt_time": 0.034175864,
-        "completion_tokens": 1922,
-        "completion_time": 2.514796598,
-        "total_tokens": 4658,
-        "total_time": 2.548972462,
-        "prompt_tokens_details": {
-          "cached_tokens": 1280
-        },
+        "queue_time": 0.221062719,
+        "prompt_tokens": 2705,
+        "prompt_time": 0.063187262,
+        "completion_tokens": 1288,
+        "completion_time": 1.727401349,
+        "total_tokens": 3993,
+        "total_time": 1.790588611,
         "completion_tokens_details": {
-          "reasoning_tokens": 1369
+          "reasoning_tokens": 842
         }
       }
     },
@@ -291,68 +151,15 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.063196132,
-        "prompt_tokens": 1656,
-        "prompt_time": 0.039274126,
-        "completion_tokens": 33,
-        "completion_time": 0.047033437,
-        "total_tokens": 1689,
-        "total_time": 0.086307563,
+        "queue_time": 0.169855381,
+        "prompt_tokens": 3148,
+        "prompt_time": 0.073643566,
+        "completion_tokens": 749,
+        "completion_time": 1.02478655,
+        "total_tokens": 3897,
+        "total_time": 1.098430116,
         "completion_tokens_details": {
-          "reasoning_tokens": 14
-        }
-      }
-    },
-    {
-      "provider": "groq",
-      "model_requested": "openai/gpt-oss-120b",
-      "model_returned": "openai/gpt-oss-120b",
-      "status": "success",
-      "usage": {
-        "queue_time": 0.063263779,
-        "prompt_tokens": 2327,
-        "prompt_time": 0.055429016,
-        "completion_tokens": 1488,
-        "completion_time": 2.155971631,
-        "total_tokens": 3815,
-        "total_time": 2.211400647,
-        "completion_tokens_details": {
-          "reasoning_tokens": 1048
-        }
-      }
-    },
-    {
-      "provider": "groq",
-      "status": "rate_limited",
-      "http_status": 429,
-      "wait_seconds": 23.0,
-      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 7994, Requested 3031. Please try again in 22.6875s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
-    },
-    {
-      "provider": "groq",
-      "status": "rate_limited",
-      "http_status": 429,
-      "wait_seconds": 5.0,
-      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 4920, Requested 3744. Please try again in 4.98s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
-    },
-    {
-      "provider": "groq",
-      "model_requested": "openai/gpt-oss-120b",
-      "model_returned": "openai/gpt-oss-120b",
-      "status": "success",
-      "usage": {
-        "queue_time": 0.063249672,
-        "prompt_tokens": 2767,
-        "prompt_time": 0.013003901,
-        "completion_tokens": 1100,
-        "completion_time": 1.521208707,
-        "total_tokens": 3867,
-        "total_time": 1.534212608,
-        "prompt_tokens_details": {
-          "cached_tokens": 2304
-        },
-        "completion_tokens_details": {
-          "reasoning_tokens": 657
+          "reasoning_tokens": 579
         }
       }
     }
@@ -440,10 +247,10 @@
       "note": ""
     }
   ],
-  "steering": "",
-  "skipped_seen": 34,
-  "unseen": 28,
-  "archive_fallback": false,
+  "steering": "Focus this week on space management and capital planning. Pick stories and a product spotlight from those topics when they are in the candidate list. Skip ACE training stories for this issue.",
+  "skipped_seen": 39,
+  "unseen": 23,
+  "archive_fallback": true,
   "events_checked": 1,
   "products_checked": 30,
   "candidates": [
