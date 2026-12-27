@@ -1962,7 +1962,7 @@
       appendAll(area,
         el('p', null, 'Scheduled for ' + formatDate(d.scheduled) + ' (your local time, 9:00 AM on the chosen date).'),
         el('p', { class: 'meta' }, 'UTC: ' + d.scheduled),
-        el('p', { class: 'meta' }, 'Will send to: ' + (toList || 'No recipients set.')),
+        el('p', { class: 'meta' }, 'Will send to: ' + (toList || (localApi ? 'No recipients set.' : 'Hidden until you sign in.'))),
         el('p', { class: 'hint' }, 'The sender checks for due drafts every few minutes and starts soon after the due time. This card changes to Sent after the email goes out.'),
         approvalLine('Approved by'),
         d.notes ? el('p', { class: 'meta' }, 'Notes: ' + d.notes) : null,
@@ -2934,6 +2934,16 @@
     });
   }
 
+  function loadPublicDesk() {
+    var base = trimUrl(apiConfig.apiUrl || DEFAULT_API_URL);
+    return fetch(base + '/api/desk?action=public_state', { cache: 'no-store' }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).catch(function () {
+      return loadJson('data/desk.json').catch(function () { return null; });
+    });
+  }
+
   function loadDesk() {
     if (localApi) {
       return deskPost('state', {}).then(function (res) {
@@ -2948,7 +2958,7 @@
         render();
       }).then(function () { loadSubscribers(); });
     }
-    return loadJson('data/desk.json').catch(function () { return null; }).then(function (doc) {
+    return loadPublicDesk().then(function (doc) {
       if (localApi) return;
       var shared = doc && doc.decisions ? normalizeDecisions(doc.decisions) : {};
       decisions = Object.assign({}, shared);
@@ -2971,7 +2981,17 @@
   function refreshShared() {
     if (document.hidden) return;
     refreshClicks();
-    if (!localApi) return;
+    if (!localApi) {
+      loadPublicDesk().then(function (doc) {
+        if (localApi) return;
+        var shared = doc && doc.decisions ? normalizeDecisions(doc.decisions) : {};
+        if (JSON.stringify(shared) !== JSON.stringify(decisions)) {
+          decisions = shared;
+          render();
+        }
+      }).catch(function () {});
+      return;
+    }
     if (runningAgent || compiling) return;
     if (Object.keys(editing).some(function (k) { return editing[k]; })) return;
     if (Object.keys(sendMode).some(function (k) { return sendMode[k]; })) return;

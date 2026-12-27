@@ -3,6 +3,7 @@
 Routes:
     GET  /api/desk?action=health   Public status, or signed-in capabilities with a Bearer token.
     GET  /api/desk?action=state    Read the shared reviewer decisions and edits (signed in).
+    GET  /api/desk?action=public_state  Read-only shared desk status for the signed-out page (no email addresses).
     GET  /api/desk?action=tick      External cron tick; sends due drafts and starts the backup scheduler. No key needed.
     POST /api/desk                 JSON body with "action": "login", "state", "decision", "run", "send", or "compile".
 
@@ -925,6 +926,20 @@ def read_state(getter=None):
         state = {}
     decisions = state.get('decisions') if isinstance(state.get('decisions'), dict) else {}
     return {'ok': True, 'updated_at': str(state.get('updated_at') or ''), 'decisions': decisions}
+
+
+PUBLIC_HIDDEN_FIELDS = ('recipients', 'sent_to', 'send_claim')
+
+
+def public_state_response():
+    """Shared decisions without email addresses, for the signed-out read-only desk page."""
+    state = read_state()
+    decisions = {}
+    for draft_id, decision in (state.get('decisions') or {}).items():
+        if not isinstance(draft_id, str) or not isinstance(decision, dict):
+            continue
+        decisions[draft_id] = {k: v for k, v in decision.items() if k not in PUBLIC_HIDDEN_FIELDS}
+    return {'ok': True, 'updated_at': state.get('updated_at', ''), 'decisions': decisions}
 
 
 def save_decision(draft_id, patch, getter=None, poster=None, now=None, approver=None, required=None):
@@ -1863,6 +1878,12 @@ class handler(BaseHTTPRequestHandler):
             except Exception as exc:
                 code, body = 500, {'ok': False, 'error': str(exc)[:200]}
             self._json(code, body)
+            return
+        if action == 'public_state':
+            try:
+                self._json(200, public_state_response())
+            except Exception as exc:
+                self._json(400, {'ok': False, 'error': str(exc)[:400]})
             return
         if action not in ('health', 'state'):
             self._json(404, {'ok': False, 'error': 'Unknown action'})

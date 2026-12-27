@@ -391,6 +391,27 @@ class VercelScheduledSendTests(unittest.TestCase):
         sender.assert_not_called()
 
 
+class PublicStateTests(unittest.TestCase):
+    def test_public_state_hides_addresses_and_keeps_status(self):
+        state = {'ok': True, 'updated_at': '2026-12-27T18:00:00Z', 'decisions': {
+            'agent-1': {'status': 'scheduled', 'scheduled': '2026-12-28T17:00:00Z',
+                        'recipients': ['a@example.com']},
+            'agent-2': {'status': 'sent', 'sent_at': '2026-12-26T17:00:00Z', 'sent_count': 2,
+                        'sent_to': ['a@example.com', 'b@example.com'], 'sent_via': 'manual'},
+            'agent-3': {'status': 'pending', 'send_claim': {'by': 'vercel', 'at': 'x'}},
+        }}
+        with mock.patch.object(desk_api, 'read_state', return_value=state):
+            out = desk_api.public_state_response()
+        self.assertTrue(out['ok'])
+        self.assertEqual(out['decisions']['agent-1']['status'], 'scheduled')
+        self.assertEqual(out['decisions']['agent-1']['scheduled'], '2026-12-28T17:00:00Z')
+        self.assertNotIn('recipients', out['decisions']['agent-1'])
+        self.assertEqual(out['decisions']['agent-2']['status'], 'sent')
+        self.assertEqual(out['decisions']['agent-2']['sent_count'], 2)
+        self.assertNotIn('sent_to', out['decisions']['agent-2'])
+        self.assertNotIn('send_claim', out['decisions']['agent-3'])
+
+
 class TickTests(unittest.TestCase):
     def test_tick_key_rules(self):
         with mock.patch.dict(os.environ, {'TICK_KEY': 'secret-key'}):
