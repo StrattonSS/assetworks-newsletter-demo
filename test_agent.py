@@ -31,7 +31,7 @@ def base_fixtures():
         {'id': '3', 'title': 'Campus energy management trends 2027', 'url': 'https://www.goassetworks.com/blog/energy-trends', 'source': 'Blog', 'excerpt': 'Facts.'},
     ]
     events_list = [{'id': '1', 'title': 'AssetWorld 2027', 'date': 'April 6 - 9, 2027', 'location': 'Kansas City, MO', 'description': 'Conference.', 'url': 'https://fac.goassetworks.com/assetworld-registration'}]
-    products_list = [{'id': '1', 'name': 'AiM IQ', 'description': 'Business intelligence for facilities.', 'url': 'https://www.goassetworks.com/aim-iq'}]
+    products_list = [{'id': '1', 'name': 'AiM IQ', 'description': 'Business intelligence for facilities. AiM IQ turns maintenance and space data into clear dashboards for campus leaders.', 'url': 'https://www.goassetworks.com/aim-iq'}]
     return items, events_list, products_list
 
 
@@ -212,12 +212,27 @@ class RepairTests(unittest.TestCase):
         self.assertLess(results_idx, first_idx)
         self.assertLess(first_idx, hint_idx)
 
-    def test_missing_spotlight_repair_names_the_spotlight_and_shows_rejected_reply(self):
+    def test_missing_spotlight_is_filled_from_saved_product_data(self):
+        items, events_list, products_list = base_fixtures()
+        data = reply(['1', '2'])
+        del data['spotlight']
+        draft = agent.validate_draft(data, items, events_list, products_list, set())
+        self.assertEqual(draft['spotlight']['product'], 'AiM IQ')
+        self.assertEqual(draft['spotlight']['heading'], 'AiM IQ')
+        self.assertTrue(draft['spotlight']['summary'].startswith('Business intelligence for facilities.'))
+        self.assertEqual(draft['spotlight']['url'], products_list[0]['url'])
+        # A spotlight sent as a product name string is also rebuilt from saved data.
+        data = reply(['1', '2'], spot=1)
+        data['spotlight'] = 'AiM IQ'
+        draft = agent.validate_draft(data, items, events_list, products_list, set())
+        self.assertEqual(draft['spotlight']['product'], 'AiM IQ')
+
+    def test_unknown_story_id_repair_shows_rejected_reply_and_hint(self):
         items, events_list, products_list = base_fixtures()
         tool_call = {'role': 'assistant', 'content': '', 'tool_calls': [
             {'id': 'c1', 'type': 'function', 'function': {'name': 'get_candidates', 'arguments': '{}'}}]}
         bad = reply(['1', '2'])
-        del bad['spotlight']
+        bad['stories'][0]['id'] = '9'
         first_reply = {'role': 'assistant', 'content': json.dumps(bad)}
         fixed_reply = {'role': 'assistant', 'content': json.dumps(reply(['1', '2']))}
         replies = [first_reply, fixed_reply]
@@ -229,14 +244,27 @@ class RepairTests(unittest.TestCase):
             text = str(messages[-1].get('content') or '')
             if 'rejected' in text:
                 hints.append(text)
-                self.assertTrue(any(m['role'] == 'assistant' and 'Campus facilities update' in str(m.get('content')) for m in messages[:-1]))
+                self.assertTrue(any(m['role'] == 'assistant' and '"id": "9"' in str(m.get('content')) for m in messages[:-1]))
             return replies.pop(0)
 
         with mock.patch.object(agent, 'model', side_effect=fake_model):
             draft, _ = agent.generate_draft(items, events_list, products_list, set(), [], [])
         self.assertEqual(len(hints), 1)
-        self.assertIn('spotlight', hints[0].lower())
-        self.assertEqual(draft['spotlight']['product'], 'AiM IQ')
+        self.assertIn('Unknown story ID', hints[0])
+        self.assertEqual(len(draft['stories']), 2)
+
+    def test_fallback_spotlight_skips_recently_featured_products(self):
+        items, events_list, products_list = base_fixtures()
+        more = products_list + [
+            {'id': '2', 'name': 'ReADY Request', 'description': 'Service request software for campus facilities teams and their customers.',
+             'url': 'https://www.goassetworks.com/ready-request'},
+        ]
+        recent = {products_list[0]['url']}
+        data = reply(['1', '2'])
+        del data['spotlight']
+        draft = agent.validate_draft(data, items, events_list, more, set(), recent)
+        self.assertEqual(draft['spotlight']['product'], 'ReADY Request')
+        self.assertNotIn(draft['spotlight']['url'], recent)
 
     def test_draft_count_reads_cli_and_env(self):
         with mock.patch.object(sys, 'argv', ['agent.py', '--count', '3']):

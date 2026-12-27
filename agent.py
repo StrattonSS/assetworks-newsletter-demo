@@ -1382,7 +1382,37 @@ def _words(value):
     return len(value.split())
 
 
-def validate_draft(d, items, events_list, products_list, seen):
+def _spotlight_from_product(product):
+    """Build a complete spotlight from saved product data. No facts are invented."""
+    words = str(product.get('description') or '').split()
+    url = str(product.get('url') or '')
+    if len(words) < 8 or not url or not is_official(url):
+        return None
+    sentences = re.split(r'(?<=[.!?])\s+', ' '.join(words))[:2]
+    summary = ' '.join(' '.join(sentences).split()[:45])
+    name = str(product.get('name') or 'AssetWorks product')
+    return {
+        'id': str(product['id']),
+        'heading': name[:180],
+        'summary': summary,
+        'reason': 'Highlighted from the official AssetWorks product list.',
+        'cta': ' '.join(('Explore ' + name).split()[:5]),
+    }
+
+
+def _fallback_spotlight(products_list, recent=None):
+    """Pick a product for the spotlight when the model reply has none."""
+    recent = recent or set()
+    picks = ([p for p in products_list if p.get('url') not in recent]
+             + [p for p in products_list if p.get('url') in recent])
+    for product in picks:
+        spot = _spotlight_from_product(product)
+        if spot:
+            return spot
+    return None
+
+
+def validate_draft(d, items, events_list, products_list, seen, recent=None):
     if not isinstance(d, dict):
         raise ValueError('Invalid draft')
     for key in ['subject', 'preheader', 'intro']:
@@ -1444,6 +1474,15 @@ def validate_draft(d, items, events_list, products_list, seen):
 
     product_lookup = {p['id']: p for p in products_list}
     raw_spot = d.get('spotlight')
+    if isinstance(raw_spot, str):
+        # Some free models send only a product name or ID. Build the copy from saved data.
+        want = raw_spot.strip().lower()
+        match = next((p for p in products_list if str(p['id']) == want
+                      or str(p.get('name') or '').strip().lower() == want), None)
+        raw_spot = _spotlight_from_product(match) if match else None
+    if not isinstance(raw_spot, dict):
+        # Never drop the spotlight. Fill it from the saved product list instead.
+        raw_spot = _fallback_spotlight(products_list, recent)
     if not isinstance(raw_spot, dict):
         raise ValueError('Missing spotlight')
     if str(raw_spot.get('id')) not in product_lookup:
@@ -1534,7 +1573,7 @@ def generate_draft(items, events_list, products_list, seen, recent, existing, ge
                 reply, trace = run(items, events_list, products_list, seen, recent, existing, hint, feedback, steering)
             rejected = reply
             trace_all.extend(trace)
-            draft = validate_draft(reply, items, events_list, products_list, seen)
+            draft = validate_draft(reply, items, events_list, products_list, seen, recent)
         except ValueError as e:
             problem = str(e)
             if progress.is_running():

@@ -465,6 +465,39 @@ class Tests(unittest.TestCase):
         self.assertEqual(sleeps, [])
         self.assertEqual(g.active, 'gemini')
 
+    def test_groq_400_tool_use_failed_retries_the_same_route(self):
+        calls = []
+
+        def transport(url, key, body):
+            calls.append(url)
+            if len(calls) == 1:
+                raise rate_limited(url, '{"error":{"message":"Tool choice is none, but model called a tool","type":"invalid_request_error","code":"tool_use_failed","failed_generation":"{\\"name\\": \\"container.exec\\"}"}}', code=400)
+            return {'model': body['model'], 'choices': [{'message': {'role': 'assistant', 'content': 'ok'}}]}
+
+        with patch.dict(os.environ, {'GROQ_API_KEY': 'g'}, clear=True):
+            g = Gateway(transport, sleep=lambda s: None)
+            msg = g.chat([], [])
+        self.assertEqual(msg['content'], 'ok')
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(g.events[0]['status'], 'bad_generation')
+        self.assertEqual(g.active, 'groq')
+
+    def test_groq_400_tool_use_failed_gives_up_after_retries_and_fails_over(self):
+        calls = []
+
+        def transport(url, key, body):
+            calls.append(url)
+            if 'groq.com' in url:
+                raise rate_limited(url, '{"error":{"message":"Tool choice is none, but model called a tool","code":"tool_use_failed"}}', code=400)
+            return {'model': body['model'], 'choices': [{'message': {'role': 'assistant', 'content': 'gemini ok'}}]}
+
+        env = {'GROQ_API_KEY': 'g', 'GEMINI_API_KEY': 'gem'}
+        with patch.dict(os.environ, env, clear=True):
+            g = Gateway(transport, sleep=lambda s: None)
+            msg = g.chat([], [])
+        self.assertEqual(msg['content'], 'gemini ok')
+        self.assertEqual(sum(1 for u in calls if 'groq.com' in u), 3)
+
     def test_cloudflare_daily_neurons_message_is_a_daily_limit(self):
         self.assertTrue(is_daily_limit('you have used up your daily free allocation of 10,000 neurons'))
         self.assertTrue(is_tpm_limit('Request too large for model on tokens per minute (TPM)'))

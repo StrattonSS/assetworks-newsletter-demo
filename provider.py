@@ -428,11 +428,21 @@ class Gateway:
 
     def _attempt(self, provider, messages, tools):
         waits = 0
+        gen_retries = 0
         while True:
             try:
                 return self._request(provider, messages, tools)
             except ProviderError as exc:
                 wait = getattr(exc, 'wait_seconds', None)
+                # Groq sends HTTP 400 tool_use_failed when a reasoning model writes a
+                # tool call while tools are off (for example container.exec). It is a
+                # bad generation, not a dead route: retry the same route first.
+                if exc.status == 400 and 'tool_use_failed' in str(exc) and gen_retries < 2:
+                    gen_retries += 1
+                    self.events.append({'provider': provider, 'status': 'bad_generation', 'http_status': 400,
+                                        'error': str(exc)[:200]})
+                    print('[model] %s bad generation (tool call with no tools); retrying' % provider, flush=True)
+                    continue
                 short_wait = (wait is not None and not is_daily_limit(str(exc))
                               and self.max_wait > 0 and 0 <= wait <= self.max_wait
                               and self.waited + wait <= self.max_total_wait)
