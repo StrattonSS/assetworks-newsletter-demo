@@ -43,13 +43,13 @@ jobs:
           # Spread 8 runs a day across the free tiers with small, fast runs.
           MODEL_ROTATE: '1'
           MODEL_HTTP_TIMEOUT: '35'
-          MODEL_RUN_BUDGET: '240'
+          MODEL_RUN_BUDGET: '300'
           RATE_LIMIT_MAX_WAIT: '20'
           RATE_LIMIT_MAX_WAITS: '2'
           RATE_LIMIT_MAX_TOTAL_WAIT: '60'
           MAX_AGENT_TURNS: '8'
-          MAX_MODEL_CALLS: '12'
-          MAX_OUTPUT_TOKENS: '2048'
+          MAX_MODEL_CALLS: '24'
+          MAX_OUTPUT_TOKENS: '4096'
         run: |
           mkdir -p output
           rm -f output/progress.json
