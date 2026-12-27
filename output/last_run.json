@@ -1,13 +1,13 @@
 {
-  "ran_at": "2026-12-27T17:58:39+00:00",
+  "ran_at": "2026-12-27T19:24:49+00:00",
   "status": "ok",
   "mode": "live",
   "candidates_checked": 65,
-  "skipped_seen": 53,
-  "unseen": 12,
-  "stories": 2,
+  "skipped_seen": 55,
+  "unseen": 10,
+  "stories": 3,
   "events": 0,
-  "spotlight": "AiM Lease Management",
+  "spotlight": "AiM Environmental Health & Safety",
   "archive_fallback": false,
   "drafts": 1
 }

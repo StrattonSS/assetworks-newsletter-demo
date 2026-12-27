@@ -3,41 +3,52 @@
   "model": "Groq: openai/gpt-oss-120b; fallbacks: OpenRouter free instruct models, gemini-3.8-flash, Cloudflare Workers AI",
   "status": "PENDING MARKETING APPROVAL",
   "draft": {
-    "subject": "Boost Campus Facilities Training with New ACE Resources",
-    "preheader": "Explore fresh ACE courses and tools to upskill your facilities team.",
-    "intro": "AssetWorks’ ACE training platform now offers practical resources to help facilities teams integrate learning into daily operations and improve outcomes.",
+    "subject": "New ACE Training Resources for Campus Facilities Teams",
+    "preheader": "Explore upcoming courses, rollout schedule, and pricing for AssetWorks ACE",
+    "intro": "AssetWorks ACE continues expanding its training library for facilities professionals. Here are the latest details on upcoming courses, content rollout, and subscription pricing.",
     "stories": [
       {
-        "heading": "No LMS? No problem",
-        "summary": "ACE lets you connect SoftChalk to your campus LMS or run it as a standalone authoring tool, giving departments flexibility to create and deliver training without existing LMS infrastructure.",
-        "reason": "Provides a quick win for campuses lacking LMS integration, a common pain point for facilities leaders.",
-        "cta": "Explore ACE Options",
-        "url": "https://fac.goassetworks.com/ace#no-lms-no-problem",
+        "heading": "What sorts of courses/programs can users expect to see in 2023?",
+        "summary": "The ACE library will continuously expand throughout the year, starting with topics such as AiM Basic and other foundational courses. This preview helps facilities teams plan their learning paths.",
+        "reason": "archive pick – unseen ACE training item that informs leaders about upcoming curriculum",
+        "cta": "View Courses",
+        "url": "https://fac.goassetworks.com/ace-faq#what-sorts-of-courses-programs-can-users-expect-to-see-in-2023",
         "source": "ACE training",
-        "source_title": "No LMS? No problem",
+        "source_title": "What sorts of courses/programs can users expect to see in 2023?",
         "published": "",
         "from_archive": false
       },
       {
-        "heading": "Easily track course progress",
-        "summary": "The Score Center centralizes learning outcomes, and upcoming development will link this data with AiM, enabling facilities managers to monitor training impact alongside operational metrics.",
-        "reason": "Shows how training data can feed directly into facilities performance dashboards, aligning with AI‑ready data initiatives.",
-        "cta": "See Score Center",
-        "url": "https://fac.goassetworks.com/ace#easily-track-course-progress",
+        "heading": "How frequently is content going to be rolled out?",
+        "summary": "ACE content will become officially available around the AssetWorld dates (~May 15) and will be released on an ongoing basis thereafter. The schedule lets campuses align training with key events.",
+        "reason": "archive pick – unseen ACE training item that clarifies rollout timing for planners",
+        "cta": "Learn More",
+        "url": "https://fac.goassetworks.com/ace-faq#how-frequently-is-content-going-to-be-rolled-out",
         "source": "ACE training",
-        "source_title": "Easily track course progress",
+        "source_title": "How frequently is content going to be rolled out?",
+        "published": "",
+        "from_archive": false
+      },
+      {
+        "heading": "What is the rate/fee for the SoftChalk subscription + license for ACE content?",
+        "summary": "The ACE training library is offered via a single SoftChalk subscription at $4,999 USD for a one‑year access period. This pricing detail helps budgeting for facilities education initiatives.",
+        "reason": "archive pick – unseen ACE training item that provides essential cost information",
+        "cta": "Get Pricing",
+        "url": "https://fac.goassetworks.com/ace-faq#what-is-the-rate-fee-for-the-softchalk-subscription-license-for-ace-co",
+        "source": "ACE training",
+        "source_title": "What is the rate/fee for the SoftChalk subscription + license for ACE content?",
         "published": "",
         "from_archive": false
       }
     ],
     "events": [],
     "spotlight": {
-      "heading": "AiM Lease Management",
-      "summary": "With AiM's Lease Management module, Lease managers benefit by being integrated to the Property and Space Management system, thereby staying current with location changes and square footage data, leading to more accurate leased area management and forecasting. Lease managers can automate the invoice & payment",
+      "heading": "AiM Environmental Health & Safety",
+      "summary": "AiM's EH&S is focused on tracking your hazardous materials, whether these substances are present in building materials (such as lead) or are caustic agents stored in containers (such as refrigerants). Hazardous material disbursements, recovery, disposal and in/out transfers are all tracked with this module.",
       "reason": "Highlighted from the official AssetWorks product list.",
-      "cta": "Explore AiM Lease Management",
-      "product": "AiM Lease Management",
-      "url": "https://www.goassetworks.com/aim-lease-management"
+      "cta": "Explore AiM Environmental Health &",
+      "product": "AiM Environmental Health & Safety",
+      "url": "https://www.goassetworks.com/aim-environmental-health-safety"
     },
     "contact": {
       "heading": "Let’s talk about your campus",
@@ -52,41 +63,52 @@
   },
   "drafts": [
     {
-      "subject": "Boost Campus Facilities Training with New ACE Resources",
-      "preheader": "Explore fresh ACE courses and tools to upskill your facilities team.",
-      "intro": "AssetWorks’ ACE training platform now offers practical resources to help facilities teams integrate learning into daily operations and improve outcomes.",
+      "subject": "New ACE Training Resources for Campus Facilities Teams",
+      "preheader": "Explore upcoming courses, rollout schedule, and pricing for AssetWorks ACE",
+      "intro": "AssetWorks ACE continues expanding its training library for facilities professionals. Here are the latest details on upcoming courses, content rollout, and subscription pricing.",
       "stories": [
         {
-          "heading": "No LMS? No problem",
-          "summary": "ACE lets you connect SoftChalk to your campus LMS or run it as a standalone authoring tool, giving departments flexibility to create and deliver training without existing LMS infrastructure.",
-          "reason": "Provides a quick win for campuses lacking LMS integration, a common pain point for facilities leaders.",
-          "cta": "Explore ACE Options",
-          "url": "https://fac.goassetworks.com/ace#no-lms-no-problem",
+          "heading": "What sorts of courses/programs can users expect to see in 2023?",
+          "summary": "The ACE library will continuously expand throughout the year, starting with topics such as AiM Basic and other foundational courses. This preview helps facilities teams plan their learning paths.",
+          "reason": "archive pick – unseen ACE training item that informs leaders about upcoming curriculum",
+          "cta": "View Courses",
+          "url": "https://fac.goassetworks.com/ace-faq#what-sorts-of-courses-programs-can-users-expect-to-see-in-2023",
           "source": "ACE training",
-          "source_title": "No LMS? No problem",
+          "source_title": "What sorts of courses/programs can users expect to see in 2023?",
           "published": "",
           "from_archive": false
         },
         {
-          "heading": "Easily track course progress",
-          "summary": "The Score Center centralizes learning outcomes, and upcoming development will link this data with AiM, enabling facilities managers to monitor training impact alongside operational metrics.",
-          "reason": "Shows how training data can feed directly into facilities performance dashboards, aligning with AI‑ready data initiatives.",
-          "cta": "See Score Center",
-          "url": "https://fac.goassetworks.com/ace#easily-track-course-progress",
+          "heading": "How frequently is content going to be rolled out?",
+          "summary": "ACE content will become officially available around the AssetWorld dates (~May 15) and will be released on an ongoing basis thereafter. The schedule lets campuses align training with key events.",
+          "reason": "archive pick – unseen ACE training item that clarifies rollout timing for planners",
+          "cta": "Learn More",
+          "url": "https://fac.goassetworks.com/ace-faq#how-frequently-is-content-going-to-be-rolled-out",
           "source": "ACE training",
-          "source_title": "Easily track course progress",
+          "source_title": "How frequently is content going to be rolled out?",
+          "published": "",
+          "from_archive": false
+        },
+        {
+          "heading": "What is the rate/fee for the SoftChalk subscription + license for ACE content?",
+          "summary": "The ACE training library is offered via a single SoftChalk subscription at $4,999 USD for a one‑year access period. This pricing detail helps budgeting for facilities education initiatives.",
+          "reason": "archive pick – unseen ACE training item that provides essential cost information",
+          "cta": "Get Pricing",
+          "url": "https://fac.goassetworks.com/ace-faq#what-is-the-rate-fee-for-the-softchalk-subscription-license-for-ace-co",
+          "source": "ACE training",
+          "source_title": "What is the rate/fee for the SoftChalk subscription + license for ACE content?",
           "published": "",
           "from_archive": false
         }
       ],
       "events": [],
       "spotlight": {
-        "heading": "AiM Lease Management",
-        "summary": "With AiM's Lease Management module, Lease managers benefit by being integrated to the Property and Space Management system, thereby staying current with location changes and square footage data, leading to more accurate leased area management and forecasting. Lease managers can automate the invoice & payment",
+        "heading": "AiM Environmental Health & Safety",
+        "summary": "AiM's EH&S is focused on tracking your hazardous materials, whether these substances are present in building materials (such as lead) or are caustic agents stored in containers (such as refrigerants). Hazardous material disbursements, recovery, disposal and in/out transfers are all tracked with this module.",
         "reason": "Highlighted from the official AssetWorks product list.",
-        "cta": "Explore AiM Lease Management",
-        "product": "AiM Lease Management",
-        "url": "https://www.goassetworks.com/aim-lease-management"
+        "cta": "Explore AiM Environmental Health &",
+        "product": "AiM Environmental Health & Safety",
+        "url": "https://www.goassetworks.com/aim-environmental-health-safety"
       },
       "contact": {
         "heading": "Let’s talk about your campus",
@@ -114,13 +136,13 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.221133206,
+        "queue_time": 0.018888678,
         "prompt_tokens": 1650,
-        "prompt_time": 0.039500852,
+        "prompt_time": 0.03761551,
         "completion_tokens": 33,
-        "completion_time": 0.046024458,
+        "completion_time": 0.049924021,
         "total_tokens": 1683,
-        "total_time": 0.08552531,
+        "total_time": 0.087539531,
         "completion_tokens_details": {
           "reasoning_tokens": 14
         }
@@ -132,15 +154,15 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.070747846,
-        "prompt_tokens": 2197,
-        "prompt_time": 0.140345969,
-        "completion_tokens": 737,
-        "completion_time": 1.087483743,
-        "total_tokens": 2934,
-        "total_time": 1.227829712,
+        "queue_time": 0.019089782,
+        "prompt_tokens": 2225,
+        "prompt_time": 0.051951587,
+        "completion_tokens": 1076,
+        "completion_time": 1.584204033,
+        "total_tokens": 3301,
+        "total_time": 1.63615562,
         "completion_tokens_details": {
-          "reasoning_tokens": 462
+          "reasoning_tokens": 684
         }
       }
     }
@@ -229,8 +251,8 @@
     }
   ],
   "steering": "",
-  "skipped_seen": 53,
-  "unseen": 12,
+  "skipped_seen": 55,
+  "unseen": 10,
   "archive_fallback": false,
   "events_checked": 1,
   "products_checked": 30,

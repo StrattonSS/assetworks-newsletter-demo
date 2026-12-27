@@ -1,6 +1,221 @@
 {
   "drafts": [
     {
+      "id": "agent-20261227192450-2b9ed25612",
+      "created_at": "2026-12-27T19:24:50+00:00",
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "subject": "New ACE Training Resources for Campus Facilities Teams",
+      "preheader": "Explore upcoming courses, rollout schedule, and pricing for AssetWorks ACE",
+      "intro": "AssetWorks ACE continues expanding its training library for facilities professionals. Here are the latest details on upcoming courses, content rollout, and subscription pricing.",
+      "stories": [
+        {
+          "heading": "What sorts of courses/programs can users expect to see in 2023?",
+          "summary": "The ACE library will continuously expand throughout the year, starting with topics such as AiM Basic and other foundational courses. This preview helps facilities teams plan their learning paths.",
+          "reason": "archive pick – unseen ACE training item that informs leaders about upcoming curriculum",
+          "cta": "View Courses",
+          "url": "https://fac.goassetworks.com/ace-faq#what-sorts-of-courses-programs-can-users-expect-to-see-in-2023",
+          "source": "ACE training",
+          "source_title": "What sorts of courses/programs can users expect to see in 2023?",
+          "published": ""
+        },
+        {
+          "heading": "How frequently is content going to be rolled out?",
+          "summary": "ACE content will become officially available around the AssetWorld dates (~May 15) and will be released on an ongoing basis thereafter. The schedule lets campuses align training with key events.",
+          "reason": "archive pick – unseen ACE training item that clarifies rollout timing for planners",
+          "cta": "Learn More",
+          "url": "https://fac.goassetworks.com/ace-faq#how-frequently-is-content-going-to-be-rolled-out",
+          "source": "ACE training",
+          "source_title": "How frequently is content going to be rolled out?",
+          "published": ""
+        },
+        {
+          "heading": "What is the rate/fee for the SoftChalk subscription + license for ACE content?",
+          "summary": "The ACE training library is offered via a single SoftChalk subscription at $4,999 USD for a one‑year access period. This pricing detail helps budgeting for facilities education initiatives.",
+          "reason": "archive pick – unseen ACE training item that provides essential cost information",
+          "cta": "Get Pricing",
+          "url": "https://fac.goassetworks.com/ace-faq#what-is-the-rate-fee-for-the-softchalk-subscription-license-for-ace-co",
+          "source": "ACE training",
+          "source_title": "What is the rate/fee for the SoftChalk subscription + license for ACE content?",
+          "published": ""
+        }
+      ],
+      "events": [],
+      "events_url": "https://www.goassetworks.com/events",
+      "spotlight": {
+        "heading": "AiM Environmental Health & Safety",
+        "summary": "AiM's EH&S is focused on tracking your hazardous materials, whether these substances are present in building materials (such as lead) or are caustic agents stored in containers (such as refrigerants). Hazardous material disbursements, recovery, disposal and in/out transfers are all tracked with this module.",
+        "reason": "Highlighted from the official AssetWorks product list.",
+        "cta": "Explore AiM Environmental Health &",
+        "product": "AiM Environmental Health & Safety",
+        "url": "https://www.goassetworks.com/aim-environmental-health-safety"
+      },
+      "contact": {
+        "heading": "Let’s talk about your campus",
+        "summary": "Interested in learning more about how AssetWorks can help your higher education institution? Schedule discovery with one of our experts.",
+        "button": "Let’s talk",
+        "url": "https://www.goassetworks.com/contact-us",
+        "phone": "(800) 659-9001",
+        "sales_email": "facilitysales@assetworks.com",
+        "support_email": "facilitysupport@assetworks.com",
+        "address": "1000 Central Pkwy N #269, San Antonio, TX 78232"
+      },
+      "checks": {
+        "links": [
+          {
+            "url": "https://fac.goassetworks.com/ace-faq#what-sorts-of-courses-programs-can-users-expect-to-see-in-2023",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://fac.goassetworks.com/ace-faq#how-frequently-is-content-going-to-be-rolled-out",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://fac.goassetworks.com/ace-faq#what-is-the-rate-fee-for-the-softchalk-subscription-license-for-ace-co",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://www.goassetworks.com/aim-environmental-health-safety",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          }
+        ],
+        "claims": [],
+        "link_check_ok": true,
+        "checked_at": "2026-12-27T19:24:50+00:00"
+      },
+      "email_checks": {
+        "ok": true,
+        "checks": [
+          {
+            "id": "subject_length",
+            "label": "Subject length",
+            "ok": true,
+            "level": "warn",
+            "detail": "54 characters (aim for 25-70)."
+          },
+          {
+            "id": "subject_case",
+            "label": "Subject is not all caps",
+            "ok": true,
+            "level": "warn",
+            "detail": "New ACE Training Resources for Campus Facilities Teams"
+          },
+          {
+            "id": "preheader",
+            "label": "Preview text",
+            "ok": true,
+            "level": "warn",
+            "detail": "74 characters (aim for 30-140)."
+          },
+          {
+            "id": "intro_length",
+            "label": "Intro length",
+            "ok": true,
+            "level": "warn",
+            "detail": "177 characters (aim for 40-700)."
+          },
+          {
+            "id": "story_count",
+            "label": "Story count",
+            "ok": true,
+            "level": "warn",
+            "detail": "3 stories (aim for 2-5)."
+          },
+          {
+            "id": "story_links",
+            "label": "Every story has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "All story links are official."
+          },
+          {
+            "id": "spotlight",
+            "label": "Spotlight has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "https://www.goassetworks.com/aim-environmental-health-safety"
+          },
+          {
+            "id": "lang",
+            "label": "HTML language is set",
+            "ok": true,
+            "level": "error",
+            "detail": "lang=\"en\" is set."
+          },
+          {
+            "id": "viewport",
+            "label": "Mobile viewport is set",
+            "ok": true,
+            "level": "warn",
+            "detail": "Viewport meta tag present."
+          },
+          {
+            "id": "title",
+            "label": "HTML has a title",
+            "ok": true,
+            "level": "warn",
+            "detail": "Title tag present."
+          },
+          {
+            "id": "single_h1",
+            "label": "One main heading",
+            "ok": true,
+            "level": "warn",
+            "detail": "1 h1 headings."
+          },
+          {
+            "id": "image_alt",
+            "label": "Images have alt text",
+            "ok": true,
+            "level": "error",
+            "detail": "No images without alt text."
+          },
+          {
+            "id": "link_text",
+            "label": "Links have text and safe targets",
+            "ok": true,
+            "level": "error",
+            "detail": "All 10 links are safe and have text."
+          },
+          {
+            "id": "legal_footer",
+            "label": "Email has an unsubscribe link and mailing address",
+            "ok": true,
+            "level": "error",
+            "detail": "Unsubscribe link and address are present."
+          },
+          {
+            "id": "spam_words",
+            "label": "No common spam trigger words",
+            "ok": true,
+            "level": "warn",
+            "detail": "No common trigger words."
+          },
+          {
+            "id": "plain_text",
+            "label": "Plain-text version is clean",
+            "ok": true,
+            "level": "error",
+            "detail": "Plain-text version has text and links."
+          },
+          {
+            "id": "word_count",
+            "label": "Total word count",
+            "ok": true,
+            "level": "warn",
+            "detail": "200 words (aim for 150-1000)."
+          }
+        ]
+      }
+    },
+    {
       "id": "agent-20261227175840-a28666619f",
       "created_at": "2026-12-27T17:58:40+00:00",
       "mode": "LIVE CLOUD WITH FREE FALLBACK",
