@@ -1,13 +1,13 @@
 {
   "mode": "FAILED CLOSED",
   "status": "FAILED CLOSED",
-  "error": "Model call budget exceeded",
+  "error": "All configured routes unavailable: cloudflare: cloudflare returned an empty reply | openrouter: model request timed out after 35s | groq: HTTP 400: {\"error\":{\"message\":\"Tool choice is none, but model called a tool\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\"name\\\": \\\"get_product\\\", \\\"arguments\\\": {\\\"id\\\": \\\"8\\\"}}\"}} | gemini: model request timed out after 35s",
   "provider_trace": [
     {
       "provider": "gemini",
       "status": "failed",
-      "http_status": 503,
-      "error": "HTTP 503: [{ \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } } ]"
+      "http_status": null,
+      "error": "model request timed out after 35s"
     },
     {
       "provider": "cloudflare",
@@ -16,12 +16,12 @@
       "status": "success",
       "usage": {
         "prompt_tokens": 2347,
-        "completion_tokens": 279,
-        "total_tokens": 2626,
+        "completion_tokens": 263,
+        "total_tokens": 2610,
         "prompt_tokens_details": {
           "cached_tokens": 0
         },
-        "neurons": 93.6995620727539
+        "neurons": 92.60865783691406
       }
     },
     {
@@ -30,13 +30,13 @@
       "model_returned": "@cf/openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "prompt_tokens": 5305,
-        "completion_tokens": 651,
-        "total_tokens": 5956,
+        "prompt_tokens": 5164,
+        "completion_tokens": 751,
+        "total_tokens": 5915,
         "prompt_tokens_details": {
           "cached_tokens": 0
         },
-        "neurons": 213.1808319091797
+        "neurons": 215.51268005371094
       }
     },
     {
@@ -45,13 +45,13 @@
       "model_returned": "@cf/openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "prompt_tokens": 5418,
-        "completion_tokens": 924,
-        "total_tokens": 6342,
+        "prompt_tokens": 5413,
+        "completion_tokens": 641,
+        "total_tokens": 6054,
         "prompt_tokens_details": {
           "cached_tokens": 0
         },
-        "neurons": 235.38990783691406
+        "neurons": 215.9353485107422
       }
     },
     {
@@ -60,13 +60,13 @@
       "model_returned": "@cf/openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "prompt_tokens": 5667,
-        "completion_tokens": 246,
-        "total_tokens": 5913,
+        "prompt_tokens": 5659,
+        "completion_tokens": 662,
+        "total_tokens": 6321,
         "prompt_tokens_details": {
           "cached_tokens": 0
         },
-        "neurons": 197.08531188964844
+        "neurons": 225.1944122314453
       }
     },
     {
@@ -75,13 +75,13 @@
       "model_returned": "@cf/openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "prompt_tokens": 5929,
-        "completion_tokens": 460,
-        "total_tokens": 6389,
+        "prompt_tokens": 5772,
+        "completion_tokens": 287,
+        "total_tokens": 6059,
         "prompt_tokens_details": {
           "cached_tokens": 0
         },
-        "neurons": 220.01254272460938
+        "neurons": 203.22166442871094
       }
     },
     {
@@ -90,13 +90,13 @@
       "model_returned": "@cf/openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "prompt_tokens": 6649,
-        "completion_tokens": 686,
-        "total_tokens": 7335,
+        "prompt_tokens": 6034,
+        "completion_tokens": 966,
+        "total_tokens": 7000,
         "prompt_tokens_details": {
           "cached_tokens": 0
         },
-        "neurons": 258.3305969238281
+        "neurons": 257.8534240722656
       }
     },
     {
@@ -113,118 +113,15 @@
     },
     {
       "provider": "groq",
-      "model_requested": "openai/gpt-oss-120b",
-      "model_returned": "openai/gpt-oss-120b",
-      "status": "success",
-      "usage": {
-        "queue_time": 0.068510547,
-        "prompt_tokens": 6709,
-        "prompt_time": 0.153607114,
-        "completion_tokens": 1349,
-        "completion_time": 1.935159918,
-        "total_tokens": 8058,
-        "total_time": 2.088767032,
-        "completion_tokens_details": {
-          "reasoning_tokens": 889
-        }
-      }
-    },
-    {
-      "provider": "groq",
-      "status": "rate_limited",
-      "http_status": 429,
-      "wait_seconds": 19.0,
-      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 7763, Requested 2664. Please try again in 18.2025s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
-    },
-    {
-      "provider": "groq",
-      "model_requested": "openai/gpt-oss-120b",
-      "model_returned": "openai/gpt-oss-120b",
-      "status": "success",
-      "usage": {
-        "queue_time": 0.230255398,
-        "prompt_tokens": 2373,
-        "prompt_time": 0.063928132,
-        "completion_tokens": 41,
-        "completion_time": 0.069049894,
-        "total_tokens": 2414,
-        "total_time": 0.132978026,
-        "completion_tokens_details": {
-          "reasoning_tokens": 22
-        }
-      }
-    },
-    {
-      "provider": "groq",
       "status": "failed",
-      "http_status": 429,
-      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 7582, Requested 5710. Please try again in 39.69s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
+      "http_status": 400,
+      "error": "HTTP 400: {\"error\":{\"message\":\"Tool choice is none, but model called a tool\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\"name\\\": \\\"get_product\\\", \\\"arguments\\\": {\\\"id\\\": \\\"8\\\"}}\"}}"
     },
     {
       "provider": "gemini",
       "status": "failed",
-      "http_status": 503,
-      "error": "HTTP 503: [{ \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } } ]"
-    },
-    {
-      "provider": "cloudflare",
-      "model_requested": "@cf/openai/gpt-oss-120b",
-      "model_returned": "@cf/openai/gpt-oss-120b",
-      "status": "success",
-      "usage": {
-        "prompt_tokens": 5328,
-        "completion_tokens": 963,
-        "total_tokens": 6291,
-        "prompt_tokens_details": {
-          "cached_tokens": 0
-        },
-        "neurons": 235.18536376953125
-      }
-    },
-    {
-      "provider": "cloudflare",
-      "model_requested": "@cf/openai/gpt-oss-120b",
-      "model_returned": "@cf/openai/gpt-oss-120b",
-      "status": "success",
-      "usage": {
-        "prompt_tokens": 5441,
-        "completion_tokens": 996,
-        "total_tokens": 6437,
-        "prompt_tokens_details": {
-          "cached_tokens": 0
-        },
-        "neurons": 241.0308074951172
-      }
-    },
-    {
-      "provider": "cloudflare",
-      "model_requested": "@cf/openai/gpt-oss-120b",
-      "model_returned": "@cf/openai/gpt-oss-120b",
-      "status": "success",
-      "usage": {
-        "prompt_tokens": 6161,
-        "completion_tokens": 960,
-        "total_tokens": 7121,
-        "prompt_tokens_details": {
-          "cached_tokens": 0
-        },
-        "neurons": 261.4852294921875
-      }
-    },
-    {
-      "provider": "cloudflare",
-      "model_requested": "@cf/openai/gpt-oss-120b",
-      "model_returned": "@cf/openai/gpt-oss-120b",
-      "status": "success",
-      "usage": {
-        "prompt_tokens": 6423,
-        "completion_tokens": 1181,
-        "total_tokens": 7604,
-        "prompt_tokens_details": {
-          "cached_tokens": 0
-        },
-        "neurons": 284.88970947265625
-      }
+      "http_status": null,
+      "error": "model request timed out after 35s"
     }
   ],
   "source_health": [
@@ -271,9 +168,9 @@
     {
       "source": "YouTube",
       "key": "videos",
-      "status": "cache",
-      "count": 5,
-      "error": "No items",
+      "status": "live",
+      "count": 2,
+      "error": "",
       "note": ""
     },
     {
