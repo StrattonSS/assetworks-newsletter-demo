@@ -1,11 +1,11 @@
 {
-  "last_run": "2026-12-27T03:21:44+00:00",
-  "status": "success",
-  "subject": "AssetWorld 2027 Preview, Software Rollout Insights, and ReADY Space Spotlight",
-  "stories": 3,
-  "mode": "LIVE CLOUD WITH FREE FALLBACK",
-  "model": "Cloudflare: @cf/openai/gpt-oss-120b",
-  "draft_id": "agent-20261227032144-a5031dd107",
+  "last_run": "2026-12-27T03:28:59+00:00",
+  "status": "failed",
+  "subject": "",
+  "stories": 0,
+  "mode": "",
+  "model": "",
+  "draft_id": "",
   "work": {
     "checked": 62,
     "skipped": 31,
@@ -34,6 +34,15 @@
     ]
   },
   "history": [
+    {
+      "run_at": "2026-12-27T03:28:59+00:00",
+      "status": "failed",
+      "subject": "",
+      "stories": 0,
+      "mode": "",
+      "model": "",
+      "error": "FAILED CLOSED: All configured routes unavailable: groq: HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 5621, Requested 5556. Please try again in 2"
+    },
     {
       "run_at": "2026-12-27T03:21:44+00:00",
       "status": "success",
@@ -144,21 +153,6 @@
       "recipients": 1,
       "draft_id": "agent-20261225213629-3f6c188557",
       "mode": "PREVIEW EMAIL"
-    },
-    {
-      "run_at": "2026-12-25T21:36:29+00:00",
-      "status": "success",
-      "subject": "Balancing Workloads, Mobile Field Efficiency, and Getting Started with AssetWorks",
-      "stories": 3,
-      "events": 1,
-      "spotlight": "Go Work Management",
-      "archive_fallback": false,
-      "mode": "LIVE CLOUD WITH FREE FALLBACK",
-      "model": "Groq: openai/gpt-oss-120b",
-      "draft_id": "agent-20261225213629-3f6c188557",
-      "checked": 65,
-      "skipped": 28,
-      "tokens": 49222
     }
   ],
   "last_send": {
@@ -177,8 +171,15 @@
     "spotlight": true,
     "model": "Groq: openai/gpt-oss-120b"
   },
-  "alerts": [],
-  "last_error": "",
+  "alerts": [
+    {
+      "at": "2026-12-27T03:28:59+00:00",
+      "kind": "agent_failed",
+      "message": "FAILED CLOSED: All configured routes unavailable: groq: HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 5621, Requested 5556. Please try again in 2",
+      "run_url": "https://github.com/StrattonSS/assetworks-newsletter-demo/actions/runs/52050196063"
+    }
+  ],
+  "last_error": "FAILED CLOSED: All configured routes unavailable: groq: HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 5621, Requested 5556. Please try again in 2",
   "source_health": [
     {
       "source": "Blog",
