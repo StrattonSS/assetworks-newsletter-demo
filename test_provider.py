@@ -188,9 +188,29 @@ class Tests(unittest.TestCase):
         with patch.dict(os.environ, env, clear=True):
             g = Gateway(transport)
             g.active = 'cloudflare'
-            with self.assertRaises(ProviderError):
-                g.chat([], [])
-        self.assertTrue(all(e['status'] == 'failed' for e in g.events))
+            msg = g.chat([], [])
+        self.assertEqual(msg['content'], 'ok')
+        self.assertEqual((g.events[0]['provider'], g.events[0]['status']), ('cloudflare', 'failed'))
+        self.assertEqual(g.active, 'gemini')
+        self.assertTrue(all(e['status'] == 'failed' for e in g.events[:-1]))
+
+    def test_ring_tries_routes_before_the_active_one(self):
+        order = []
+
+        def transport(url, key, body):
+            order.append(url)
+            if 'cloudflare' in url:
+                raise urllib.error.URLError('empty reply')
+            return {'model': body['model'], 'choices': [{'message': {'role': 'assistant', 'content': 'ok'}}]}
+
+        env = {'GROQ_API_KEY': 'g', 'CLOUDFLARE_ACCOUNT_ID': 'acc1', 'CLOUDFLARE_API_TOKEN': 'tok'}
+        with patch.dict(os.environ, env, clear=True):
+            g = Gateway(transport)
+            g.active = 'cloudflare'
+            msg = g.chat([], [])
+        self.assertEqual(msg['content'], 'ok')
+        self.assertEqual(g.active, 'groq')
+        self.assertEqual(len(order), 2)
 
     def test_openrouter_models_are_free_and_skip_reasoning(self):
         self.assertNotIn('openrouter/free', OPENROUTER_MODELS)
