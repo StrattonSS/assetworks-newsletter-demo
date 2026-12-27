@@ -188,9 +188,11 @@ class RepairTests(unittest.TestCase):
         fixed_reply = {'role': 'assistant', 'content': json.dumps(reply(['1', '2']))}
         tool_flags = []
         replies = [first_reply, fixed_reply]
+        captured = []
 
         def fake_model(messages, tools):
             tool_flags.append(bool(tools))
+            captured.append(messages)
             if tools:
                 return tool_call
             return replies.pop(0)
@@ -199,6 +201,42 @@ class RepairTests(unittest.TestCase):
             draft, _ = agent.generate_draft(items, events_list, products_list, set(), [], [])
         self.assertEqual(tool_flags, [True, False, False])
         self.assertEqual([s['url'] for s in draft['stories']], [items[0]['url'], items[1]['url']])
+        # Repair shows the tool results first, then the rejected reply, then the fix hint.
+        repair_msgs = captured[2]
+        contents = [str(m.get('content') or '') for m in repair_msgs]
+        first_idx = next(i for i, m in enumerate(repair_msgs)
+                         if m['role'] == 'assistant' and 'Campus facilities update' in contents[i])
+        hint_idx = next(i for i, m in enumerate(repair_msgs)
+                        if m['role'] == 'user' and 'Your last reply was rejected' in contents[i])
+        results_idx = next(i for i, m in enumerate(repair_msgs) if 'Tool results from this run' in contents[i])
+        self.assertLess(results_idx, first_idx)
+        self.assertLess(first_idx, hint_idx)
+
+    def test_missing_spotlight_repair_names_the_spotlight_and_shows_rejected_reply(self):
+        items, events_list, products_list = base_fixtures()
+        tool_call = {'role': 'assistant', 'content': '', 'tool_calls': [
+            {'id': 'c1', 'type': 'function', 'function': {'name': 'get_candidates', 'arguments': '{}'}}]}
+        bad = reply(['1', '2'])
+        del bad['spotlight']
+        first_reply = {'role': 'assistant', 'content': json.dumps(bad)}
+        fixed_reply = {'role': 'assistant', 'content': json.dumps(reply(['1', '2']))}
+        replies = [first_reply, fixed_reply]
+        hints = []
+
+        def fake_model(messages, tools):
+            if tools:
+                return tool_call
+            text = str(messages[-1].get('content') or '')
+            if 'rejected' in text:
+                hints.append(text)
+                self.assertTrue(any(m['role'] == 'assistant' and 'Campus facilities update' in str(m.get('content')) for m in messages[:-1]))
+            return replies.pop(0)
+
+        with mock.patch.object(agent, 'model', side_effect=fake_model):
+            draft, _ = agent.generate_draft(items, events_list, products_list, set(), [], [])
+        self.assertEqual(len(hints), 1)
+        self.assertIn('spotlight', hints[0].lower())
+        self.assertEqual(draft['spotlight']['product'], 'AiM IQ')
 
     def test_draft_count_reads_cli_and_env(self):
         with mock.patch.object(sys, 'argv', ['agent.py', '--count', '3']):

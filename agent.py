@@ -1311,9 +1311,16 @@ def agent(items, events_list, products_list, seen, recent, recent_drafts=None, h
     raise ValueError('Agent iteration limit: no final JSON draft after %d turns' % max_turns)
 
 
-def repair(history, hint):
+def repair(history, hint, rejected=None):
     """Ask the model to fix its last draft in one call, without the tool loop."""
-    messages = _final_messages(history)
+    # In history, the rejected reply is the last message. Move it after the tool
+    # results so the model reads the facts first, then its reply, then the fix.
+    base = history
+    if rejected is not None and base and base[-1].get('role') == 'assistant':
+        base = base[:-1]
+    messages = _final_messages(base)
+    if rejected is not None:
+        messages.append({'role': 'assistant', 'content': json.dumps(rejected, ensure_ascii=False)})
     messages.append({'role': 'user', 'content':
                      'Your last reply was rejected: ' + (hint or 'Fix the draft.') +
                      ' Return only the corrected final JSON object. Do not call tools.'})
@@ -1513,17 +1520,19 @@ def generate_draft(items, events_list, products_list, seen, recent, existing, ge
     trace_all = []
     hint = ''
     problem = ''
+    rejected = None
     for attempt in range(1, 4):
         if progress.is_running():
             progress.step(label, 'running',
                           'Attempt %d of 3: asking the model for a draft' % attempt)
         try:
             if can_repair and history:
-                reply, trace = repair(history, hint)
+                reply, trace = repair(history, hint, rejected)
             elif can_repair:
                 reply, trace = run(items, events_list, products_list, seen, recent, existing, hint, feedback, steering, collect=history)
             else:
                 reply, trace = run(items, events_list, products_list, seen, recent, existing, hint, feedback, steering)
+            rejected = reply
             trace_all.extend(trace)
             draft = validate_draft(reply, items, events_list, products_list, seen)
         except ValueError as e:
@@ -1531,7 +1540,9 @@ def generate_draft(items, events_list, products_list, seen, recent, existing, ge
             if progress.is_running():
                 progress.step(label, 'running',
                               'Attempt %d of 3: the reply needs a fix: %s' % (attempt, problem[:120]))
-            if 'event' in problem.lower():
+            if 'spotlight' in problem.lower():
+                hint = problem + '. Include a "spotlight" object with id (from get_products), heading, summary, reason, cta.'
+            elif 'event' in problem.lower():
                 hint = problem + '. Put only ID strings from get_events in "events", for example ["1","2"], or [] if no event fits.'
             else:
                 hint = problem + '. Return a complete valid JSON draft that uses only IDs from the tools.'
