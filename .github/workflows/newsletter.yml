@@ -51,7 +51,7 @@ jobs:
           MODEL_HEALTH_FILE: 'state/provider_health.json'
           MODEL_HTTP_TIMEOUT: '35'
           MODEL_RUN_BUDGET: '300'
-          RATE_LIMIT_MAX_WAIT: '20'
+          RATE_LIMIT_MAX_WAIT: '35'
           RATE_LIMIT_MAX_WAITS: '2'
           RATE_LIMIT_MAX_TOTAL_WAIT: '60'
           MAX_AGENT_TURNS: '8'

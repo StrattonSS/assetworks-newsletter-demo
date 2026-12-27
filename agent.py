@@ -1156,9 +1156,10 @@ def _final_messages(messages):
     return out
 
 
-TOOL_CANDIDATE_LIMIT = 12
-TOOL_EXCERPT_CHARS = 400
-TOOL_PRODUCT_CHARS = 350
+TOOL_CANDIDATE_LIMIT = 10
+TOOL_EXCERPT_CHARS = 240
+TOOL_PRODUCT_LIMIT = 8
+TOOL_PRODUCT_CHARS = 160
 
 
 def _tool_candidates(items, seen, limit=None):
@@ -1178,6 +1179,20 @@ def _tool_candidates(items, seen, limit=None):
     rows.sort(key=lambda r: str(r.get('published') or ''), reverse=True)
     rows.sort(key=lambda r: (r['seen'], not r['fresh']))
     return rows[:(limit or TOOL_CANDIDATE_LIMIT)]
+
+
+def _tool_products(products_list, recent, limit=None):
+    """Short product list: products not featured recently first, each with a short description."""
+    rows = []
+    for product in products_list:
+        rows.append({
+            'id': product['id'],
+            'name': str(product.get('name') or '')[:80],
+            'description': str(product.get('description') or '')[:TOOL_PRODUCT_CHARS],
+            'recently_featured': product['url'] in recent,
+        })
+    rows.sort(key=lambda r: r['recently_featured'])
+    return rows[:(limit or TOOL_PRODUCT_LIMIT)]
 
 
 def agent(items, events_list, products_list, seen, recent, recent_drafts=None, hint='', feedback=None, steering='', collect=None):
@@ -1228,14 +1243,14 @@ def agent(items, events_list, products_list, seen, recent, recent_drafts=None, h
     if recent_drafts:
         # Keep this small so the prompt stays under free-tier per-request limits.
         compact_drafts = []
-        for d in recent_drafts[-8:]:
+        for d in recent_drafts[-5:]:
             if not isinstance(d, dict):
                 continue
             stories = d.get('stories') if isinstance(d.get('stories'), list) else []
             compact_drafts.append({
-                'subject': str(d.get('subject', ''))[:140],
-                'stories': [str(s.get('title') or s.get('heading') or '')[:140] for s in stories if isinstance(s, dict)][:5],
-                'spotlight': str(d.get('spotlight', ''))[:80],
+                'subject': str(d.get('subject', ''))[:90],
+                'stories': [str(s.get('title') or s.get('heading') or '')[:90] for s in stories if isinstance(s, dict)][:3],
+                'spotlight': str(d.get('spotlight', ''))[:60],
             })
         if compact_drafts:
             user_msg += '\nDo not repeat the same story set as any of these recent drafts:\n' + json.dumps(compact_drafts, ensure_ascii=False)
@@ -1296,9 +1311,7 @@ def agent(items, events_list, products_list, seen, recent, recent_drafts=None, h
             elif name == 'get_events':
                 result = [{'id': e['id'], 'title': e['title'], 'date': e['date'], 'location': e.get('location', ''), 'description': e.get('description', '')} for e in events_list] or {'note': 'No upcoming events are listed.'}
             elif name == 'get_products':
-                result = [{'id': p['id'], 'name': p['name'],
-                           'description': str(p.get('description') or '')[:TOOL_PRODUCT_CHARS],
-                           'recently_featured': p['url'] in recent} for p in products_list]
+                result = _tool_products(products_list, recent)
             elif name == 'get_product':
                 item = next((p for p in products_list if p['id'] == str(args.get('id'))), None)
                 if item is None:

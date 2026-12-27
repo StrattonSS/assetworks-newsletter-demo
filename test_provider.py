@@ -1,6 +1,6 @@
 import io, json, os, pathlib, tempfile, unittest, urllib.error
 from unittest.mock import patch
-from provider import Gateway, PRIMARY_MODEL, FALLBACK_MODEL, OPENROUTER_MODELS, GEMINI_MODEL, CLOUDFLARE_MODEL, ProviderError, is_daily_limit, rate_limit_wait
+from provider import Gateway, PRIMARY_MODEL, FALLBACK_MODEL, OPENROUTER_MODELS, GEMINI_MODEL, CLOUDFLARE_MODEL, ProviderError, is_daily_limit, is_tpm_limit, rate_limit_wait
 
 
 def ok_transport(model=None, calls=None):
@@ -430,12 +430,31 @@ class Tests(unittest.TestCase):
         self.assertEqual(g.events[0]['status'], 'rate_limited')
         self.assertEqual(g.events[0]['http_status'], 413)
 
-    def test_too_large_413_fails_over_without_wait(self):
+    def test_groq_413_tpm_request_too_large_waits_then_retries(self):
+        calls = []
+        sleeps = []
+
+        def transport(url, key, body):
+            calls.append(url)
+            if len(calls) == 1:
+                raise rate_limited(url, 'Request too large for model on tokens per minute (TPM): Limit 8000, Requested 8506, please reduce your message size and try again.', code=413)
+            return {'model': body['model'], 'choices': [{'message': {'role': 'assistant', 'content': 'ok'}}]}
+
+        env = {'GROQ_API_KEY': 'g'}
+        with patch.dict(os.environ, env, clear=True):
+            g = Gateway(transport, sleep=sleeps.append)
+            msg = g.chat([], [])
+        self.assertEqual(msg['content'], 'ok')
+        self.assertEqual(sleeps, [30.0])
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(g.events[0]['http_status'], 413)
+
+    def test_too_large_413_without_tpm_text_fails_over_without_wait(self):
         sleeps = []
 
         def transport(url, key, body):
             if 'groq.com' in url:
-                raise rate_limited(url, 'Request too large for model on tokens per minute (TPM). Please try again in 5s.', code=413)
+                raise rate_limited(url, 'Request too large for model. Reduce the size of your request.', code=413)
             return {'model': body['model'], 'choices': [{'message': {'role': 'assistant', 'content': 'gemini ok'}}]}
 
         env = {'GROQ_API_KEY': 'g', 'GEMINI_API_KEY': 'gem'}
@@ -445,6 +464,10 @@ class Tests(unittest.TestCase):
         self.assertEqual(msg['content'], 'gemini ok')
         self.assertEqual(sleeps, [])
         self.assertEqual(g.active, 'gemini')
+
+    def test_cloudflare_daily_neurons_message_is_a_daily_limit(self):
+        self.assertTrue(is_daily_limit('you have used up your daily free allocation of 10,000 neurons'))
+        self.assertTrue(is_tpm_limit('Request too large for model on tokens per minute (TPM)'))
 
     def test_total_wait_budget_stops_more_waits(self):
         sleeps = []

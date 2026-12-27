@@ -38,6 +38,8 @@ ROUTES = {
 }
 
 
+# Wait after a tokens-per-minute limit when the reply gives no wait time.
+TPM_DEFAULT_WAIT = 30.0
 # How long a provider stays at the back of the ring after a failure.
 COOLDOWN_SECONDS = {
     'daily': 12 * 3600,
@@ -75,7 +77,14 @@ class ProviderError(RuntimeError):
 def is_daily_limit(text):
     """True when a rate limit is account-wide per day; waiting will not help."""
     low = str(text or '').lower()
-    return any(marker in low for marker in ('free-models-per-day', 'free_daily_limit', 'per-day', 'per day', 'daily limit', 'perday'))
+    return any(marker in low for marker in ('free-models-per-day', 'free_daily_limit', 'per-day', 'per day',
+                                             'daily limit', 'perday', 'daily free', 'daily allocation'))
+
+
+def is_tpm_limit(text):
+    """True for a tokens-per-minute limit. Groq sends this as HTTP 413 with TPM text."""
+    low = str(text or '').lower()
+    return 'tokens per minute' in low or bool(re.search(r'\btpm\b', low))
 
 
 DURATION_UNIT = r'(?:ms|seconds?|secs?|minutes?|mins?|hours?|hrs?|s|m|h)'
@@ -391,8 +400,11 @@ class Gateway:
         except urllib.error.HTTPError as ex:
             detail = ' '.join(ex.read(500).decode('utf-8', 'replace').split())
             wait = None
-            if ex.code in (413, 429) and not (ex.code == 413 and 'request too large' in detail.lower()):
+            if ex.code == 429 or (ex.code == 413 and is_tpm_limit(detail)):
                 wait = rate_limit_wait(detail, getattr(ex, 'headers', None))
+                if ex.code == 413 and wait is None and not is_daily_limit(detail):
+                    # Groq "Request too large ... tokens per minute (TPM)" has no wait time.
+                    wait = TPM_DEFAULT_WAIT
             raise ProviderError('HTTP ' + str(ex.code) + ': ' + detail[:400], ex.code, wait_seconds=wait) from None
         if not isinstance(result, dict) or not result.get('choices'):
             raise ProviderError('Malformed response from ' + provider)
