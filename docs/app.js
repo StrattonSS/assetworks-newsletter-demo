@@ -1106,12 +1106,12 @@
         return {
           label: String(s && s.label || ''),
           status: String(s && s.status || ''),
-          detail: ''
+          detail: String(s && s.detail || '')
         };
-      }) : [];
+      }).filter(function (s) { return s.label; }) : [];
       var stage;
       if (run.status === 'queued') stage = 'Waiting for GitHub to start the run';
-      else if (run.status === 'in_progress') stage = 'Agent is working on GitHub';
+      else if (run.status === 'in_progress') stage = run.stage ? ('Agent is working: ' + run.stage) : 'Agent is working on GitHub';
       else if (run.status === 'completed') {
         stage = run.conclusion === 'success' ? 'Agent run complete' : 'Agent run ended: ' + (run.conclusion || 'failed');
       } else {
@@ -1133,7 +1133,7 @@
     var message;
     var tone = 'idle';
     if (!s.last_run || !s.status || s.status === 'never') {
-      message = 'No scheduled agent run yet. The sample draft is shown. The agent runs every day on GitHub Actions.';
+      message = 'No scheduled agent run yet. The sample draft is shown. The agent runs 8 times a day on GitHub Actions.';
     } else if (s.status === 'success') {
       tone = 'ok';
       message = 'Last agent run: ' + formatDate(s.last_run) + '. A new draft was published.';

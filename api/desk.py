@@ -1523,19 +1523,76 @@ def run_status():
                 for item in jobs[0].get('steps') or []:
                     if not isinstance(item, dict):
                         continue
+                    name = str(item.get('name') or 'Step')[:120]
+                    if name.startswith('Post '):
+                        continue
                     state = 'queued'
                     if item.get('status') == 'in_progress':
                         state = 'running'
                     elif item.get('status') == 'completed':
-                        state = 'done' if item.get('conclusion') in ('success', 'skipped', None) else 'failed'
-                    steps.append({'label': str(item.get('name') or 'Step')[:120], 'status': state})
+                        conclusion = item.get('conclusion')
+                        if conclusion == 'skipped':
+                            continue
+                        state = 'done' if conclusion in ('success', None) else 'failed'
+                    steps.append({'label': WORKFLOW_STEP_LABELS.get(name, name), 'status': state})
     run = {
         'status': str(latest.get('status') or ''),
         'conclusion': str(latest.get('conclusion') or ''),
         'url': str(latest.get('html_url') or ''),
         'created_at': str(latest.get('created_at') or ''),
     }
+    live = read_agent_progress(repo, run)
+    if live:
+        run['stage'] = live['stage']
+        run['detail'] = live['detail']
+        steps = live['steps']
     return {'ok': True, 'run': run, 'steps': steps}
+
+
+WORKFLOW_STEP_LABELS = {
+    'Set up job': 'Starting the agent',
+    'Check out repository': 'Loading the source list',
+    'Set up Python': 'Loading the tools',
+    'Run newsletter agent': 'Checking official sources',
+    'Publish draft to demo site': 'Publishing the new draft to the desk',
+    'Record failed run': 'Recording the failed run',
+    'Commit demo data': 'Saving the new draft',
+}
+
+
+def read_agent_progress(repo, run):
+    """Read live agent steps from the agent-progress branch when they belong to this run."""
+    created = str(run.get('created_at') or '')
+    url = 'https://raw.githubusercontent.com/%s/agent-progress/progress.json' % repo
+    try:
+        status, body = _get(url, {'User-Agent': 'assetworks-editorial-desk'})
+    except Exception:
+        return None
+    if status != 200:
+        return None
+    try:
+        doc = json.loads(body)
+    except (ValueError, TypeError):
+        return None
+    if not isinstance(doc, dict) or not isinstance(doc.get('steps'), list):
+        return None
+    started = str(doc.get('started_at') or '')
+    if started and created and started[:19] < created[:19]:
+        return None
+    steps = []
+    for item in doc['steps']:
+        if not isinstance(item, dict) or not item.get('label'):
+            continue
+        state = str(item.get('status') or '')
+        if state not in ('done', 'failed', 'running', 'queued'):
+            state = 'queued'
+        steps.append({'label': str(item['label'])[:120], 'status': state,
+                      'detail': str(item.get('detail') or '')[:160]})
+    if not steps:
+        return None
+    return {'stage': str(doc.get('stage') or ''),
+            'detail': str(doc.get('detail') or '')[:160],
+            'steps': steps}
 
 
 def dispatch_revise(draft_id, notes, poster=None):

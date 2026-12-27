@@ -187,7 +187,7 @@ class Gateway:
         self.transport = transport or self._http
         self.sleep = sleep or time.sleep
         self.events = []
-        self.active = 'groq'
+        self.active = self._start_provider()
         self.max_calls = int(os.getenv('MAX_MODEL_CALLS', '32'))
         try:
             self.max_tokens = max(256, min(8192, int(os.getenv('MAX_OUTPUT_TOKENS', '4096'))))
@@ -201,7 +201,10 @@ class Gateway:
             self.max_total_wait = max(0, min(300, int(os.getenv('RATE_LIMIT_MAX_TOTAL_WAIT', '300'))))
         except ValueError:
             self.max_total_wait = 300
-        self.max_waits_per_call = 4
+        try:
+            self.max_waits_per_call = max(0, min(10, int(os.getenv('RATE_LIMIT_MAX_WAITS', '4'))))
+        except ValueError:
+            self.max_waits_per_call = 4
         self.waited = 0.0
         self.calls = 0
         self.started = time.monotonic()
@@ -209,6 +212,14 @@ class Gateway:
             self.time_budget = max(0, min(900, int(os.getenv('MODEL_RUN_BUDGET', '600'))))
         except ValueError:
             self.time_budget = 600
+
+    @staticmethod
+    def _start_provider():
+        """Spread runs across free tiers: rotate the start provider by UTC 3-hour block."""
+        if os.getenv('MODEL_ROTATE', '').strip() != '1':
+            return 'groq'
+        hour = datetime.datetime.now(datetime.timezone.utc).hour
+        return PROVIDERS[(hour // 3) % len(PROVIDERS)]
 
     @staticmethod
     def _http(url, key, body):
