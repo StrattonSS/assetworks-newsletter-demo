@@ -46,17 +46,19 @@ jobs:
           STEERING_NOTE: ${{ inputs.steering }}
           DRAFT_COUNT: ${{ inputs.count }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Spread 8 runs a day across the free tiers with small, fast runs.
-          MODEL_ROTATE: '1'
+          # Always start on Groq, the most reliable free route, for demo runs.
+          MODEL_ROTATE: '0'
           MODEL_HEALTH_FILE: 'state/provider_health.json'
           MODEL_HTTP_TIMEOUT: '35'
-          MODEL_RUN_BUDGET: '300'
+          MODEL_RUN_BUDGET: '540'
           RATE_LIMIT_MAX_WAIT: '60'
-          RATE_LIMIT_MAX_WAITS: '2'
-          RATE_LIMIT_MAX_TOTAL_WAIT: '120'
+          RATE_LIMIT_MAX_WAITS: '3'
+          RATE_LIMIT_MAX_TOTAL_WAIT: '180'
           MAX_AGENT_TURNS: '8'
           MAX_MODEL_CALLS: '24'
-          MAX_OUTPUT_TOKENS: '4096'
+          # Groq counts prompt + max_tokens against its 8,000 TPM free limit.
+          # 3072 is enough for a full draft (about 1,700 tokens) and halves the reservation.
+          MAX_OUTPUT_TOKENS: '3072'
         run: |
           mkdir -p output
           rm -f output/progress.json

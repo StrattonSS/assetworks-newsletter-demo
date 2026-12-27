@@ -430,14 +430,14 @@ class Tests(unittest.TestCase):
         self.assertEqual(g.events[0]['status'], 'rate_limited')
         self.assertEqual(g.events[0]['http_status'], 413)
 
-    def test_groq_413_tpm_request_too_large_waits_then_retries(self):
+    def test_groq_413_tpm_window_full_waits_then_retries(self):
         calls = []
         sleeps = []
 
         def transport(url, key, body):
             calls.append(url)
             if len(calls) == 1:
-                raise rate_limited(url, 'Request too large for model on tokens per minute (TPM): Limit 8000, Requested 8506, please reduce your message size and try again.', code=413)
+                raise rate_limited(url, 'Request too large for model on tokens per minute (TPM): Limit 8000, Used 6852, Requested 6493, please reduce your message size and try again.', code=413)
             return {'model': body['model'], 'choices': [{'message': {'role': 'assistant', 'content': 'ok'}}]}
 
         env = {'GROQ_API_KEY': 'g'}
@@ -496,7 +496,38 @@ class Tests(unittest.TestCase):
             g = Gateway(transport, sleep=lambda s: None)
             msg = g.chat([], [])
         self.assertEqual(msg['content'], 'gemini ok')
-        self.assertEqual(sum(1 for u in calls if 'groq.com' in u), 3)
+        self.assertEqual(sum(1 for u in calls if 'groq.com' in u), 4)
+
+    def test_groq_400_tool_use_failed_retry_adds_a_reminder(self):
+        bodies = []
+
+        def transport(url, key, body):
+            bodies.append(body)
+            if len(bodies) == 1:
+                raise rate_limited(url, '{"error":{"code":"tool_use_failed"}}', code=400)
+            return {'model': body['model'], 'choices': [{'message': {'role': 'assistant', 'content': 'ok'}}]}
+
+        with patch.dict(os.environ, {'GROQ_API_KEY': 'g'}, clear=True):
+            g = Gateway(transport, sleep=lambda s: None)
+            g.chat([{'role': 'user', 'content': 'Write the draft.'}], [])
+        self.assertEqual(len(bodies), 2)
+        self.assertGreater(len(bodies[1]['messages']), len(bodies[0]['messages']))
+        self.assertIn('Do not call any tool', bodies[1]['messages'][-1]['content'])
+
+    def test_413_request_too_large_by_itself_fails_over_without_wait(self):
+        sleeps = []
+
+        def transport(url, key, body):
+            if 'groq.com' in url:
+                raise rate_limited(url, '{"error":{"message":"Request too large for model `openai/gpt-oss-120b` on tokens per minute (TPM): Limit 8000, Requested 8506, please reduce your message size and try again."}}', code=413)
+            return {'model': body['model'], 'choices': [{'message': {'role': 'assistant', 'content': 'gemini ok'}}]}
+
+        with patch.dict(os.environ, {'GROQ_API_KEY': 'g', 'GEMINI_API_KEY': 'gem'}, clear=True):
+            g = Gateway(transport, sleep=sleeps.append)
+            msg = g.chat([], [])
+        self.assertEqual(msg['content'], 'gemini ok')
+        self.assertEqual(sleeps, [])
+        self.assertEqual(g.active, 'gemini')
 
     def test_cloudflare_daily_neurons_message_is_a_daily_limit(self):
         self.assertTrue(is_daily_limit('you have used up your daily free allocation of 10,000 neurons'))

@@ -87,6 +87,12 @@ def is_tpm_limit(text):
     return 'tokens per minute' in low or bool(re.search(r'\btpm\b', low))
 
 
+def is_request_too_large(text):
+    """True when one request is over the per-minute limit by itself. Waiting will not help."""
+    low = str(text or '').lower()
+    return 'request too large' in low and 'reduce' in low and 'used' not in low
+
+
 DURATION_UNIT = r'(?:ms|seconds?|secs?|minutes?|mins?|hours?|hrs?|s|m|h)'
 DURATION_TOKEN_RE = re.compile(r'(\d+(?:\.\d+)?)\s*(' + DURATION_UNIT + r')(?![a-z])', re.I)
 WAIT_PHRASE_RE = re.compile(
@@ -402,8 +408,9 @@ class Gateway:
             wait = None
             if ex.code == 429 or (ex.code == 413 and is_tpm_limit(detail)):
                 wait = rate_limit_wait(detail, getattr(ex, 'headers', None))
-                if ex.code == 413 and wait is None and not is_daily_limit(detail):
+                if ex.code == 413 and wait is None and not is_daily_limit(detail) and not is_request_too_large(detail):
                     # Groq "Request too large ... tokens per minute (TPM)" has no wait time.
+                    # A request that is too large by itself is not retried; it fails over.
                     wait = TPM_DEFAULT_WAIT
             raise ProviderError('HTTP ' + str(ex.code) + ': ' + detail[:400], ex.code, wait_seconds=wait) from None
         if not isinstance(result, dict) or not result.get('choices'):
@@ -429,16 +436,23 @@ class Gateway:
     def _attempt(self, provider, messages, tools):
         waits = 0
         gen_retries = 0
+        current = messages
         while True:
             try:
-                return self._request(provider, messages, tools)
+                return self._request(provider, current, tools)
             except ProviderError as exc:
                 wait = getattr(exc, 'wait_seconds', None)
                 # Groq sends HTTP 400 tool_use_failed when a reasoning model writes a
                 # tool call while tools are off (for example container.exec). It is a
-                # bad generation, not a dead route: retry the same route first.
-                if exc.status == 400 and 'tool_use_failed' in str(exc) and gen_retries < 2:
+                # bad generation, not a dead route: retry the same route first with
+                # a short reminder, so the retry is not an identical request.
+                if exc.status == 400 and 'tool_use_failed' in str(exc) and gen_retries < 3:
                     gen_retries += 1
+                    if tools:
+                        nudge = 'Use only the listed tools. Do not call any other tool.'
+                    else:
+                        nudge = 'No tools are available. Do not call any tool. Reply with the final JSON object as plain text.'
+                    current = list(messages) + [{'role': 'user', 'content': nudge}]
                     self.events.append({'provider': provider, 'status': 'bad_generation', 'http_status': 400,
                                         'error': str(exc)[:200]})
                     print('[model] %s bad generation (tool call with no tools); retrying' % provider, flush=True)
