@@ -158,21 +158,9 @@ class TrackingTests(unittest.TestCase):
             subject, preheader, html_off, text_off = send.render_email(clean, recipient_email='reader@example.com')
         self.assertNotIn('/api/open?d=', html_off)
 
-    def test_render_consent_person_and_variant_params(self):
+    def test_send_uses_one_subject_and_suppression(self):
         draft = sample_draft()
         draft['id'] = 'agent-1'
-        clean = send.normalize_draft(draft)
-        subject, preheader, html_doc, text_doc = send.render_email(clean, recipient_email='a@example.com', person='abc12345', variant='b')
-        self.assertIn('&amp;p=abc12345', html_doc)
-        self.assertIn('&amp;v=b', html_doc)
-        self.assertIn('&amp;p=abc12345', html_doc)
-        self.assertIn('/api/open?d=agent-1&amp;p=abc12345&amp;v=b', html_doc)
-
-    def test_send_ab_consent_and_suppression(self):
-        draft = sample_draft()
-        draft['id'] = 'agent-1'
-        draft['ab_subject'] = 'Subject B for the test'
-        draft['consent_tracking'] = True
         captured = []
 
         def transport(url, headers, data):
@@ -180,24 +168,21 @@ class TrackingTests(unittest.TestCase):
             return 200, '{"messageId":"m1"}'
 
         blocked = {send.email_hash('blocked@example.com')}
-        with mock.patch.dict(os.environ, {'PERSON_HASH_SECRET': 'test-secret'}):
-            result = send.send_email(draft, 'a@example.com, blocked@example.com, b@example.com',
-                                     transport=transport, api_key='k', sender='news@example.com',
-                                     sender_name='AssetWorks', suppressed=blocked)
+        result = send.send_email(draft, 'a@example.com, blocked@example.com, b@example.com',
+                                 transport=transport, api_key='k', sender='news@example.com',
+                                 sender_name='AssetWorks', suppressed=blocked)
         self.assertEqual(result['count'], 2)
         self.assertEqual(result['skipped'], ['blocked@example.com'])
         self.assertEqual([c['to'][0]['email'] for c in captured], ['a@example.com', 'b@example.com'])
-        self.assertEqual(captured[0]['subject'], sample_draft()['subject'])
-        self.assertEqual(captured[1]['subject'], 'Subject B for the test')
-        self.assertIn('v=a', captured[0]['htmlContent'])
-        self.assertIn('v=b', captured[1]['htmlContent'])
-        self.assertIn('p=', captured[0]['htmlContent'])
-        self.assertEqual([d['variant'] for d in result['details']], ['a', 'b'])
+        for mail in captured:
+            self.assertEqual(mail['subject'], sample_draft()['subject'])
+            self.assertNotIn('v=', mail['htmlContent'])
+            self.assertNotIn('&amp;p=', mail['htmlContent'])
+        self.assertNotIn('ab_subject', send.normalize_draft(draft))
+        self.assertNotIn('consent_tracking', send.normalize_draft(draft))
         with self.assertRaises(RuntimeError):
             send.send_email(draft, 'blocked@example.com', transport=transport, api_key='k',
                             sender='news@example.com', sender_name='AssetWorks', suppressed=blocked)
-        with mock.patch.dict(os.environ, {'PERSON_HASH_SECRET': '', 'SESSION_SECRET': ''}):
-            self.assertEqual(send.person_token('a@example.com'), '')
 
     def test_check_email_has_legal_and_spam_checks(self):
         result = send.check_email(sample_draft())

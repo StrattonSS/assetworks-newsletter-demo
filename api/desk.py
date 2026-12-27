@@ -196,8 +196,6 @@ def normalize_draft(raw):
         'events_url': EVENTS_URL,
         'spotlight': spotlight,
         'contact': dict(CONTACT),
-        'consent_tracking': bool(raw.get('consent_tracking')),
-        'ab_subject': clean_text(raw.get('ab_subject'), 180),
     }
 
 
@@ -242,30 +240,20 @@ def unsubscribe_url(email):
     return track_base() + '/api/unsubscribe?t=' + urllib.parse.quote(unsubscribe_token(email), safe='')
 
 
-def tracked_url(draft_id, url, person='', variant=''):
+def tracked_url(draft_id, url):
     """Return a click-counter link for a draft, or the URL when there is no draft ID."""
     did = clean_text(draft_id, 120)
     target = str(url or '').strip()
     if not did or not target.startswith(('https://', 'http://')):
         return target
-    out = track_base() + '/api/click?d=' + urllib.parse.quote(did, safe='') + '&u=' + urllib.parse.quote(target, safe='')
-    if person:
-        out += '&p=' + urllib.parse.quote(person, safe='')
-    if variant in ('a', 'b'):
-        out += '&v=' + variant
-    return out
+    return track_base() + '/api/click?d=' + urllib.parse.quote(did, safe='') + '&u=' + urllib.parse.quote(target, safe='')
 
 
-def open_pixel_url(draft_id, person='', variant=''):
+def open_pixel_url(draft_id):
     did = clean_text(draft_id, 120)
     if not did or not track_opens():
         return ''
-    out = track_base() + '/api/open?d=' + urllib.parse.quote(did, safe='')
-    if person:
-        out += '&p=' + urllib.parse.quote(person, safe='')
-    if variant in ('a', 'b'):
-        out += '&v=' + variant
-    return out
+    return track_base() + '/api/open?d=' + urllib.parse.quote(did, safe='')
 
 
 def load_suppressed(getter=None):
@@ -284,12 +272,12 @@ def load_suppressed(getter=None):
     return set()
 
 
-def render_email(draft, recipient_email='', person='', variant=''):
+def render_email(draft, recipient_email=''):
     """Return (subject, preheader, html, text) for a clean draft."""
     subject = draft['subject']
     preheader = draft.get('preheader', '')
     did = draft.get('id', '')
-    t = lambda url: tracked_url(did, url, person, variant)
+    t = lambda url: tracked_url(did, url)
     esc = _esc
     parts = [
         '<!doctype html><html lang="en"><head><meta charset="utf-8">',
@@ -363,7 +351,7 @@ def render_email(draft, recipient_email='', person='', variant=''):
     parts.append('<p style="margin:0 0 3px">AssetWorks Facilities &middot; ' + esc(c['address']) + '</p>')
     parts.append('<p style="margin:0"><a href="' + esc(unsub) + '" style="color:#8e1537">Unsubscribe</a> &middot; <a href="' + esc(t(CONTACT_URL)) + '" style="color:#8e1537">Contact us</a></p>')
     parts.append('</div>')
-    pixel = open_pixel_url(did, person, variant)
+    pixel = open_pixel_url(did)
     if pixel:
         parts.append('<img src="' + esc(pixel) + '" width="1" height="1" alt="" style="display:block;width:1px;height:1px;border:0">')
     parts.append('</div></div></body></html>')
@@ -454,14 +442,8 @@ def send_email(draft, recipients, transport=None, api_key=None, sender=None, sen
     url = os.getenv('BREVO_API_URL', BREVO_URL).strip() or BREVO_URL
     headers = {'api-key': api_key, 'content-type': 'application/json', 'accept': 'application/json'}
     sent = []
-    for index, address in enumerate(addresses):
-        person = person_token(address) if clean.get('consent_tracking') else ''
-        ab_subject = clean.get('ab_subject') or ''
-        variant = ('a' if index % 2 == 0 else 'b') if ab_subject else ''
-        mail_draft = dict(clean)
-        if variant == 'b':
-            mail_draft['subject'] = ab_subject
-        subject, preheader, html_doc, text_doc = render_email(mail_draft, address, person, variant)
+    for address in addresses:
+        subject, preheader, html_doc, text_doc = render_email(clean, address)
         payload = {
             'sender': {'name': sender_name, 'email': sender_email},
             'to': [{'email': address}],
@@ -476,7 +458,7 @@ def send_email(draft, recipients, transport=None, api_key=None, sender=None, sen
                 raise RuntimeError('Sent to %d of %d addresses, then failed for %s (HTTP %s): %s'
                                    % (len(sent), len(addresses), address, status, detail))
             raise RuntimeError('Email service error (HTTP %s): %s' % (status, detail))
-        sent.append({'email': address, 'variant': variant})
+        sent.append({'email': address})
     return {'ok': True, 'sent_to': [s['email'] for s in sent], 'count': len(sent), 'skipped': skipped,
             'subject': clean['subject']}
 
@@ -647,11 +629,6 @@ def clean_patch(patch):
         clean['feedback'] = clean_feedback(patch.get('feedback'))
     if 'engagement' in patch:
         clean['engagement'] = clean_engagement(patch.get('engagement'))
-    if 'ab_subject' in patch:
-        raw = patch.get('ab_subject')
-        clean['ab_subject'] = clean_text(raw, 180) if raw not in (None, '') else None
-    if 'consent_tracking' in patch:
-        clean['consent_tracking'] = bool(patch.get('consent_tracking'))
     if not clean:
         raise ValueError('Nothing to save')
     return clean
@@ -678,7 +655,7 @@ def merge_decision(existing, patch, now=None, approver=None, required=None):
             merged.pop('edits_at', None)
         elif key == 'edits_at' and value is None:
             merged.pop('edits_at', None)
-        elif value is None and key in ('order', 'scheduled', 'recipients', 'feedback', 'engagement', 'ab_subject'):
+        elif value is None and key in ('order', 'scheduled', 'recipients', 'feedback', 'engagement'):
             merged.pop(key, None)
         elif key == 'feedback' and isinstance(value, dict):
             fb = dict(value)
@@ -822,9 +799,6 @@ def apply_decision(draft, decision):
                 used.add(url)
         if len(ordered) == len(stories):
             out['stories'] = ordered
-    if isinstance(decision.get('ab_subject'), str) and decision['ab_subject'].strip():
-        out['ab_subject'] = decision['ab_subject'][:180]
-    out['consent_tracking'] = bool(decision.get('consent_tracking'))
     return out
 
 

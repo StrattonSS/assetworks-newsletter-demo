@@ -89,8 +89,21 @@ jobs:
           ) &
           loop_pid=$!
           set +e
-          python agent.py --live 2> output/agent_error.txt
-          agent_status=$?
+          # Give a failed run one more try with a fresh model budget. The second
+          # try starts after a short pause, so a rate-limit window can reset.
+          agent_status=1
+          for attempt in 1 2; do
+            echo "Agent attempt $attempt of 2"
+            python agent.py --live 2> output/agent_error.txt
+            agent_status=$?
+            if [ "$agent_status" -eq 0 ]; then
+              break
+            fi
+            if [ "$attempt" -eq 1 ]; then
+              echo "Agent attempt 1 failed. Waiting 20s before the last try."
+              sleep 20
+            fi
+          done
           kill "$loop_pid" 2>/dev/null
           wait "$loop_pid" 2>/dev/null
           push_progress

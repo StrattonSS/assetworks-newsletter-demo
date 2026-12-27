@@ -235,17 +235,17 @@ class UpgradeTrackingTests(unittest.TestCase):
             self.assertEqual(len(doc['hashes']), 1)
             self.assertNotIn('reader@example.com', json.dumps(doc))
 
-    def test_ab_and_consent_decision_fields(self):
+    def test_ab_and_consent_fields_are_gone(self):
         for module in (desk_store, desk_api):
-            merged = module.merge_decision({}, {'status': 'approved', 'ab_subject': 'Subject B', 'consent_tracking': True}, now=NOW, approver='alice')
-            self.assertEqual(merged['ab_subject'], 'Subject B')
-            self.assertTrue(merged['consent_tracking'])
+            merged = module.merge_decision({}, {'status': 'approved'}, now=NOW, approver='alice')
+            self.assertNotIn('ab_subject', merged)
+            self.assertNotIn('consent_tracking', merged)
             draft = {'subject': 'A', 'stories': []}
-            out = module.apply_decision(draft, merged)
-            self.assertEqual(out['ab_subject'], 'Subject B')
-            self.assertTrue(out['consent_tracking'])
-            cleared = module.merge_decision(merged, {'ab_subject': None}, now=NOW, approver='alice')
-            self.assertNotIn('ab_subject', cleared)
+            out = module.apply_decision(draft, {'ab_subject': 'Subject B', 'consent_tracking': True})
+            self.assertNotIn('ab_subject', out)
+            self.assertNotIn('consent_tracking', out)
+            with self.assertRaises(ValueError):
+                module.clean_patch({'ab_subject': 'Subject B'})
 
     def test_subscribers_need_private_store(self):
         with mock.patch.dict(os.environ, {'PRIVATE_REPO': ''}):

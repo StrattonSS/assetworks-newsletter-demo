@@ -38,7 +38,7 @@
   var editing = {};
   var revising = {};
   var revErrors = {};
-  var sendingOpen = {};
+  var sendMode = {};
   var sending = {};
   var sendErrors = {};
   var sendResults = {};
@@ -558,9 +558,7 @@
           history: Array.isArray(decision.history) ? decision.history.filter(function (h) { return h && typeof h === 'object'; }) : [],
           checks: d.checks && typeof d.checks === 'object' ? d.checks : null,
           email_checks: d.email_checks && typeof d.email_checks === 'object' ? d.email_checks : null,
-          clicks: remoteClicks[d.id] && typeof remoteClicks[d.id] === 'object' ? remoteClicks[d.id] : null,
-          ab_subject: typeof decision.ab_subject === 'string' ? decision.ab_subject : '',
-          consent_tracking: !!decision.consent_tracking
+          clicks: remoteClicks[d.id] && typeof remoteClicks[d.id] === 'object' ? remoteClicks[d.id] : null
         };
       });
     merged.sort(function (a, b) {
@@ -1511,15 +1509,7 @@
           type: 'button',
           class: 'btn outline',
           onclick: function () { openEmail(d); }
-        }, 'Preview email'),
-        el('button', {
-          type: 'button',
-          class: 'btn secondary',
-          onclick: function () {
-            sendingOpen[d.id] = !sendingOpen[d.id];
-            render();
-          }
-        }, sendingOpen[d.id] ? 'Close send' : 'Send email')
+        }, 'Preview email')
       );
       if (includeEdit) {
         row.append(el('button', {
@@ -1626,50 +1616,53 @@
     }
 
     function addSendBox() {
-      if (!sendingOpen[d.id]) return;
+      if (sendMode[d.id] !== 'send') return;
       var box = el('div', { class: 'send-box' },
-        el('p', { class: 'send-title' }, 'Send this preview by email')
+        el('p', { class: 'send-title' }, 'Send this email now')
       );
 
       if (sending[d.id]) {
         box.append(el('p', { class: 'send-status' },
           el('span', { class: 'spinner', 'aria-hidden': 'true' }),
-          'Sending the preview. This takes a few seconds.'
+          'Sending the email. This takes a few seconds.'
         ));
         appendAll(area, box);
         return;
       }
 
-      if (sendResults[d.id]) {
-        box.append(el('p', { class: 'send-success', role: 'status' }, sendResults[d.id]));
-      }
-
-      var toIn = el('textarea', { id: 'send-to-' + d.id, placeholder: 'name@example.com, another@example.com' });
+      var toIn = el('input', { type: 'text', id: 'send-to-' + d.id, placeholder: 'name@example.com, another@example.com' });
       toIn.value = sendDrafts[d.id] || '';
       toIn.addEventListener('input', function () { sendDrafts[d.id] = toIn.value; });
-      appendAll(box,
-        el('label', { for: 'send-to-' + d.id }, 'Email addresses'),
-        toIn,
-        el('p', { class: 'hint' }, 'Separate addresses with commas or new lines. Each address gets its own copy. Up to 20 addresses. Demo use only.')
-      );
       if (sendErrors[d.id]) box.append(el('p', { class: 'error' }, sendErrors[d.id]));
 
       if (localApi) {
         if (localEmailReady) {
           appendAll(box,
+            el('label', { for: 'send-to-' + d.id }, 'Email addresses'),
+            el('div', { class: 'send-inline' },
+              toIn,
+              el('button', {
+                type: 'button',
+                class: 'btn secondary',
+                onclick: function () {
+                  if (!subscribers.length) { fail('No subscribers yet. Add addresses in the Subscribers panel.'); return; }
+                  sendPreview(d, 'subscribers');
+                }
+              }, 'Send to subscribers')
+            ),
             el('div', { class: 'actions' },
               el('button', {
                 type: 'button',
                 class: 'btn',
                 onclick: function () { sendPreview(d, toIn.value); }
-              }, 'Send email'),
+              }, 'Send now'),
               el('button', {
                 type: 'button',
                 class: 'btn secondary',
-                onclick: function () { sendPreview(d, 'subscribers'); }
-              }, 'Send to subscribers')
+                onclick: function () { sendMode[d.id] = ''; render(); }
+              }, 'Close')
             ),
-            el('p', { class: 'hint' }, 'The email uses this draft, including your saved edits. Subscribers come from the Subscribers panel.')
+            el('p', { class: 'hint' }, 'Write email addresses to send now, or leave the field empty and select Send to subscribers. Separate addresses with commas. Up to 200 addresses. The email uses this draft and your saved edits.')
           );
         } else {
           appendAll(box, el('p', { class: 'error' },
@@ -1810,16 +1803,6 @@
           total + ' click' + (total === 1 ? '' : 's') + ' on links in this issue' +
           (opens ? ', ' + opens + ' open' + (opens === 1 ? '' : 's') : '') +
           (peopleCount ? ', ' + peopleCount + ' tracked ' + (peopleCount === 1 ? 'person' : 'people') : '')));
-        if (clicks.variants && typeof clicks.variants === 'object') {
-          ['a', 'b'].forEach(function (key) {
-            var v = clicks.variants[key];
-            if (!v || typeof v !== 'object') return;
-            var vc = Number(v.clicks || 0);
-            var vo = Number(v.opens || 0);
-            box.append(el('p', { class: 'engagement-saved' },
-              'Version ' + key.toUpperCase() + ': ' + vc + ' click' + (vc === 1 ? '' : 's') + ', ' + vo + ' open' + (vo === 1 ? '' : 's')));
-          });
-        }
         var links = clicks.links && typeof clicks.links === 'object' ? Object.keys(clicks.links).map(function (url) {
           var item = clicks.links[url] || {};
           return {
@@ -1910,62 +1893,69 @@
       if (d.status === 'rejected') addReviseBox();
     } else if (d.status === 'approved') {
       addPreviewRow(false);
-      var when = el('input', { type: 'date', id: 'when-' + d.id, required: true, min: localDayValue(new Date()) });
-      var whenTo = el('input', { type: 'text', id: 'when-to-' + d.id, required: true, placeholder: 'name@example.com, another@example.com' });
-      whenTo.value = Array.isArray(d.recipients) ? d.recipients.join(', ') : '';
-      var abIn = el('input', { type: 'text', id: 'ab-subject-' + d.id, placeholder: 'Optional Subject B for an A/B test' });
-      abIn.value = d.ab_subject || '';
-      var consentIn = el('input', { type: 'checkbox', id: 'consent-' + d.id });
-      consentIn.checked = !!d.consent_tracking;
+      var mode = sendMode[d.id] || '';
       appendAll(area,
-        el('label', { for: 'when-' + d.id }, 'Send date (your local time)'),
-        when,
-        el('label', { for: 'when-to-' + d.id }, 'Send to email addresses'),
-        whenTo,
-        el('p', { class: 'hint' }, 'The email goes out at 9:00 AM your local time on the date you pick. Separate addresses with commas. Up to 200 addresses. The sender checks for due drafts every few minutes, even when no page is open. Schedule to subscribers copies the list in the Subscribers panel now. The email uses the saved edits and story order.'),
-        el('div', { class: 'test-settings' },
-          el('label', { for: 'ab-subject-' + d.id }, 'Subject B (optional A/B test)'),
-          abIn,
-          el('label', { class: 'checkbox-row', for: 'consent-' + d.id }, consentIn, ' Track per-person clicks (recipient consent required)'),
-          el('p', { class: 'hint' }, 'A/B test splits recipients between the subject and Subject B. Consent allows per-person click counts with a hash (no email stored); it needs PERSON_HASH_SECRET or SESSION_SECRET in Vercel.'),
+        approvalLine('Approved by'),
+        d.notes ? el('p', { class: 'meta' }, 'Notes: ' + d.notes) : null,
+        errorEl,
+        el('div', { class: 'actions' },
+          el('button', {
+            type: 'button',
+            class: 'btn',
+            onclick: function () { sendMode[d.id] = mode === 'send' ? '' : 'send'; render(); }
+          }, mode === 'send' ? 'Close send' : 'Send'),
+          el('button', {
+            type: 'button',
+            class: 'btn secondary',
+            onclick: function () { sendMode[d.id] = mode === 'schedule' ? '' : 'schedule'; render(); }
+          }, mode === 'schedule' ? 'Close schedule' : 'Schedule'),
+          discardButton()
+        )
+      );
+      if (mode === 'schedule') {
+        var when = el('input', { type: 'date', id: 'when-' + d.id, required: true, min: localDayValue(new Date()) });
+        var whenTo = el('input', { type: 'text', id: 'when-to-' + d.id, placeholder: 'name@example.com, another@example.com' });
+        whenTo.value = Array.isArray(d.recipients) ? d.recipients.join(', ') : '';
+        function scheduleTo(raw) {
+          errorEl.hidden = true;
+          if (!when.value) { fail('Choose a send date.'); return; }
+          var date = scheduleDate(when.value);
+          if (!date) { fail('Choose a valid date.'); return; }
+          if (date.getTime() <= Date.now()) { fail('Choose a date with 9:00 AM still ahead, or a later date.'); return; }
+          if (!raw || (Array.isArray(raw) && !raw.length)) { fail('Add at least one email address for the scheduled send.'); return; }
+          setDecision(d.id, { status: 'scheduled', scheduled: date.toISOString(), recipients: raw });
+        }
+        area.append(el('div', { class: 'send-box' },
+          el('p', { class: 'send-title' }, 'Schedule this email'),
+          el('label', { for: 'when-' + d.id }, 'Send date (your local time)'),
+          when,
+          el('label', { for: 'when-to-' + d.id }, 'Email addresses (optional)'),
+          el('div', { class: 'send-inline' },
+            whenTo,
+            el('button', {
+              type: 'button',
+              class: 'btn secondary',
+              onclick: function () {
+                if (!subscribers.length) { fail('No subscribers yet. Add addresses in the Subscribers panel.'); return; }
+                scheduleTo(subscribers.slice());
+              }
+            }, 'Send to subscribers')
+          ),
+          el('p', { class: 'hint' }, 'Write addresses and select Schedule, or select Send to subscribers to schedule the list in the Subscribers panel. The email goes out at 9:00 AM your local time on the date you pick. Up to 200 addresses. The email uses the saved edits and story order.'),
           el('div', { class: 'actions' },
             el('button', {
-              type: 'button', class: 'btn btn-small secondary',
-              onclick: function () {
-                setDecision(d.id, { ab_subject: abIn.value.trim() || null, consent_tracking: !!consentIn.checked });
-              }
-            }, 'Save test settings')
+              type: 'button',
+              class: 'btn',
+              onclick: function () { scheduleTo(whenTo.value.trim()); }
+            }, 'Schedule'),
+            el('button', {
+              type: 'button',
+              class: 'btn secondary',
+              onclick: function () { sendMode[d.id] = ''; render(); }
+            }, 'Close')
           )
-        ),
-        approvalLine('Approved by'),
-        errorEl,
-        d.notes ? el('p', { class: 'meta' }, 'Notes: ' + d.notes) : null
-      );
-      function scheduleTo(raw) {
-        errorEl.hidden = true;
-        if (!when.value) { fail('Choose a send date.'); return; }
-        var date = scheduleDate(when.value);
-        if (!date) { fail('Choose a valid date.'); return; }
-        if (date.getTime() <= Date.now()) { fail('Choose a date with 9:00 AM still ahead, or a later date.'); return; }
-        if (!raw || (Array.isArray(raw) && !raw.length)) { fail('Add at least one email address for the scheduled send.'); return; }
-        setDecision(d.id, { status: 'scheduled', scheduled: date.toISOString(), recipients: raw });
+        ));
       }
-      area.append(el('div', { class: 'actions' },
-        el('button', {
-          type: 'button',
-          class: 'btn',
-          onclick: function () { scheduleTo(whenTo.value.trim()); }
-        }, 'Schedule'),
-        el('button', {
-          type: 'button',
-          class: 'btn secondary',
-          onclick: function () {
-            if (!subscribers.length) { fail('No subscribers yet. Add addresses in the Subscribers panel.'); return; }
-            scheduleTo(subscribers.slice());
-          }
-        }, 'Schedule to subscribers'),
-        discardButton()
-      ));
     } else if (d.status === 'scheduled') {
       addPreviewRow(false);
       var toList = Array.isArray(d.recipients) ? d.recipients.join(', ') : '';
@@ -1974,8 +1964,6 @@
         el('p', { class: 'meta' }, 'UTC: ' + d.scheduled),
         el('p', { class: 'meta' }, 'Will send to: ' + (toList || 'No recipients set.')),
         el('p', { class: 'hint' }, 'The sender checks for due drafts every few minutes and starts soon after the due time. This card changes to Sent after the email goes out.'),
-        d.ab_subject ? el('p', { class: 'meta' }, 'Subject B (A/B test): ' + d.ab_subject) : null,
-        d.consent_tracking ? el('p', { class: 'meta' }, 'Per-person clicks: on (consent required)') : null,
         approvalLine('Approved by'),
         d.notes ? el('p', { class: 'meta' }, 'Notes: ' + d.notes) : null,
         el('div', { class: 'actions' },
@@ -1994,8 +1982,6 @@
         el('p', { class: 'error' }, 'The scheduled send failed: ' + (d.send_error || 'Unknown error') + ' No email was sent for a failed first attempt; check the run history if some addresses were reached.'),
         el('p', null, 'Was scheduled for ' + formatDate(d.scheduled) + ' (your local time).'),
         failedTo ? el('p', { class: 'meta' }, 'Recipients: ' + failedTo) : null,
-        d.ab_subject ? el('p', { class: 'meta' }, 'Subject B (A/B test): ' + d.ab_subject) : null,
-        d.consent_tracking ? el('p', { class: 'meta' }, 'Per-person clicks: on (consent required)') : null,
         approvalLine('Approved by'),
         d.notes ? el('p', { class: 'meta' }, 'Notes: ' + d.notes) : null,
         el('div', { class: 'actions' },
@@ -2016,6 +2002,7 @@
       addPreviewRow(false);
       var sentTo = d.sent_to.length ? d.sent_to.join(', ') : (Array.isArray(d.recipients) && d.recipients.length ? d.recipients.join(', ') : '');
       appendAll(area,
+        sendResults[d.id] ? el('p', { class: 'send-success', role: 'status' }, sendResults[d.id]) : null,
         el('p', null, 'Sent ' + (d.sent_at ? formatDate(d.sent_at) : '') + ' (' + (d.sent_via === 'manual' ? 'manual send' : 'scheduled send') + ') to ' + (d.sent_count || 0) + ((d.sent_count || 0) === 1 ? ' address' : ' addresses') + '.'),
         sentTo ? el('p', { class: 'meta' }, 'Recipients: ' + sentTo) : null,
         d.sent_at ? el('p', { class: 'meta' }, 'UTC: ' + d.sent_at) : null,
@@ -2077,6 +2064,7 @@
     }).then(function (js) {
       if (!js || !js.ok) throw new Error((js && js.error) || 'Unknown error');
       sending[d.id] = false;
+      sendMode[d.id] = '';
       if (js.decisions && typeof js.decisions === 'object' && !Array.isArray(js.decisions)) decisions = normalizeDecisions(js.decisions);
       var list = Array.isArray(js.sent_to) ? js.sent_to.join(', ') : '';
       sendResults[d.id] = 'Sent to ' + js.count + (js.count === 1 ? ' address' : ' addresses') + (list ? ': ' + list : '') + '.';
@@ -2916,7 +2904,7 @@
     editing = {};
     revising = {};
     revErrors = {};
-    sendingOpen = {};
+    sendMode = {};
     sending = {};
     sendErrors = {};
     sendResults = {};
@@ -2986,7 +2974,7 @@
     if (!localApi) return;
     if (runningAgent || compiling) return;
     if (Object.keys(editing).some(function (k) { return editing[k]; })) return;
-    if (Object.keys(sendingOpen).some(function (k) { return sendingOpen[k]; })) return;
+    if (Object.keys(sendMode).some(function (k) { return sendMode[k]; })) return;
     if (Object.keys(revising).some(function (k) { return revising[k]; })) return;
     deskPost('state', {}).then(function (res) {
       return res.json().catch(function () { return null; });

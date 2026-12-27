@@ -62,30 +62,20 @@ def unsubscribe_url(email):
     return track_base() + '/api/unsubscribe?t=' + urllib.parse.quote(unsubscribe_token(email), safe='')
 
 
-def tracked_url(draft_id, url, person='', variant=''):
+def tracked_url(draft_id, url):
     """Return a click-counter link for a draft, or the URL when there is no draft ID."""
     did = clean_text(draft_id, 120)
     target = str(url or '').strip()
     if not did or not target.startswith(('https://', 'http://')):
         return target
-    out = track_base() + '/api/click?d=' + urllib.parse.quote(did, safe='') + '&u=' + urllib.parse.quote(target, safe='')
-    if person:
-        out += '&p=' + urllib.parse.quote(person, safe='')
-    if variant in ('a', 'b'):
-        out += '&v=' + variant
-    return out
+    return track_base() + '/api/click?d=' + urllib.parse.quote(did, safe='') + '&u=' + urllib.parse.quote(target, safe='')
 
 
-def open_pixel_url(draft_id, person='', variant=''):
+def open_pixel_url(draft_id):
     did = clean_text(draft_id, 120)
     if not did or not track_opens():
         return ''
-    out = track_base() + '/api/open?d=' + urllib.parse.quote(did, safe='')
-    if person:
-        out += '&p=' + urllib.parse.quote(person, safe='')
-    if variant in ('a', 'b'):
-        out += '&v=' + variant
-    return out
+    return track_base() + '/api/open?d=' + urllib.parse.quote(did, safe='')
 
 
 def load_suppressed():
@@ -224,8 +214,6 @@ def normalize_draft(raw):
         'events_url': EVENTS_URL,
         'spotlight': spotlight,
         'contact': dict(CONTACT),
-        'consent_tracking': bool(raw.get('consent_tracking')),
-        'ab_subject': clean_text(raw.get('ab_subject'), 180),
     }
 
 
@@ -233,12 +221,12 @@ def _esc(value):
     return html.escape(str(value or ''), quote=True)
 
 
-def render_email(draft, recipient_email='', person='', variant=''):
+def render_email(draft, recipient_email=''):
     """Return (subject, preheader, html, text) for a clean draft."""
     subject = draft['subject']
     preheader = draft.get('preheader', '')
     did = draft.get('id', '')
-    t = lambda url: tracked_url(did, url, person, variant)
+    t = lambda url: tracked_url(did, url)
     esc = _esc
     parts = [
         '<!doctype html><html lang="en"><head><meta charset="utf-8">',
@@ -312,7 +300,7 @@ def render_email(draft, recipient_email='', person='', variant=''):
     parts.append('<p style="margin:0 0 3px">AssetWorks Facilities &middot; ' + esc(c['address']) + '</p>')
     parts.append('<p style="margin:0"><a href="' + esc(unsub) + '" style="color:#8e1537">Unsubscribe</a> &middot; <a href="' + esc(t(CONTACT_URL)) + '" style="color:#8e1537">Contact us</a></p>')
     parts.append('</div>')
-    pixel = open_pixel_url(did, person, variant)
+    pixel = open_pixel_url(did)
     if pixel:
         parts.append('<img src="' + esc(pixel) + '" width="1" height="1" alt="" style="display:block;width:1px;height:1px;border:0">')
     parts.append('</div></div></body></html>')
@@ -461,14 +449,8 @@ def send_email(draft, recipients, transport=None, api_key=None, sender=None, sen
     url = os.getenv('BREVO_API_URL', BREVO_URL).strip() or BREVO_URL
     headers = {'api-key': api_key, 'content-type': 'application/json', 'accept': 'application/json'}
     sent = []
-    for index, address in enumerate(addresses):
-        person = person_token(address) if clean.get('consent_tracking') else ''
-        ab_subject = clean.get('ab_subject') or ''
-        variant = ('a' if index % 2 == 0 else 'b') if ab_subject else ''
-        mail_draft = dict(clean)
-        if variant == 'b':
-            mail_draft['subject'] = ab_subject
-        subject, preheader, html_doc, text_doc = render_email(mail_draft, address, person, variant)
+    for address in addresses:
+        subject, preheader, html_doc, text_doc = render_email(clean, address)
         payload = {
             'sender': {'name': sender_name, 'email': sender_email},
             'to': [{'email': address}],
@@ -488,7 +470,7 @@ def send_email(draft, recipients, transport=None, api_key=None, sender=None, sen
             message_id = str(json.loads(body).get('messageId', ''))
         except (ValueError, AttributeError):
             message_id = ''
-        sent.append({'email': address, 'message_id': message_id, 'variant': variant})
+        sent.append({'email': address, 'message_id': message_id})
     return {'ok': True, 'sent_to': [s['email'] for s in sent], 'count': len(sent), 'skipped': skipped,
             'details': sent, 'subject': clean['subject']}
 
