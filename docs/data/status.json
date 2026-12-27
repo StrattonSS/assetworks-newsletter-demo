@@ -1,5 +1,5 @@
 {
-  "last_run": "2026-12-27T04:37:27+00:00",
+  "last_run": "2026-12-27T04:41:47+00:00",
   "status": "failed",
   "subject": "",
   "stories": 0,
@@ -34,6 +34,15 @@
     ]
   },
   "history": [
+    {
+      "run_at": "2026-12-27T04:41:47+00:00",
+      "status": "failed",
+      "subject": "",
+      "stories": 0,
+      "mode": "",
+      "model": "",
+      "error": "FAILED CLOSED: All configured routes unavailable: groq: HTTP 400: {\"error\":{\"message\":\"Tool choice is none, but model called a tool\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\"name\\\": \\\"container.exec\\\", \\\"arguments\\\": {\\\"cmd\\\":[\\\"bash\\\",\\\"-lc\\\",\\\"python - \\u003c"
+    },
     {
       "run_at": "2026-12-27T04:37:27+00:00",
       "status": "failed",
@@ -144,15 +153,6 @@
       "mode": "",
       "model": "",
       "error": "FAILED CLOSED: All configured routes unavailable: cloudflare: cloudflare returned an empty reply | openrouter: model request timed out after 45s"
-    },
-    {
-      "run_at": "2026-12-26T14:00:09+00:00",
-      "status": "sent",
-      "subject": "Balancing Workloads, Mobile Field Efficiency, and Getting Started with AssetWorks",
-      "stories": 3,
-      "draft_id": "agent-20261225213629-3f6c188557",
-      "mode": "SCHEDULED EMAIL",
-      "recipients": 2
     }
   ],
   "last_send": {
@@ -172,6 +172,12 @@
     "model": "Groq: openai/gpt-oss-120b"
   },
   "alerts": [
+    {
+      "at": "2026-12-27T04:41:47+00:00",
+      "kind": "agent_failed",
+      "message": "FAILED CLOSED: All configured routes unavailable: groq: HTTP 400: {\"error\":{\"message\":\"Tool choice is none, but model called a tool\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\"name\\\": \\\"container.exec\\\", \\\"arguments\\\": {\\\"cmd\\\":[\\\"bash\\\",\\\"-lc\\\",\\\"python - \\u003c",
+      "run_url": "https://github.com/StrattonSS/assetworks-newsletter-demo/actions/runs/52058036732"
+    },
     {
       "at": "2026-12-27T04:37:27+00:00",
       "kind": "agent_failed",
@@ -197,7 +203,7 @@
       "run_url": "https://github.com/StrattonSS/assetworks-newsletter-demo/actions/runs/52050196063"
     }
   ],
-  "last_error": "FAILED CLOSED: Could not build a unique draft after 3 tries: Missing spotlight",
+  "last_error": "FAILED CLOSED: All configured routes unavailable: groq: HTTP 400: {\"error\":{\"message\":\"Tool choice is none, but model called a tool\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\"name\\\": \\\"container.exec\\\", \\\"arguments\\\": {\\\"cmd\\\":[\\\"bash\\\",\\\"-lc\\\",\\\"python - \\u003c",
   "source_health": [
     {
       "source": "Blog",
