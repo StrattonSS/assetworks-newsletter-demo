@@ -1,13 +1,13 @@
 {
-  "ran_at": "2026-12-28T00:33:37+00:00",
+  "ran_at": "2026-12-28T03:40:44+00:00",
   "status": "ok",
   "mode": "live",
   "candidates_checked": 65,
-  "skipped_seen": 58,
-  "unseen": 7,
-  "stories": 2,
+  "skipped_seen": 60,
+  "unseen": 5,
+  "stories": 3,
   "events": 0,
-  "spotlight": "AiM GIS",
+  "spotlight": "AiM Assessment & Needs Analysis",
   "archive_fallback": false,
   "drafts": 1
 }

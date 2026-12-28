@@ -1,6 +1,223 @@
 {
   "drafts": [
     {
+      "id": "agent-20261228034046-6e8e34a0c2",
+      "created_at": "2026-12-28T03:40:46+00:00",
+      "run_source": "manual",
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "subject": "Boost Campus Facilities Skills & Overcome IWMS Adoption Hurdles",
+      "preheader": "New training resources and lessons to help your campus thrive.",
+      "intro": "This week we spotlight practical training options for your facilities team and share peer‑tested lessons on why IWMS projects stumble – so you can plan smarter and empower staff today.",
+      "stories": [
+        {
+          "heading": "Library of training courses available",
+          "summary": "AssetWorks ACE offers a ready‑made library of out‑of‑the‑box training programs that facilities teams can adopt or adapt for immediate use. The catalog provides a quick way to build competency across maintenance, operations, and safety.",
+          "reason": "archive pick – unseen ACE training item that gives leaders ready resources to upskill staff.",
+          "cta": "Explore Courses",
+          "url": "https://fac.goassetworks.com/ace#library-of-training-courses-available",
+          "source": "ACE training",
+          "source_title": "Library of training courses available",
+          "published": ""
+        },
+        {
+          "heading": "Does ACE include both a SoftChalk subscription and license to ACE content?",
+          "summary": "ACE subscriptions include a continuous content library plus up to five author licenses, allowing designated users to create custom courses that supplement the core material. This flexibility supports tailored learning paths for campus facilities staff.",
+          "reason": "archive pick – unseen FAQ clarifies licensing, helping leaders plan training budgets.",
+          "cta": "Read Details",
+          "url": "https://fac.goassetworks.com/ace-faq#does-ace-include-both-a-softchalk-subscription-and-license-to-ace-cont",
+          "source": "ACE training",
+          "source_title": "Does ACE include both a SoftChalk subscription and license to ACE content?",
+          "published": ""
+        },
+        {
+          "heading": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
+          "summary": "A recent blog examines three common pitfalls that universities face when implementing an IWMS, drawing on peer experiences to highlight governance, data quality, and change‑management challenges. The article offers actionable advice to avoid costly setbacks.",
+          "reason": "archive pick – recent, relevant insight on IWMS adoption not used in prior drafts.",
+          "cta": "Read Article",
+          "url": "https://www.goassetworks.com/blog/why-universities-struggle-with-iwms-adoption",
+          "source": "Blog",
+          "source_title": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
+          "published": "2026-11-17",
+          "from_archive": true
+        }
+      ],
+      "events": [],
+      "events_url": "https://www.goassetworks.com/events",
+      "spotlight": {
+        "heading": "AiM Assessment & Needs Analysis",
+        "summary": "Facilities Managers looking for more credible assessment data can use AiM’s ANA software, which allows them to store both asset lifecycle and deficiency data within our industry-leading IWMS platform. Quality control of their information increases, benchmarking of the information becomes possible, and the access to",
+        "reason": "Highlighted from the official AssetWorks product list.",
+        "cta": "Explore AiM Assessment & Needs",
+        "product": "AiM Assessment & Needs Analysis",
+        "url": "https://www.goassetworks.com/aim-assessment-needs-analysis"
+      },
+      "contact": {
+        "heading": "Let’s talk about your campus",
+        "summary": "Interested in learning more about how AssetWorks can help your higher education institution? Schedule discovery with one of our experts.",
+        "button": "Let’s talk",
+        "url": "https://www.goassetworks.com/contact-us",
+        "phone": "(800) 659-9001",
+        "sales_email": "facilitysales@assetworks.com",
+        "support_email": "facilitysupport@assetworks.com",
+        "address": "1000 Central Pkwy N #269, San Antonio, TX 78232"
+      },
+      "checks": {
+        "links": [
+          {
+            "url": "https://fac.goassetworks.com/ace#library-of-training-courses-available",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://fac.goassetworks.com/ace-faq#does-ace-include-both-a-softchalk-subscription-and-license-to-ace-cont",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://www.goassetworks.com/blog/why-universities-struggle-with-iwms-adoption",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://www.goassetworks.com/aim-assessment-needs-analysis",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          }
+        ],
+        "claims": [],
+        "link_check_ok": true,
+        "checked_at": "2026-12-28T03:40:46+00:00"
+      },
+      "email_checks": {
+        "ok": true,
+        "checks": [
+          {
+            "id": "subject_length",
+            "label": "Subject length",
+            "ok": true,
+            "level": "warn",
+            "detail": "63 characters (aim for 25-70)."
+          },
+          {
+            "id": "subject_case",
+            "label": "Subject is not all caps",
+            "ok": true,
+            "level": "warn",
+            "detail": "Boost Campus Facilities Skills & Overcome IWMS Adoption Hurdles"
+          },
+          {
+            "id": "preheader",
+            "label": "Preview text",
+            "ok": true,
+            "level": "warn",
+            "detail": "62 characters (aim for 30-140)."
+          },
+          {
+            "id": "intro_length",
+            "label": "Intro length",
+            "ok": true,
+            "level": "warn",
+            "detail": "184 characters (aim for 40-700)."
+          },
+          {
+            "id": "story_count",
+            "label": "Story count",
+            "ok": true,
+            "level": "warn",
+            "detail": "3 stories (aim for 2-5)."
+          },
+          {
+            "id": "story_links",
+            "label": "Every story has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "All story links are official."
+          },
+          {
+            "id": "spotlight",
+            "label": "Spotlight has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "https://www.goassetworks.com/aim-assessment-needs-analysis"
+          },
+          {
+            "id": "lang",
+            "label": "HTML language is set",
+            "ok": true,
+            "level": "error",
+            "detail": "lang=\"en\" is set."
+          },
+          {
+            "id": "viewport",
+            "label": "Mobile viewport is set",
+            "ok": true,
+            "level": "warn",
+            "detail": "Viewport meta tag present."
+          },
+          {
+            "id": "title",
+            "label": "HTML has a title",
+            "ok": true,
+            "level": "warn",
+            "detail": "Title tag present."
+          },
+          {
+            "id": "single_h1",
+            "label": "One main heading",
+            "ok": true,
+            "level": "warn",
+            "detail": "1 h1 headings."
+          },
+          {
+            "id": "image_alt",
+            "label": "Images have alt text",
+            "ok": true,
+            "level": "error",
+            "detail": "No images without alt text."
+          },
+          {
+            "id": "link_text",
+            "label": "Links have text and safe targets",
+            "ok": true,
+            "level": "error",
+            "detail": "All 10 links are safe and have text."
+          },
+          {
+            "id": "legal_footer",
+            "label": "Email has an unsubscribe link and mailing address",
+            "ok": true,
+            "level": "error",
+            "detail": "Unsubscribe link and address are present."
+          },
+          {
+            "id": "spam_words",
+            "label": "No common spam trigger words",
+            "ok": true,
+            "level": "warn",
+            "detail": "No common trigger words."
+          },
+          {
+            "id": "plain_text",
+            "label": "Plain-text version is clean",
+            "ok": true,
+            "level": "error",
+            "detail": "Plain-text version has text and links."
+          },
+          {
+            "id": "word_count",
+            "label": "Total word count",
+            "ok": true,
+            "level": "warn",
+            "detail": "221 words (aim for 150-1000)."
+          }
+        ]
+      }
+    },
+    {
       "id": "agent-20261228003339-ef6310ddb3",
       "created_at": "2026-12-28T00:33:39+00:00",
       "run_source": "scheduled",

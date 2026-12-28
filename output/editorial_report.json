@@ -3,41 +3,52 @@
   "model": "Groq: openai/gpt-oss-120b; fallbacks: OpenRouter free instruct models, gemini-3.8-flash, Cloudflare Workers AI",
   "status": "PENDING MARKETING APPROVAL",
   "draft": {
-    "subject": "Boost Campus Facilities Skills with New ACE Training Resources",
-    "preheader": "Explore fresh training options for your facilities team",
-    "intro": "Keeping your facilities staff up‑to‑date is essential for smooth campus operations. Our latest ACE training resources give you the tools to onboard quickly and expand expertise across your department.",
+    "subject": "Boost Campus Facilities Skills & Overcome IWMS Adoption Hurdles",
+    "preheader": "New training resources and lessons to help your campus thrive.",
+    "intro": "This week we spotlight practical training options for your facilities team and share peer‑tested lessons on why IWMS projects stumble – so you can plan smarter and empower staff today.",
     "stories": [
       {
-        "heading": "Who can view and access ACE program content?",
-        "summary": "The ACE subscription allows individuals within the Facilities Department to access course material on demand during the license period, providing easy access to training resources. It clarifies that only facilities staff are covered, while other campus departments would need separate coverage.",
-        "reason": "Helps facilities leaders understand training access limits and plan department‑wide learning.",
-        "cta": "View ACE Access",
-        "url": "https://fac.goassetworks.com/ace-faq#who-can-view-and-access-ace-program-content",
+        "heading": "Library of training courses available",
+        "summary": "AssetWorks ACE offers a ready‑made library of out‑of‑the‑box training programs that facilities teams can adopt or adapt for immediate use. The catalog provides a quick way to build competency across maintenance, operations, and safety.",
+        "reason": "archive pick – unseen ACE training item that gives leaders ready resources to upskill staff.",
+        "cta": "Explore Courses",
+        "url": "https://fac.goassetworks.com/ace#library-of-training-courses-available",
         "source": "ACE training",
-        "source_title": "Who can view and access ACE program content?",
+        "source_title": "Library of training courses available",
         "published": "",
         "from_archive": false
       },
       {
-        "heading": "Are there any training materials or resources to get started?",
-        "summary": "The ACE platform includes various videos and content pieces to help users begin with SoftChalk and maximize the system, with additional advanced help available if needed. This resource supports quick onboarding for facilities staff adopting the training system.",
-        "reason": "Provides immediate onboarding help for new ACE users.",
-        "cta": "Explore Training Resources",
-        "url": "https://fac.goassetworks.com/ace-faq#are-there-any-training-materials-or-resources-to-get-started",
+        "heading": "Does ACE include both a SoftChalk subscription and license to ACE content?",
+        "summary": "ACE subscriptions include a continuous content library plus up to five author licenses, allowing designated users to create custom courses that supplement the core material. This flexibility supports tailored learning paths for campus facilities staff.",
+        "reason": "archive pick – unseen FAQ clarifies licensing, helping leaders plan training budgets.",
+        "cta": "Read Details",
+        "url": "https://fac.goassetworks.com/ace-faq#does-ace-include-both-a-softchalk-subscription-and-license-to-ace-cont",
         "source": "ACE training",
-        "source_title": "Are there any training materials or resources to get started?",
+        "source_title": "Does ACE include both a SoftChalk subscription and license to ACE content?",
         "published": "",
         "from_archive": false
+      },
+      {
+        "heading": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
+        "summary": "A recent blog examines three common pitfalls that universities face when implementing an IWMS, drawing on peer experiences to highlight governance, data quality, and change‑management challenges. The article offers actionable advice to avoid costly setbacks.",
+        "reason": "archive pick – recent, relevant insight on IWMS adoption not used in prior drafts.",
+        "cta": "Read Article",
+        "url": "https://www.goassetworks.com/blog/why-universities-struggle-with-iwms-adoption",
+        "source": "Blog",
+        "source_title": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
+        "published": "2026-11-17",
+        "from_archive": true
       }
     ],
     "events": [],
     "spotlight": {
-      "heading": "AiM GIS",
-      "summary": "AiM GIS integration allows for easy access to maps for all AiM users without having to learn GIS. AiM-specific data elements can be tracked via new layers without affecting the original GIS maps or systems.",
+      "heading": "AiM Assessment & Needs Analysis",
+      "summary": "Facilities Managers looking for more credible assessment data can use AiM’s ANA software, which allows them to store both asset lifecycle and deficiency data within our industry-leading IWMS platform. Quality control of their information increases, benchmarking of the information becomes possible, and the access to",
       "reason": "Highlighted from the official AssetWorks product list.",
-      "cta": "Explore AiM GIS",
-      "product": "AiM GIS",
-      "url": "https://www.goassetworks.com/aim-gis"
+      "cta": "Explore AiM Assessment & Needs",
+      "product": "AiM Assessment & Needs Analysis",
+      "url": "https://www.goassetworks.com/aim-assessment-needs-analysis"
     },
     "contact": {
       "heading": "Let’s talk about your campus",
@@ -52,41 +63,52 @@
   },
   "drafts": [
     {
-      "subject": "Boost Campus Facilities Skills with New ACE Training Resources",
-      "preheader": "Explore fresh training options for your facilities team",
-      "intro": "Keeping your facilities staff up‑to‑date is essential for smooth campus operations. Our latest ACE training resources give you the tools to onboard quickly and expand expertise across your department.",
+      "subject": "Boost Campus Facilities Skills & Overcome IWMS Adoption Hurdles",
+      "preheader": "New training resources and lessons to help your campus thrive.",
+      "intro": "This week we spotlight practical training options for your facilities team and share peer‑tested lessons on why IWMS projects stumble – so you can plan smarter and empower staff today.",
       "stories": [
         {
-          "heading": "Who can view and access ACE program content?",
-          "summary": "The ACE subscription allows individuals within the Facilities Department to access course material on demand during the license period, providing easy access to training resources. It clarifies that only facilities staff are covered, while other campus departments would need separate coverage.",
-          "reason": "Helps facilities leaders understand training access limits and plan department‑wide learning.",
-          "cta": "View ACE Access",
-          "url": "https://fac.goassetworks.com/ace-faq#who-can-view-and-access-ace-program-content",
+          "heading": "Library of training courses available",
+          "summary": "AssetWorks ACE offers a ready‑made library of out‑of‑the‑box training programs that facilities teams can adopt or adapt for immediate use. The catalog provides a quick way to build competency across maintenance, operations, and safety.",
+          "reason": "archive pick – unseen ACE training item that gives leaders ready resources to upskill staff.",
+          "cta": "Explore Courses",
+          "url": "https://fac.goassetworks.com/ace#library-of-training-courses-available",
           "source": "ACE training",
-          "source_title": "Who can view and access ACE program content?",
+          "source_title": "Library of training courses available",
           "published": "",
           "from_archive": false
         },
         {
-          "heading": "Are there any training materials or resources to get started?",
-          "summary": "The ACE platform includes various videos and content pieces to help users begin with SoftChalk and maximize the system, with additional advanced help available if needed. This resource supports quick onboarding for facilities staff adopting the training system.",
-          "reason": "Provides immediate onboarding help for new ACE users.",
-          "cta": "Explore Training Resources",
-          "url": "https://fac.goassetworks.com/ace-faq#are-there-any-training-materials-or-resources-to-get-started",
+          "heading": "Does ACE include both a SoftChalk subscription and license to ACE content?",
+          "summary": "ACE subscriptions include a continuous content library plus up to five author licenses, allowing designated users to create custom courses that supplement the core material. This flexibility supports tailored learning paths for campus facilities staff.",
+          "reason": "archive pick – unseen FAQ clarifies licensing, helping leaders plan training budgets.",
+          "cta": "Read Details",
+          "url": "https://fac.goassetworks.com/ace-faq#does-ace-include-both-a-softchalk-subscription-and-license-to-ace-cont",
           "source": "ACE training",
-          "source_title": "Are there any training materials or resources to get started?",
+          "source_title": "Does ACE include both a SoftChalk subscription and license to ACE content?",
           "published": "",
           "from_archive": false
+        },
+        {
+          "heading": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
+          "summary": "A recent blog examines three common pitfalls that universities face when implementing an IWMS, drawing on peer experiences to highlight governance, data quality, and change‑management challenges. The article offers actionable advice to avoid costly setbacks.",
+          "reason": "archive pick – recent, relevant insight on IWMS adoption not used in prior drafts.",
+          "cta": "Read Article",
+          "url": "https://www.goassetworks.com/blog/why-universities-struggle-with-iwms-adoption",
+          "source": "Blog",
+          "source_title": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
+          "published": "2026-11-17",
+          "from_archive": true
         }
       ],
       "events": [],
       "spotlight": {
-        "heading": "AiM GIS",
-        "summary": "AiM GIS integration allows for easy access to maps for all AiM users without having to learn GIS. AiM-specific data elements can be tracked via new layers without affecting the original GIS maps or systems.",
+        "heading": "AiM Assessment & Needs Analysis",
+        "summary": "Facilities Managers looking for more credible assessment data can use AiM’s ANA software, which allows them to store both asset lifecycle and deficiency data within our industry-leading IWMS platform. Quality control of their information increases, benchmarking of the information becomes possible, and the access to",
         "reason": "Highlighted from the official AssetWorks product list.",
-        "cta": "Explore AiM GIS",
-        "product": "AiM GIS",
-        "url": "https://www.goassetworks.com/aim-gis"
+        "cta": "Explore AiM Assessment & Needs",
+        "product": "AiM Assessment & Needs Analysis",
+        "url": "https://www.goassetworks.com/aim-assessment-needs-analysis"
       },
       "contact": {
         "heading": "Let’s talk about your campus",
@@ -114,13 +136,13 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.204124506,
+        "queue_time": 0.178838957,
         "prompt_tokens": 1698,
-        "prompt_time": 0.040033334,
+        "prompt_time": 0.040362067,
         "completion_tokens": 33,
-        "completion_time": 0.047072093,
+        "completion_time": 0.04649613,
         "total_tokens": 1731,
-        "total_time": 0.087105427,
+        "total_time": 0.086858197,
         "completion_tokens_details": {
           "reasoning_tokens": 14
         }
@@ -132,15 +154,15 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.078555339,
-        "prompt_tokens": 2297,
-        "prompt_time": 0.052710244,
-        "completion_tokens": 1218,
-        "completion_time": 1.746694492,
-        "total_tokens": 3515,
-        "total_time": 1.799404736,
+        "queue_time": 0.182757985,
+        "prompt_tokens": 2355,
+        "prompt_time": 0.056575393,
+        "completion_tokens": 1485,
+        "completion_time": 2.080096607,
+        "total_tokens": 3840,
+        "total_time": 2.136672,
         "completion_tokens_details": {
-          "reasoning_tokens": 915
+          "reasoning_tokens": 1063
         }
       }
     }
@@ -229,8 +251,8 @@
     }
   ],
   "steering": "",
-  "skipped_seen": 58,
-  "unseen": 7,
+  "skipped_seen": 60,
+  "unseen": 5,
   "archive_fallback": false,
   "events_checked": 1,
   "products_checked": 30,
