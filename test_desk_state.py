@@ -425,13 +425,16 @@ class TickTests(unittest.TestCase):
     def test_tick_runs_due_check_and_rejects_wrong_key(self):
         with mock.patch.dict(os.environ, {'TICK_KEY': 'secret-key'}), \
              mock.patch.object(desk_api, 'read_state', return_value={'ok': True, 'decisions': {}}) as reader, \
-             mock.patch.object(desk_api, 'handle_due_drafts') as due:
+             mock.patch.object(desk_api, 'handle_due_drafts') as due, \
+             mock.patch.object(desk_api, 'ensure_daily_agent', return_value={'checked': True, 'started': False, 'reason': ''}) as backup:
             code, body = desk_api.handle_tick('')
             self.assertEqual(code, 200)
             self.assertTrue(body['ok'])
             self.assertFalse(body['due'])
+            self.assertEqual(body['agent_backup'], {'checked': True, 'started': False, 'reason': ''})
             reader.assert_called_once()
             due.assert_not_called()
+            backup.assert_called_once()
             code, body = desk_api.handle_tick('wrong')
             self.assertEqual(code, 403)
             self.assertFalse(body['ok'])
@@ -443,12 +446,97 @@ class TickTests(unittest.TestCase):
         sent = [{'draft_id': 'agent-1', 'status': 'sent', 'count': 1}]
         with mock.patch.dict(os.environ, {'TICK_KEY': ''}), \
              mock.patch.object(desk_api, 'read_state', return_value=state), \
-             mock.patch.object(desk_api, 'handle_due_drafts', return_value=(sent, False, state)) as due:
+             mock.patch.object(desk_api, 'handle_due_drafts', return_value=(sent, False, state)) as due, \
+             mock.patch.object(desk_api, 'ensure_daily_agent', return_value={'checked': True, 'started': False, 'reason': ''}):
             code, body = desk_api.handle_tick('')
         self.assertEqual(code, 200)
         self.assertTrue(body['due'])
         self.assertEqual(body['sent'], sent)
         due.assert_called_once()
+
+
+class AgentBackupTests(unittest.TestCase):
+    def _backup(self, now, drafts=None, runs=None, hour='', dispatch_error=None):
+        calls = []
+
+        def fake_dispatch(workflow, inputs=None, poster=None):
+            calls.append((workflow, inputs))
+            if dispatch_error:
+                raise dispatch_error
+
+        with mock.patch.dict(os.environ, {'GITHUB_TOKEN': 'tok', 'GITHUB_WORKFLOW': 'newsletter.yml',
+                                          'AGENT_BACKUP_HOUR_UTC': hour}), \
+             mock.patch.object(desk_api, 'github_read_json', return_value=({'drafts': drafts or []}, 'sha')), \
+             mock.patch.object(desk_api, 'agent_runs', return_value=runs or []) as runs_mock, \
+             mock.patch.object(desk_api, 'dispatch_workflow', side_effect=fake_dispatch):
+            result = desk_api.ensure_daily_agent(now=now)
+        return result, calls, runs_mock
+
+    def test_before_backup_hour_does_nothing(self):
+        result, calls, runs_mock = self._backup('2026-12-28T13:59:00Z')
+        self.assertTrue(result['checked'])
+        self.assertFalse(result['started'])
+        self.assertEqual(calls, [])
+        runs_mock.assert_not_called()
+
+    def test_starts_backup_when_no_automatic_draft_today(self):
+        drafts = [{'id': 'agent-old', 'run_source': 'scheduled', 'created_at': '2026-12-27T12:30:00+00:00'},
+                  {'id': 'agent-manual', 'run_source': 'manual', 'created_at': '2026-12-28T03:40:00+00:00'}]
+        runs = [{'created': desk_api._parse_dt('2026-12-27T12:30:00Z'), 'status': 'completed'}]
+        result, calls, _ = self._backup('2026-12-28T14:00:00Z', drafts=drafts, runs=runs)
+        self.assertTrue(result['started'])
+        self.assertEqual(calls, [('newsletter.yml', {'run_source': 'scheduled'})])
+
+    def test_skips_when_automatic_draft_exists_today(self):
+        drafts = [{'id': 'agent-1', 'run_source': 'scheduled', 'created_at': '2026-12-28T12:30:00+00:00'}]
+        result, calls, _ = self._backup('2026-12-28T15:00:00Z', drafts=drafts)
+        self.assertFalse(result['started'])
+        self.assertIn('already on the desk', result['reason'])
+        self.assertEqual(calls, [])
+
+    def test_skips_when_an_agent_run_is_active(self):
+        runs = [{'created': desk_api._parse_dt('2026-12-28T12:05:00Z'), 'status': 'in_progress'}]
+        result, calls, _ = self._backup('2026-12-28T14:00:00Z', runs=runs)
+        self.assertFalse(result['started'])
+        self.assertIn('active', result['reason'])
+        self.assertEqual(calls, [])
+
+    def test_skips_when_a_run_started_since_backup_hour(self):
+        runs = [{'created': desk_api._parse_dt('2026-12-28T14:30:00Z'), 'status': 'completed'}]
+        result, calls, _ = self._backup('2026-12-28T16:00:00Z', runs=runs)
+        self.assertFalse(result['started'])
+        self.assertIn('since the backup hour', result['reason'])
+        self.assertEqual(calls, [])
+
+    def test_off_disables_backup(self):
+        result, calls, _ = self._backup('2026-12-28T20:00:00Z', hour='off')
+        self.assertFalse(result['checked'])
+        self.assertFalse(result['started'])
+        self.assertEqual(calls, [])
+
+    def test_custom_hour_and_bad_value(self):
+        result, calls, _ = self._backup('2026-12-28T16:30:00Z', hour='16')
+        self.assertTrue(result['started'])
+        result, calls, _ = self._backup('2026-12-28T13:59:00Z', hour='99')
+        self.assertFalse(result['started'])
+        self.assertEqual(calls, [])
+
+    def test_dispatch_failure_fails_safe(self):
+        result, calls, _ = self._backup('2026-12-28T14:00:00Z', dispatch_error=RuntimeError('GitHub returned HTTP 500'))
+        self.assertTrue(result['checked'])
+        self.assertFalse(result['started'])
+        self.assertIn('HTTP 500', result['reason'])
+
+    def test_automatic_draft_must_be_same_utc_day(self):
+        self.assertTrue(desk_api.has_automatic_draft_today(
+            {'drafts': [{'run_source': 'scheduled', 'created_at': '2026-12-28T00:10:00+00:00'}]},
+            desk_api._parse_dt('2026-12-28T12:00:00Z').date()))
+        self.assertFalse(desk_api.has_automatic_draft_today(
+            {'drafts': [{'run_source': 'manual', 'created_at': '2026-12-28T12:10:00+00:00'}]},
+            desk_api._parse_dt('2026-12-28T12:00:00Z').date()))
+        self.assertFalse(desk_api.has_automatic_draft_today(
+            {'drafts': [{'run_source': 'scheduled', 'created_at': '2026-12-27T23:50:00+00:00'}]},
+            desk_api._parse_dt('2026-12-28T12:00:00Z').date()))
 
 
 class DispatchTests(unittest.TestCase):

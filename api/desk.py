@@ -4,7 +4,7 @@ Routes:
     GET  /api/desk?action=health   Public status, or signed-in capabilities with a Bearer token.
     GET  /api/desk?action=state    Read the shared reviewer decisions and edits (signed in).
     GET  /api/desk?action=public_state  Read-only shared desk status for the signed-out page (no email addresses).
-    GET  /api/desk?action=tick      External cron tick; sends due drafts and starts the backup scheduler. No key needed.
+    GET  /api/desk?action=tick      External cron tick; sends due drafts, starts the backup scheduler, and starts the daily agent when the scheduled run is late or missing. No key needed.
     POST /api/desk                 JSON body with "action": "login", "state", "decision", "run", "send", or "compile".
 
 All actions except health and login need a signed login token in the
@@ -41,6 +41,7 @@ Environment variables:
     EMAIL_FROM        Verified Brevo sender email (optional; found in the account if missing)
     EMAIL_FROM_NAME   Optional sender name (default: AssetWorks Facilities)
     VERCEL_SEND_MAX_RECIPIENTS  Scheduled recipients sent from Vercel per draft (default 25; larger lists wait for the Actions backup)
+    AGENT_BACKUP_HOUR_UTC  Hour in UTC after which the tick starts the daily agent when today has no automatic draft (default 14; 0 to 23, or off)
 
 This file is self-contained on purpose, so the Vercel function has no local
 imports. The email rendering mirrors send.py.
@@ -1442,8 +1443,107 @@ def tick_key_status(key):
     return hmac.compare_digest(supplied, expected)
 
 
+AGENT_BACKUP_HOUR_UTC = 14
+
+
+def agent_backup_hour():
+    """Hour in UTC after which the tick may start the daily agent. None when off."""
+    raw = os.getenv('AGENT_BACKUP_HOUR_UTC', '').strip().lower()
+    if raw in ('off', 'none', 'no', 'false'):
+        return None
+    try:
+        hour = int(raw) if raw else AGENT_BACKUP_HOUR_UTC
+    except ValueError:
+        return AGENT_BACKUP_HOUR_UTC
+    return hour if 0 <= hour <= 23 else AGENT_BACKUP_HOUR_UTC
+
+
+def agent_runs(workflow, getter=None):
+    """Return recent runs of the agent workflow as [{'created': datetime, 'status': str}]."""
+    token = os.getenv('GITHUB_TOKEN', '').strip()
+    if not token:
+        raise RuntimeError('The backend has no GitHub token. Add GITHUB_TOKEN in Vercel and redeploy.')
+    repo = os.getenv('GITHUB_REPO', 'StrattonSS/assetworks-newsletter-demo').strip() or 'StrattonSS/assetworks-newsletter-demo'
+    api = os.getenv('GITHUB_API_URL', GITHUB_API).strip().rstrip('/') or GITHUB_API
+    url = '%s/repos/%s/actions/workflows/%s/runs?per_page=20' % (
+        api, repo, urllib.parse.quote(workflow, safe=''))
+    status, body = (getter or _get)(url, github_headers(token))
+    if status != 200:
+        raise RuntimeError('GitHub could not list workflow runs (HTTP %s).' % status)
+    try:
+        runs = json.loads(body).get('workflow_runs') or []
+    except (ValueError, AttributeError):
+        runs = []
+    out = []
+    for item in runs:
+        if not isinstance(item, dict):
+            continue
+        created = _parse_dt(item.get('created_at'))
+        if created is None:
+            continue
+        if created.tzinfo is None:
+            created = created.replace(tzinfo=datetime.timezone.utc)
+        out.append({'created': created, 'status': str(item.get('status') or '')})
+    return out
+
+
+def has_automatic_draft_today(drafts_doc, day):
+    """True when a draft from a scheduled run (run_source scheduled) was published on this UTC day."""
+    drafts = drafts_doc.get('drafts', []) if isinstance(drafts_doc, dict) else []
+    for draft in drafts:
+        if not isinstance(draft, dict) or draft.get('run_source') != 'scheduled':
+            continue
+        created = _parse_dt(draft.get('created_at'))
+        if created is None:
+            continue
+        if created.tzinfo is None:
+            created = created.replace(tzinfo=datetime.timezone.utc)
+        if created.astimezone(datetime.timezone.utc).date() == day:
+            return True
+    return False
+
+
+def ensure_daily_agent(now=None, getter=None, poster=None):
+    """Start the daily agent when today has no automatic draft yet and the schedule looks late or skipped.
+
+    Called from the tick only, after AGENT_BACKUP_HOUR_UTC (default 14:00 UTC, two hours
+    after the 12:00 UTC cron). It skips when today already has a draft with run_source
+    'scheduled', when a run of the agent workflow is active, or when any run of that
+    workflow started at or after the backup hour today. The backup run gets run_source
+    'scheduled', so the desk shows it as Automatic run. Fails safe: it never raises.
+    """
+    hour = agent_backup_hour()
+    if hour is None:
+        return {'checked': False, 'started': False, 'reason': 'The agent backup trigger is off.'}
+    if not os.getenv('GITHUB_TOKEN', '').strip():
+        return {'checked': False, 'started': False, 'reason': 'No GitHub token.'}
+    now_dt = now if now is not None else datetime.datetime.now(datetime.timezone.utc)
+    if isinstance(now_dt, str):
+        now_dt = _parse_dt(now_dt) or datetime.datetime.now(datetime.timezone.utc)
+    if now_dt.tzinfo is None:
+        now_dt = now_dt.replace(tzinfo=datetime.timezone.utc)
+    now_dt = now_dt.astimezone(datetime.timezone.utc)
+    if now_dt.hour < hour:
+        return {'checked': True, 'started': False, 'reason': 'Before the backup hour.'}
+    workflow = os.getenv('GITHUB_WORKFLOW', 'newsletter.yml').strip() or 'newsletter.yml'
+    since = now_dt.replace(hour=hour, minute=0, second=0, microsecond=0)
+    try:
+        drafts_doc, _ = github_read_json(DRAFTS_PATH, getter=getter)
+        if has_automatic_draft_today(drafts_doc, now_dt.date()):
+            return {'checked': True, 'started': False, 'reason': 'An automatic draft is already on the desk today.'}
+        runs = agent_runs(workflow, getter=getter)
+        if any(run['status'] in ('queued', 'in_progress', 'waiting', 'pending') for run in runs):
+            return {'checked': True, 'started': False, 'reason': 'An agent run is active now.'}
+        if any(run['created'] >= since for run in runs):
+            return {'checked': True, 'started': False, 'reason': 'An agent run already started since the backup hour.'}
+        dispatch_workflow(workflow, {'run_source': 'scheduled'}, poster=poster)
+        return {'checked': True, 'started': True, 'reason': 'Started the backup run.'}
+    except Exception as exc:
+        return {'checked': True, 'started': False, 'reason': str(exc)[:200]}
+
+
 def handle_tick(key):
-    """Handle one external cron tick. Sends due drafts from Vercel and starts the backup scheduler."""
+    """Handle one external cron tick. Sends due drafts, starts the backup scheduler, and backs up the daily agent run."""
     if not tick_key_status(key):
         return 403, {'ok': False, 'error': 'The tick key is not correct.'}
     state = read_state()
@@ -1452,7 +1552,8 @@ def handle_tick(key):
     started = False
     if due:
         sent, started, _ = handle_due_drafts(state)
-    return 200, {'ok': True, 'due': due, 'sent': sent, 'started': started}
+    agent = ensure_daily_agent()
+    return 200, {'ok': True, 'due': due, 'sent': sent, 'started': started, 'agent_backup': agent}
 
 
 def dispatch_run(poster=None, steering=''):

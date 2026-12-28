@@ -17,6 +17,11 @@ on:
         required: false
         type: string
         default: '1'
+      run_source:
+        description: 'Leave empty for a manual run. The backup trigger from the desk tick sets scheduled.'
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: write
@@ -47,6 +52,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           STEERING_NOTE: ${{ inputs.steering }}
           DRAFT_COUNT: ${{ inputs.count }}
+          RUN_SOURCE: ${{ inputs.run_source }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Always start on Groq, the most reliable free route, for demo runs.
           MODEL_ROTATE: '0'
