@@ -2414,3 +2414,312 @@ body.modal-open { overflow: hidden; }
 
 .broken-link,
 .claim-warning { color: var(--burgundy); }
+
+/* Clean layout */
+
+.hero {
+  padding-top: 12px;
+  padding-bottom: 14px;
+}
+
+.hero h1 {
+  font-size: 26px;
+}
+
+.overview {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.7fr);
+  gap: 10px;
+  margin-top: 12px;
+  align-items: start;
+}
+
+.stat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  padding: 10px 14px;
+}
+
+.stat-label {
+  margin: 0;
+}
+
+.stat-value {
+  font-size: 22px;
+}
+
+.stat-note {
+  display: none;
+}
+
+.stat-status {
+  display: block;
+}
+
+.stat-status .stat-label {
+  display: block;
+  margin-bottom: 2px;
+}
+
+.stat-status .status-bar {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.stat-status .run-row {
+  margin-top: 6px;
+}
+
+.stat-status .run-msg {
+  font-size: 11.5px;
+}
+
+.steering-box {
+  margin-top: 6px;
+}
+
+.steering-box summary {
+  cursor: pointer;
+  font-family: "Open Sans", "Segoe UI", system-ui, sans-serif;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.steering-box .steering-note {
+  margin-top: 6px;
+}
+
+.sync-note {
+  margin: 8px 0 0;
+  font-size: 12px;
+}
+
+.desk-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 20px;
+  align-items: start;
+  margin-top: 4px;
+}
+
+.desk-main {
+  min-width: 0;
+}
+
+.desk-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: sticky;
+  top: 12px;
+}
+
+.board-section {
+  margin-top: 18px;
+  scroll-margin-top: 12px;
+}
+
+.desk-main .board-section:first-child {
+  margin-top: 12px;
+}
+
+.section-head {
+  align-items: center;
+  margin-bottom: 10px;
+  gap: 8px 14px;
+}
+
+.section-head h2 {
+  margin: 0;
+  font-size: 19px;
+}
+
+.section-hint,
+.step-label {
+  display: none;
+}
+
+.card-grid {
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 12px;
+}
+
+.card {
+  padding: 0 18px 14px;
+}
+
+.card-top {
+  margin: 0 -18px 10px;
+  padding: 8px 18px;
+  gap: 6px;
+}
+
+.card-subject {
+  font-size: 18px;
+  margin-bottom: 4px;
+}
+
+.card-brief {
+  margin-bottom: 2px;
+}
+
+.card-brief-detail {
+  -webkit-line-clamp: 1;
+  font-size: 13px;
+}
+
+.card-toggle-label {
+  padding: 4px 9px;
+  font-size: 11px;
+}
+
+.desk-side .source-health {
+  margin-top: 0;
+  padding: 10px 12px 12px;
+}
+
+.desk-side .source-health-head h2 {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+.desk-side .source-health-list {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+
+.desk-side .source-health-row {
+  display: flex;
+  border-radius: 8px;
+  padding: 5px 8px;
+  font-size: 11.5px;
+}
+
+.desk-side .hint {
+  margin: 6px 0 0;
+  font-size: 11.5px;
+}
+
+.desk-side .subscriber-add-row {
+  margin: 6px 0;
+}
+
+.desk-side .subscriber-add-row input {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+.desk-side .subscriber-add-row .btn,
+.desk-side .subscriber-import-row .btn {
+  width: 100%;
+}
+
+.desk-side .subscriber-import-row {
+  margin: 6px 0;
+}
+
+.desk-side .subscriber-import-row input[type="file"] {
+  max-width: 100%;
+}
+
+.footnote {
+  margin-top: 20px;
+}
+
+@media (max-width: 960px) {
+  .overview {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .stat-status {
+    grid-column: 1 / -1;
+  }
+
+  .desk-layout {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .desk-side {
+    position: static;
+  }
+}
+
+@media (max-width: 760px) {
+  .hero {
+    padding-top: 8px;
+    padding-bottom: 10px;
+  }
+
+  .hero h1 {
+    font-size: 22px;
+  }
+
+  .overview {
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .stat {
+    display: block;
+    padding: 8px 10px;
+  }
+
+  .stat-label {
+    font-size: 11px;
+  }
+
+  .stat-value {
+    font-size: 20px;
+  }
+
+  .stat-status {
+    padding: 10px 12px 12px;
+  }
+
+  .section-head {
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .section-head h2 {
+    font-size: 17px;
+  }
+
+  .board-section {
+    margin-top: 14px;
+  }
+
+  .card-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .card {
+    padding: 0 14px 12px;
+  }
+
+  .card-top {
+    margin: 0 -14px 10px;
+    padding: 8px 14px;
+  }
+
+  .card-subject {
+    font-size: 17px;
+  }
+
+  .desk-layout .btn {
+    min-height: 40px;
+  }
+
+  .desk-layout .subscriber-add-row .btn {
+    width: 100%;
+  }
+
+  .footnote {
+    font-size: 12px;
+  }
+}

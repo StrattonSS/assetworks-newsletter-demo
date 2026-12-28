@@ -2990,9 +2990,42 @@
     }).catch(function () {});
   }
 
+  function reloadSharedData() {
+    return Promise.all([
+      loadJson(DATA_URL).catch(function () { return null; }),
+      loadJson(STATUS_URL).catch(function () { return null; }),
+      loadJson(CLICKS_URL).catch(function () { return null; })
+    ]).then(function (results) {
+      var dataDoc = results[0];
+      var status = results[1];
+      var clicksDoc = results[2];
+      var changed = false;
+      if (dataDoc && Array.isArray(dataDoc.drafts) && JSON.stringify(dataDoc.drafts) !== JSON.stringify(remoteDrafts)) {
+        remoteDrafts = dataDoc.drafts;
+        changed = true;
+      }
+      if (status && JSON.stringify(status) !== JSON.stringify(remoteStatus)) {
+        remoteStatus = status;
+        changed = true;
+      }
+      if (clicksDoc) {
+        var clicks = clicksDoc.drafts && typeof clicksDoc.drafts === 'object' ? clicksDoc.drafts : {};
+        if (JSON.stringify(clicks) !== JSON.stringify(remoteClicks)) {
+          remoteClicks = clicks;
+          changed = true;
+        }
+      }
+      if (changed) render();
+    });
+  }
+
   function refreshShared() {
     if (document.hidden) return;
-    refreshClicks();
+    if (runningAgent || compiling) return;
+    if (Object.keys(editing).some(function (k) { return editing[k]; })) return;
+    if (Object.keys(sendMode).some(function (k) { return sendMode[k]; })) return;
+    if (Object.keys(revising).some(function (k) { return revising[k]; })) return;
+    reloadSharedData().catch(function () {});
     if (!localApi) {
       loadPublicDesk().then(function (doc) {
         if (localApi) return;
@@ -3004,10 +3037,6 @@
       }).catch(function () {});
       return;
     }
-    if (runningAgent || compiling) return;
-    if (Object.keys(editing).some(function (k) { return editing[k]; })) return;
-    if (Object.keys(sendMode).some(function (k) { return sendMode[k]; })) return;
-    if (Object.keys(revising).some(function (k) { return revising[k]; })) return;
     deskPost('state', {}).then(function (res) {
       return res.json().catch(function () { return null; });
     }).then(function (js) {
@@ -3203,7 +3232,7 @@
         }
       });
     }
-    window.setInterval(refreshShared, 15000);
+    window.setInterval(refreshShared, 10000);
 
     var backToTopEl = document.getElementById('back-to-top');
     if (backToTopEl) {

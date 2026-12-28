@@ -21,15 +21,13 @@
     </div>
     <div class="wrap hero">
       <h1>Editorial Desk</h1>
-      <p class="lede">Review the agent&rsquo;s newsletter draft, request changes, and hold it for a send time. No email is sent to customers.</p>
     </div>
   </header>
 
   <main class="wrap main">
     <section id="connect-panel" class="connect-panel" aria-label="Desk API connection" hidden>
       <div class="connect-head">
-        <p class="step-label">Live actions</p>
-        <p class="connect-help">Sign in to the desk API with your account to approve, edit, schedule, or send drafts, share them with your team, and use <strong>Run agent now</strong>, <strong>Send</strong>, <strong>Schedule</strong>, and <strong>Build combined draft</strong>. Without a sign-in, the page is read-only. Your password is not saved. This browser keeps only the session token and account name.</p>
+        <p class="connect-help">Sign in to approve, edit, schedule, or send drafts, and to share them with the team. Without a sign-in, the page is read-only. Your password is not saved.</p>
       </div>
       <div class="connect-fields">
         <div class="connect-field" id="api-url-field" hidden>
@@ -65,153 +63,131 @@
 
     <section class="overview" aria-label="Summary">
       <a class="stat stat-link" href="#review">
-        <p class="stat-label">Waiting for review</p>
-        <p class="stat-value" id="stat-review">0</p>
-        <p class="stat-note">Drafts that need your decision</p>
+        <span class="stat-label">Waiting for review</span>
+        <span class="stat-value" id="stat-review">0</span>
       </a>
       <a class="stat stat-link" href="#scheduled">
-        <p class="stat-label">Approved &amp; scheduled</p>
-        <p class="stat-value" id="stat-scheduled">0</p>
-        <p class="stat-note">Drafts approved or scheduled</p>
+        <span class="stat-label">Approved &amp; scheduled</span>
+        <span class="stat-value" id="stat-scheduled">0</span>
       </a>
       <a class="stat stat-link" href="#sent">
-        <p class="stat-label">Sent</p>
-        <p class="stat-value" id="stat-sent">0</p>
-        <p class="stat-note">Last 25 sent emails</p>
+        <span class="stat-label">Sent</span>
+        <span class="stat-value" id="stat-sent">0</span>
       </a>
       <div class="stat stat-status">
         <p class="stat-label">Agent status</p>
         <div id="status-bar" class="status-bar" role="status"></div>
-        <p class="stat-note">Runs 8 times a day on GitHub Actions</p>
         <div class="run-row">
           <button type="button" id="run-agent-btn" class="btn btn-small" hidden>Run agent now</button>
           <span id="run-agent-msg" class="run-msg" role="status"></span>
         </div>
-        <p class="run-disclaimer">Running the agent now can take time. A run usually takes 1 to 2 minutes. Keep this page open to watch each step.</p>
         <div id="run-progress" class="run-progress" aria-live="polite" hidden>
           <p id="run-progress-title" class="run-progress-title"></p>
           <p id="run-progress-detail" class="run-progress-detail"></p>
           <ol id="run-progress-steps" class="run-progress-steps"></ol>
         </div>
-        <label class="steering-label" for="steering-note">Steering note for the next run (optional)</label>
-        <textarea id="steering-note" class="steering-note" placeholder="For example: focus on energy and capital planning this week"></textarea>
+        <details class="steering-box">
+          <summary>Steering note for the next run (optional)</summary>
+          <textarea id="steering-note" class="steering-note" aria-label="Steering note for the next run" placeholder="For example: focus on energy and capital planning this week"></textarea>
+        </details>
       </div>
     </section>
 
     <p id="sync-note" class="sync-note" role="status"></p>
 
-    <section id="source-health" class="source-health" aria-labelledby="source-health-title" hidden>
-      <div class="source-health-head">
-        <p class="step-label">Source health</p>
-        <h2 id="source-health-title">Official sources in the last run</h2>
-      </div>
-      <div id="source-health-list" class="source-health-list"></div>
-    </section>
-
-    <section id="subscriber-panel" class="source-health subscriber-panel" aria-labelledby="subscriber-title">
-      <div class="source-health-head">
-        <p class="step-label">Audience</p>
-        <h2 id="subscriber-title">Subscribers</h2>
-      </div>
-      <p class="hint">The subscriber list is stored in your private store. Emails are hidden on this page. Add reviewer or opt-in addresses only.</p>
-      <div class="subscriber-add-row">
-        <input id="subscriber-email" type="email" placeholder="name@example.com" autocomplete="off" spellcheck="false">
-        <button type="button" id="subscriber-add" class="btn btn-small">Add subscriber</button>
-      </div>
-      <div class="subscriber-add-row">
-        <input id="subscriber-remove-email" type="email" placeholder="name@example.com to remove" autocomplete="off" spellcheck="false">
-        <button type="button" id="subscriber-remove" class="btn btn-small secondary">Remove subscriber</button>
-      </div>
-      <p class="hint">To remove someone, type their email above. The address is removed only if it is on the list. People can also remove themselves with the unsubscribe link in any email.</p>
-      <div class="subscriber-import-row">
-        <label for="subscriber-csv">Import from a CSV file</label>
-        <input id="subscriber-csv" type="file" accept=".csv,text/csv">
-        <button type="button" id="subscriber-import" class="btn btn-small secondary">Import CSV</button>
-      </div>
-      <p class="hint">The file can have one email address per line or a column of addresses. Header rows and other columns are ignored. The list holds up to 200 addresses. Addresses already on the list are skipped.</p>
-      <p id="subscriber-msg" class="run-msg" role="status"></p>
-      <p id="subscriber-count" class="hint"></p>
-    </section>
-
-    <section id="review" class="board-section" aria-labelledby="review-title">
-      <div class="section-head review-head">
-        <div>
-          <p class="step-label">Step 1</p>
-          <h2 id="review-title">Ready for review</h2>
-          <p class="section-hint">Each draft starts collapsed. Select a draft to open it, preview the email, edit the text, approve it, or ask the agent to make changes. Tick highlights from any draft to build one combined issue.</p>
-        </div>
-        <span id="review-count" class="count-pill">0 drafts</span>
-      </div>
-      <div id="compile-tray" class="compile-tray" aria-label="Weekly issue builder" hidden>
-        <div class="compile-head">
-          <div>
-            <p class="step-label">Weekly issue builder</p>
-            <p id="compile-summary" class="compile-summary"></p>
+    <div class="desk-layout">
+      <div class="desk-main">
+        <section id="review" class="board-section" aria-labelledby="review-title">
+          <div class="section-head review-head">
+            <h2 id="review-title">Ready for review</h2>
+            <span id="review-count" class="count-pill">0 drafts</span>
           </div>
-          <button type="button" id="compile-clear" class="link-btn">Clear picks</button>
-        </div>
-        <label for="compile-notes">Notes for the AI (optional)</label>
-        <textarea id="compile-notes" placeholder="For example: make energy and capital planning the theme"></textarea>
-        <div class="compile-actions">
-          <button type="button" id="compile-build" class="btn">Build combined draft</button>
-          <span id="compile-msg" class="run-msg" role="status"></span>
-        </div>
-      </div>
-      <div id="review-list" class="card-grid"></div>
-    </section>
+          <div id="compile-tray" class="compile-tray" aria-label="Weekly issue builder" hidden>
+            <div class="compile-head">
+              <div>
+                <p class="compile-summary" id="compile-summary"></p>
+              </div>
+              <button type="button" id="compile-clear" class="link-btn">Clear picks</button>
+            </div>
+            <label for="compile-notes">Notes for the AI (optional)</label>
+            <textarea id="compile-notes" placeholder="For example: make energy and capital planning the theme"></textarea>
+            <div class="compile-actions">
+              <button type="button" id="compile-build" class="btn">Build combined draft</button>
+              <span id="compile-msg" class="run-msg" role="status"></span>
+            </div>
+          </div>
+          <div id="review-list" class="card-grid"></div>
+        </section>
 
-    <section id="scheduled" class="board-section" aria-labelledby="scheduled-title">
-      <div class="section-head scheduled-head">
-        <div>
-          <p class="step-label">Step 2</p>
-          <h2 id="scheduled-title">Approved &amp; scheduled</h2>
-          <p class="section-hint">Approved drafts and scheduled sends. The scheduled sender runs on GitHub Actions within a few minutes of the send time. Sent emails move to Recently sent.</p>
-        </div>
-        <div class="section-tools">
-          <button type="button" id="discard-approved" class="btn btn-small secondary" hidden>Discard all approved</button>
-          <span id="scheduled-count" class="count-pill">0 drafts</span>
-        </div>
-      </div>
-      <div id="scheduled-list" class="card-grid"></div>
-    </section>
+        <section id="scheduled" class="board-section" aria-labelledby="scheduled-title">
+          <div class="section-head scheduled-head">
+            <h2 id="scheduled-title">Approved &amp; scheduled</h2>
+            <div class="section-tools">
+              <button type="button" id="discard-approved" class="btn btn-small secondary" hidden>Discard all approved</button>
+              <span id="scheduled-count" class="count-pill">0 drafts</span>
+            </div>
+          </div>
+          <div id="scheduled-list" class="card-grid"></div>
+        </section>
 
-    <section id="sent" class="board-section" aria-labelledby="sent-title">
-      <div class="section-head">
-        <div>
-          <p class="step-label">Sent archive</p>
-          <h2 id="sent-title">Recently sent</h2>
-          <p class="section-hint">The last 25 weekly newsletters that went out, newest first. That is about 6 months of weekly sends.</p>
-        </div>
-        <span id="sent-count" class="count-pill">0 sent</span>
-      </div>
-      <div id="sent-list" class="card-grid"></div>
-    </section>
+        <section id="sent" class="board-section" aria-labelledby="sent-title">
+          <div class="section-head">
+            <h2 id="sent-title">Recently sent</h2>
+            <span id="sent-count" class="count-pill">0 sent</span>
+          </div>
+          <div id="sent-list" class="card-grid"></div>
+        </section>
 
-    <section id="discarded" class="board-section" aria-labelledby="discarded-title" hidden>
-      <div class="section-head">
-        <div>
-          <p class="step-label">Archive</p>
-          <h2 id="discarded-title">Discarded drafts</h2>
-          <p class="section-hint">Drafts removed from the desk. They are not approved and they are not sent. Select <strong>Restore to review</strong> to move a draft back to Ready for review.</p>
-        </div>
-        <span id="discarded-count" class="count-pill">0 drafts</span>
-      </div>
-      <div id="discarded-list" class="card-grid"></div>
-    </section>
+        <section id="discarded" class="board-section" aria-labelledby="discarded-title" hidden>
+          <div class="section-head">
+            <h2 id="discarded-title">Discarded drafts</h2>
+            <span id="discarded-count" class="count-pill">0 drafts</span>
+          </div>
+          <div id="discarded-list" class="card-grid"></div>
+        </section>
 
-    <section id="click-report" class="source-health click-report" aria-labelledby="click-report-title" hidden>
-      <div class="source-health-head">
-        <p class="step-label">Engagement</p>
-        <h2 id="click-report-title">Click report</h2>
+        <section id="click-report" class="source-health click-report" aria-labelledby="click-report-title" hidden>
+          <div class="source-health-head">
+            <h2 id="click-report-title">Click report</h2>
+          </div>
+          <p class="hint">Some email security tools open links to check them. Those automatic checks can count as clicks or opens.</p>
+          <div id="click-report-list" class="click-report-list"></div>
+        </section>
       </div>
-      <p class="hint">Each sent email, newest first, with the links that were clicked and the click count for each link. Test clicks are hidden.</p>
-      <p class="hint">Note: some email security tools open links to check them. Those automatic checks can count as clicks or opens.</p>
-      <div id="click-report-list" class="click-report-list"></div>
-    </section>
+
+      <aside class="desk-side" aria-label="Tools">
+        <section id="source-health" class="source-health" aria-labelledby="source-health-title" hidden>
+          <div class="source-health-head">
+            <h2 id="source-health-title">Source health</h2>
+          </div>
+          <div id="source-health-list" class="source-health-list"></div>
+        </section>
+
+        <section id="subscriber-panel" class="source-health subscriber-panel" aria-labelledby="subscriber-title">
+          <div class="source-health-head">
+            <h2 id="subscriber-title">Subscribers</h2>
+          </div>
+          <div class="subscriber-add-row">
+            <input id="subscriber-email" type="email" placeholder="name@example.com" autocomplete="off" spellcheck="false">
+            <button type="button" id="subscriber-add" class="btn btn-small">Add subscriber</button>
+          </div>
+          <div class="subscriber-add-row">
+            <input id="subscriber-remove-email" type="email" placeholder="name@example.com to remove" autocomplete="off" spellcheck="false">
+            <button type="button" id="subscriber-remove" class="btn btn-small secondary">Remove subscriber</button>
+          </div>
+          <div class="subscriber-import-row">
+            <label for="subscriber-csv">Import CSV</label>
+            <input id="subscriber-csv" type="file" accept=".csv,text/csv">
+            <button type="button" id="subscriber-import" class="btn btn-small secondary">Import CSV</button>
+          </div>
+          <p id="subscriber-msg" class="run-msg" role="status"></p>
+          <p id="subscriber-count" class="hint"></p>
+        </section>
+      </aside>
+    </div>
 
     <p class="footnote">
-      When signed in to the desk API, edits, story order, approvals, and schedules are saved for the whole team. Anyone can view the page and the automatic updates without signing in. Without a sign-in, the desk is read-only: you can open a draft and preview the email, but you cannot approve, edit, schedule, or send.
-      The agent runs 8 times a day on GitHub Actions and publishes a new draft to this page from blog posts, upcoming events, and a product spotlight. That gives the team 8 drafts a day to pick from, and the weekly issue builder combines chosen highlights into one draft. Scheduled sends go to the reviewer addresses you enter, through Brevo, within a few minutes after the scheduled time. This demo does not send to a customer list.
+      When signed in, edits, story order, approvals, and schedules are saved for the whole team. Anyone can view the page without signing in. Scheduled sends go to the reviewer addresses you enter, through Brevo, within a few minutes after the scheduled time. This demo does not send to a customer list.
       <button type="button" id="reset-btn" class="link-btn">Reset demo data</button>
     </p>
   </main>
