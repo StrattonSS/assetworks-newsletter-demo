@@ -1,39 +1,54 @@
 {
-  "last_run": "2026-12-28T03:40:46+00:00",
+  "last_run": "2026-12-28T19:11:51+00:00",
   "status": "success",
-  "subject": "Boost Campus Facilities Skills & Overcome IWMS Adoption Hurdles",
+  "subject": "New Training Tracks, Subscription Coverage, and Learner Roles for Campus Facilities Teams",
   "stories": 3,
   "mode": "LIVE CLOUD WITH FREE FALLBACK",
   "model": "Groq: openai/gpt-oss-120b",
-  "draft_id": "agent-20261228034046-6e8e34a0c2",
+  "draft_id": "agent-20261228191151-b529075418",
   "work": {
     "checked": 65,
-    "skipped": 60,
-    "unseen": 5,
+    "skipped": 62,
+    "unseen": 3,
     "stories": 3,
     "events": 0,
-    "spotlight": "AiM Assessment & Needs Analysis",
+    "spotlight": "AiM Green & Sustainability",
     "archive_fallback": false,
     "tool_calls": 1,
-    "model_calls": 2,
-    "tokens": 5571,
+    "model_calls": 4,
+    "tokens": 9787,
     "fallback_used": false,
     "chosen": [
       {
-        "title": "Library of training courses available",
-        "url": "https://fac.goassetworks.com/ace#library-of-training-courses-available"
+        "title": "And more",
+        "url": "https://fac.goassetworks.com/ace#and-more"
       },
       {
-        "title": "Does ACE include both a SoftChalk subscription and license to ACE content?",
-        "url": "https://fac.goassetworks.com/ace-faq#does-ace-include-both-a-softchalk-subscription-and-license-to-ace-cont"
+        "title": "Do learners need to be part of our facilities team or can it be any AiM user or certain users in other departments on campus?",
+        "url": "https://fac.goassetworks.com/ace-faq#do-learners-need-to-be-part-of-our-facilities-team-or-can-it-be-any-ai"
       },
       {
-        "title": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
-        "url": "https://www.goassetworks.com/blog/why-universities-struggle-with-iwms-adoption"
+        "title": "What is the difference between an \"author\" and a \"learner\"?",
+        "url": "https://fac.goassetworks.com/ace-faq#what-is-the-difference-between-an-author-and-a-learner"
       }
     ]
   },
   "history": [
+    {
+      "run_at": "2026-12-28T19:11:51+00:00",
+      "status": "success",
+      "subject": "New Training Tracks, Subscription Coverage, and Learner Roles for Campus Facilities Teams",
+      "stories": 3,
+      "events": 0,
+      "spotlight": "AiM Green & Sustainability",
+      "archive_fallback": false,
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "model": "Groq: openai/gpt-oss-120b",
+      "draft_id": "agent-20261228191151-b529075418",
+      "checked": 65,
+      "skipped": 62,
+      "tokens": 9787
+    },
     {
       "run_at": "2026-12-28T03:40:46+00:00",
       "status": "success",
@@ -186,21 +201,6 @@
       "checked": 62,
       "skipped": 34,
       "tokens": 15714
-    },
-    {
-      "run_at": "2026-12-27T04:47:34+00:00",
-      "status": "success",
-      "subject": "Boost Campus Efficiency: SOPs for AI, Actionable Dashboards, and Service Request Tips",
-      "stories": 3,
-      "events": 1,
-      "spotlight": "AiM Space Management",
-      "archive_fallback": false,
-      "mode": "LIVE CLOUD WITH FREE FALLBACK",
-      "model": "Groq: openai/gpt-oss-120b",
-      "draft_id": "agent-20261227044734-1055f6138a",
-      "checked": 62,
-      "skipped": 34,
-      "tokens": 15714
     }
   ],
   "last_send": {
@@ -229,7 +229,7 @@
       "count": 18,
       "error": "",
       "note": "All 18 from cache",
-      "updated": "2026-12-28T03:40:46+00:00"
+      "updated": "2026-12-28T19:11:51+00:00"
     },
     {
       "source": "Case study",
@@ -238,7 +238,7 @@
       "count": 4,
       "error": "",
       "note": "All 4 from cache",
-      "updated": "2026-12-28T03:40:46+00:00"
+      "updated": "2026-12-28T19:11:51+00:00"
     },
     {
       "source": "Learning Center",
@@ -247,7 +247,7 @@
       "count": 2,
       "error": "",
       "note": "All 2 from cache",
-      "updated": "2026-12-28T03:40:46+00:00"
+      "updated": "2026-12-28T19:11:51+00:00"
     },
     {
       "source": "AssetWorld",
@@ -256,7 +256,7 @@
       "count": 18,
       "error": "",
       "note": "All 18 from cache",
-      "updated": "2026-12-28T03:40:46+00:00"
+      "updated": "2026-12-28T19:11:51+00:00"
     },
     {
       "source": "ACE training",
@@ -265,7 +265,7 @@
       "count": 19,
       "error": "",
       "note": "All 19 from cache",
-      "updated": "2026-12-28T03:40:46+00:00"
+      "updated": "2026-12-28T19:11:51+00:00"
     },
     {
       "source": "YouTube",
@@ -274,7 +274,7 @@
       "count": 5,
       "error": "",
       "note": "All 5 from cache",
-      "updated": "2026-12-28T03:40:46+00:00"
+      "updated": "2026-12-28T19:11:51+00:00"
     },
     {
       "source": "Events",
@@ -283,7 +283,7 @@
       "count": 0,
       "error": "",
       "note": "No upcoming events found",
-      "updated": "2026-12-28T03:40:46+00:00"
+      "updated": "2026-12-28T19:11:51+00:00"
     },
     {
       "source": "Products",
@@ -292,7 +292,7 @@
       "count": 30,
       "error": "",
       "note": "All 30 from cache",
-      "updated": "2026-12-28T03:40:46+00:00"
+      "updated": "2026-12-28T19:11:51+00:00"
     },
     {
       "source": "AssetWorld event",
@@ -301,14 +301,14 @@
       "count": 1,
       "error": "",
       "note": "",
-      "updated": "2026-12-28T03:40:46+00:00"
+      "updated": "2026-12-28T19:11:51+00:00"
     }
   ],
   "last_checks": {
     "link_check_ok": true,
     "claims": 0,
     "email_ok": true,
-    "checked_at": "2026-12-28T03:40:46+00:00"
+    "checked_at": "2026-12-28T19:11:51+00:00"
   },
   "last_revision": {
     "draft_id": "agent-20261225072847-6266420d68",

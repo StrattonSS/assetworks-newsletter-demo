@@ -1,6 +1,222 @@
 {
   "drafts": [
     {
+      "id": "agent-20261228191151-b529075418",
+      "created_at": "2026-12-28T19:11:51+00:00",
+      "run_source": "manual",
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "subject": "New Training Tracks, Subscription Coverage, and Learner Roles for Campus Facilities Teams",
+      "preheader": "Explore upcoming ACE training options, understand subscription limits, and learn the difference between authors and learners.",
+      "intro": "Stay ahead with the latest ACE training updates and insights that help you maximize your facility team's learning resources.",
+      "stories": [
+        {
+          "heading": "And more",
+          "summary": "AssetWorks will add additional ACE training tracks throughout 2025 and beyond, inviting feedback on topics you’d like covered. This expansion aims to broaden learning opportunities for facilities professionals.",
+          "reason": "Introduces upcoming training expansions that are timely for campuses planning 2025 learning initiatives.",
+          "cta": "Read More",
+          "url": "https://fac.goassetworks.com/ace#and-more",
+          "source": "ACE training",
+          "source_title": "And more",
+          "published": ""
+        },
+        {
+          "heading": "Do learners need to be part of our facilities team or can it be any AiM user or certain users in other departments on ca",
+          "summary": "The ACE subscription covers only the facilities organization, including student employees, while other campus departments would need separate coverage. This clarification helps leaders budget for training across units.",
+          "reason": "Clarifies subscription scope, a practical concern for multi‑department campuses.",
+          "cta": "Read More",
+          "url": "https://fac.goassetworks.com/ace-faq#do-learners-need-to-be-part-of-our-facilities-team-or-can-it-be-any-ai",
+          "source": "ACE training",
+          "source_title": "Do learners need to be part of our facilities team or can it be any AiM user or certain users in other departments on campus?",
+          "published": ""
+        },
+        {
+          "heading": "What is the difference between an \"author\" and a \"learner\"?",
+          "summary": "In ACE, authors create and manage content, with up to five authors allowed per subscription, while learners enroll in courses and complete the associated training. Understanding these roles streamlines course administration.",
+          "reason": "Explains user roles, helping facilities leaders set up effective training structures.",
+          "cta": "Read More",
+          "url": "https://fac.goassetworks.com/ace-faq#what-is-the-difference-between-an-author-and-a-learner",
+          "source": "ACE training",
+          "source_title": "What is the difference between an \"author\" and a \"learner\"?",
+          "published": ""
+        }
+      ],
+      "events": [],
+      "events_url": "https://www.goassetworks.com/events",
+      "spotlight": {
+        "heading": "AiM Green & Sustainability",
+        "summary": "With AiM’s Green and Sustainability module, Sustainability managers struggling with websites to manage “green” projects and manually pulling and scoring green initiatives from siloed systems can seamlessly track all requirements in the same system as Capital Projects, Purchasing, Materials Management, and Operations and Maintenance. Sustainability",
+        "reason": "Highlighted from the official AssetWorks product list.",
+        "cta": "Explore AiM Green & Sustainability",
+        "product": "AiM Green & Sustainability",
+        "url": "https://www.goassetworks.com/aim-green-sustainability"
+      },
+      "contact": {
+        "heading": "Let’s talk about your campus",
+        "summary": "Interested in learning more about how AssetWorks can help your higher education institution? Schedule discovery with one of our experts.",
+        "button": "Let’s talk",
+        "url": "https://www.goassetworks.com/contact-us",
+        "phone": "(800) 659-9001",
+        "sales_email": "facilitysales@assetworks.com",
+        "support_email": "facilitysupport@assetworks.com",
+        "address": "1000 Central Pkwy N #269, San Antonio, TX 78232"
+      },
+      "checks": {
+        "links": [
+          {
+            "url": "https://fac.goassetworks.com/ace#and-more",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://fac.goassetworks.com/ace-faq#do-learners-need-to-be-part-of-our-facilities-team-or-can-it-be-any-ai",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://fac.goassetworks.com/ace-faq#what-is-the-difference-between-an-author-and-a-learner",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://www.goassetworks.com/aim-green-sustainability",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          }
+        ],
+        "claims": [],
+        "link_check_ok": true,
+        "checked_at": "2026-12-28T19:11:51+00:00"
+      },
+      "email_checks": {
+        "ok": true,
+        "checks": [
+          {
+            "id": "subject_length",
+            "label": "Subject length",
+            "ok": false,
+            "level": "warn",
+            "detail": "89 characters (aim for 25-70)."
+          },
+          {
+            "id": "subject_case",
+            "label": "Subject is not all caps",
+            "ok": true,
+            "level": "warn",
+            "detail": "New Training Tracks, Subscription Coverage, and Learner Roles for Campus Facilit"
+          },
+          {
+            "id": "preheader",
+            "label": "Preview text",
+            "ok": true,
+            "level": "warn",
+            "detail": "125 characters (aim for 30-140)."
+          },
+          {
+            "id": "intro_length",
+            "label": "Intro length",
+            "ok": true,
+            "level": "warn",
+            "detail": "124 characters (aim for 40-700)."
+          },
+          {
+            "id": "story_count",
+            "label": "Story count",
+            "ok": true,
+            "level": "warn",
+            "detail": "3 stories (aim for 2-5)."
+          },
+          {
+            "id": "story_links",
+            "label": "Every story has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "All story links are official."
+          },
+          {
+            "id": "spotlight",
+            "label": "Spotlight has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "https://www.goassetworks.com/aim-green-sustainability"
+          },
+          {
+            "id": "lang",
+            "label": "HTML language is set",
+            "ok": true,
+            "level": "error",
+            "detail": "lang=\"en\" is set."
+          },
+          {
+            "id": "viewport",
+            "label": "Mobile viewport is set",
+            "ok": true,
+            "level": "warn",
+            "detail": "Viewport meta tag present."
+          },
+          {
+            "id": "title",
+            "label": "HTML has a title",
+            "ok": true,
+            "level": "warn",
+            "detail": "Title tag present."
+          },
+          {
+            "id": "single_h1",
+            "label": "One main heading",
+            "ok": true,
+            "level": "warn",
+            "detail": "1 h1 headings."
+          },
+          {
+            "id": "image_alt",
+            "label": "Images have alt text",
+            "ok": true,
+            "level": "error",
+            "detail": "No images without alt text."
+          },
+          {
+            "id": "link_text",
+            "label": "Links have text and safe targets",
+            "ok": true,
+            "level": "error",
+            "detail": "All 10 links are safe and have text."
+          },
+          {
+            "id": "legal_footer",
+            "label": "Email has an unsubscribe link and mailing address",
+            "ok": true,
+            "level": "error",
+            "detail": "Unsubscribe link and address are present."
+          },
+          {
+            "id": "spam_words",
+            "label": "No common spam trigger words",
+            "ok": true,
+            "level": "warn",
+            "detail": "No common trigger words."
+          },
+          {
+            "id": "plain_text",
+            "label": "Plain-text version is clean",
+            "ok": true,
+            "level": "error",
+            "detail": "Plain-text version has text and links."
+          },
+          {
+            "id": "word_count",
+            "label": "Total word count",
+            "ok": true,
+            "level": "warn",
+            "detail": "204 words (aim for 150-1000)."
+          }
+        ]
+      }
+    },
+    {
       "id": "agent-20261228034046-6e8e34a0c2",
       "created_at": "2026-12-28T03:40:46+00:00",
       "run_source": "manual",

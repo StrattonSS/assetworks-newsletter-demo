@@ -1,13 +1,13 @@
 {
-  "ran_at": "2026-12-28T03:40:44+00:00",
+  "ran_at": "2026-12-28T19:11:50+00:00",
   "status": "ok",
   "mode": "live",
   "candidates_checked": 65,
-  "skipped_seen": 60,
-  "unseen": 5,
+  "skipped_seen": 62,
+  "unseen": 3,
   "stories": 3,
   "events": 0,
-  "spotlight": "AiM Assessment & Needs Analysis",
+  "spotlight": "AiM Green & Sustainability",
   "archive_fallback": false,
   "drafts": 1
 }
