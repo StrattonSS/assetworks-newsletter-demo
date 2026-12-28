@@ -3,7 +3,7 @@
     {
       "id": "agent-20261228191151-b529075418",
       "created_at": "2026-12-28T19:11:51+00:00",
-      "run_source": "manual",
+      "run_source": "scheduled",
       "mode": "LIVE CLOUD WITH FREE FALLBACK",
       "subject": "New Training Tracks, Subscription Coverage, and Learner Roles for Campus Facilities Teams",
       "preheader": "Explore upcoming ACE training options, understand subscription limits, and learn the difference between authors and learners.",
