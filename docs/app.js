@@ -648,14 +648,7 @@
     if (!syncNoteEl) return;
     var message = syncMsg;
     var tone = syncTone;
-    if (!message) {
-      if (localApi) {
-        message = 'Team save is on. Edits, approvals, story order, and schedules are saved for everyone connected to this desk.';
-      } else {
-        message = 'Not signed in. Sign in above with your desk account to approve, edit, schedule, or send drafts. You can view drafts without signing in.';
-      }
-      tone = 'hint';
-    }
+    syncNoteEl.hidden = !message;
     syncNoteEl.textContent = message;
     syncNoteEl.className = 'sync-note' + (tone ? ' ' + tone : '');
   }
@@ -1365,9 +1358,7 @@
 
   function draftBrief(d) {
     var parts = [];
-    if (d.status === 'scheduled' && d.scheduled) parts.push('Scheduled to send ' + formatDate(d.scheduled));
-    if (d.status === 'sent') parts.push('Sent' + (d.sent_at ? ' ' + formatDate(d.sent_at) : '') + ' to ' + (d.sent_count || 0) + ((d.sent_count || 0) === 1 ? ' address' : ' addresses'));
-    if (d.status === 'send_failed') parts.push('Scheduled send failed');
+    if (d.status === 'sent') parts.push('Sent to ' + (d.sent_count || 0) + ((d.sent_count || 0) === 1 ? ' address' : ' addresses'));
     if (d.stories.length) parts.push(d.stories.length + (d.stories.length === 1 ? ' story' : ' stories'));
     if (d.events.length) parts.push(d.events.length + (d.events.length === 1 ? ' event' : ' events'));
     if (d.spotlight) {
@@ -1396,9 +1387,6 @@
           : null,
         d.run_source === 'scheduled'
           ? el('span', { class: 'tag auto-tag', title: 'Started by the scheduled run' }, 'Automatic run')
-          : null,
-        d.status === 'scheduled' && d.scheduled
-          ? el('span', { class: 'tag schedule-tag' }, 'Scheduled to send ' + formatDate(d.scheduled))
           : null,
         d.status === 'sent'
           ? el('span', { class: 'tag ' + (d.sent_via === 'manual' ? 'manual-tag' : 'schedule-tag') }, d.sent_via === 'manual' ? 'Manual send' : 'Scheduled send')
@@ -1878,6 +1866,8 @@
             disabled: requiredApprovals > 1 && mineApproved,
             onclick: function () {
               editing[d.id] = false;
+              delete expandedCards[d.id];
+              render();
               setDecision(d.id, { status: 'approved', notes: notes.value }).then(function (ok) {
                 if (!ok) return;
                 var updated = decisions[d.id] || {};
@@ -1939,7 +1929,7 @@
         }
         area.append(el('div', { class: 'send-box' },
           el('p', { class: 'send-title' }, 'Schedule this email'),
-          el('label', { for: 'when-' + d.id }, 'Send date (your local time)'),
+          el('label', { for: 'when-' + d.id }, 'Send date'),
           when,
           el('label', { for: 'when-to-' + d.id }, 'Email addresses (optional)'),
           el('div', { class: 'send-inline' },
@@ -1953,7 +1943,7 @@
               }
             }, 'Send to subscribers')
           ),
-          el('p', { class: 'hint' }, 'Write addresses and select Schedule, or select Send to subscribers to schedule the list in the Subscribers panel. The email goes out at 9:00 AM your local time on the date you pick. Up to 200 addresses. The email uses the saved edits and story order.'),
+          el('p', { class: 'hint' }, 'The email goes out at 9:00 AM your local time on the date you pick. Up to 200 addresses. The saved edits and story order are used.'),
           el('div', { class: 'actions' },
             el('button', {
               type: 'button',
@@ -2177,6 +2167,24 @@
     }
     drafts.forEach(function (d) {
       listEl.append(renderCard(d, selectable));
+    });
+  }
+
+  function equalizeCards() {
+    document.querySelectorAll('.card-grid').forEach(function (grid) {
+      grid.style.removeProperty('--card-h');
+      var cards = grid.querySelectorAll('.card:not(.open)');
+      var tallest = 0;
+      cards.forEach(function (card) {
+        tallest = Math.max(tallest, Math.ceil(card.getBoundingClientRect().height));
+      });
+      if (!tallest) return;
+      grid.style.setProperty('--card-h', tallest + 'px');
+      cards.forEach(function (card) {
+        var overflow = card.scrollHeight - card.clientHeight;
+        if (overflow > 0) tallest = Math.max(tallest, Math.ceil(card.getBoundingClientRect().height) + overflow);
+      });
+      grid.style.setProperty('--card-h', tallest + 'px');
     });
   }
 
@@ -2500,6 +2508,7 @@
       renderSection(discardedListEl, discardedCountEl, discarded,
         'No discarded drafts.', false);
     }
+    equalizeCards();
   }
 
   function isTestClickId(id) {
@@ -3233,6 +3242,13 @@
       });
     }
     window.setInterval(refreshShared, 10000);
+
+    var equalizeTimer = null;
+    window.addEventListener('resize', function () {
+      window.clearTimeout(equalizeTimer);
+      equalizeTimer = window.setTimeout(equalizeCards, 150);
+    });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(equalizeCards);
 
     var backToTopEl = document.getElementById('back-to-top');
     if (backToTopEl) {

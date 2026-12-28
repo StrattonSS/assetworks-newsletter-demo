@@ -2427,7 +2427,7 @@ body.modal-open { overflow: hidden; }
 }
 
 .overview {
-  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.7fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr)) 260px;
   gap: 10px;
   margin-top: 12px;
   align-items: start;
@@ -2548,6 +2548,18 @@ body.modal-open { overflow: hidden; }
 
 .card {
   padding: 0 18px 14px;
+}
+
+/* Collapsed preview cards share one height, set by equalizeCards() in app.js. */
+.card:not(.open) {
+  display: flex;
+  flex-direction: column;
+  height: var(--card-h, auto);
+}
+
+.card:not(.open) .card-toggle {
+  flex: 1 1 auto;
+  align-content: space-between;
 }
 
 .card-top {
