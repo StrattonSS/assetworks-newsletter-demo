@@ -6,7 +6,7 @@ A scheduled agent drafts a complete daily marketing newsletter option from offic
 
 ## How it works
 
-1. **GitHub Actions** runs `agent.py --live` 8 times a day (every 3 hours, starting at 00:00 UTC) and on manual start. That gives the team 8 drafts to choose from each day.
+1. **GitHub Actions** runs `agent.py --live` once a day at 12:00 UTC (7:00 AM Eastern) and on manual start. That gives the team 1 draft a day, and 7 a week, to choose from. To make more drafts in a day, start a run by hand with the `count` input (1 to 3 drafts per run), or change the cron in `newsletter.yml`.
 2. The agent reads these official sources:
    - https://www.goassetworks.com/blog (pages 1 to 3, up to 18 articles, newest first) for blog posts.
    - https://www.goassetworks.com/success-stories and https://www.goassetworks.com/case-studies for case studies (USC, University of Florida, ReADY Request, Caltech, Appalachian State).
@@ -184,7 +184,7 @@ The API checks the signed session token on every action except public health, lo
    - `EMAIL_FROM_NAME` (optional): sender display name.
 3. Enable Pages: **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `main`, folder `/docs` → Save**.
 4. Check Actions write access: **Settings → Actions → General → Workflow permissions → Read and write permissions**. The workflow needs this to commit new drafts.
-5. Start a run by hand: **Actions → Newsletter agent → Run workflow**. Later runs start every 3 hours, on the hour, UTC.
+5. Start a run by hand: **Actions → Newsletter agent → Run workflow**. Later runs start once a day at 12:00 UTC.
 6. Open `https://<your-user>.github.io/<your-repo>/`.
 
 GitHub can start scheduled runs a few minutes after the cron time. That is normal.

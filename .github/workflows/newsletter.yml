@@ -2,7 +2,9 @@ name: Newsletter agent
 
 on:
   schedule:
-    - cron: '0 */3 * * *'
+    # Once a day at 12:00 UTC (7:00 AM Eastern). To run more often, change the
+    # cron, or start a run by hand with the count input (1 to 3 drafts per run).
+    - cron: '0 12 * * *'
   workflow_dispatch:
     inputs:
       steering:

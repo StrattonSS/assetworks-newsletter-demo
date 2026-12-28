@@ -1132,7 +1132,7 @@
     var message;
     var tone = 'idle';
     if (!s.last_run || !s.status || s.status === 'never') {
-      message = 'No scheduled agent run yet. The sample draft is shown. The agent runs 8 times a day on GitHub Actions.';
+      message = 'No scheduled agent run yet. The sample draft is shown. The agent runs once a day on GitHub Actions.';
     } else if (s.status === 'success') {
       tone = 'ok';
       message = 'Last agent run: ' + formatDate(s.last_run) + '. A new draft was published.';
