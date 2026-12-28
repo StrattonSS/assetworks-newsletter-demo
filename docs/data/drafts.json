@@ -1,6 +1,206 @@
 {
   "drafts": [
     {
+      "id": "agent-20261228003339-ef6310ddb3",
+      "created_at": "2026-12-28T00:33:39+00:00",
+      "run_source": "scheduled",
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "subject": "Boost Campus Facilities Skills with New ACE Training Resources",
+      "preheader": "Explore fresh training options for your facilities team",
+      "intro": "Keeping your facilities staff up‑to‑date is essential for smooth campus operations. Our latest ACE training resources give you the tools to onboard quickly and expand expertise across your department.",
+      "stories": [
+        {
+          "heading": "Who can view and access ACE program content?",
+          "summary": "The ACE subscription allows individuals within the Facilities Department to access course material on demand during the license period, providing easy access to training resources. It clarifies that only facilities staff are covered, while other campus departments would need separate coverage.",
+          "reason": "Helps facilities leaders understand training access limits and plan department‑wide learning.",
+          "cta": "View ACE Access",
+          "url": "https://fac.goassetworks.com/ace-faq#who-can-view-and-access-ace-program-content",
+          "source": "ACE training",
+          "source_title": "Who can view and access ACE program content?",
+          "published": ""
+        },
+        {
+          "heading": "Are there any training materials or resources to get started?",
+          "summary": "The ACE platform includes various videos and content pieces to help users begin with SoftChalk and maximize the system, with additional advanced help available if needed. This resource supports quick onboarding for facilities staff adopting the training system.",
+          "reason": "Provides immediate onboarding help for new ACE users.",
+          "cta": "Explore Training Resources",
+          "url": "https://fac.goassetworks.com/ace-faq#are-there-any-training-materials-or-resources-to-get-started",
+          "source": "ACE training",
+          "source_title": "Are there any training materials or resources to get started?",
+          "published": ""
+        }
+      ],
+      "events": [],
+      "events_url": "https://www.goassetworks.com/events",
+      "spotlight": {
+        "heading": "AiM GIS",
+        "summary": "AiM GIS integration allows for easy access to maps for all AiM users without having to learn GIS. AiM-specific data elements can be tracked via new layers without affecting the original GIS maps or systems.",
+        "reason": "Highlighted from the official AssetWorks product list.",
+        "cta": "Explore AiM GIS",
+        "product": "AiM GIS",
+        "url": "https://www.goassetworks.com/aim-gis"
+      },
+      "contact": {
+        "heading": "Let’s talk about your campus",
+        "summary": "Interested in learning more about how AssetWorks can help your higher education institution? Schedule discovery with one of our experts.",
+        "button": "Let’s talk",
+        "url": "https://www.goassetworks.com/contact-us",
+        "phone": "(800) 659-9001",
+        "sales_email": "facilitysales@assetworks.com",
+        "support_email": "facilitysupport@assetworks.com",
+        "address": "1000 Central Pkwy N #269, San Antonio, TX 78232"
+      },
+      "checks": {
+        "links": [
+          {
+            "url": "https://fac.goassetworks.com/ace-faq#who-can-view-and-access-ace-program-content",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://fac.goassetworks.com/ace-faq#are-there-any-training-materials-or-resources-to-get-started",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://www.goassetworks.com/aim-gis",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          }
+        ],
+        "claims": [],
+        "link_check_ok": true,
+        "checked_at": "2026-12-28T00:33:39+00:00"
+      },
+      "email_checks": {
+        "ok": true,
+        "checks": [
+          {
+            "id": "subject_length",
+            "label": "Subject length",
+            "ok": true,
+            "level": "warn",
+            "detail": "62 characters (aim for 25-70)."
+          },
+          {
+            "id": "subject_case",
+            "label": "Subject is not all caps",
+            "ok": true,
+            "level": "warn",
+            "detail": "Boost Campus Facilities Skills with New ACE Training Resources"
+          },
+          {
+            "id": "preheader",
+            "label": "Preview text",
+            "ok": true,
+            "level": "warn",
+            "detail": "55 characters (aim for 30-140)."
+          },
+          {
+            "id": "intro_length",
+            "label": "Intro length",
+            "ok": true,
+            "level": "warn",
+            "detail": "200 characters (aim for 40-700)."
+          },
+          {
+            "id": "story_count",
+            "label": "Story count",
+            "ok": true,
+            "level": "warn",
+            "detail": "2 stories (aim for 2-5)."
+          },
+          {
+            "id": "story_links",
+            "label": "Every story has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "All story links are official."
+          },
+          {
+            "id": "spotlight",
+            "label": "Spotlight has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "https://www.goassetworks.com/aim-gis"
+          },
+          {
+            "id": "lang",
+            "label": "HTML language is set",
+            "ok": true,
+            "level": "error",
+            "detail": "lang=\"en\" is set."
+          },
+          {
+            "id": "viewport",
+            "label": "Mobile viewport is set",
+            "ok": true,
+            "level": "warn",
+            "detail": "Viewport meta tag present."
+          },
+          {
+            "id": "title",
+            "label": "HTML has a title",
+            "ok": true,
+            "level": "warn",
+            "detail": "Title tag present."
+          },
+          {
+            "id": "single_h1",
+            "label": "One main heading",
+            "ok": true,
+            "level": "warn",
+            "detail": "1 h1 headings."
+          },
+          {
+            "id": "image_alt",
+            "label": "Images have alt text",
+            "ok": true,
+            "level": "error",
+            "detail": "No images without alt text."
+          },
+          {
+            "id": "link_text",
+            "label": "Links have text and safe targets",
+            "ok": true,
+            "level": "error",
+            "detail": "All 9 links are safe and have text."
+          },
+          {
+            "id": "legal_footer",
+            "label": "Email has an unsubscribe link and mailing address",
+            "ok": true,
+            "level": "error",
+            "detail": "Unsubscribe link and address are present."
+          },
+          {
+            "id": "spam_words",
+            "label": "No common spam trigger words",
+            "ok": true,
+            "level": "warn",
+            "detail": "No common trigger words."
+          },
+          {
+            "id": "plain_text",
+            "label": "Plain-text version is clean",
+            "ok": true,
+            "level": "error",
+            "detail": "Plain-text version has text and links."
+          },
+          {
+            "id": "word_count",
+            "label": "Total word count",
+            "ok": true,
+            "level": "warn",
+            "detail": "172 words (aim for 150-1000)."
+          }
+        ]
+      }
+    },
+    {
       "id": "agent-20261227192450-2b9ed25612",
       "created_at": "2026-12-27T19:24:50+00:00",
       "run_source": "scheduled",

@@ -1,39 +1,50 @@
 {
-  "last_run": "2026-12-27T19:24:50+00:00",
+  "last_run": "2026-12-28T00:33:39+00:00",
   "status": "success",
-  "subject": "New ACE Training Resources for Campus Facilities Teams",
-  "stories": 3,
+  "subject": "Boost Campus Facilities Skills with New ACE Training Resources",
+  "stories": 2,
   "mode": "LIVE CLOUD WITH FREE FALLBACK",
   "model": "Groq: openai/gpt-oss-120b",
-  "draft_id": "agent-20261227192450-2b9ed25612",
+  "draft_id": "agent-20261228003339-ef6310ddb3",
   "work": {
     "checked": 65,
-    "skipped": 55,
-    "unseen": 10,
-    "stories": 3,
+    "skipped": 58,
+    "unseen": 7,
+    "stories": 2,
     "events": 0,
-    "spotlight": "AiM Environmental Health & Safety",
+    "spotlight": "AiM GIS",
     "archive_fallback": false,
     "tool_calls": 1,
     "model_calls": 2,
-    "tokens": 4984,
+    "tokens": 5246,
     "fallback_used": false,
     "chosen": [
       {
-        "title": "What sorts of courses/programs can users expect to see in 2023?",
-        "url": "https://fac.goassetworks.com/ace-faq#what-sorts-of-courses-programs-can-users-expect-to-see-in-2023"
+        "title": "Who can view and access ACE program content?",
+        "url": "https://fac.goassetworks.com/ace-faq#who-can-view-and-access-ace-program-content"
       },
       {
-        "title": "How frequently is content going to be rolled out?",
-        "url": "https://fac.goassetworks.com/ace-faq#how-frequently-is-content-going-to-be-rolled-out"
-      },
-      {
-        "title": "What is the rate/fee for the SoftChalk subscription + license for ACE content?",
-        "url": "https://fac.goassetworks.com/ace-faq#what-is-the-rate-fee-for-the-softchalk-subscription-license-for-ace-co"
+        "title": "Are there any training materials or resources to get started?",
+        "url": "https://fac.goassetworks.com/ace-faq#are-there-any-training-materials-or-resources-to-get-started"
       }
     ]
   },
   "history": [
+    {
+      "run_at": "2026-12-28T00:33:39+00:00",
+      "status": "success",
+      "subject": "Boost Campus Facilities Skills with New ACE Training Resources",
+      "stories": 2,
+      "events": 0,
+      "spotlight": "AiM GIS",
+      "archive_fallback": false,
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "model": "Groq: openai/gpt-oss-120b",
+      "draft_id": "agent-20261228003339-ef6310ddb3",
+      "checked": 65,
+      "skipped": 58,
+      "tokens": 5246
+    },
     {
       "run_at": "2026-12-27T19:24:50+00:00",
       "status": "success",
@@ -180,15 +191,6 @@
       "mode": "",
       "model": "",
       "error": "FAILED CLOSED: All configured routes unavailable: groq: HTTP 400: {\"error\":{\"message\":\"Tool choice is none, but model called a tool\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\"name\\\": \\\"container.exec\\\", \\\"arguments\\\": {\\\"cmd\\\":[\\\"bash\\\",\\\"-lc\\\",\\\"python - \\u003c"
-    },
-    {
-      "run_at": "2026-12-27T04:37:27+00:00",
-      "status": "failed",
-      "subject": "",
-      "stories": 0,
-      "mode": "",
-      "model": "",
-      "error": "FAILED CLOSED: Could not build a unique draft after 3 tries: Missing spotlight"
     }
   ],
   "last_send": {
@@ -217,7 +219,7 @@
       "count": 18,
       "error": "",
       "note": "All 18 from cache",
-      "updated": "2026-12-27T19:24:50+00:00"
+      "updated": "2026-12-28T00:33:39+00:00"
     },
     {
       "source": "Case study",
@@ -226,7 +228,7 @@
       "count": 4,
       "error": "",
       "note": "All 4 from cache",
-      "updated": "2026-12-27T19:24:50+00:00"
+      "updated": "2026-12-28T00:33:39+00:00"
     },
     {
       "source": "Learning Center",
@@ -235,7 +237,7 @@
       "count": 2,
       "error": "",
       "note": "All 2 from cache",
-      "updated": "2026-12-27T19:24:50+00:00"
+      "updated": "2026-12-28T00:33:39+00:00"
     },
     {
       "source": "AssetWorld",
@@ -244,7 +246,7 @@
       "count": 18,
       "error": "",
       "note": "All 18 from cache",
-      "updated": "2026-12-27T19:24:50+00:00"
+      "updated": "2026-12-28T00:33:39+00:00"
     },
     {
       "source": "ACE training",
@@ -253,7 +255,7 @@
       "count": 19,
       "error": "",
       "note": "All 19 from cache",
-      "updated": "2026-12-27T19:24:50+00:00"
+      "updated": "2026-12-28T00:33:39+00:00"
     },
     {
       "source": "YouTube",
@@ -262,7 +264,7 @@
       "count": 5,
       "error": "",
       "note": "All 5 from cache",
-      "updated": "2026-12-27T19:24:50+00:00"
+      "updated": "2026-12-28T00:33:39+00:00"
     },
     {
       "source": "Events",
@@ -271,7 +273,7 @@
       "count": 0,
       "error": "",
       "note": "No upcoming events found",
-      "updated": "2026-12-27T19:24:50+00:00"
+      "updated": "2026-12-28T00:33:39+00:00"
     },
     {
       "source": "Products",
@@ -280,7 +282,7 @@
       "count": 30,
       "error": "",
       "note": "All 30 from cache",
-      "updated": "2026-12-27T19:24:50+00:00"
+      "updated": "2026-12-28T00:33:39+00:00"
     },
     {
       "source": "AssetWorld event",
@@ -289,14 +291,14 @@
       "count": 1,
       "error": "",
       "note": "",
-      "updated": "2026-12-27T19:24:50+00:00"
+      "updated": "2026-12-28T00:33:39+00:00"
     }
   ],
   "last_checks": {
     "link_check_ok": true,
     "claims": 0,
     "email_ok": true,
-    "checked_at": "2026-12-27T19:24:50+00:00"
+    "checked_at": "2026-12-28T00:33:39+00:00"
   },
   "last_revision": {
     "draft_id": "agent-20261225072847-6266420d68",

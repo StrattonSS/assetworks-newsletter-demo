@@ -1,13 +1,13 @@
 {
-  "ran_at": "2026-12-27T19:24:49+00:00",
+  "ran_at": "2026-12-28T00:33:37+00:00",
   "status": "ok",
   "mode": "live",
   "candidates_checked": 65,
-  "skipped_seen": 55,
-  "unseen": 10,
-  "stories": 3,
+  "skipped_seen": 58,
+  "unseen": 7,
+  "stories": 2,
   "events": 0,
-  "spotlight": "AiM Environmental Health & Safety",
+  "spotlight": "AiM GIS",
   "archive_fallback": false,
   "drafts": 1
 }

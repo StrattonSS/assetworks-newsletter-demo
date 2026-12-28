@@ -3,52 +3,41 @@
   "model": "Groq: openai/gpt-oss-120b; fallbacks: OpenRouter free instruct models, gemini-3.8-flash, Cloudflare Workers AI",
   "status": "PENDING MARKETING APPROVAL",
   "draft": {
-    "subject": "New ACE Training Resources for Campus Facilities Teams",
-    "preheader": "Explore upcoming courses, rollout schedule, and pricing for AssetWorks ACE",
-    "intro": "AssetWorks ACE continues expanding its training library for facilities professionals. Here are the latest details on upcoming courses, content rollout, and subscription pricing.",
+    "subject": "Boost Campus Facilities Skills with New ACE Training Resources",
+    "preheader": "Explore fresh training options for your facilities team",
+    "intro": "Keeping your facilities staff up‑to‑date is essential for smooth campus operations. Our latest ACE training resources give you the tools to onboard quickly and expand expertise across your department.",
     "stories": [
       {
-        "heading": "What sorts of courses/programs can users expect to see in 2023?",
-        "summary": "The ACE library will continuously expand throughout the year, starting with topics such as AiM Basic and other foundational courses. This preview helps facilities teams plan their learning paths.",
-        "reason": "archive pick – unseen ACE training item that informs leaders about upcoming curriculum",
-        "cta": "View Courses",
-        "url": "https://fac.goassetworks.com/ace-faq#what-sorts-of-courses-programs-can-users-expect-to-see-in-2023",
+        "heading": "Who can view and access ACE program content?",
+        "summary": "The ACE subscription allows individuals within the Facilities Department to access course material on demand during the license period, providing easy access to training resources. It clarifies that only facilities staff are covered, while other campus departments would need separate coverage.",
+        "reason": "Helps facilities leaders understand training access limits and plan department‑wide learning.",
+        "cta": "View ACE Access",
+        "url": "https://fac.goassetworks.com/ace-faq#who-can-view-and-access-ace-program-content",
         "source": "ACE training",
-        "source_title": "What sorts of courses/programs can users expect to see in 2023?",
+        "source_title": "Who can view and access ACE program content?",
         "published": "",
         "from_archive": false
       },
       {
-        "heading": "How frequently is content going to be rolled out?",
-        "summary": "ACE content will become officially available around the AssetWorld dates (~May 15) and will be released on an ongoing basis thereafter. The schedule lets campuses align training with key events.",
-        "reason": "archive pick – unseen ACE training item that clarifies rollout timing for planners",
-        "cta": "Learn More",
-        "url": "https://fac.goassetworks.com/ace-faq#how-frequently-is-content-going-to-be-rolled-out",
+        "heading": "Are there any training materials or resources to get started?",
+        "summary": "The ACE platform includes various videos and content pieces to help users begin with SoftChalk and maximize the system, with additional advanced help available if needed. This resource supports quick onboarding for facilities staff adopting the training system.",
+        "reason": "Provides immediate onboarding help for new ACE users.",
+        "cta": "Explore Training Resources",
+        "url": "https://fac.goassetworks.com/ace-faq#are-there-any-training-materials-or-resources-to-get-started",
         "source": "ACE training",
-        "source_title": "How frequently is content going to be rolled out?",
-        "published": "",
-        "from_archive": false
-      },
-      {
-        "heading": "What is the rate/fee for the SoftChalk subscription + license for ACE content?",
-        "summary": "The ACE training library is offered via a single SoftChalk subscription at $4,999 USD for a one‑year access period. This pricing detail helps budgeting for facilities education initiatives.",
-        "reason": "archive pick – unseen ACE training item that provides essential cost information",
-        "cta": "Get Pricing",
-        "url": "https://fac.goassetworks.com/ace-faq#what-is-the-rate-fee-for-the-softchalk-subscription-license-for-ace-co",
-        "source": "ACE training",
-        "source_title": "What is the rate/fee for the SoftChalk subscription + license for ACE content?",
+        "source_title": "Are there any training materials or resources to get started?",
         "published": "",
         "from_archive": false
       }
     ],
     "events": [],
     "spotlight": {
-      "heading": "AiM Environmental Health & Safety",
-      "summary": "AiM's EH&S is focused on tracking your hazardous materials, whether these substances are present in building materials (such as lead) or are caustic agents stored in containers (such as refrigerants). Hazardous material disbursements, recovery, disposal and in/out transfers are all tracked with this module.",
+      "heading": "AiM GIS",
+      "summary": "AiM GIS integration allows for easy access to maps for all AiM users without having to learn GIS. AiM-specific data elements can be tracked via new layers without affecting the original GIS maps or systems.",
       "reason": "Highlighted from the official AssetWorks product list.",
-      "cta": "Explore AiM Environmental Health &",
-      "product": "AiM Environmental Health & Safety",
-      "url": "https://www.goassetworks.com/aim-environmental-health-safety"
+      "cta": "Explore AiM GIS",
+      "product": "AiM GIS",
+      "url": "https://www.goassetworks.com/aim-gis"
     },
     "contact": {
       "heading": "Let’s talk about your campus",
@@ -63,52 +52,41 @@
   },
   "drafts": [
     {
-      "subject": "New ACE Training Resources for Campus Facilities Teams",
-      "preheader": "Explore upcoming courses, rollout schedule, and pricing for AssetWorks ACE",
-      "intro": "AssetWorks ACE continues expanding its training library for facilities professionals. Here are the latest details on upcoming courses, content rollout, and subscription pricing.",
+      "subject": "Boost Campus Facilities Skills with New ACE Training Resources",
+      "preheader": "Explore fresh training options for your facilities team",
+      "intro": "Keeping your facilities staff up‑to‑date is essential for smooth campus operations. Our latest ACE training resources give you the tools to onboard quickly and expand expertise across your department.",
       "stories": [
         {
-          "heading": "What sorts of courses/programs can users expect to see in 2023?",
-          "summary": "The ACE library will continuously expand throughout the year, starting with topics such as AiM Basic and other foundational courses. This preview helps facilities teams plan their learning paths.",
-          "reason": "archive pick – unseen ACE training item that informs leaders about upcoming curriculum",
-          "cta": "View Courses",
-          "url": "https://fac.goassetworks.com/ace-faq#what-sorts-of-courses-programs-can-users-expect-to-see-in-2023",
+          "heading": "Who can view and access ACE program content?",
+          "summary": "The ACE subscription allows individuals within the Facilities Department to access course material on demand during the license period, providing easy access to training resources. It clarifies that only facilities staff are covered, while other campus departments would need separate coverage.",
+          "reason": "Helps facilities leaders understand training access limits and plan department‑wide learning.",
+          "cta": "View ACE Access",
+          "url": "https://fac.goassetworks.com/ace-faq#who-can-view-and-access-ace-program-content",
           "source": "ACE training",
-          "source_title": "What sorts of courses/programs can users expect to see in 2023?",
+          "source_title": "Who can view and access ACE program content?",
           "published": "",
           "from_archive": false
         },
         {
-          "heading": "How frequently is content going to be rolled out?",
-          "summary": "ACE content will become officially available around the AssetWorld dates (~May 15) and will be released on an ongoing basis thereafter. The schedule lets campuses align training with key events.",
-          "reason": "archive pick – unseen ACE training item that clarifies rollout timing for planners",
-          "cta": "Learn More",
-          "url": "https://fac.goassetworks.com/ace-faq#how-frequently-is-content-going-to-be-rolled-out",
+          "heading": "Are there any training materials or resources to get started?",
+          "summary": "The ACE platform includes various videos and content pieces to help users begin with SoftChalk and maximize the system, with additional advanced help available if needed. This resource supports quick onboarding for facilities staff adopting the training system.",
+          "reason": "Provides immediate onboarding help for new ACE users.",
+          "cta": "Explore Training Resources",
+          "url": "https://fac.goassetworks.com/ace-faq#are-there-any-training-materials-or-resources-to-get-started",
           "source": "ACE training",
-          "source_title": "How frequently is content going to be rolled out?",
-          "published": "",
-          "from_archive": false
-        },
-        {
-          "heading": "What is the rate/fee for the SoftChalk subscription + license for ACE content?",
-          "summary": "The ACE training library is offered via a single SoftChalk subscription at $4,999 USD for a one‑year access period. This pricing detail helps budgeting for facilities education initiatives.",
-          "reason": "archive pick – unseen ACE training item that provides essential cost information",
-          "cta": "Get Pricing",
-          "url": "https://fac.goassetworks.com/ace-faq#what-is-the-rate-fee-for-the-softchalk-subscription-license-for-ace-co",
-          "source": "ACE training",
-          "source_title": "What is the rate/fee for the SoftChalk subscription + license for ACE content?",
+          "source_title": "Are there any training materials or resources to get started?",
           "published": "",
           "from_archive": false
         }
       ],
       "events": [],
       "spotlight": {
-        "heading": "AiM Environmental Health & Safety",
-        "summary": "AiM's EH&S is focused on tracking your hazardous materials, whether these substances are present in building materials (such as lead) or are caustic agents stored in containers (such as refrigerants). Hazardous material disbursements, recovery, disposal and in/out transfers are all tracked with this module.",
+        "heading": "AiM GIS",
+        "summary": "AiM GIS integration allows for easy access to maps for all AiM users without having to learn GIS. AiM-specific data elements can be tracked via new layers without affecting the original GIS maps or systems.",
         "reason": "Highlighted from the official AssetWorks product list.",
-        "cta": "Explore AiM Environmental Health &",
-        "product": "AiM Environmental Health & Safety",
-        "url": "https://www.goassetworks.com/aim-environmental-health-safety"
+        "cta": "Explore AiM GIS",
+        "product": "AiM GIS",
+        "url": "https://www.goassetworks.com/aim-gis"
       },
       "contact": {
         "heading": "Let’s talk about your campus",
@@ -136,13 +114,13 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.018888678,
-        "prompt_tokens": 1650,
-        "prompt_time": 0.03761551,
+        "queue_time": 0.204124506,
+        "prompt_tokens": 1698,
+        "prompt_time": 0.040033334,
         "completion_tokens": 33,
-        "completion_time": 0.049924021,
-        "total_tokens": 1683,
-        "total_time": 0.087539531,
+        "completion_time": 0.047072093,
+        "total_tokens": 1731,
+        "total_time": 0.087105427,
         "completion_tokens_details": {
           "reasoning_tokens": 14
         }
@@ -154,15 +132,15 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.019089782,
-        "prompt_tokens": 2225,
-        "prompt_time": 0.051951587,
-        "completion_tokens": 1076,
-        "completion_time": 1.584204033,
-        "total_tokens": 3301,
-        "total_time": 1.63615562,
+        "queue_time": 0.078555339,
+        "prompt_tokens": 2297,
+        "prompt_time": 0.052710244,
+        "completion_tokens": 1218,
+        "completion_time": 1.746694492,
+        "total_tokens": 3515,
+        "total_time": 1.799404736,
         "completion_tokens_details": {
-          "reasoning_tokens": 684
+          "reasoning_tokens": 915
         }
       }
     }
@@ -251,8 +229,8 @@
     }
   ],
   "steering": "",
-  "skipped_seen": 55,
-  "unseen": 10,
+  "skipped_seen": 58,
+  "unseen": 7,
   "archive_fallback": false,
   "events_checked": 1,
   "products_checked": 30,
@@ -265,7 +243,7 @@
       "published": "2026-12-14",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 13,
+      "days_old": 14,
       "fresh": true
     },
     {
@@ -276,7 +254,7 @@
       "published": "2026-12-07",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 20,
+      "days_old": 21,
       "fresh": true
     },
     {
@@ -287,7 +265,7 @@
       "published": "2026-11-17",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 40,
+      "days_old": 41,
       "fresh": false
     },
     {
@@ -298,7 +276,7 @@
       "published": "2026-11-17",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 40,
+      "days_old": 41,
       "fresh": false
     },
     {
@@ -309,7 +287,7 @@
       "published": "2026-03-23",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 279,
+      "days_old": 280,
       "fresh": false
     },
     {
@@ -320,7 +298,7 @@
       "published": "2025-12-30",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 362,
+      "days_old": 363,
       "fresh": false
     },
     {
@@ -331,7 +309,7 @@
       "published": "2025-10-07",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 446,
+      "days_old": 447,
       "fresh": false
     },
     {
@@ -342,7 +320,7 @@
       "published": "2024-06-06",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 934,
+      "days_old": 935,
       "fresh": false
     },
     {
@@ -353,7 +331,7 @@
       "published": "2023-09-28",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 1186,
+      "days_old": 1187,
       "fresh": false
     },
     {
@@ -364,7 +342,7 @@
       "published": "2021-09-08",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 1936,
+      "days_old": 1937,
       "fresh": false
     },
     {
@@ -375,7 +353,7 @@
       "published": "2021-08-11",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 1964,
+      "days_old": 1965,
       "fresh": false
     },
     {
@@ -386,7 +364,7 @@
       "published": "2021-07-28",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 1978,
+      "days_old": 1979,
       "fresh": false
     },
     {
@@ -397,7 +375,7 @@
       "published": "2021-06-09",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 2027,
+      "days_old": 2028,
       "fresh": false
     },
     {
@@ -408,7 +386,7 @@
       "published": "2021-06-09",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 2027,
+      "days_old": 2028,
       "fresh": false
     },
     {
@@ -419,7 +397,7 @@
       "published": "2021-06-09",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 2027,
+      "days_old": 2028,
       "fresh": false
     },
     {
@@ -430,7 +408,7 @@
       "published": "2021-01-06",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 2181,
+      "days_old": 2182,
       "fresh": false
     },
     {
@@ -441,7 +419,7 @@
       "published": "2020-11-12",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 2236,
+      "days_old": 2237,
       "fresh": false
     },
     {
@@ -452,7 +430,7 @@
       "published": "2020-10-22",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 2257,
+      "days_old": 2258,
       "fresh": false
     },
     {
@@ -507,7 +485,7 @@
       "published": "2021-08-19",
       "source": "Learning Center",
       "kind": "Infographic",
-      "days_old": 1956,
+      "days_old": 1957,
       "fresh": false
     },
     {
@@ -925,7 +903,7 @@
       "published": "2026-02-12",
       "source": "YouTube",
       "kind": "Video",
-      "days_old": 318,
+      "days_old": 319,
       "fresh": false
     },
     {
@@ -936,7 +914,7 @@
       "published": "2026-01-14",
       "source": "YouTube",
       "kind": "Video",
-      "days_old": 347,
+      "days_old": 348,
       "fresh": false
     },
     {
@@ -947,7 +925,7 @@
       "published": "2025-09-11",
       "source": "YouTube",
       "kind": "Video",
-      "days_old": 472,
+      "days_old": 473,
       "fresh": false
     },
     {
@@ -958,7 +936,7 @@
       "published": "2025-09-09",
       "source": "YouTube",
       "kind": "Office Hours",
-      "days_old": 474,
+      "days_old": 475,
       "fresh": false
     },
     {
@@ -969,7 +947,7 @@
       "published": "2025-08-14",
       "source": "YouTube",
       "kind": "Office Hours",
-      "days_old": 500,
+      "days_old": 501,
       "fresh": false
     }
   ],
