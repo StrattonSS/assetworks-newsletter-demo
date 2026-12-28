@@ -2417,6 +2417,56 @@ body.modal-open { overflow: hidden; }
 
 /* Clean layout */
 
+/* Sign-in panel: help text on the left, fields and button aligned on the right. */
+.connect-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 24px;
+  padding: 14px 18px 16px;
+}
+
+.connect-head {
+  flex: none;
+  min-width: 0;
+}
+
+.connect-panel .connect-help {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.connect-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 8px 10px;
+  flex: none;
+  max-width: 100%;
+}
+
+.connect-field {
+  flex: 0 1 200px;
+  min-width: 0;
+}
+
+.connect-msg {
+  flex: 1 1 100%;
+  margin: 0;
+  text-align: right;
+}
+
+.connect-msg:empty {
+  display: none;
+}
+
+.connect-fields > .connect-help {
+  flex: 1 1 100%;
+  text-align: right;
+}
+
 .hero {
   padding-top: 12px;
   padding-bottom: 14px;
@@ -2430,23 +2480,35 @@ body.modal-open { overflow: hidden; }
   grid-template-columns: repeat(3, minmax(0, 1fr)) 260px;
   gap: 10px;
   margin-top: 12px;
-  align-items: start;
+  align-items: stretch;
 }
 
-.stat {
+/* The three count tiles match the agent status box height. */
+.stat-link {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 10px;
-  padding: 10px 14px;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 20px 18px;
+  max-height: 190px;
 }
 
 .stat-label {
   margin: 0;
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.stat-link .stat-label {
+  text-align: center;
 }
 
 .stat-value {
-  font-size: 22px;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  font-size: 46px;
+  line-height: 1;
 }
 
 .stat-note {
@@ -2677,7 +2739,39 @@ body.modal-open { overflow: hidden; }
 
   .stat {
     display: block;
-    padding: 8px 10px;
+    padding: 8px 10px 10px;
+  }
+
+  .stat-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 8px 10px 10px;
+  }
+
+  .connect-panel {
+    grid-template-columns: 1fr;
+    align-items: stretch;
+    gap: 10px;
+    padding: 12px 14px 14px;
+  }
+
+  .connect-fields {
+    justify-content: flex-start;
+  }
+
+  .connect-field {
+    flex: 1 1 100%;
+  }
+
+  .connect-fields .btn {
+    width: 100%;
+  }
+
+  .connect-msg,
+  .connect-fields > .connect-help {
+    text-align: left;
   }
 
   .stat-label {
@@ -2685,7 +2779,13 @@ body.modal-open { overflow: hidden; }
   }
 
   .stat-value {
+    display: block;
+    flex: none;
     font-size: 20px;
+  }
+
+  .stat-link .stat-value {
+    text-align: center;
   }
 
   .stat-status {
