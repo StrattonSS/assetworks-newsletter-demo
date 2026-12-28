@@ -1,13 +1,13 @@
 {
-  "ran_at": "2026-12-28T19:11:50+00:00",
+  "ran_at": "2026-12-28T21:52:59+00:00",
   "status": "ok",
   "mode": "live",
   "candidates_checked": 65,
-  "skipped_seen": 62,
-  "unseen": 3,
-  "stories": 3,
+  "skipped_seen": 65,
+  "unseen": 0,
+  "stories": 2,
   "events": 0,
-  "spotlight": "AiM Green & Sustainability",
-  "archive_fallback": false,
+  "spotlight": "AiM Team Scheduler",
+  "archive_fallback": true,
   "drafts": 1
 }
