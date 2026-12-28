@@ -42,6 +42,7 @@ Environment variables:
     EMAIL_FROM_NAME   Optional sender name (default: AssetWorks Facilities)
     VERCEL_SEND_MAX_RECIPIENTS  Scheduled recipients sent from Vercel per draft (default 25; larger lists wait for the Actions backup)
     AGENT_BACKUP_HOUR_UTC  Hour in UTC after which the tick starts the daily agent when today has no automatic draft (default 14; 0 to 23, or off)
+    AGENT_CRON_HOUR_UTC  Hour in UTC when the daily newsletter cron runs; automatic drafts from this hour on count for today (default 12; 0 to 23)
 
 This file is self-contained on purpose, so the Vercel function has no local
 imports. The email rendering mirrors send.py.
@@ -1444,18 +1445,30 @@ def tick_key_status(key):
 
 
 AGENT_BACKUP_HOUR_UTC = 14
+AGENT_CRON_HOUR_UTC = 12
+
+
+def _hour_setting(name, default):
+    """Read a UTC hour setting (0 to 23). Return None for off and the default for bad values."""
+    raw = os.getenv(name, '').strip().lower()
+    if raw in ('off', 'none', 'no', 'false'):
+        return None
+    try:
+        hour = int(raw) if raw else default
+    except ValueError:
+        return default
+    return hour if 0 <= hour <= 23 else default
 
 
 def agent_backup_hour():
     """Hour in UTC after which the tick may start the daily agent. None when off."""
-    raw = os.getenv('AGENT_BACKUP_HOUR_UTC', '').strip().lower()
-    if raw in ('off', 'none', 'no', 'false'):
-        return None
-    try:
-        hour = int(raw) if raw else AGENT_BACKUP_HOUR_UTC
-    except ValueError:
-        return AGENT_BACKUP_HOUR_UTC
-    return hour if 0 <= hour <= 23 else AGENT_BACKUP_HOUR_UTC
+    return _hour_setting('AGENT_BACKUP_HOUR_UTC', AGENT_BACKUP_HOUR_UTC)
+
+
+def agent_cron_hour():
+    """Hour in UTC when the daily newsletter cron runs. Automatic drafts from this hour on count for today."""
+    hour = _hour_setting('AGENT_CRON_HOUR_UTC', AGENT_CRON_HOUR_UTC)
+    return AGENT_CRON_HOUR_UTC if hour is None else hour
 
 
 def agent_runs(workflow, getter=None):
@@ -1487,8 +1500,8 @@ def agent_runs(workflow, getter=None):
     return out
 
 
-def has_automatic_draft_today(drafts_doc, day):
-    """True when a draft from a scheduled run (run_source scheduled) was published on this UTC day."""
+def has_automatic_draft_since(drafts_doc, since):
+    """True when a draft from a scheduled run (run_source scheduled) was published at or after since."""
     drafts = drafts_doc.get('drafts', []) if isinstance(drafts_doc, dict) else []
     for draft in drafts:
         if not isinstance(draft, dict) or draft.get('run_source') != 'scheduled':
@@ -1498,7 +1511,7 @@ def has_automatic_draft_today(drafts_doc, day):
             continue
         if created.tzinfo is None:
             created = created.replace(tzinfo=datetime.timezone.utc)
-        if created.astimezone(datetime.timezone.utc).date() == day:
+        if created.astimezone(datetime.timezone.utc) >= since:
             return True
     return False
 
@@ -1507,10 +1520,12 @@ def ensure_daily_agent(now=None, getter=None, poster=None):
     """Start the daily agent when today has no automatic draft yet and the schedule looks late or skipped.
 
     Called from the tick only, after AGENT_BACKUP_HOUR_UTC (default 14:00 UTC, two hours
-    after the 12:00 UTC cron). It skips when today already has a draft with run_source
-    'scheduled', when a run of the agent workflow is active, or when any run of that
-    workflow started at or after the backup hour today. The backup run gets run_source
-    'scheduled', so the desk shows it as Automatic run. Fails safe: it never raises.
+    after the 12:00 UTC cron). It skips when the daily cycle already has a draft with
+    run_source 'scheduled' (a draft created at or after AGENT_CRON_HOUR_UTC today, so a
+    draft from an earlier cron slot before 12:00 UTC does not count), when a run of the
+    agent workflow is active, or when any run of that workflow started at or after the
+    backup hour today. The backup run gets run_source 'scheduled', so the desk shows it
+    as Automatic run. Fails safe: it never raises.
     """
     hour = agent_backup_hour()
     if hour is None:
@@ -1527,10 +1542,13 @@ def ensure_daily_agent(now=None, getter=None, poster=None):
         return {'checked': True, 'started': False, 'reason': 'Before the backup hour.'}
     workflow = os.getenv('GITHUB_WORKFLOW', 'newsletter.yml').strip() or 'newsletter.yml'
     since = now_dt.replace(hour=hour, minute=0, second=0, microsecond=0)
+    cycle_start = now_dt.replace(hour=agent_cron_hour(), minute=0, second=0, microsecond=0)
+    if cycle_start > now_dt:
+        cycle_start -= datetime.timedelta(days=1)
     try:
         drafts_doc, _ = github_read_json(DRAFTS_PATH, getter=getter)
-        if has_automatic_draft_today(drafts_doc, now_dt.date()):
-            return {'checked': True, 'started': False, 'reason': 'An automatic draft is already on the desk today.'}
+        if has_automatic_draft_since(drafts_doc, cycle_start):
+            return {'checked': True, 'started': False, 'reason': 'An automatic draft is already on the desk for this daily cycle.'}
         runs = agent_runs(workflow, getter=getter)
         if any(run['status'] in ('queued', 'in_progress', 'waiting', 'pending') for run in runs):
             return {'checked': True, 'started': False, 'reason': 'An agent run is active now.'}

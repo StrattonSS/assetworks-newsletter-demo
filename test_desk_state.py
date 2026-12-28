@@ -465,7 +465,7 @@ class AgentBackupTests(unittest.TestCase):
                 raise dispatch_error
 
         with mock.patch.dict(os.environ, {'GITHUB_TOKEN': 'tok', 'GITHUB_WORKFLOW': 'newsletter.yml',
-                                          'AGENT_BACKUP_HOUR_UTC': hour}), \
+                                          'AGENT_BACKUP_HOUR_UTC': hour, 'AGENT_CRON_HOUR_UTC': ''}), \
              mock.patch.object(desk_api, 'github_read_json', return_value=({'drafts': drafts or []}, 'sha')), \
              mock.patch.object(desk_api, 'agent_runs', return_value=runs or []) as runs_mock, \
              mock.patch.object(desk_api, 'dispatch_workflow', side_effect=fake_dispatch):
@@ -481,8 +481,10 @@ class AgentBackupTests(unittest.TestCase):
 
     def test_starts_backup_when_no_automatic_draft_today(self):
         drafts = [{'id': 'agent-old', 'run_source': 'scheduled', 'created_at': '2026-12-27T12:30:00+00:00'},
+                  {'id': 'agent-early', 'run_source': 'scheduled', 'created_at': '2026-12-28T00:33:39+00:00'},
                   {'id': 'agent-manual', 'run_source': 'manual', 'created_at': '2026-12-28T03:40:00+00:00'}]
-        runs = [{'created': desk_api._parse_dt('2026-12-27T12:30:00Z'), 'status': 'completed'}]
+        runs = [{'created': desk_api._parse_dt('2026-12-27T12:30:00Z'), 'status': 'completed'},
+                {'created': desk_api._parse_dt('2026-12-28T00:33:23Z'), 'status': 'completed'}]
         result, calls, _ = self._backup('2026-12-28T14:00:00Z', drafts=drafts, runs=runs)
         self.assertTrue(result['started'])
         self.assertEqual(calls, [('newsletter.yml', {'run_source': 'scheduled'})])
@@ -527,16 +529,24 @@ class AgentBackupTests(unittest.TestCase):
         self.assertFalse(result['started'])
         self.assertIn('HTTP 500', result['reason'])
 
-    def test_automatic_draft_must_be_same_utc_day(self):
-        self.assertTrue(desk_api.has_automatic_draft_today(
-            {'drafts': [{'run_source': 'scheduled', 'created_at': '2026-12-28T00:10:00+00:00'}]},
-            desk_api._parse_dt('2026-12-28T12:00:00Z').date()))
-        self.assertFalse(desk_api.has_automatic_draft_today(
-            {'drafts': [{'run_source': 'manual', 'created_at': '2026-12-28T12:10:00+00:00'}]},
-            desk_api._parse_dt('2026-12-28T12:00:00Z').date()))
-        self.assertFalse(desk_api.has_automatic_draft_today(
-            {'drafts': [{'run_source': 'scheduled', 'created_at': '2026-12-27T23:50:00+00:00'}]},
-            desk_api._parse_dt('2026-12-28T12:00:00Z').date()))
+    def test_automatic_draft_counts_from_cron_hour(self):
+        start = desk_api._parse_dt('2026-12-28T12:00:00Z')
+        self.assertTrue(desk_api.has_automatic_draft_since(
+            {'drafts': [{'run_source': 'scheduled', 'created_at': '2026-12-28T12:10:00+00:00'}]}, start))
+        self.assertFalse(desk_api.has_automatic_draft_since(
+            {'drafts': [{'run_source': 'scheduled', 'created_at': '2026-12-28T00:33:00+00:00'}]}, start))
+        self.assertFalse(desk_api.has_automatic_draft_since(
+            {'drafts': [{'run_source': 'manual', 'created_at': '2026-12-28T12:10:00+00:00'}]}, start))
+        self.assertFalse(desk_api.has_automatic_draft_since(
+            {'drafts': [{'run_source': 'scheduled', 'created_at': '2026-12-27T23:50:00+00:00'}]}, start))
+
+    def test_cron_hour_setting(self):
+        with mock.patch.dict(os.environ, {'AGENT_CRON_HOUR_UTC': ''}):
+            self.assertEqual(desk_api.agent_cron_hour(), 12)
+        with mock.patch.dict(os.environ, {'AGENT_CRON_HOUR_UTC': '9'}):
+            self.assertEqual(desk_api.agent_cron_hour(), 9)
+        with mock.patch.dict(os.environ, {'AGENT_CRON_HOUR_UTC': 'off'}):
+            self.assertEqual(desk_api.agent_cron_hour(), 12)
 
 
 class DispatchTests(unittest.TestCase):
