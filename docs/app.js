@@ -93,6 +93,7 @@
   var statReviewEl = document.getElementById('stat-review');
   var statScheduledEl = document.getElementById('stat-scheduled');
   var statSentEl = document.getElementById('stat-sent');
+  var statsReady = false;
   var discardApprovedEl = document.getElementById('discard-approved');
   var failBannerEl = document.getElementById('fail-banner');
   var failTitleEl = document.getElementById('fail-title');
@@ -2546,9 +2547,11 @@
       discardApprovedEl.textContent = discardingApproved ? 'Discarding...' : 'Discard all approved';
     }
 
-    statReviewEl.textContent = String(review.length);
-    statScheduledEl.textContent = String(scheduled.length);
-    if (statSentEl) statSentEl.textContent = String(sent.length);
+    if (statsReady) {
+      statReviewEl.textContent = String(review.length);
+      statScheduledEl.textContent = String(scheduled.length);
+      if (statSentEl) statSentEl.textContent = String(sent.length);
+    }
     renderAlerts();
     renderFailBanner(failed);
     renderSourceHealth();
@@ -3171,6 +3174,12 @@
       remoteClicks = clicksDoc && clicksDoc.drafts && typeof clicksDoc.drafts === 'object' ? clicksDoc.drafts : {};
       render();
       return loadDesk();
+    }).then(function () {
+      statsReady = true;
+      render();
+    }, function () {
+      statsReady = true;
+      render();
     });
   }
 
