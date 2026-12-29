@@ -690,8 +690,39 @@
   }
 
   function mobileCheckNote(message) {
-    if (!isMobileView()) return null;
+    if (!isMobileDevice() && !isMobileView()) return null;
     return el('p', { class: 'mobile-check-note' }, message);
+  }
+
+  function buildViewBar(barClass, label, targetEl, mobileClass, noteText) {
+    var desktopBtn = el('button', { type: 'button', class: 'btn btn-small', 'aria-pressed': 'true' }, 'Desktop');
+    var mobileBtn = el('button', { type: 'button', class: 'btn btn-small secondary', 'aria-pressed': 'false' }, 'Mobile');
+    var mobileOnly = isMobileDevice();
+    var buttons = el('div', { class: 'preview-view-buttons' });
+    function setView(mobile) {
+      if (mobileOnly) mobile = true;
+      targetEl.classList.toggle(mobileClass, mobile);
+      desktopBtn.className = 'btn btn-small' + (mobile ? ' secondary' : '');
+      mobileBtn.className = 'btn btn-small' + (mobile ? '' : ' secondary');
+      desktopBtn.setAttribute('aria-pressed', mobile ? 'false' : 'true');
+      mobileBtn.setAttribute('aria-pressed', mobile ? 'true' : 'false');
+    }
+    desktopBtn.addEventListener('click', function () {
+      if (mobileOnly) { setView(true); return; }
+      setView(false);
+    });
+    mobileBtn.addEventListener('click', function () { setView(true); });
+    if (mobileOnly) {
+      buttons.append(el('span', { class: 'preview-view-current' }, 'Mobile view'));
+    } else {
+      buttons.append(desktopBtn, mobileBtn);
+    }
+    setView(mobileOnly || isMobileView());
+    return el('div', { class: barClass },
+      el('span', { class: 'preview-view-label' }, label),
+      buttons,
+      mobileCheckNote(noteText)
+    );
   }
 
   function restoreHelperPanels() {
@@ -946,23 +977,8 @@
     }
 
     var contentWrap = el('div', { class: 'draft-modal-content' });
-    var desktopBtn = el('button', { type: 'button', class: 'btn btn-small', 'aria-pressed': 'true' }, 'Desktop');
-    var mobileBtn = el('button', { type: 'button', class: 'btn btn-small secondary', 'aria-pressed': 'false' }, 'Mobile');
-    function setView(mobile) {
-      contentWrap.classList.toggle('mobile-preview', mobile);
-      desktopBtn.className = 'btn btn-small' + (mobile ? ' secondary' : '');
-      mobileBtn.className = 'btn btn-small' + (mobile ? '' : ' secondary');
-      desktopBtn.setAttribute('aria-pressed', mobile ? 'false' : 'true');
-      mobileBtn.setAttribute('aria-pressed', mobile ? 'true' : 'false');
-    }
-    desktopBtn.addEventListener('click', function () { setView(false); });
-    mobileBtn.addEventListener('click', function () { setView(true); });
-    var viewBar = el('div', { class: 'draft-view-bar' },
-      el('span', { class: 'preview-view-label' }, 'Draft view'),
-      el('div', { class: 'preview-view-buttons' }, desktopBtn, mobileBtn),
-      mobileCheckNote('Check this draft on a desktop before sending.')
-    );
-    setView(isMobileView());
+    var viewBar = buildViewBar('draft-view-bar', 'Draft view', contentWrap, 'mobile-preview',
+      'Check this draft on a desktop before sending.');
 
     appendAll(contentWrap,
       d.revision > 0 ? renderRevised(d) : null,
@@ -2829,23 +2845,8 @@
 
   function openEmail(d, returnFocus) {
     var emailNode = buildEmail(d);
-    var desktopBtn = el('button', { type: 'button', class: 'btn btn-small', 'aria-pressed': 'true' }, 'Desktop');
-    var mobileBtn = el('button', { type: 'button', class: 'btn btn-small secondary', 'aria-pressed': 'false' }, 'Mobile');
-    function setView(mobile) {
-      emailNode.classList.toggle('view-mobile', mobile);
-      desktopBtn.className = 'btn btn-small' + (mobile ? ' secondary' : '');
-      mobileBtn.className = 'btn btn-small' + (mobile ? '' : ' secondary');
-      desktopBtn.setAttribute('aria-pressed', mobile ? 'false' : 'true');
-      mobileBtn.setAttribute('aria-pressed', mobile ? 'true' : 'false');
-    }
-    desktopBtn.addEventListener('click', function () { setView(false); });
-    mobileBtn.addEventListener('click', function () { setView(true); });
-    var toolbar = el('div', { class: 'preview-view-bar' },
-      el('span', { class: 'preview-view-label' }, 'Preview view'),
-      el('div', { class: 'preview-view-buttons' }, desktopBtn, mobileBtn),
-      mobileCheckNote('Check this email on a desktop before sending.')
-    );
-    setView(isMobileView());
+    var toolbar = buildViewBar('preview-view-bar', 'Preview view', emailNode, 'view-mobile',
+      'Check this email on a desktop before sending.');
     emailPreviewEl.replaceChildren(toolbar, renderChecksPanel(d), emailNode);
     lastFocus = returnFocus || document.activeElement;
     emailModalEl.hidden = false;
@@ -3664,6 +3665,13 @@
 
   function isMobileView() {
     return window.matchMedia('(max-width: 760px)').matches;
+  }
+
+  function isMobileDevice() {
+    var ua = navigator.userAgent || '';
+    if (/Android|iPhone|iPad|iPod|Mobile|IEMobile|Opera Mini/i.test(ua)) return true;
+    if (navigator.userAgentData && navigator.userAgentData.mobile) return true;
+    return window.matchMedia('(pointer: coarse) and (hover: none)').matches;
   }
 
   function setSectionCollapsed(section, collapsed) {
