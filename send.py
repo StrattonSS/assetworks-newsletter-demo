@@ -82,13 +82,17 @@ def open_pixel_url(draft_id):
 
 def load_suppressed():
     """Return the set of SHA-256 email hashes that unsubscribed."""
+    path = ROOT / 'state' / 'suppressions.json'
     try:
-        doc = json.loads((ROOT / 'state' / 'suppressions.json').read_text(encoding='utf8'))
-        if isinstance(doc, dict):
-            return {str(h) for h in doc.get('hashes', []) if isinstance(h, str)}
-    except (OSError, ValueError):
-        pass
-    return set()
+        doc = json.loads(path.read_text(encoding='utf8'))
+    except (OSError, ValueError) as exc:
+        raise RuntimeError('Cannot load the suppression list (state/suppressions.json). Sending is blocked until the list is available.') from exc
+    if not isinstance(doc, dict):
+        raise RuntimeError('The suppression list is not valid JSON data. Sending is blocked until the list is fixed.')
+    hashes = doc.get('hashes', [])
+    if not isinstance(hashes, list) or any(not isinstance(h, str) for h in hashes):
+        raise RuntimeError('The suppression list format is invalid. Sending is blocked until the list is fixed.')
+    return set(hashes)
 
 
 def load_env_file(path=ENV_FILE):

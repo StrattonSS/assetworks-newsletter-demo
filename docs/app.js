@@ -703,7 +703,7 @@
 
   function setDecision(id, patch) {
     return persistDecision(id, patch).then(function (ok) {
-      if (ok) refreshOpenEmail();
+      refreshOpenEmail();
       return ok;
     });
   }
@@ -1271,11 +1271,33 @@
   }
 
   function setOrder(draftId, urls) {
-    return persistDecision(draftId, { order: Array.isArray(urls) && urls.length ? urls : null });
+    return setDecision(draftId, { order: Array.isArray(urls) && urls.length ? urls : null });
   }
 
   function orderUrls(d) {
     return d.stories.map(function (s) { return s.url; });
+  }
+
+  function canReorderStories(d) {
+    if (!localApi || !d || !Array.isArray(d.stories) || d.stories.length < 2) return false;
+    return ['pending', 'rejected', 'approved', 'scheduled', 'send_failed', 'ready_for_delivery'].indexOf(d.status) !== -1;
+  }
+
+  function storyOrderControls(d, index) {
+    return el('span', { class: 'email-story-tools' },
+      el('button', {
+        type: 'button', class: 'order-btn', title: 'Move up',
+        'aria-label': 'Move story ' + (index + 1) + ' up',
+        disabled: index === 0,
+        onclick: function () { moveStoryStep(d, index, -1); }
+      }, '\u2191'),
+      el('button', {
+        type: 'button', class: 'order-btn', title: 'Move down',
+        'aria-label': 'Move story ' + (index + 1) + ' down',
+        disabled: index === d.stories.length - 1,
+        onclick: function () { moveStoryStep(d, index, 1); }
+      }, '\u2193')
+    );
   }
 
   function moveStoryStep(d, index, delta) {
@@ -1284,7 +1306,16 @@
     if (target < 0 || target >= urls.length) return;
     var moved = urls.splice(index, 1)[0];
     urls.splice(target, 0, moved);
-    setOrder(d.id, urls);
+    var saving = setOrder(d.id, urls);
+    refreshOpenEmail();
+    return saving.then(function (ok) {
+      var note = document.getElementById('story-order-note-' + d.id);
+      if (!note) return;
+      note.textContent = ok
+        ? 'Story order saved. Use the arrows to make another change.'
+        : 'Could not save story order. Try again.';
+      note.className = 'email-order-note' + (ok ? '' : ' error');
+    });
   }
 
   function reorderStory(d, fromUrl, toUrl, before) {
@@ -2637,10 +2668,14 @@
       d.intro ? el('p', { class: 'email-intro' }, d.intro) : null
     );
 
-    d.stories.forEach(function (s) {
+    var reorderable = canReorderStories(d);
+    d.stories.forEach(function (s, index) {
       if (!s || typeof s !== 'object') return;
       var block = el('div', { class: 'email-story' },
-        el('h3', null, s.heading || ''),
+        el('div', { class: 'email-story-head' },
+          el('h3', null, s.heading || ''),
+          reorderable ? storyOrderControls(d, index) : null
+        ),
         el('p', null, s.summary || '')
       );
       if (isValidStoryUrl(s.url)) {
@@ -2833,6 +2868,10 @@
       renderHistory(d),
       d.status !== 'pending' && d.status !== 'rejected' ? renderActions(d) : null
     );
+    var orderNote = canReorderStories(d)
+      ? el('p', { class: 'email-order-note', id: 'story-order-note-' + d.id, role: 'status' },
+        'Use the arrows on each story to change the order. Changes save automatically.')
+      : null;
     var wrap = el('div', { class: 'email-preview-content' });
     appendAll(wrap,
       buildReviewToolbar(d),
@@ -2840,6 +2879,7 @@
       d.revision > 0 ? renderRevised(d) : null,
       renderChecksPanel(d),
       viewBar,
+      orderNote,
       emailNode,
       extra
     );

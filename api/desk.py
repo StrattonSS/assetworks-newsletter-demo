@@ -265,11 +265,14 @@ def load_suppressed(getter=None):
     """Read the suppression hashes through the GitHub API so a resubscribe shows at once."""
     try:
         doc, _ = github_read_json('state/suppressions.json', getter=getter)
-        if isinstance(doc, dict):
-            return {str(h) for h in doc.get('hashes', []) if isinstance(h, str)}
-    except Exception:
-        pass
-    return set()
+    except Exception as exc:
+        raise RuntimeError('Cannot load the suppression list (state/suppressions.json). Sending is blocked until the list is available.') from exc
+    if not isinstance(doc, dict):
+        raise RuntimeError('Cannot load the suppression list (state/suppressions.json). Sending is blocked until the list is available.')
+    hashes = doc.get('hashes', [])
+    if not isinstance(hashes, list) or any(not isinstance(h, str) for h in hashes):
+        raise RuntimeError('The suppression list format is invalid. Sending is blocked until the list is fixed.')
+    return set(hashes)
 
 
 def render_email(draft, recipient_email=''):

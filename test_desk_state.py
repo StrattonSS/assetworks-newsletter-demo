@@ -457,6 +457,39 @@ class VercelScheduledSendTests(unittest.TestCase):
         sender.assert_not_called()
 
 
+class SuppressionFailClosedTests(unittest.TestCase):
+    def sample_draft(self):
+        return {
+            'id': 'agent-1',
+            'subject': 'Campus update',
+            'preheader': 'News for campus facilities teams.',
+            'intro': 'This update covers practical topics for higher education facilities teams, plus events and a product highlight.',
+            'stories': [{'heading': 'Post one', 'summary': 'Campus teams plan ahead.',
+                         'cta': 'Read the full article', 'url': 'https://www.goassetworks.com/blog/post-one'}],
+            'events': [],
+            'events_url': 'https://www.goassetworks.com/events',
+            'spotlight': None,
+        }
+
+    def test_load_suppressed_raises_on_read_error_or_bad_data(self):
+        with mock.patch.object(desk_api, 'github_read_json', side_effect=RuntimeError('GitHub down')):
+            with self.assertRaisesRegex(RuntimeError, 'suppression list'):
+                desk_api.load_suppressed()
+        for doc in (None, [], {'hashes': 'not-a-list'}, {'hashes': [123]}):
+            with self.subTest(doc=doc), \
+                 mock.patch.object(desk_api, 'github_read_json', return_value=(doc, 'sha')):
+                with self.assertRaisesRegex(RuntimeError, 'suppression list'):
+                    desk_api.load_suppressed()
+
+    def test_send_stops_when_suppression_list_cannot_load(self):
+        transport = mock.Mock(return_value=(200, '{"messageId":"m1"}'))
+        with mock.patch.object(desk_api, 'github_read_json', side_effect=RuntimeError('GitHub down')), \
+             mock.patch.object(desk_api, 'resolve_sender', return_value=('news@example.com', 'AssetWorks')):
+            with self.assertRaisesRegex(RuntimeError, 'suppression list'):
+                desk_api.send_email(self.sample_draft(), 'reader@example.com', transport=transport, api_key='k')
+        transport.assert_not_called()
+
+
 class PublicStateTests(unittest.TestCase):
     def test_public_state_hides_addresses_and_keeps_status(self):
         state = {'ok': True, 'updated_at': '2026-12-27T18:00:00Z', 'decisions': {

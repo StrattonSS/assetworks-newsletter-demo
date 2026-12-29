@@ -212,6 +212,26 @@ class TrackingTests(unittest.TestCase):
             send.send_email(draft, 'blocked@example.com', transport=transport, api_key='k',
                             sender='news@example.com', sender_name='AssetWorks', suppressed=blocked)
 
+    def test_send_stops_when_suppression_list_cannot_load(self):
+        draft = sample_draft()
+        cases = (
+            ('missing file', None),
+            ('invalid JSON', '{bad json'),
+            ('invalid format', '{"hashes": "not-a-list"}'),
+        )
+        for label, content in cases:
+            with self.subTest(label=label), tempfile.TemporaryDirectory() as tmp:
+                root = pathlib.Path(tmp)
+                (root / 'state').mkdir()
+                if content is not None:
+                    (root / 'state' / 'suppressions.json').write_text(content, encoding='utf8')
+                transport = mock.Mock(return_value=(200, '{"messageId":"m1"}'))
+                with mock.patch.object(send, 'ROOT', root):
+                    with self.assertRaisesRegex(RuntimeError, 'suppression list'):
+                        send.send_email(draft, 'reader@example.com', transport=transport,
+                                        api_key='k', sender='news@example.com', sender_name='AssetWorks')
+                transport.assert_not_called()
+
     def test_check_email_has_legal_and_spam_checks(self):
         result = send.check_email(sample_draft())
         ids = [c['id'] for c in result['checks']]
