@@ -2360,11 +2360,16 @@
       var brokenText = broken.map(function (l) {
         return l.url + (l.status ? ' (HTTP ' + l.status + ')' : (l.error ? ' (' + l.error + ')' : ''));
       });
-      addRow(broken.length === 0, broken.length ? broken.length + ' broken link' + (broken.length === 1 ? '' : 's') : 'All links responded OK', d.checks.links.length + ' links checked', 'error');
+      addRow(broken.length === 0, 'Broken links',
+        broken.length
+          ? broken.length + ' of ' + d.checks.links.length + ' links failed'
+          : 'All links responded OK',
+        'error');
       if (broken.length) {
-        errors[errors.length - 1] += ': ' + brokenText.join('; ');
+        errors.pop();
       }
-      broken.forEach(function (line) {
+      brokenText.forEach(function (line) {
+        errors.push('Broken link: ' + line);
         body.append(el('p', { class: 'check-detail broken-link' }, line));
       });
       var claims = Array.isArray(d.checks.claims) ? d.checks.claims : [];
