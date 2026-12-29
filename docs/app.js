@@ -2314,56 +2314,102 @@
   }
 
   function renderChecksPanel(d) {
-    var panel = el('div', { class: 'checks-panel' });
-    function addRow(ok, label, detail) {
-      panel.append(el('p', { class: 'check-row ' + (ok ? 'ok' : 'warn') },
-        el('span', { class: 'check-dot', 'aria-hidden': 'true' }, ok ? '\u2713' : '!'),
+    var body = el('div', { class: 'checks-body' });
+    var errors = [];
+    var warnings = [];
+    var passed = 0;
+    function addRow(ok, label, detail, level) {
+      if (ok) {
+        passed += 1;
+      } else {
+        var item = label + (detail ? ': ' + detail : '');
+        if (level === 'error') errors.push(item);
+        else warnings.push(item);
+      }
+      body.append(el('p', { class: 'check-row ' + (ok ? 'ok' : (level === 'error' ? 'bad' : 'warn')) },
+        el('span', { class: 'check-dot', 'aria-hidden': 'true' }, ok ? '\u2713' : (level === 'error' ? '\u2715' : '!')),
         el('span', { class: 'check-label' }, label),
         detail ? el('span', { class: 'check-detail-inline' }, detail) : null
       ));
     }
-    panel.append(el('p', { class: 'checks-title' }, 'Inbox and accessibility check'));
+    body.append(el('p', { class: 'checks-subtitle' }, 'Inbox and accessibility check'));
     var subject = d.subject || '';
-    addRow(subject.length >= 25 && subject.length <= 70, 'Subject length', subject.length + ' characters (aim for 25 to 70)');
-    addRow(subject.length > 0 && subject !== subject.toUpperCase(), 'Subject is not all caps', '');
+    addRow(subject.length >= 25 && subject.length <= 70, 'Subject length', subject.length + ' characters (aim for 25 to 70)', 'warn');
+    addRow(subject.length > 0 && subject !== subject.toUpperCase(), 'Subject is not all caps', '', 'warn');
     var pre = d.preheader || '';
-    addRow(pre.length >= 30 && pre.length <= 140, 'Preview text', pre ? pre.length + ' characters (aim for 30 to 140)' : 'Missing preview text');
-    addRow(!!(d.intro && d.intro.trim()), 'Intro text', d.intro ? d.intro.split(/\s+/).length + ' words' : 'Missing intro');
+    addRow(pre.length >= 30 && pre.length <= 140, 'Preview text', pre ? pre.length + ' characters (aim for 30 to 140)' : 'Missing preview text', 'warn');
+    addRow(!!(d.intro && d.intro.trim()), 'Intro text', d.intro ? d.intro.split(/\s+/).length + ' words' : 'Missing intro', 'error');
     var storyOk = d.stories.length >= 2 && d.stories.length <= 5 && d.stories.every(function (s) { return isValidStoryUrl(s.url) && s.summary && s.heading; });
-    addRow(storyOk, 'Stories and official links', d.stories.length + ' stories');
+    addRow(storyOk, 'Stories and official links', d.stories.length + ' stories', 'error');
     var spotOk = !d.spotlight || isValidHttpUrl(d.spotlight.url);
-    addRow(spotOk, 'Spotlight link', d.spotlight ? (d.spotlight.product || d.spotlight.heading || '') : 'No spotlight in this issue');
+    addRow(spotOk, 'Spotlight link', d.spotlight ? (d.spotlight.product || d.spotlight.heading || '') : 'No spotlight in this issue', 'error');
     var eventsOk = d.events.every(function (e) { return e.title && e.date; });
-    addRow(eventsOk, 'Event dates', d.events.length ? d.events.length + ' events with a date' : 'No events in this issue');
+    addRow(eventsOk, 'Event dates', d.events.length ? d.events.length + ' events with a date' : 'No events in this issue', 'warn');
     var allText = [subject, pre, d.intro || ''].concat(d.stories.map(function (s) { return s.heading + ' ' + s.summary; })).join(' ');
     var hasPlaceholder = /\b(TODO|TBD|lorem ipsum|\[insert[^\]]*\]|placeholder)\b/i.test(allText);
-    addRow(!hasPlaceholder, 'No placeholder text', hasPlaceholder ? 'Remove placeholder text before sending' : '');
+    addRow(!hasPlaceholder, 'No placeholder text', hasPlaceholder ? 'Remove placeholder text before sending' : '', 'error');
     if (d.email_checks && Array.isArray(d.email_checks.checks) && d.email_checks.checks.length) {
-      panel.append(el('p', { class: 'checks-subtitle' }, 'Server email check'));
+      body.append(el('p', { class: 'checks-subtitle' }, 'Server email check'));
       d.email_checks.checks.forEach(function (c) {
-        addRow(!!c.ok, c.label || c.id || 'Check', c.detail || '');
+        addRow(!!c.ok, c.label || c.id || 'Check', c.detail || '', c.level === 'error' ? 'error' : 'warn');
       });
     }
-    panel.append(el('p', { class: 'checks-subtitle' }, 'Link and claim check'));
+    body.append(el('p', { class: 'checks-subtitle' }, 'Link and claim check'));
     if (d.checks && Array.isArray(d.checks.links)) {
       var broken = d.checks.links.filter(function (l) { return !l.ok; });
-      addRow(broken.length === 0, broken.length ? broken.length + ' broken link' + (broken.length === 1 ? '' : 's') : 'All links responded OK', d.checks.links.length + ' links checked');
-      broken.forEach(function (l) {
-        panel.append(el('p', { class: 'check-detail broken-link' }, l.url + (l.status ? ' (HTTP ' + l.status + ')' : (l.error ? ' (' + l.error + ')' : ''))));
+      var brokenText = broken.map(function (l) {
+        return l.url + (l.status ? ' (HTTP ' + l.status + ')' : (l.error ? ' (' + l.error + ')' : ''));
+      });
+      addRow(broken.length === 0, broken.length ? broken.length + ' broken link' + (broken.length === 1 ? '' : 's') : 'All links responded OK', d.checks.links.length + ' links checked', 'error');
+      if (broken.length) {
+        errors[errors.length - 1] += ': ' + brokenText.join('; ');
+      }
+      broken.forEach(function (line) {
+        body.append(el('p', { class: 'check-detail broken-link' }, line));
       });
       var claims = Array.isArray(d.checks.claims) ? d.checks.claims : [];
       if (claims.length) {
-        panel.append(el('p', { class: 'check-detail' }, 'Check these claims against the source:'));
+        body.append(el('p', { class: 'check-detail' }, 'Check these claims against the source:'));
         claims.forEach(function (c) {
-          panel.append(el('p', { class: 'check-detail claim-warning' }, (c.field ? c.field + ': ' : '') + '\u201c' + c.claim + '\u201d'));
+          var claimText = (c.field ? c.field + ': ' : '') + '\u201c' + c.claim + '\u201d';
+          warnings.push('Claim to review: ' + claimText);
+          body.append(el('p', { class: 'check-detail claim-warning' }, claimText));
         });
       } else {
-        panel.append(el('p', { class: 'check-detail' }, 'No number claims flagged outside the source text.'));
+        body.append(el('p', { class: 'check-detail' }, 'No number claims flagged outside the source text.'));
       }
     } else {
-      panel.append(el('p', { class: 'check-detail' }, 'Link and claim check runs when the next draft is published.'));
+      body.append(el('p', { class: 'check-detail' }, 'Link and claim check runs when the next draft is published.'));
     }
-    return panel;
+
+    var status = errors.length ? 'error' : (warnings.length ? 'warn' : 'ok');
+    var titleText = status === 'ok' ? 'No errors' : (status === 'warn' ? 'Warnings to review' : 'Errors to address before sending');
+    var noteText = '';
+    if (status === 'warn') noteText = 'Warnings to review. They may or may not impact email delivery.';
+    if (status === 'error') noteText = 'Errors should be addressed before you send.';
+    var countText = status === 'ok'
+      ? passed + ' check' + (passed === 1 ? '' : 's') + ' passed'
+      : (errors.length ? errors.length + ' error' + (errors.length === 1 ? '' : 's') : warnings.length + ' warning' + (warnings.length === 1 ? '' : 's'));
+
+    var summary = el('summary', { class: 'checks-summary' },
+      el('span', { class: 'checks-summary-line' },
+        el('span', { class: 'check-dot', 'aria-hidden': 'true' }, status === 'ok' ? '\u2713' : (status === 'warn' ? '!' : '\u2715')),
+        el('span', { class: 'checks-status-title' }, titleText),
+        el('span', { class: 'checks-count' }, countText)
+      ),
+      el('span', { class: 'checks-summary-desc' }, 'Inbox, accessibility, link, claim, and server email checks for this draft. Select to show all checks.'),
+      noteText ? el('span', { class: 'checks-summary-note' }, noteText) : null,
+      status === 'error' ? el('span', { class: 'checks-error-list' },
+        errors.map(function (line) {
+          return el('span', { class: 'checks-error-item' }, '\u2022 ' + line);
+        })
+      ) : null
+    );
+
+    return el('details', { class: 'checks-panel checks-' + status, open: status === 'error' },
+      summary,
+      body
+    );
   }
 
   function openEmail(d) {
