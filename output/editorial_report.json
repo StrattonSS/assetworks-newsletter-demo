@@ -3,37 +3,26 @@
   "model": "Groq: openai/gpt-oss-120b; fallbacks: OpenRouter free instruct models, gemini-3.8-flash, Cloudflare Workers AI",
   "status": "PENDING MARKETING APPROVAL",
   "draft": {
-    "subject": "CMMS Basics, IWMS Lessons, and Accessibility Deadline for Campus Facilities",
-    "preheader": "Explore CMMS essentials, avoid IWMS pitfalls, and meet the DOJ accessibility deadline.",
-    "intro": "Staying ahead of technology choices and regulatory requirements is critical for campus facilities teams. This edition highlights a fresh look at CMMS, proven lessons on IWMS adoption, and essential compliance steps for the upcoming accessibility deadline.",
+    "subject": "Campus Facilities Briefing – Trends & Compliance Updates",
+    "preheader": "Key 2026 FM trends and the DOJ accessibility deadline for higher‑ed campuses.",
+    "intro": "Quick, actionable insights to help your facilities team stay ahead of emerging trends and regulatory requirements.",
     "stories": [
       {
-        "heading": "What Is a CMMS, and Does a University Need One?",
-        "summary": "The article explains what a Computerized Maintenance Management System (CMMS) is and evaluates its relevance for university facilities operations, helping leaders decide if it fits their campus needs.",
-        "reason": "fresh pick – provides timely guidance for campuses evaluating a CMMS solution.",
+        "heading": "What Are 5 Facilities Management Trends to Watch in 2026?",
+        "summary": "The article outlines five facilities‑management trends that will shape campus operations in 2026. Reviewing these trends helps leaders anticipate changes and align strategy with industry direction.",
+        "reason": "archive pick – provides forward‑looking guidance for facilities leaders.",
         "cta": "Read More",
-        "url": "https://www.goassetworks.com/blog/what-is-a-cmms-and-does-a-university-need-one",
+        "url": "https://www.goassetworks.com/blog/5-facilities-management-trends-to-watch-in-2026",
         "source": "Blog",
-        "source_title": "What Is a CMMS, and Does a University Need One?",
-        "published": "2026-12-14",
-        "from_archive": true
-      },
-      {
-        "heading": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
-        "summary": "The post shares three peer‑derived lessons that explain common obstacles universities face when adopting an IWMS and offers practical guidance to improve success.",
-        "reason": "archive pick – offers proven IWMS adoption insights for campuses.",
-        "cta": "Read More",
-        "url": "https://www.goassetworks.com/blog/why-universities-struggle-with-iwms-adoption",
-        "source": "Blog",
-        "source_title": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
-        "published": "2026-11-17",
+        "source_title": "What Are 5 Facilities Management Trends to Watch in 2026?",
+        "published": "2026-03-23",
         "from_archive": true
       },
       {
         "heading": "The DOJ’s 2026 Accessibility Deadline: What Facilities Teams Need to Know",
-        "summary": "This article outlines the key requirements of the DOJ’s 2026 accessibility deadline and highlights steps facilities teams should take to ensure compliance across campus buildings.",
-        "reason": "archive pick – timely compliance guidance for higher‑education facilities.",
-        "cta": "Read More",
+        "summary": "This post explains the Department of Justice’s 2026 accessibility deadline and its implications for campus facilities. It offers practical steps for teams to ensure compliance before the deadline arrives.",
+        "reason": "archive pick – timely compliance information for higher‑education campuses.",
+        "cta": "Learn More",
         "url": "https://www.goassetworks.com/blog/the-dojs-2026-digital-accessibility-deadline-what-it-means-for-your-facilities-software",
         "source": "Blog",
         "source_title": "The DOJ’s 2026 Accessibility Deadline: What Facilities Teams Need to Know",
@@ -43,12 +32,12 @@
     ],
     "events": [],
     "spotlight": {
-      "heading": "ReADY Space",
-      "summary": "ReADY Space connects the people that know the most about your space data to your operation within a single, unified platform that for the first time features the advanced capabilities of the Autodesk Forge Viewer, Mobile Friendly Space Surveys, and Integrated Google Maps.",
+      "heading": "AiM Space Management",
+      "summary": "AiM Space Management software provides accurate data to pinpoint the total cost of owned and leased space across an organization. AiM supports metrics that enable you to compare your organization to similar institutions based on established standards, and you can accurately measure space and track",
       "reason": "Highlighted from the official AssetWorks product list.",
-      "cta": "Explore ReADY Space",
-      "product": "ReADY Space",
-      "url": "https://www.goassetworks.com/ready-space"
+      "cta": "Explore AiM Space Management",
+      "product": "AiM Space Management",
+      "url": "https://www.goassetworks.com/aim-space-management"
     },
     "contact": {
       "heading": "Let’s talk about your campus",
@@ -63,37 +52,26 @@
   },
   "drafts": [
     {
-      "subject": "CMMS Basics, IWMS Lessons, and Accessibility Deadline for Campus Facilities",
-      "preheader": "Explore CMMS essentials, avoid IWMS pitfalls, and meet the DOJ accessibility deadline.",
-      "intro": "Staying ahead of technology choices and regulatory requirements is critical for campus facilities teams. This edition highlights a fresh look at CMMS, proven lessons on IWMS adoption, and essential compliance steps for the upcoming accessibility deadline.",
+      "subject": "Campus Facilities Briefing – Trends & Compliance Updates",
+      "preheader": "Key 2026 FM trends and the DOJ accessibility deadline for higher‑ed campuses.",
+      "intro": "Quick, actionable insights to help your facilities team stay ahead of emerging trends and regulatory requirements.",
       "stories": [
         {
-          "heading": "What Is a CMMS, and Does a University Need One?",
-          "summary": "The article explains what a Computerized Maintenance Management System (CMMS) is and evaluates its relevance for university facilities operations, helping leaders decide if it fits their campus needs.",
-          "reason": "fresh pick – provides timely guidance for campuses evaluating a CMMS solution.",
+          "heading": "What Are 5 Facilities Management Trends to Watch in 2026?",
+          "summary": "The article outlines five facilities‑management trends that will shape campus operations in 2026. Reviewing these trends helps leaders anticipate changes and align strategy with industry direction.",
+          "reason": "archive pick – provides forward‑looking guidance for facilities leaders.",
           "cta": "Read More",
-          "url": "https://www.goassetworks.com/blog/what-is-a-cmms-and-does-a-university-need-one",
+          "url": "https://www.goassetworks.com/blog/5-facilities-management-trends-to-watch-in-2026",
           "source": "Blog",
-          "source_title": "What Is a CMMS, and Does a University Need One?",
-          "published": "2026-12-14",
-          "from_archive": true
-        },
-        {
-          "heading": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
-          "summary": "The post shares three peer‑derived lessons that explain common obstacles universities face when adopting an IWMS and offers practical guidance to improve success.",
-          "reason": "archive pick – offers proven IWMS adoption insights for campuses.",
-          "cta": "Read More",
-          "url": "https://www.goassetworks.com/blog/why-universities-struggle-with-iwms-adoption",
-          "source": "Blog",
-          "source_title": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
-          "published": "2026-11-17",
+          "source_title": "What Are 5 Facilities Management Trends to Watch in 2026?",
+          "published": "2026-03-23",
           "from_archive": true
         },
         {
           "heading": "The DOJ’s 2026 Accessibility Deadline: What Facilities Teams Need to Know",
-          "summary": "This article outlines the key requirements of the DOJ’s 2026 accessibility deadline and highlights steps facilities teams should take to ensure compliance across campus buildings.",
-          "reason": "archive pick – timely compliance guidance for higher‑education facilities.",
-          "cta": "Read More",
+          "summary": "This post explains the Department of Justice’s 2026 accessibility deadline and its implications for campus facilities. It offers practical steps for teams to ensure compliance before the deadline arrives.",
+          "reason": "archive pick – timely compliance information for higher‑education campuses.",
+          "cta": "Learn More",
           "url": "https://www.goassetworks.com/blog/the-dojs-2026-digital-accessibility-deadline-what-it-means-for-your-facilities-software",
           "source": "Blog",
           "source_title": "The DOJ’s 2026 Accessibility Deadline: What Facilities Teams Need to Know",
@@ -103,12 +81,12 @@
       ],
       "events": [],
       "spotlight": {
-        "heading": "ReADY Space",
-        "summary": "ReADY Space connects the people that know the most about your space data to your operation within a single, unified platform that for the first time features the advanced capabilities of the Autodesk Forge Viewer, Mobile Friendly Space Surveys, and Integrated Google Maps.",
+        "heading": "AiM Space Management",
+        "summary": "AiM Space Management software provides accurate data to pinpoint the total cost of owned and leased space across an organization. AiM supports metrics that enable you to compare your organization to similar institutions based on established standards, and you can accurately measure space and track",
         "reason": "Highlighted from the official AssetWorks product list.",
-        "cta": "Explore ReADY Space",
-        "product": "ReADY Space",
-        "url": "https://www.goassetworks.com/ready-space"
+        "cta": "Explore AiM Space Management",
+        "product": "AiM Space Management",
+        "url": "https://www.goassetworks.com/aim-space-management"
       },
       "contact": {
         "heading": "Let’s talk about your campus",
@@ -136,13 +114,13 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.17783535,
+        "queue_time": 0.018906242,
         "prompt_tokens": 1698,
-        "prompt_time": 0.040644202,
+        "prompt_time": 0.048684017,
         "completion_tokens": 33,
-        "completion_time": 0.048849183,
+        "completion_time": 0.052959279,
         "total_tokens": 1731,
-        "total_time": 0.089493385,
+        "total_time": 0.101643296,
         "completion_tokens_details": {
           "reasoning_tokens": 14
         }
@@ -154,15 +132,15 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.200932627,
+        "queue_time": 0.176531404,
         "prompt_tokens": 2446,
-        "prompt_time": 0.069359295,
-        "completion_tokens": 1575,
-        "completion_time": 2.2570691480000002,
-        "total_tokens": 4021,
-        "total_time": 2.326428443,
+        "prompt_time": 0.060131875,
+        "completion_tokens": 1485,
+        "completion_time": 2.19616207,
+        "total_tokens": 3931,
+        "total_time": 2.256293945,
         "completion_tokens_details": {
-          "reasoning_tokens": 1179
+          "reasoning_tokens": 1401
         }
       }
     },
@@ -170,28 +148,8 @@
       "provider": "groq",
       "status": "rate_limited",
       "http_status": 429,
-      "wait_seconds": 5.0,
-      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 5350, Requested 3234. Please try again in 4.38s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
-    },
-    {
-      "provider": "groq",
-      "status": "bad_generation",
-      "http_status": 400,
-      "error": "HTTP 400: {\"error\":{\"message\":\"Tool choice is none, but model called a tool\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\"name\\\": \\\"container.exec\\\", \\\"arguments\\\": "
-    },
-    {
-      "provider": "groq",
-      "status": "rate_limited",
-      "http_status": 429,
-      "wait_seconds": 26.0,
-      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 7828, Requested 3636. Please try again in 25.98s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
-    },
-    {
-      "provider": "groq",
-      "status": "rate_limited",
-      "http_status": 429,
-      "wait_seconds": 6.0,
-      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 4333, Requested 4444. Please try again in 5.8275s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
+      "wait_seconds": 3.0,
+      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 5307, Requested 2960. Please try again in 2.0025s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
     },
     {
       "provider": "groq",
@@ -199,15 +157,15 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.192582601,
-        "prompt_tokens": 2869,
-        "prompt_time": 0.067793097,
-        "completion_tokens": 880,
-        "completion_time": 1.1288681839999999,
-        "total_tokens": 3749,
-        "total_time": 1.196661281,
+        "queue_time": 0.182450931,
+        "prompt_tokens": 2573,
+        "prompt_time": 0.06313451,
+        "completion_tokens": 1100,
+        "completion_time": 1.629886626,
+        "total_tokens": 3673,
+        "total_time": 1.693021136,
         "completion_tokens_details": {
-          "reasoning_tokens": 483
+          "reasoning_tokens": 821
         }
       }
     }

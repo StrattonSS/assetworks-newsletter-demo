@@ -1,6 +1,208 @@
 {
   "drafts": [
     {
+      "id": "agent-20261229140054-07b8518886",
+      "created_at": "2026-12-29T14:00:54+00:00",
+      "run_source": "scheduled",
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "subject": "Campus Facilities Briefing – Trends & Compliance Updates",
+      "preheader": "Key 2026 FM trends and the DOJ accessibility deadline for higher‑ed campuses.",
+      "intro": "Quick, actionable insights to help your facilities team stay ahead of emerging trends and regulatory requirements.",
+      "stories": [
+        {
+          "heading": "What Are 5 Facilities Management Trends to Watch in 2026?",
+          "summary": "The article outlines five facilities‑management trends that will shape campus operations in 2026. Reviewing these trends helps leaders anticipate changes and align strategy with industry direction.",
+          "reason": "archive pick – provides forward‑looking guidance for facilities leaders.",
+          "cta": "Read More",
+          "url": "https://www.goassetworks.com/blog/5-facilities-management-trends-to-watch-in-2026",
+          "source": "Blog",
+          "source_title": "What Are 5 Facilities Management Trends to Watch in 2026?",
+          "published": "2026-03-23",
+          "from_archive": true
+        },
+        {
+          "heading": "The DOJ’s 2026 Accessibility Deadline: What Facilities Teams Need to Know",
+          "summary": "This post explains the Department of Justice’s 2026 accessibility deadline and its implications for campus facilities. It offers practical steps for teams to ensure compliance before the deadline arrives.",
+          "reason": "archive pick – timely compliance information for higher‑education campuses.",
+          "cta": "Learn More",
+          "url": "https://www.goassetworks.com/blog/the-dojs-2026-digital-accessibility-deadline-what-it-means-for-your-facilities-software",
+          "source": "Blog",
+          "source_title": "The DOJ’s 2026 Accessibility Deadline: What Facilities Teams Need to Know",
+          "published": "2025-12-30",
+          "from_archive": true
+        }
+      ],
+      "events": [],
+      "events_url": "https://www.goassetworks.com/events",
+      "spotlight": {
+        "heading": "AiM Space Management",
+        "summary": "AiM Space Management software provides accurate data to pinpoint the total cost of owned and leased space across an organization. AiM supports metrics that enable you to compare your organization to similar institutions based on established standards, and you can accurately measure space and track",
+        "reason": "Highlighted from the official AssetWorks product list.",
+        "cta": "Explore AiM Space Management",
+        "product": "AiM Space Management",
+        "url": "https://www.goassetworks.com/aim-space-management"
+      },
+      "contact": {
+        "heading": "Let’s talk about your campus",
+        "summary": "Interested in learning more about how AssetWorks can help your higher education institution? Schedule discovery with one of our experts.",
+        "button": "Let’s talk",
+        "url": "https://www.goassetworks.com/contact-us",
+        "phone": "(800) 659-9001",
+        "sales_email": "facilitysales@assetworks.com",
+        "support_email": "facilitysupport@assetworks.com",
+        "address": "1000 Central Pkwy N #269, San Antonio, TX 78232"
+      },
+      "checks": {
+        "links": [
+          {
+            "url": "https://www.goassetworks.com/blog/5-facilities-management-trends-to-watch-in-2026",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://www.goassetworks.com/blog/the-dojs-2026-digital-accessibility-deadline-what-it-means-for-your-facilities-software",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://www.goassetworks.com/aim-space-management",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          }
+        ],
+        "claims": [],
+        "link_check_ok": true,
+        "checked_at": "2026-12-29T14:00:54+00:00"
+      },
+      "email_checks": {
+        "ok": true,
+        "checks": [
+          {
+            "id": "subject_length",
+            "label": "Subject length",
+            "ok": true,
+            "level": "warn",
+            "detail": "56 characters (aim for 25-70)."
+          },
+          {
+            "id": "subject_case",
+            "label": "Subject is not all caps",
+            "ok": true,
+            "level": "warn",
+            "detail": "Campus Facilities Briefing – Trends & Compliance Updates"
+          },
+          {
+            "id": "preheader",
+            "label": "Preview text",
+            "ok": true,
+            "level": "warn",
+            "detail": "77 characters (aim for 30-140)."
+          },
+          {
+            "id": "intro_length",
+            "label": "Intro length",
+            "ok": true,
+            "level": "warn",
+            "detail": "114 characters (aim for 40-700)."
+          },
+          {
+            "id": "story_count",
+            "label": "Story count",
+            "ok": true,
+            "level": "warn",
+            "detail": "2 stories (aim for 2-5)."
+          },
+          {
+            "id": "story_links",
+            "label": "Every story has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "All story links are official."
+          },
+          {
+            "id": "spotlight",
+            "label": "Spotlight has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "https://www.goassetworks.com/aim-space-management"
+          },
+          {
+            "id": "lang",
+            "label": "HTML language is set",
+            "ok": true,
+            "level": "error",
+            "detail": "lang=\"en\" is set."
+          },
+          {
+            "id": "viewport",
+            "label": "Mobile viewport is set",
+            "ok": true,
+            "level": "warn",
+            "detail": "Viewport meta tag present."
+          },
+          {
+            "id": "title",
+            "label": "HTML has a title",
+            "ok": true,
+            "level": "warn",
+            "detail": "Title tag present."
+          },
+          {
+            "id": "single_h1",
+            "label": "One main heading",
+            "ok": true,
+            "level": "warn",
+            "detail": "1 h1 headings."
+          },
+          {
+            "id": "image_alt",
+            "label": "Images have alt text",
+            "ok": true,
+            "level": "error",
+            "detail": "No images without alt text."
+          },
+          {
+            "id": "link_text",
+            "label": "Links have text and safe targets",
+            "ok": true,
+            "level": "error",
+            "detail": "All 9 links are safe and have text."
+          },
+          {
+            "id": "legal_footer",
+            "label": "Email has an unsubscribe link and mailing address",
+            "ok": true,
+            "level": "error",
+            "detail": "Unsubscribe link and address are present."
+          },
+          {
+            "id": "spam_words",
+            "label": "No common spam trigger words",
+            "ok": true,
+            "level": "warn",
+            "detail": "No common trigger words."
+          },
+          {
+            "id": "plain_text",
+            "label": "Plain-text version is clean",
+            "ok": true,
+            "level": "error",
+            "detail": "Plain-text version has text and links."
+          },
+          {
+            "id": "word_count",
+            "label": "Total word count",
+            "ok": false,
+            "level": "warn",
+            "detail": "148 words (aim for 150-1000)."
+          }
+        ]
+      }
+    },
+    {
       "id": "agent-20261229011403-78e9a17c1e",
       "created_at": "2026-12-29T01:14:03+00:00",
       "run_source": "manual",
