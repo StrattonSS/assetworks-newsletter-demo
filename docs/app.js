@@ -1390,7 +1390,7 @@
   function renderCard(d, selectable) {
     var open = !!expandedCards[d.id];
     var canPick = selectable && localApi;
-    var card = el('article', { class: 'card' + (open ? ' open' : '') });
+    var card = el('article', { id: 'card-' + d.id, class: 'card' + (open ? ' open' : '') });
 
     var header = el('div', { class: 'card-top' },
       el('div', { class: 'card-tags' },
@@ -1414,17 +1414,6 @@
                 setDecision(d.id, { status: 'approved', scheduled: null });
               }
             }, 'Cancel send')
-          : null,
-        localApi && ['pending', 'rejected', 'approved', 'scheduled', 'send_failed', 'ready_for_delivery'].indexOf(d.status) !== -1
-          ? el('button', {
-              type: 'button',
-              class: 'tag card-discard',
-              title: 'Discard this draft',
-              onclick: function (ev) {
-                ev.stopPropagation();
-                discardDraftAsk(d);
-              }
-            }, 'Discard')
           : null,
         d.status === 'discarded' && localApi
           ? el('button', {
@@ -1484,7 +1473,10 @@
     appendAll(card, header, toggle);
     if (!open) return card;
 
+    appendAll(card, renderCardTopActions(d));
+
     var body = el('div', { class: 'card-body' });
+    if (localApi) body.append(renderFeedbackBox(d));
     appendAll(body,
       d.revision > 0 ? renderRevised(d) : null,
       d.preheader ? el('p', { class: 'card-preheader' },
@@ -1505,6 +1497,110 @@
     return card;
   }
 
+  function renderCardTopActions(d) {
+    if (!localApi) return null;
+    var bar = el('div', { class: 'review-bar' });
+
+    if (d.status === 'pending' || d.status === 'rejected') {
+      var mineApproved = d.approvals.some(function (a) { return (a.by || '') === (apiConfig.username || ''); });
+      var approveLabel = requiredApprovals <= 1 ? 'Approve' : (mineApproved ? 'Approved by you' : 'Approve (' + d.approvals.length + ' of ' + requiredApprovals + ')');
+      bar.append(el('button', {
+        type: 'button',
+        class: 'btn',
+        disabled: requiredApprovals > 1 && mineApproved,
+        onclick: function () {
+          var notesEl = document.getElementById('notes-' + d.id);
+          var notesValue = notesEl ? notesEl.value : (d.notes || '');
+          editing[d.id] = false;
+          expandedCards[d.id] = true;
+          render();
+          setDecision(d.id, { status: 'approved', notes: notesValue }).then(function (ok) {
+            if (!ok) return;
+            var updated = decisions[d.id] || {};
+            var approvalsCount = Array.isArray(updated.approvals) ? updated.approvals.length : 0;
+            if (updated.status === 'pending' && approvalsCount < requiredApprovals) {
+              syncMsg = 'Approval recorded (' + approvalsCount + ' of ' + requiredApprovals + '). It needs another reviewer.';
+              syncTone = 'hint';
+              render();
+              return;
+            }
+            expandedCards[d.id] = true;
+            render();
+            var cardEl = document.getElementById('card-' + d.id);
+            var actionsEl = cardEl ? cardEl.querySelector('.card-actions .actions') : null;
+            if (actionsEl && actionsEl.scrollIntoView) {
+              actionsEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+          });
+        }
+      }, approveLabel));
+      bar.append(el('button', {
+        type: 'button',
+        class: 'btn secondary',
+        onclick: function () {
+          editing[d.id] = !editing[d.id];
+          render();
+          if (editing[d.id]) {
+            var firstField = document.getElementById('edit-subject-' + d.id);
+            if (firstField && firstField.scrollIntoView) firstField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        }
+      }, editing[d.id] ? 'Close editor' : 'Edit draft'));
+      if (d.edited) {
+        bar.append(el('button', {
+          type: 'button',
+          class: 'btn secondary',
+          onclick: function () {
+            editing[d.id] = false;
+            setDecision(d.id, { edits: null, edits_at: null });
+          }
+        }, 'Undo edits'));
+      }
+      if (d.reordered) {
+        bar.append(el('button', {
+          type: 'button',
+          class: 'btn secondary',
+          onclick: function () { setOrder(d.id, null); }
+        }, 'Reset order'));
+      }
+    }
+
+    if (['pending', 'rejected', 'approved', 'scheduled', 'send_failed', 'ready_for_delivery'].indexOf(d.status) !== -1) {
+      bar.append(el('button', {
+        type: 'button',
+        class: 'btn secondary danger',
+        onclick: function () { discardDraftAsk(d); }
+      }, 'Discard draft'));
+    }
+
+    return bar.childNodes.length ? bar : null;
+  }
+
+  function renderFeedbackBox(d) {
+    var wrap = el('div', { class: 'feedback-box' });
+    var noteIn = el('input', { type: 'text', id: 'feedback-note-' + d.id, placeholder: 'Optional note for the agent' });
+    noteIn.value = d.feedback && typeof d.feedback.note === 'string' ? d.feedback.note : '';
+    function send(rating) {
+      setDecision(d.id, { feedback: { rating: rating, note: noteIn.value.trim(), by: apiConfig.username || 'local', at: new Date().toISOString() } });
+    }
+    var upActive = !!(d.feedback && d.feedback.rating === 'up');
+    var downActive = !!(d.feedback && d.feedback.rating === 'down');
+    var row = el('div', { class: 'feedback-row' },
+      el('span', { class: 'feedback-label' }, 'Feedback for the agent'),
+      noteIn,
+      el('button', { type: 'button', class: 'btn btn-small' + (upActive ? '' : ' secondary'), onclick: function () { send('up'); } }, 'Good pick'),
+      el('button', { type: 'button', class: 'btn btn-small' + (downActive ? '' : ' secondary'), onclick: function () { send('down'); } }, 'Not useful')
+    );
+    if (d.feedback) {
+      row.append(el('button', { type: 'button', class: 'btn btn-small secondary', onclick: function () { setDecision(d.id, { feedback: null }); } }, 'Clear feedback'));
+    }
+    wrap.append(row);
+    if (d.feedback && d.feedback.note) {
+      wrap.append(el('p', { class: 'feedback-note' }, 'Saved note: \u201c' + d.feedback.note + '\u201d' + (d.feedback.by ? ' \u2014 ' + d.feedback.by : '')));
+    }
+    return wrap;
+  }
+
   function renderActions(d) {
     var area = el('div', { class: 'card-actions' });
     if (!localApi) {
@@ -1518,38 +1614,6 @@
     function fail(message) {
       errorEl.textContent = message;
       errorEl.hidden = false;
-    }
-
-    function addEditRow(includeEdit) {
-      var row = el('div', { class: 'preview-row' });
-      if (includeEdit) {
-        row.append(el('button', {
-          type: 'button',
-          class: 'btn secondary',
-          onclick: function () {
-            editing[d.id] = !editing[d.id];
-            render();
-          }
-        }, editing[d.id] ? 'Close editor' : 'Edit draft'));
-        if (d.edited) {
-          row.append(el('button', {
-            type: 'button',
-            class: 'btn secondary',
-            onclick: function () {
-              editing[d.id] = false;
-              setDecision(d.id, { edits: null, edits_at: null });
-            }
-          }, 'Undo edits'));
-        }
-      }
-      if (d.reordered) {
-        row.append(el('button', {
-          type: 'button',
-          class: 'btn secondary',
-          onclick: function () { setOrder(d.id, null); }
-        }, 'Reset order'));
-      }
-      if (row.childNodes.length) appendAll(area, row);
     }
 
     function addEditForm() {
@@ -1774,31 +1838,6 @@
       appendAll(area,box);
     }
 
-    function addFeedbackBox() {
-      var wrap = el('div', { class: 'feedback-box' });
-      var noteIn = el('input', { type: 'text', id: 'feedback-note-' + d.id, placeholder: 'Optional note for the agent' });
-      noteIn.value = d.feedback && typeof d.feedback.note === 'string' ? d.feedback.note : '';
-      function send(rating) {
-        setDecision(d.id, { feedback: { rating: rating, note: noteIn.value.trim(), by: apiConfig.username || 'local', at: new Date().toISOString() } });
-      }
-      var upActive = !!(d.feedback && d.feedback.rating === 'up');
-      var downActive = !!(d.feedback && d.feedback.rating === 'down');
-      var row = el('div', { class: 'feedback-row' },
-        el('span', { class: 'feedback-label' }, 'Feedback for the agent'),
-        noteIn,
-        el('button', { type: 'button', class: 'btn btn-small' + (upActive ? '' : ' secondary'), onclick: function () { send('up'); } }, 'Good pick'),
-        el('button', { type: 'button', class: 'btn btn-small' + (downActive ? '' : ' secondary'), onclick: function () { send('down'); } }, 'Not useful')
-      );
-      if (d.feedback) {
-        row.append(el('button', { type: 'button', class: 'btn btn-small secondary', onclick: function () { setDecision(d.id, { feedback: null }); } }, 'Clear feedback'));
-      }
-      wrap.append(row);
-      if (d.feedback && d.feedback.note) {
-        wrap.append(el('p', { class: 'feedback-note' }, 'Saved note: \u201c' + d.feedback.note + '\u201d' + (d.feedback.by ? ' \u2014 ' + d.feedback.by : '')));
-      }
-      area.append(wrap);
-    }
-
     function addEngagementBox() {
       if (d.status !== 'sent') return;
       var clicks = d.clicks || {};
@@ -1842,29 +1881,13 @@
       }).join(', '));
     }
 
-    function discardDraft() {
-      discardDraftAsk(d);
-    }
-
-    function discardButton() {
-      return el('button', {
-        type: 'button',
-        class: 'btn secondary',
-        onclick: discardDraft
-      }, 'Discard draft');
-    }
-
     if (d.status === 'pending' || d.status === 'rejected') {
-      addEditRow(true);
       if (editing[d.id]) {
         addEditForm();
-        addFeedbackBox();
         return area;
       }
       var notes = el('textarea', { id: 'notes-' + d.id, placeholder: 'Tell the agent what to change, for example: make the intro shorter and add the publish date' });
       notes.value = d.notes || '';
-      var mineApproved = d.approvals.some(function (a) { return (a.by || '') === (apiConfig.username || ''); });
-      var approveLabel = requiredApprovals <= 1 ? 'Approve' : (mineApproved ? 'Approved by you' : 'Approve (' + d.approvals.length + ' of ' + requiredApprovals + ')');
       appendAll(area,
         el('label', { for: 'notes-' + d.id }, 'Reviewer notes'),
         notes,
@@ -1873,39 +1896,17 @@
         el('div', { class: 'actions' },
           el('button', {
             type: 'button',
-            class: 'btn',
-            disabled: requiredApprovals > 1 && mineApproved,
-            onclick: function () {
-              editing[d.id] = false;
-              delete expandedCards[d.id];
-              render();
-              setDecision(d.id, { status: 'approved', notes: notes.value }).then(function (ok) {
-                if (!ok) return;
-                var updated = decisions[d.id] || {};
-                var approvalsCount = Array.isArray(updated.approvals) ? updated.approvals.length : 0;
-                if (updated.status === 'pending' && approvalsCount < requiredApprovals) {
-                  syncMsg = 'Approval recorded (' + approvalsCount + ' of ' + requiredApprovals + '). It needs another reviewer.';
-                  syncTone = 'hint';
-                  render();
-                }
-              });
-            }
-          }, approveLabel),
-          el('button', {
-            type: 'button',
             class: 'btn secondary',
             onclick: function () {
               errorEl.hidden = true;
               if (!notes.value.trim()) { fail('Add notes so the agent knows what to change.'); return; }
               setDecision(d.id, { status: 'rejected', notes: notes.value.trim() });
             }
-          }, 'Request revisions'),
-          discardButton()
+          }, 'Request revisions')
         )
       );
       if (d.status === 'rejected') addReviseBox();
     } else if (d.status === 'approved') {
-      addEditRow(false);
       var mode = sendMode[d.id] || '';
       appendAll(area,
         approvalLine('Approved by'),
@@ -1921,8 +1922,7 @@
             type: 'button',
             class: 'btn secondary',
             onclick: function () { sendMode[d.id] = mode === 'schedule' ? '' : 'schedule'; render(); }
-          }, mode === 'schedule' ? 'Close schedule' : 'Schedule'),
-          discardButton()
+          }, mode === 'schedule' ? 'Close schedule' : 'Schedule')
         )
       );
       if (mode === 'schedule') {
@@ -1970,7 +1970,6 @@
         ));
       }
     } else if (d.status === 'scheduled') {
-      addEditRow(false);
       var toList = Array.isArray(d.recipients) ? d.recipients.join(', ') : '';
       appendAll(area,
         el('p', { class: 'schedule-when' }, 'Scheduled to send ' + formatDate(d.scheduled) + ' (your local time, 9:00 AM on the chosen date).'),
@@ -1984,12 +1983,10 @@
             type: 'button',
             class: 'btn secondary',
             onclick: function () { setDecision(d.id, { status: 'approved', scheduled: null }); }
-          }, 'Cancel schedule'),
-          discardButton()
+          }, 'Cancel schedule')
         )
       );
     } else if (d.status === 'send_failed') {
-      addEditRow(false);
       var failedTo = Array.isArray(d.recipients) ? d.recipients.join(', ') : '';
       appendAll(area,
         el('p', { class: 'error' }, 'The scheduled send failed: ' + (d.send_error || 'Unknown error') + ' No email was sent for a failed first attempt; check the run history if some addresses were reached.'),
@@ -2007,12 +2004,10 @@
             type: 'button',
             class: 'btn secondary',
             onclick: function () { setDecision(d.id, { status: 'approved', scheduled: null }); }
-          }, 'Cancel schedule'),
-          discardButton()
+          }, 'Cancel schedule')
         )
       );
     } else if (d.status === 'sent') {
-      addEditRow(false);
       var sentTo = d.sent_to.length ? d.sent_to.join(', ') : (Array.isArray(d.recipients) && d.recipients.length ? d.recipients.join(', ') : '');
       appendAll(area,
         sendResults[d.id] ? el('p', { class: 'send-success', role: 'status' }, sendResults[d.id]) : null,
@@ -2024,7 +2019,6 @@
       );
       addEngagementBox();
     } else if (d.status === 'ready_for_delivery') {
-      addEditRow(false);
       appendAll(area,
         el('p', null, 'Scheduled time reached, but this card is not on the shared schedule. Cancel it to return it to approved, or discard it.'),
         d.scheduled ? el('p', { class: 'meta' }, 'Was scheduled for ' + formatDate(d.scheduled)) : null,
@@ -2035,8 +2029,7 @@
             type: 'button',
             class: 'btn secondary',
             onclick: function () { setDecision(d.id, { status: 'approved', scheduled: null }); }
-          }, 'Cancel schedule'),
-          discardButton()
+          }, 'Cancel schedule')
         )
       );
     } else if (d.status === 'discarded') {
@@ -2056,7 +2049,6 @@
       appendAll(area,el('p', { class: 'hint' }, 'Unknown draft status: ' + d.status));
     }
 
-    addFeedbackBox();
     addSendBox();
     return area;
   }

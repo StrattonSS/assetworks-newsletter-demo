@@ -750,6 +750,32 @@ a { color: var(--burgundy); }
   white-space: nowrap;
 }
 
+.review-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 14px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line-soft);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.review-bar .btn { margin: 0; }
+
+.review-bar .btn.danger {
+  margin-left: auto;
+  background: var(--white);
+  color: var(--burgundy);
+  border-color: var(--burgundy-line);
+}
+
+.review-bar .btn.danger:hover {
+  background: var(--burgundy);
+  border-color: var(--burgundy);
+  color: var(--white);
+}
+
 .card.open .card-toggle {
   margin-bottom: 14px;
 }
@@ -1475,15 +1501,6 @@ a { color: var(--burgundy); }
 .card-actions label {
   margin-top: 12px;
 }
-
-.preview-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 14px;
-}
-
-.preview-row .btn { margin: 0; }
 
 .edit-hint {
   margin: 0 0 14px;
@@ -2248,6 +2265,11 @@ body.modal-open { overflow: hidden; }
   background: #fbfcfd;
   border: 1px solid var(--line-soft);
   border-radius: 8px;
+}
+
+.card-body > .feedback-box:first-child {
+  margin-top: 0;
+  margin-bottom: 16px;
 }
 
 .feedback-row {
