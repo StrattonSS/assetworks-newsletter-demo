@@ -1783,9 +1783,6 @@ body.modal-open { overflow: hidden; }
   margin-top: 8px;
 }
 
-.card-discard-btn {
-  margin: 0;
-}
 
 .email-wrap {
   max-width: 600px;

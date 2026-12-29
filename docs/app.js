@@ -1461,6 +1461,17 @@
         d.run_source === 'scheduled'
           ? el('span', { class: 'tag auto-tag', title: 'Started by the scheduled run' }, 'Automatic run')
           : null,
+        localApi && ['pending', 'rejected', 'approved', 'scheduled', 'send_failed', 'ready_for_delivery'].indexOf(d.status) !== -1
+          ? el('button', {
+              type: 'button',
+              class: 'tag card-discard',
+              title: 'Discard this draft',
+              onclick: function (ev) {
+                ev.stopPropagation();
+                discardDraftAsk(d);
+              }
+            }, 'Discard')
+          : null,
         d.status === 'sent'
           ? el('span', { class: 'tag ' + (d.sent_via === 'manual' ? 'manual-tag' : 'schedule-tag') }, d.sent_via === 'manual' ? 'Manual send' : 'Scheduled send')
           : null,
@@ -1509,18 +1520,7 @@
             ev.stopPropagation();
             openEmail(d);
           }
-        }, 'Preview email'),
-        localApi && ['pending', 'rejected', 'approved', 'scheduled', 'send_failed', 'ready_for_delivery'].indexOf(d.status) !== -1
-          ? el('button', {
-              type: 'button',
-              class: 'btn btn-small danger card-discard-btn',
-              title: 'Discard this draft',
-              onclick: function (ev) {
-                ev.stopPropagation();
-                discardDraftAsk(d);
-              }
-            }, 'Discard draft')
-          : null
+        }, 'Preview email')
       )
     );
 
