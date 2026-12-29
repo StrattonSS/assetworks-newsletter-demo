@@ -87,7 +87,7 @@ a { color: var(--burgundy); }
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  margin-right: -12px;
+  margin-left: auto;
 }
 
 .topnav a {
@@ -217,27 +217,63 @@ a { color: var(--burgundy); }
 
 /* Desk API connection */
 
-.connect-backdrop,
-.connect-close,
-.mobile-signin,
-.connect-account { display: none; }
+.mobile-signin {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 6px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--white);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.mobile-signin:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.connect-backdrop {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 59;
+  background: rgba(30, 40, 48, 0.62);
+}
 
 .connect-panel {
   display: flex;
-  flex-wrap: wrap;
-  gap: 12px 24px;
-  align-items: flex-end;
-  margin-top: 24px;
-  padding: 16px 20px 18px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 60;
+  width: calc(100% - 28px);
+  max-width: 420px;
+  max-height: calc(100vh - 40px);
+  margin: 0;
+  padding: 18px 16px 16px;
+  overflow-y: auto;
+  transform: translate(-50%, -50%);
   background: var(--white);
   border: 1px solid var(--line);
   border-left: 4px solid var(--gold);
   border-radius: 8px;
-  box-shadow: var(--shadow-card);
+  box-shadow: 0 24px 60px rgba(20, 28, 35, 0.35);
 }
 
 .connect-head {
-  flex: 1 1 280px;
+  flex: none;
+  min-width: 0;
+  padding-right: 34px;
 }
 
 .connect-help {
@@ -250,17 +286,18 @@ a { color: var(--burgundy); }
 
 .connect-fields {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px 10px;
-  align-items: flex-end;
-  flex: 1 1 440px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
 }
 
 .connect-field {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  flex: 1 1 180px;
+  width: 100%;
+  min-width: 0;
 }
 
 .connect-field label {
@@ -288,8 +325,33 @@ a { color: var(--burgundy); }
 }
 
 .connect-msg {
-  flex: 1 1 100%;
   max-width: none;
+}
+
+.connect-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--white);
+  font-size: 20px;
+  line-height: 1;
+  color: var(--slate);
+  cursor: pointer;
+}
+
+.connect-account {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
 }
 
 .connect-note {
@@ -2424,54 +2486,18 @@ body.modal-open { overflow: hidden; }
 
 /* Clean layout */
 
-/* Sign-in panel: help text on the left, fields and button aligned on the right. */
-.connect-panel {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px 24px;
-  padding: 14px 18px 16px;
-}
-
-.connect-head {
-  flex: none;
-  min-width: 0;
-}
-
 .connect-panel .connect-help {
   margin: 0;
   font-size: 13px;
   line-height: 1.5;
 }
 
-.connect-fields {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: flex-end;
-  gap: 8px 10px;
-  flex: none;
-  max-width: 100%;
-}
-
-.connect-field {
-  flex: 0 1 200px;
-  min-width: 0;
-}
-
 .connect-msg {
-  flex: 1 1 100%;
   margin: 0;
-  text-align: right;
 }
 
 .connect-msg:empty {
   display: none;
-}
-
-.connect-fields > .connect-help {
-  flex: 1 1 100%;
-  text-align: right;
 }
 
 .hero {

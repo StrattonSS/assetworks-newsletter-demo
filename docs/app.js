@@ -174,24 +174,22 @@
     if (!connectPanelEl) return;
     var connectedRemote = apiMode === 'remote' && localApi;
     var mobile = isMobileView();
-    var showPanel = mobile
-      ? (mobileConnectOpen && !autoConnecting && !localServer)
-      : (!localServer && !autoConnecting && (!connectedRemote || connectOpen));
+    var showPanel = mobileConnectOpen && !autoConnecting && !localServer;
     connectPanelEl.hidden = !showPanel;
     connectPanelEl.classList.toggle('mobile-open', mobile && showPanel);
-    if (connectBackdropEl) connectBackdropEl.hidden = !(mobile && showPanel);
+    if (connectBackdropEl) connectBackdropEl.hidden = !showPanel;
     if (mobileSigninEl) {
-      var showMobileSignin = mobile && !localServer && !autoConnecting;
+      var showMobileSignin = !localServer && !autoConnecting;
       mobileSigninEl.hidden = !showMobileSignin;
       mobileSigninEl.textContent = connectedRemote ? 'Account' : 'Sign in';
       mobileSigninEl.setAttribute('aria-label', connectedRemote ? 'Account' : 'Sign in');
     }
-    if (connectNoteEl) connectNoteEl.hidden = mobile || !(connectedRemote && !connectOpen && !localServer);
+    if (connectNoteEl) connectNoteEl.hidden = true;
     if (connectUserEl) connectUserEl.textContent = apiConfig.username ? 'Signed in as ' + apiConfig.username + '.' : '';
-    if (apiHideEl) apiHideEl.hidden = mobile || !(connectedRemote && connectOpen);
+    if (apiHideEl) apiHideEl.hidden = true;
     var connectFieldsEl = connectPanelEl.querySelector('.connect-fields');
-    if (connectFieldsEl) connectFieldsEl.hidden = !!(mobile && connectedRemote);
-    if (connectAccountEl) connectAccountEl.hidden = !(mobile && connectedRemote);
+    if (connectFieldsEl) connectFieldsEl.hidden = connectedRemote;
+    if (connectAccountEl) connectAccountEl.hidden = !connectedRemote;
     if (connectAccountUserEl) connectAccountUserEl.textContent = apiConfig.username || '';
     if (!apiMsgEl) return;
     apiMsgEl.textContent = apiConnectMsg;
@@ -3157,7 +3155,6 @@
       sections.forEach(function (section) {
         setSectionCollapsed(section, nowMobile);
       });
-      mobileConnectOpen = false;
       renderConnect();
     });
   }
