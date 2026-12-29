@@ -18,6 +18,7 @@
         <a href="#scheduled">Scheduled</a>
         <a href="#sent">Sent</a>
       </nav>
+      <button type="button" id="mobile-signin" class="mobile-signin" hidden>Sign in</button>
     </div>
     <div class="wrap hero">
       <h1>Editorial Desk</h1>
@@ -25,8 +26,10 @@
   </header>
 
   <main class="wrap main">
+    <div id="connect-backdrop" class="connect-backdrop" hidden></div>
     <section id="connect-panel" class="connect-panel" aria-label="Desk API connection" hidden>
       <div class="connect-head">
+        <button type="button" id="connect-close" class="connect-close" aria-label="Close sign in">&times;</button>
         <p class="connect-help">Sign in to approve, edit, schedule, or send drafts, and to share them with the team. Without a sign-in, the page is read-only. Your password is not saved.</p>
       </div>
       <div class="connect-fields">
@@ -45,11 +48,14 @@
         <button type="button" id="api-save" class="btn btn-small">Sign in</button>
         <button type="button" id="api-hide" class="link-btn" hidden>Hide</button>
         <p id="api-msg" class="run-msg connect-msg" role="status"></p>
-        <p class="connect-help"><button type="button" id="api-url-change" class="link-btn">Use a different API URL</button></p>
+      </div>
+      <div id="connect-account" class="connect-account" hidden>
+        <p class="connect-help">Signed in as <strong id="connect-account-user"></strong>.</p>
+        <button type="button" id="connect-signout" class="btn btn-small secondary">Sign out</button>
       </div>
     </section>
 
-    <p id="connect-note" class="connect-note" hidden>Live actions are connected. <span id="connect-user"></span> <button type="button" id="api-change" class="link-btn">Change account</button> <button type="button" id="api-signout" class="link-btn">Sign out</button></p>
+    <p id="connect-note" class="connect-note" hidden><span class="connect-live">Live actions are connected.</span> <span id="connect-user"></span> <button type="button" id="api-change" class="link-btn">Change account</button> <button type="button" id="api-signout" class="link-btn">Sign out</button></p>
 
     <section id="alert-banner" class="fail-banner alert-banner" role="alert" aria-labelledby="alert-title" hidden>
       <p id="alert-title" class="fail-title">Agent run alert</p>

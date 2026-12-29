@@ -53,6 +53,7 @@
   var apiConnectMsg = '';
   var apiConnectTone = '';
   var connectOpen = false;
+  var mobileConnectOpen = false;
   var autoConnecting = false;
   var runPollTimer = null;
   var runningAgent = false;
@@ -109,9 +110,14 @@
   var runProgressDetailEl = document.getElementById('run-progress-detail');
   var runProgressStepsEl = document.getElementById('run-progress-steps');
   var connectPanelEl = document.getElementById('connect-panel');
+  var connectBackdropEl = document.getElementById('connect-backdrop');
+  var connectCloseEl = document.getElementById('connect-close');
+  var connectAccountEl = document.getElementById('connect-account');
+  var connectAccountUserEl = document.getElementById('connect-account-user');
+  var connectSignoutEl = document.getElementById('connect-signout');
+  var mobileSigninEl = document.getElementById('mobile-signin');
   var apiUrlFieldEl = document.getElementById('api-url-field');
   var apiUrlEl = document.getElementById('api-url');
-  var apiUrlChangeEl = document.getElementById('api-url-change');
   var apiUsernameEl = document.getElementById('api-username');
   var apiPasswordEl = document.getElementById('api-password');
   var apiSaveEl = document.getElementById('api-save');
@@ -167,11 +173,26 @@
   function renderConnect() {
     if (!connectPanelEl) return;
     var connectedRemote = apiMode === 'remote' && localApi;
-    var showPanel = !localServer && !autoConnecting && (!connectedRemote || connectOpen);
+    var mobile = isMobileView();
+    var showPanel = mobile
+      ? (mobileConnectOpen && !autoConnecting && !localServer)
+      : (!localServer && !autoConnecting && (!connectedRemote || connectOpen));
     connectPanelEl.hidden = !showPanel;
-    if (connectNoteEl) connectNoteEl.hidden = !(connectedRemote && !connectOpen && !localServer);
+    connectPanelEl.classList.toggle('mobile-open', mobile && showPanel);
+    if (connectBackdropEl) connectBackdropEl.hidden = !(mobile && showPanel);
+    if (mobileSigninEl) {
+      var showMobileSignin = mobile && !localServer && !autoConnecting;
+      mobileSigninEl.hidden = !showMobileSignin;
+      mobileSigninEl.textContent = connectedRemote ? 'Account' : 'Sign in';
+      mobileSigninEl.setAttribute('aria-label', connectedRemote ? 'Account' : 'Sign in');
+    }
+    if (connectNoteEl) connectNoteEl.hidden = mobile || !(connectedRemote && !connectOpen && !localServer);
     if (connectUserEl) connectUserEl.textContent = apiConfig.username ? 'Signed in as ' + apiConfig.username + '.' : '';
-    if (apiHideEl) apiHideEl.hidden = !(connectedRemote && connectOpen);
+    if (apiHideEl) apiHideEl.hidden = mobile || !(connectedRemote && connectOpen);
+    var connectFieldsEl = connectPanelEl.querySelector('.connect-fields');
+    if (connectFieldsEl) connectFieldsEl.hidden = !!(mobile && connectedRemote);
+    if (connectAccountEl) connectAccountEl.hidden = !(mobile && connectedRemote);
+    if (connectAccountUserEl) connectAccountUserEl.textContent = apiConfig.username || '';
     if (!apiMsgEl) return;
     apiMsgEl.textContent = apiConnectMsg;
     apiMsgEl.className = 'run-msg' + (apiConnectTone ? ' ' + apiConnectTone : '');
@@ -197,6 +218,7 @@
     apiConnectMsg = '';
     apiConnectTone = '';
     connectOpen = false;
+    mobileConnectOpen = false;
     autoConnecting = false;
     render();
     renderConnect();
@@ -246,6 +268,7 @@
     apiRunReady = false;
     localEmailReady = false;
     connectOpen = false;
+    mobileConnectOpen = false;
     apiConnectMsg = message || 'Signed out.';
     apiConnectTone = message ? 'error' : 'hint';
     if (apiUsernameEl) apiUsernameEl.value = '';
@@ -3073,8 +3096,10 @@
     section.classList.toggle('mobile-collapsed', collapsed);
     var btn = section.querySelector('.collapse-toggle');
     if (btn) {
+      var titleEl = section.querySelector('.section-head h2, .source-health-head h2');
+      var title = titleEl ? titleEl.textContent.trim() : '';
       btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-      btn.textContent = collapsed ? 'Show' : 'Hide';
+      btn.setAttribute('aria-label', (collapsed ? 'Show ' : 'Hide ') + title);
     }
   }
 
@@ -3087,7 +3112,7 @@
       btn.type = 'button';
       btn.className = 'collapse-toggle';
       btn.setAttribute('aria-expanded', 'true');
-      btn.textContent = 'Hide';
+      btn.setAttribute('aria-label', 'Hide section');
       btn.addEventListener('click', function (ev) {
         ev.stopPropagation();
         if (!isMobileView()) return;
@@ -3129,15 +3154,11 @@
       var nowMobile = isMobileView();
       if (nowMobile === wasMobile) return;
       wasMobile = nowMobile;
-      if (nowMobile) {
-        sections.forEach(function (section) {
-          if (!section.classList.contains('mobile-collapsed')) equalizeCards();
-        });
-      } else {
-        sections.forEach(function (section) {
-          section.classList.remove('mobile-collapsed');
-        });
-      }
+      sections.forEach(function (section) {
+        setSectionCollapsed(section, nowMobile);
+      });
+      mobileConnectOpen = false;
+      renderConnect();
     });
   }
 
@@ -3149,13 +3170,6 @@
     if (apiUrlEl) apiUrlEl.value = apiConfig.apiUrl || DEFAULT_API_URL;
     if (apiUrlEl) {
       apiUrlEl.addEventListener('change', function () { renderConnect(); });
-    }
-    if (apiUrlChangeEl && apiUrlFieldEl) {
-      apiUrlChangeEl.addEventListener('click', function () {
-        apiUrlFieldEl.hidden = false;
-        apiUrlChangeEl.parentNode.hidden = true;
-        if (apiUrlEl) apiUrlEl.focus();
-      });
     }
     if (apiUsernameEl) apiUsernameEl.value = apiConfig.username || '';
     if (apiPasswordEl) apiPasswordEl.value = '';
@@ -3236,6 +3250,30 @@
         renderConnect();
       });
     }
+
+    function closeMobileConnect() {
+      mobileConnectOpen = false;
+      renderConnect();
+    }
+
+    if (mobileSigninEl) {
+      mobileSigninEl.addEventListener('click', function () {
+        mobileConnectOpen = true;
+        apiConnectMsg = '';
+        apiConnectTone = '';
+        if (apiUrlEl && !apiUrlEl.value) apiUrlEl.value = apiConfig.apiUrl || DEFAULT_API_URL;
+        if (apiUsernameEl) apiUsernameEl.value = apiConfig.username || '';
+        if (apiPasswordEl) apiPasswordEl.value = '';
+        renderConnect();
+        if (!(apiMode === 'remote' && localApi) && apiUsernameEl) apiUsernameEl.focus();
+      });
+    }
+    if (connectCloseEl) connectCloseEl.addEventListener('click', closeMobileConnect);
+    if (connectBackdropEl) connectBackdropEl.addEventListener('click', closeMobileConnect);
+    if (connectSignoutEl) connectSignoutEl.addEventListener('click', function () { signOutRemote('Signed out.'); });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && mobileConnectOpen) closeMobileConnect();
+    });
 
     if (compileBuildEl) compileBuildEl.addEventListener('click', buildCombined);
     if (compileClearEl) compileClearEl.addEventListener('click', clearPicks);
