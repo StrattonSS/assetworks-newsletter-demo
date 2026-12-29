@@ -3,41 +3,52 @@
   "model": "Groq: openai/gpt-oss-120b; fallbacks: OpenRouter free instruct models, gemini-3.8-flash, Cloudflare Workers AI",
   "status": "PENDING MARKETING APPROVAL",
   "draft": {
-    "subject": "Campus Facilities Update – Fresh Insights & Resources",
-    "preheader": "Stay ahead with the latest facilities management guidance for higher education.",
-    "intro": "Welcome to this week’s roundup of essential reads and tools for campus facilities leaders. Explore new perspectives, upcoming events, and a product highlight designed to help you drive efficiency and compliance.",
+    "subject": "CMMS Basics, IWMS Lessons, and Accessibility Deadline for Campus Facilities",
+    "preheader": "Explore CMMS essentials, avoid IWMS pitfalls, and meet the DOJ accessibility deadline.",
+    "intro": "Staying ahead of technology choices and regulatory requirements is critical for campus facilities teams. This edition highlights a fresh look at CMMS, proven lessons on IWMS adoption, and essential compliance steps for the upcoming accessibility deadline.",
     "stories": [
       {
-        "heading": "How Organizations Are Achieving ROI With Modern Facilities Management Software",
-        "summary": "The webinar explains how organizations achieve measurable ROI using modern facilities management software, highlighting key strategies and performance metrics. Viewers also learn about the most important trends driving efficiency in today's campus operations.",
-        "reason": "Provides actionable ROI insights relevant to campus facilities budgeting.",
-        "cta": "Watch the Webinar",
-        "url": "https://www.youtube.com/watch?v=WD1bJf_cXv8",
-        "source": "YouTube",
-        "source_title": "How Organizations Are Achieving ROI With Modern Facilities Management Software",
-        "published": "2026-02-12",
+        "heading": "What Is a CMMS, and Does a University Need One?",
+        "summary": "The article explains what a Computerized Maintenance Management System (CMMS) is and evaluates its relevance for university facilities operations, helping leaders decide if it fits their campus needs.",
+        "reason": "fresh pick – provides timely guidance for campuses evaluating a CMMS solution.",
+        "cta": "Read More",
+        "url": "https://www.goassetworks.com/blog/what-is-a-cmms-and-does-a-university-need-one",
+        "source": "Blog",
+        "source_title": "What Is a CMMS, and Does a University Need One?",
+        "published": "2026-12-14",
         "from_archive": true
       },
       {
-        "heading": "AssetWorks Connect Mobile App",
-        "summary": "The Connect Mobile App video showcases how AssetWorks equips maintenance teams with a unified field companion, enabling faster work orders, real‑time updates, and smarter decision‑making on any device. It demonstrates mobile‑first features that improve field efficiency.",
-        "reason": "Highlights mobile tools that boost field productivity for campus teams.",
-        "cta": "Explore Connect Mobile",
-        "url": "https://www.youtube.com/watch?v=Kd2HsuuUhn8",
-        "source": "YouTube",
-        "source_title": "AssetWorks Connect Mobile App",
-        "published": "2026-01-14",
+        "heading": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
+        "summary": "The post shares three peer‑derived lessons that explain common obstacles universities face when adopting an IWMS and offers practical guidance to improve success.",
+        "reason": "archive pick – offers proven IWMS adoption insights for campuses.",
+        "cta": "Read More",
+        "url": "https://www.goassetworks.com/blog/why-universities-struggle-with-iwms-adoption",
+        "source": "Blog",
+        "source_title": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
+        "published": "2026-11-17",
+        "from_archive": true
+      },
+      {
+        "heading": "The DOJ’s 2026 Accessibility Deadline: What Facilities Teams Need to Know",
+        "summary": "This article outlines the key requirements of the DOJ’s 2026 accessibility deadline and highlights steps facilities teams should take to ensure compliance across campus buildings.",
+        "reason": "archive pick – timely compliance guidance for higher‑education facilities.",
+        "cta": "Read More",
+        "url": "https://www.goassetworks.com/blog/the-dojs-2026-digital-accessibility-deadline-what-it-means-for-your-facilities-software",
+        "source": "Blog",
+        "source_title": "The DOJ’s 2026 Accessibility Deadline: What Facilities Teams Need to Know",
+        "published": "2025-12-30",
         "from_archive": true
       }
     ],
     "events": [],
     "spotlight": {
-      "heading": "AiM Team Scheduler",
-      "summary": "Work... Assigned and Scheduled: AiM’s Team Scheduler allows you to filter, retrieve, and assign work in an easy-to-use, graphical interface.",
+      "heading": "ReADY Space",
+      "summary": "ReADY Space connects the people that know the most about your space data to your operation within a single, unified platform that for the first time features the advanced capabilities of the Autodesk Forge Viewer, Mobile Friendly Space Surveys, and Integrated Google Maps.",
       "reason": "Highlighted from the official AssetWorks product list.",
-      "cta": "Explore AiM Team Scheduler",
-      "product": "AiM Team Scheduler",
-      "url": "https://www.goassetworks.com/aim-team-scheduler"
+      "cta": "Explore ReADY Space",
+      "product": "ReADY Space",
+      "url": "https://www.goassetworks.com/ready-space"
     },
     "contact": {
       "heading": "Let’s talk about your campus",
@@ -52,41 +63,52 @@
   },
   "drafts": [
     {
-      "subject": "Campus Facilities Update – Fresh Insights & Resources",
-      "preheader": "Stay ahead with the latest facilities management guidance for higher education.",
-      "intro": "Welcome to this week’s roundup of essential reads and tools for campus facilities leaders. Explore new perspectives, upcoming events, and a product highlight designed to help you drive efficiency and compliance.",
+      "subject": "CMMS Basics, IWMS Lessons, and Accessibility Deadline for Campus Facilities",
+      "preheader": "Explore CMMS essentials, avoid IWMS pitfalls, and meet the DOJ accessibility deadline.",
+      "intro": "Staying ahead of technology choices and regulatory requirements is critical for campus facilities teams. This edition highlights a fresh look at CMMS, proven lessons on IWMS adoption, and essential compliance steps for the upcoming accessibility deadline.",
       "stories": [
         {
-          "heading": "How Organizations Are Achieving ROI With Modern Facilities Management Software",
-          "summary": "The webinar explains how organizations achieve measurable ROI using modern facilities management software, highlighting key strategies and performance metrics. Viewers also learn about the most important trends driving efficiency in today's campus operations.",
-          "reason": "Provides actionable ROI insights relevant to campus facilities budgeting.",
-          "cta": "Watch the Webinar",
-          "url": "https://www.youtube.com/watch?v=WD1bJf_cXv8",
-          "source": "YouTube",
-          "source_title": "How Organizations Are Achieving ROI With Modern Facilities Management Software",
-          "published": "2026-02-12",
+          "heading": "What Is a CMMS, and Does a University Need One?",
+          "summary": "The article explains what a Computerized Maintenance Management System (CMMS) is and evaluates its relevance for university facilities operations, helping leaders decide if it fits their campus needs.",
+          "reason": "fresh pick – provides timely guidance for campuses evaluating a CMMS solution.",
+          "cta": "Read More",
+          "url": "https://www.goassetworks.com/blog/what-is-a-cmms-and-does-a-university-need-one",
+          "source": "Blog",
+          "source_title": "What Is a CMMS, and Does a University Need One?",
+          "published": "2026-12-14",
           "from_archive": true
         },
         {
-          "heading": "AssetWorks Connect Mobile App",
-          "summary": "The Connect Mobile App video showcases how AssetWorks equips maintenance teams with a unified field companion, enabling faster work orders, real‑time updates, and smarter decision‑making on any device. It demonstrates mobile‑first features that improve field efficiency.",
-          "reason": "Highlights mobile tools that boost field productivity for campus teams.",
-          "cta": "Explore Connect Mobile",
-          "url": "https://www.youtube.com/watch?v=Kd2HsuuUhn8",
-          "source": "YouTube",
-          "source_title": "AssetWorks Connect Mobile App",
-          "published": "2026-01-14",
+          "heading": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
+          "summary": "The post shares three peer‑derived lessons that explain common obstacles universities face when adopting an IWMS and offers practical guidance to improve success.",
+          "reason": "archive pick – offers proven IWMS adoption insights for campuses.",
+          "cta": "Read More",
+          "url": "https://www.goassetworks.com/blog/why-universities-struggle-with-iwms-adoption",
+          "source": "Blog",
+          "source_title": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
+          "published": "2026-11-17",
+          "from_archive": true
+        },
+        {
+          "heading": "The DOJ’s 2026 Accessibility Deadline: What Facilities Teams Need to Know",
+          "summary": "This article outlines the key requirements of the DOJ’s 2026 accessibility deadline and highlights steps facilities teams should take to ensure compliance across campus buildings.",
+          "reason": "archive pick – timely compliance guidance for higher‑education facilities.",
+          "cta": "Read More",
+          "url": "https://www.goassetworks.com/blog/the-dojs-2026-digital-accessibility-deadline-what-it-means-for-your-facilities-software",
+          "source": "Blog",
+          "source_title": "The DOJ’s 2026 Accessibility Deadline: What Facilities Teams Need to Know",
+          "published": "2025-12-30",
           "from_archive": true
         }
       ],
       "events": [],
       "spotlight": {
-        "heading": "AiM Team Scheduler",
-        "summary": "Work... Assigned and Scheduled: AiM’s Team Scheduler allows you to filter, retrieve, and assign work in an easy-to-use, graphical interface.",
+        "heading": "ReADY Space",
+        "summary": "ReADY Space connects the people that know the most about your space data to your operation within a single, unified platform that for the first time features the advanced capabilities of the Autodesk Forge Viewer, Mobile Friendly Space Surveys, and Integrated Google Maps.",
         "reason": "Highlighted from the official AssetWorks product list.",
-        "cta": "Explore AiM Team Scheduler",
-        "product": "AiM Team Scheduler",
-        "url": "https://www.goassetworks.com/aim-team-scheduler"
+        "cta": "Explore ReADY Space",
+        "product": "ReADY Space",
+        "url": "https://www.goassetworks.com/ready-space"
       },
       "contact": {
         "heading": "Let’s talk about your campus",
@@ -114,13 +136,13 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.190950194,
+        "queue_time": 0.17783535,
         "prompt_tokens": 1698,
-        "prompt_time": 0.044840731,
+        "prompt_time": 0.040644202,
         "completion_tokens": 33,
-        "completion_time": 0.052056473,
+        "completion_time": 0.048849183,
         "total_tokens": 1731,
-        "total_time": 0.096897204,
+        "total_time": 0.089493385,
         "completion_tokens_details": {
           "reasoning_tokens": 14
         }
@@ -132,15 +154,15 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.213998076,
+        "queue_time": 0.200932627,
         "prompt_tokens": 2446,
-        "prompt_time": 0.062856404,
-        "completion_tokens": 1487,
-        "completion_time": 2.290067787,
-        "total_tokens": 3933,
-        "total_time": 2.352924191,
+        "prompt_time": 0.069359295,
+        "completion_tokens": 1575,
+        "completion_time": 2.2570691480000002,
+        "total_tokens": 4021,
+        "total_time": 2.326428443,
         "completion_tokens_details": {
-          "reasoning_tokens": 1387
+          "reasoning_tokens": 1179
         }
       }
     },
@@ -148,22 +170,28 @@
       "provider": "groq",
       "status": "rate_limited",
       "http_status": 429,
-      "wait_seconds": 3.0,
-      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 5264, Requested 3107. Please try again in 2.782499999s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
+      "wait_seconds": 5.0,
+      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 5350, Requested 3234. Please try again in 4.38s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
+    },
+    {
+      "provider": "groq",
+      "status": "bad_generation",
+      "http_status": 400,
+      "error": "HTTP 400: {\"error\":{\"message\":\"Tool choice is none, but model called a tool\",\"type\":\"invalid_request_error\",\"code\":\"tool_use_failed\",\"failed_generation\":\"{\\\"name\\\": \\\"container.exec\\\", \\\"arguments\\\": "
     },
     {
       "provider": "groq",
       "status": "rate_limited",
       "http_status": 429,
-      "wait_seconds": 1.0,
-      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 4846, Requested 3164. Please try again in 75ms. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
+      "wait_seconds": 26.0,
+      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 7828, Requested 3636. Please try again in 25.98s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
     },
     {
       "provider": "groq",
       "status": "rate_limited",
       "http_status": 429,
-      "wait_seconds": 2.0,
-      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 4702, Requested 3563. Please try again in 1.9875s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
+      "wait_seconds": 6.0,
+      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 4333, Requested 4444. Please try again in 5.8275s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
     },
     {
       "provider": "groq",
@@ -171,15 +199,15 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.005263463,
-        "prompt_tokens": 2590,
-        "prompt_time": 0.075856034,
-        "completion_tokens": 1638,
-        "completion_time": 2.373141292,
-        "total_tokens": 4228,
-        "total_time": 2.4489973259999998,
+        "queue_time": 0.192582601,
+        "prompt_tokens": 2869,
+        "prompt_time": 0.067793097,
+        "completion_tokens": 880,
+        "completion_time": 1.1288681839999999,
+        "total_tokens": 3749,
+        "total_time": 1.196661281,
         "completion_tokens_details": {
-          "reasoning_tokens": 1341
+          "reasoning_tokens": 483
         }
       }
     }
@@ -282,7 +310,7 @@
       "published": "2026-12-14",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 14,
+      "days_old": 15,
       "fresh": true
     },
     {
@@ -293,7 +321,7 @@
       "published": "2026-12-07",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 21,
+      "days_old": 22,
       "fresh": true
     },
     {
@@ -304,7 +332,7 @@
       "published": "2026-11-17",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 41,
+      "days_old": 42,
       "fresh": false
     },
     {
@@ -315,7 +343,7 @@
       "published": "2026-11-17",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 41,
+      "days_old": 42,
       "fresh": false
     },
     {
@@ -326,7 +354,7 @@
       "published": "2026-03-23",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 280,
+      "days_old": 281,
       "fresh": false
     },
     {
@@ -337,7 +365,7 @@
       "published": "2025-12-30",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 363,
+      "days_old": 364,
       "fresh": false
     },
     {
@@ -348,7 +376,7 @@
       "published": "2025-10-07",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 447,
+      "days_old": 448,
       "fresh": false
     },
     {
@@ -359,7 +387,7 @@
       "published": "2024-06-06",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 935,
+      "days_old": 936,
       "fresh": false
     },
     {
@@ -370,7 +398,7 @@
       "published": "2023-09-28",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 1187,
+      "days_old": 1188,
       "fresh": false
     },
     {
@@ -381,7 +409,7 @@
       "published": "2021-09-08",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 1937,
+      "days_old": 1938,
       "fresh": false
     },
     {
@@ -392,7 +420,7 @@
       "published": "2021-08-11",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 1965,
+      "days_old": 1966,
       "fresh": false
     },
     {
@@ -403,7 +431,7 @@
       "published": "2021-07-28",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 1979,
+      "days_old": 1980,
       "fresh": false
     },
     {
@@ -414,7 +442,7 @@
       "published": "2021-06-09",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 2028,
+      "days_old": 2029,
       "fresh": false
     },
     {
@@ -425,7 +453,7 @@
       "published": "2021-06-09",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 2028,
+      "days_old": 2029,
       "fresh": false
     },
     {
@@ -436,7 +464,7 @@
       "published": "2021-06-09",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 2028,
+      "days_old": 2029,
       "fresh": false
     },
     {
@@ -447,7 +475,7 @@
       "published": "2021-01-06",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 2182,
+      "days_old": 2183,
       "fresh": false
     },
     {
@@ -458,7 +486,7 @@
       "published": "2020-11-12",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 2237,
+      "days_old": 2238,
       "fresh": false
     },
     {
@@ -469,7 +497,7 @@
       "published": "2020-10-22",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 2258,
+      "days_old": 2259,
       "fresh": false
     },
     {
@@ -524,7 +552,7 @@
       "published": "2021-08-19",
       "source": "Learning Center",
       "kind": "Infographic",
-      "days_old": 1957,
+      "days_old": 1958,
       "fresh": false
     },
     {
@@ -942,7 +970,7 @@
       "published": "2026-02-12",
       "source": "YouTube",
       "kind": "Video",
-      "days_old": 319,
+      "days_old": 320,
       "fresh": false
     },
     {
@@ -953,7 +981,7 @@
       "published": "2026-01-14",
       "source": "YouTube",
       "kind": "Video",
-      "days_old": 348,
+      "days_old": 349,
       "fresh": false
     },
     {
@@ -964,7 +992,7 @@
       "published": "2025-09-11",
       "source": "YouTube",
       "kind": "Video",
-      "days_old": 473,
+      "days_old": 474,
       "fresh": false
     },
     {
@@ -975,7 +1003,7 @@
       "published": "2025-09-09",
       "source": "YouTube",
       "kind": "Office Hours",
-      "days_old": 475,
+      "days_old": 476,
       "fresh": false
     },
     {
@@ -986,7 +1014,7 @@
       "published": "2025-08-14",
       "source": "YouTube",
       "kind": "Office Hours",
-      "days_old": 501,
+      "days_old": 502,
       "fresh": false
     }
   ],

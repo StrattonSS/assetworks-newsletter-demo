@@ -1,13 +1,13 @@
 {
-  "ran_at": "2026-12-28T21:52:59+00:00",
+  "ran_at": "2026-12-29T01:14:01+00:00",
   "status": "ok",
   "mode": "live",
   "candidates_checked": 65,
   "skipped_seen": 65,
   "unseen": 0,
-  "stories": 2,
+  "stories": 3,
   "events": 0,
-  "spotlight": "AiM Team Scheduler",
+  "spotlight": "ReADY Space",
   "archive_fallback": true,
   "drafts": 1
 }

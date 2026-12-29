@@ -1,6 +1,225 @@
 {
   "drafts": [
     {
+      "id": "agent-20261229011403-78e9a17c1e",
+      "created_at": "2026-12-29T01:14:03+00:00",
+      "run_source": "manual",
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "subject": "CMMS Basics, IWMS Lessons, and Accessibility Deadline for Campus Facilities",
+      "preheader": "Explore CMMS essentials, avoid IWMS pitfalls, and meet the DOJ accessibility deadline.",
+      "intro": "Staying ahead of technology choices and regulatory requirements is critical for campus facilities teams. This edition highlights a fresh look at CMMS, proven lessons on IWMS adoption, and essential compliance steps for the upcoming accessibility deadline.",
+      "stories": [
+        {
+          "heading": "What Is a CMMS, and Does a University Need One?",
+          "summary": "The article explains what a Computerized Maintenance Management System (CMMS) is and evaluates its relevance for university facilities operations, helping leaders decide if it fits their campus needs.",
+          "reason": "fresh pick – provides timely guidance for campuses evaluating a CMMS solution.",
+          "cta": "Read More",
+          "url": "https://www.goassetworks.com/blog/what-is-a-cmms-and-does-a-university-need-one",
+          "source": "Blog",
+          "source_title": "What Is a CMMS, and Does a University Need One?",
+          "published": "2026-12-14",
+          "from_archive": true
+        },
+        {
+          "heading": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
+          "summary": "The post shares three peer‑derived lessons that explain common obstacles universities face when adopting an IWMS and offers practical guidance to improve success.",
+          "reason": "archive pick – offers proven IWMS adoption insights for campuses.",
+          "cta": "Read More",
+          "url": "https://www.goassetworks.com/blog/why-universities-struggle-with-iwms-adoption",
+          "source": "Blog",
+          "source_title": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
+          "published": "2026-11-17",
+          "from_archive": true
+        },
+        {
+          "heading": "The DOJ’s 2026 Accessibility Deadline: What Facilities Teams Need to Know",
+          "summary": "This article outlines the key requirements of the DOJ’s 2026 accessibility deadline and highlights steps facilities teams should take to ensure compliance across campus buildings.",
+          "reason": "archive pick – timely compliance guidance for higher‑education facilities.",
+          "cta": "Read More",
+          "url": "https://www.goassetworks.com/blog/the-dojs-2026-digital-accessibility-deadline-what-it-means-for-your-facilities-software",
+          "source": "Blog",
+          "source_title": "The DOJ’s 2026 Accessibility Deadline: What Facilities Teams Need to Know",
+          "published": "2025-12-30",
+          "from_archive": true
+        }
+      ],
+      "events": [],
+      "events_url": "https://www.goassetworks.com/events",
+      "spotlight": {
+        "heading": "ReADY Space",
+        "summary": "ReADY Space connects the people that know the most about your space data to your operation within a single, unified platform that for the first time features the advanced capabilities of the Autodesk Forge Viewer, Mobile Friendly Space Surveys, and Integrated Google Maps.",
+        "reason": "Highlighted from the official AssetWorks product list.",
+        "cta": "Explore ReADY Space",
+        "product": "ReADY Space",
+        "url": "https://www.goassetworks.com/ready-space"
+      },
+      "contact": {
+        "heading": "Let’s talk about your campus",
+        "summary": "Interested in learning more about how AssetWorks can help your higher education institution? Schedule discovery with one of our experts.",
+        "button": "Let’s talk",
+        "url": "https://www.goassetworks.com/contact-us",
+        "phone": "(800) 659-9001",
+        "sales_email": "facilitysales@assetworks.com",
+        "support_email": "facilitysupport@assetworks.com",
+        "address": "1000 Central Pkwy N #269, San Antonio, TX 78232"
+      },
+      "checks": {
+        "links": [
+          {
+            "url": "https://www.goassetworks.com/blog/what-is-a-cmms-and-does-a-university-need-one",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://www.goassetworks.com/blog/why-universities-struggle-with-iwms-adoption",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://www.goassetworks.com/blog/the-dojs-2026-digital-accessibility-deadline-what-it-means-for-your-facilities-software",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://www.goassetworks.com/ready-space",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          }
+        ],
+        "claims": [],
+        "link_check_ok": true,
+        "checked_at": "2026-12-29T01:14:04+00:00"
+      },
+      "email_checks": {
+        "ok": true,
+        "checks": [
+          {
+            "id": "subject_length",
+            "label": "Subject length",
+            "ok": false,
+            "level": "warn",
+            "detail": "75 characters (aim for 25-70)."
+          },
+          {
+            "id": "subject_case",
+            "label": "Subject is not all caps",
+            "ok": true,
+            "level": "warn",
+            "detail": "CMMS Basics, IWMS Lessons, and Accessibility Deadline for Campus Facilities"
+          },
+          {
+            "id": "preheader",
+            "label": "Preview text",
+            "ok": true,
+            "level": "warn",
+            "detail": "86 characters (aim for 30-140)."
+          },
+          {
+            "id": "intro_length",
+            "label": "Intro length",
+            "ok": true,
+            "level": "warn",
+            "detail": "255 characters (aim for 40-700)."
+          },
+          {
+            "id": "story_count",
+            "label": "Story count",
+            "ok": true,
+            "level": "warn",
+            "detail": "3 stories (aim for 2-5)."
+          },
+          {
+            "id": "story_links",
+            "label": "Every story has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "All story links are official."
+          },
+          {
+            "id": "spotlight",
+            "label": "Spotlight has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "https://www.goassetworks.com/ready-space"
+          },
+          {
+            "id": "lang",
+            "label": "HTML language is set",
+            "ok": true,
+            "level": "error",
+            "detail": "lang=\"en\" is set."
+          },
+          {
+            "id": "viewport",
+            "label": "Mobile viewport is set",
+            "ok": true,
+            "level": "warn",
+            "detail": "Viewport meta tag present."
+          },
+          {
+            "id": "title",
+            "label": "HTML has a title",
+            "ok": true,
+            "level": "warn",
+            "detail": "Title tag present."
+          },
+          {
+            "id": "single_h1",
+            "label": "One main heading",
+            "ok": true,
+            "level": "warn",
+            "detail": "1 h1 headings."
+          },
+          {
+            "id": "image_alt",
+            "label": "Images have alt text",
+            "ok": true,
+            "level": "error",
+            "detail": "No images without alt text."
+          },
+          {
+            "id": "link_text",
+            "label": "Links have text and safe targets",
+            "ok": true,
+            "level": "error",
+            "detail": "All 10 links are safe and have text."
+          },
+          {
+            "id": "legal_footer",
+            "label": "Email has an unsubscribe link and mailing address",
+            "ok": true,
+            "level": "error",
+            "detail": "Unsubscribe link and address are present."
+          },
+          {
+            "id": "spam_words",
+            "label": "No common spam trigger words",
+            "ok": true,
+            "level": "warn",
+            "detail": "No common trigger words."
+          },
+          {
+            "id": "plain_text",
+            "label": "Plain-text version is clean",
+            "ok": true,
+            "level": "error",
+            "detail": "Plain-text version has text and links."
+          },
+          {
+            "id": "word_count",
+            "label": "Total word count",
+            "ok": true,
+            "level": "warn",
+            "detail": "199 words (aim for 150-1000)."
+          }
+        ]
+      }
+    },
+    {
       "id": "agent-20261228215300-964b5657ab",
       "created_at": "2026-12-28T21:53:00+00:00",
       "run_source": "scheduled",
