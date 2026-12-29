@@ -31,7 +31,6 @@
   var subscriberMsgTone = '';
   var localDecisions = load(DECISIONS_KEY, {});
   var decisions = localDecisions;
-  var expandedCards = {};
   var syncMsg = '';
   var syncTone = '';
   var imports = load(IMPORTS_KEY, []);
@@ -76,6 +75,11 @@
   var emailModalEl = document.getElementById('email-modal');
   var emailPreviewEl = document.getElementById('email-preview');
   var emailCloseEl = document.getElementById('email-close');
+  var draftModalEl = document.getElementById('draft-modal');
+  var draftModalBodyEl = document.getElementById('draft-modal-body');
+  var draftCloseEl = document.getElementById('draft-close');
+  var draftTarget = null;
+  var draftLastFocus = null;
   var editModalEl = document.getElementById('edit-modal');
   var editModalBodyEl = document.getElementById('edit-modal-body');
   var editCloseEl = document.getElementById('edit-close');
@@ -680,7 +684,7 @@
     if (!discardModalEl || discardModalEl.hidden) return;
     discardModalEl.hidden = true;
     discardTarget = null;
-    if (emailModalEl.hidden && (!editModalEl || editModalEl.hidden) && (!scheduleModalEl || scheduleModalEl.hidden)) {
+    if (emailModalEl.hidden && (!editModalEl || editModalEl.hidden) && (!scheduleModalEl || scheduleModalEl.hidden) && (!draftModalEl || draftModalEl.hidden)) {
       document.body.classList.remove('modal-open');
     }
     if (lastFocus && lastFocus.focus) lastFocus.focus();
@@ -690,13 +694,192 @@
     openDiscardModal(d);
   }
 
+  function closeDraftModal() {
+    if (!draftModalEl || draftModalEl.hidden) return;
+    draftModalEl.hidden = true;
+    draftTarget = null;
+    if (emailModalEl.hidden && (!discardModalEl || discardModalEl.hidden) && (!editModalEl || editModalEl.hidden) && (!scheduleModalEl || scheduleModalEl.hidden)) {
+      document.body.classList.remove('modal-open');
+    }
+    if (draftLastFocus && draftLastFocus.focus) draftLastFocus.focus();
+  }
+
+  function approveDraft(d) {
+    var notesEl = document.getElementById('notes-' + d.id);
+    var notesValue = notesEl ? notesEl.value : (d.notes || '');
+    editing[d.id] = false;
+    render();
+    setDecision(d.id, { status: 'approved', notes: notesValue }).then(function (ok) {
+      if (!ok) return;
+      var updated = decisions[d.id] || {};
+      var approvalsCount = Array.isArray(updated.approvals) ? updated.approvals.length : 0;
+      if (updated.status === 'pending' && approvalsCount < requiredApprovals) {
+        syncMsg = 'Approval recorded (' + approvalsCount + ' of ' + requiredApprovals + '). It needs another reviewer.';
+        syncTone = 'hint';
+        render();
+        return;
+      }
+      render();
+      var approvedDraft = allDrafts().filter(function (x) { return x.id === d.id; })[0] || d;
+      var approvedCard = document.getElementById('card-' + d.id);
+      var approvedToggle = approvedCard ? approvedCard.querySelector('.card-toggle') : null;
+      scheduleAfterPreview = d.id;
+      openEmail(approvedDraft, approvedToggle);
+    });
+  }
+
+  function openDraftModal(d) {
+    draftTarget = d;
+    draftModalBodyEl.replaceChildren();
+    var titleEl = document.getElementById('draft-modal-title');
+    if (titleEl) titleEl.textContent = d.subject || 'Draft';
+
+    var toolbarLeft = el('div', { class: 'draft-toolbar-left' });
+    var toolbarRight = el('div', { class: 'draft-toolbar-right' });
+    var toolbar = el('div', { class: 'draft-modal-toolbar' }, toolbarLeft, toolbarRight);
+
+    if (localApi) {
+      toolbarLeft.append(renderFeedbackBox(d));
+      if (d.status === 'pending' || d.status === 'rejected') {
+        var revError = el('p', { class: 'error', hidden: true });
+        var notesIn = el('textarea', { id: 'notes-' + d.id, placeholder: 'Tell the agent what to change, for example: make the intro shorter and add the publish date' });
+        notesIn.value = d.notes || '';
+        var revActions = el('div', { class: 'actions' },
+          el('button', {
+            type: 'button',
+            class: 'btn secondary',
+            onclick: function () {
+              revError.hidden = true;
+              if (!notesIn.value.trim()) {
+                revError.textContent = 'Add notes so the agent knows what to change.';
+                revError.hidden = false;
+                return;
+              }
+              var notes = notesIn.value.trim();
+              closeDraftModal();
+              setDecision(d.id, { status: 'rejected', notes: notes });
+            }
+          }, 'Request revisions')
+        );
+        if (d.edited) {
+          revActions.append(el('button', {
+            type: 'button',
+            class: 'btn secondary',
+            onclick: function () {
+              closeDraftModal();
+              setDecision(d.id, { edits: null, edits_at: null });
+            }
+          }, 'Undo edits'));
+        }
+        if (d.reordered) {
+          revActions.append(el('button', {
+            type: 'button',
+            class: 'btn secondary',
+            onclick: function () {
+              closeDraftModal();
+              setOrder(d.id, null);
+            }
+          }, 'Reset order'));
+        }
+        toolbarLeft.append(el('div', { class: 'draft-revision-box' },
+          el('label', { for: 'notes-' + d.id }, 'Request revisions from the agent'),
+          notesIn,
+          revError,
+          revActions
+        ));
+        if (d.status === 'rejected') {
+          var reviseNode = renderReviseBox(d);
+          if (reviseNode) toolbarLeft.append(reviseNode);
+        }
+      }
+
+      toolbarRight.append(el('button', {
+        type: 'button',
+        class: 'btn secondary',
+        onclick: function () {
+          var current = allDrafts().filter(function (x) { return x.id === d.id; })[0] || d;
+          closeDraftModal();
+          openEmail(current);
+        }
+      }, 'Preview email'));
+      if (d.status === 'pending' || d.status === 'rejected') {
+        var mineApproved = d.approvals.some(function (a) { return (a.by || '') === (apiConfig.username || ''); });
+        var approveLabel = requiredApprovals <= 1 ? 'Approve' : (mineApproved ? 'Approved by you' : 'Approve (' + d.approvals.length + ' of ' + requiredApprovals + ')');
+        toolbarRight.append(
+          el('button', {
+            type: 'button',
+            class: 'btn',
+            disabled: requiredApprovals > 1 && mineApproved,
+            onclick: function () { closeDraftModal(); approveDraft(d); }
+          }, approveLabel),
+          el('button', {
+            type: 'button',
+            class: 'btn secondary',
+            onclick: function () { closeDraftModal(); openEditModal(d); }
+          }, 'Edit draft')
+        );
+      }
+      if (['pending', 'rejected', 'approved', 'scheduled', 'send_failed', 'ready_for_delivery'].indexOf(d.status) !== -1) {
+        toolbarRight.append(el('button', {
+          type: 'button',
+          class: 'btn secondary danger',
+          onclick: function () { closeDraftModal(); discardDraftAsk(d); }
+        }, 'Discard draft'));
+      }
+    } else {
+      toolbarLeft.append(el('p', { class: 'hint signin-hint' }, 'Sign in above with your desk account to approve, edit, schedule, or send this draft. Anyone can preview the email without signing in.'));
+    }
+
+    var contentWrap = el('div', { class: 'draft-modal-content' });
+    var desktopBtn = el('button', { type: 'button', class: 'btn btn-small', 'aria-pressed': 'true' }, 'Desktop');
+    var mobileBtn = el('button', { type: 'button', class: 'btn btn-small secondary', 'aria-pressed': 'false' }, 'Mobile');
+    function setView(mobile) {
+      contentWrap.classList.toggle('mobile-preview', mobile);
+      desktopBtn.className = 'btn btn-small' + (mobile ? ' secondary' : '');
+      mobileBtn.className = 'btn btn-small' + (mobile ? '' : ' secondary');
+      desktopBtn.setAttribute('aria-pressed', mobile ? 'false' : 'true');
+      mobileBtn.setAttribute('aria-pressed', mobile ? 'true' : 'false');
+    }
+    desktopBtn.addEventListener('click', function () { setView(false); });
+    mobileBtn.addEventListener('click', function () { setView(true); });
+    var viewBar = el('div', { class: 'draft-view-bar' },
+      el('span', { class: 'preview-view-label' }, 'Draft view'),
+      el('div', { class: 'preview-view-buttons' }, desktopBtn, mobileBtn)
+    );
+
+    appendAll(contentWrap,
+      d.revision > 0 ? renderRevised(d) : null,
+      d.preheader ? el('p', { class: 'card-preheader' },
+        el('span', { class: 'field-label' }, 'Preview text: '), d.preheader) : null,
+      d.intro ? el('p', { class: 'card-intro' }, d.intro) : null
+    );
+    if (d.stories.length) {
+      var storyList = el('div', { class: 'story-list' });
+      d.stories.forEach(function (s, i) { storyList.append(renderStory(s, i, d, false)); });
+      contentWrap.append(storyList);
+    }
+    appendAll(contentWrap,
+      renderEventsSection(d, false),
+      renderSpotlightSection(d, false),
+      renderContactSection(d),
+      renderHistory(d),
+      d.status !== 'pending' && d.status !== 'rejected' ? renderActions(d) : null
+    );
+
+    draftModalBodyEl.append(toolbar, viewBar, contentWrap);
+    draftLastFocus = document.activeElement;
+    draftModalEl.hidden = false;
+    document.body.classList.add('modal-open');
+    draftCloseEl.focus();
+  }
+
   function closeEditModal(d) {
     if (!editModalEl || editModalEl.hidden) return;
     if (!d) d = editTarget;
     editModalEl.hidden = true;
     if (d) editing[d.id] = false;
     editTarget = null;
-    if (emailModalEl.hidden && (!discardModalEl || discardModalEl.hidden) && (!scheduleModalEl || scheduleModalEl.hidden)) {
+    if (emailModalEl.hidden && (!discardModalEl || discardModalEl.hidden) && (!scheduleModalEl || scheduleModalEl.hidden) && (!draftModalEl || draftModalEl.hidden)) {
       document.body.classList.remove('modal-open');
     }
     if (editLastFocus && editLastFocus.focus) editLastFocus.focus();
@@ -706,7 +889,7 @@
     if (!scheduleModalEl || scheduleModalEl.hidden) return;
     scheduleModalEl.hidden = true;
     scheduleTarget = null;
-    if (emailModalEl.hidden && (!discardModalEl || discardModalEl.hidden) && (!editModalEl || editModalEl.hidden)) {
+    if (emailModalEl.hidden && (!discardModalEl || discardModalEl.hidden) && (!editModalEl || editModalEl.hidden) && (!draftModalEl || draftModalEl.hidden)) {
       document.body.classList.remove('modal-open');
     }
     if (scheduleLastFocus && scheduleLastFocus.focus) scheduleLastFocus.focus();
@@ -1665,10 +1848,8 @@
     return d.intro || '';
   }
 
-  function renderCard(d, selectable) {
-    var open = !!expandedCards[d.id];
-    var canPick = selectable && localApi;
-    var card = el('article', { id: 'card-' + d.id, class: 'card' + (open ? ' open' : '') });
+  function renderCard(d) {
+    var card = el('article', { id: 'card-' + d.id, class: 'card' });
 
     var header = el('div', { class: 'card-top' },
       el('div', { class: 'card-tags' },
@@ -1745,92 +1926,19 @@
     var toggle = el('button', {
       type: 'button',
       class: 'card-toggle',
-      'aria-expanded': open ? 'true' : 'false',
-      onclick: function () {
-        expandedCards[d.id] = !open;
-        render();
-      }
+      'aria-expanded': 'false',
+      onclick: function () { openDraftModal(d); }
     },
       el('span', { class: 'card-toggle-text' },
         el('span', { class: 'card-subject' }, d.subject || 'Untitled draft'),
         el('span', { class: 'card-brief' }, draftBrief(d)),
         el('span', { class: 'card-brief-detail' }, draftBriefDetail(d))
       ),
-      el('span', { class: 'card-toggle-label' }, open ? 'Hide draft \u25b4' : 'Open draft \u25be')
+      el('span', { class: 'card-toggle-label' }, 'Open draft \u25be')
     );
 
     appendAll(card, header, toggle);
-    if (!open) return card;
-
-    appendAll(card, renderCardTopActions(d));
-
-    var body = el('div', { class: 'card-body' });
-    if (localApi) body.append(renderFeedbackBox(d));
-    appendAll(body,
-      d.revision > 0 ? renderRevised(d) : null,
-      d.preheader ? el('p', { class: 'card-preheader' },
-        el('span', { class: 'field-label' }, 'Preview text: '), d.preheader) : null,
-      d.intro ? el('p', { class: 'card-intro' }, d.intro) : null
-    );
-
-    if (d.stories.length) {
-      var storyList = el('div', { class: 'story-list' });
-      d.stories.forEach(function (s, i) {
-        storyList.append(renderStory(s, i, d, canPick));
-      });
-      body.append(storyList);
-    }
-    appendAll(body, renderEventsSection(d, canPick), renderSpotlightSection(d, canPick), renderContactSection(d), renderHistory(d));
-    appendAll(body, renderActions(d));
-    card.append(body);
     return card;
-  }
-
-  function renderCardTopActions(d) {
-    if (!localApi) return null;
-    var bar = el('div', { class: 'review-bar' });
-
-    if (d.status === 'pending' || d.status === 'rejected') {
-      var mineApproved = d.approvals.some(function (a) { return (a.by || '') === (apiConfig.username || ''); });
-      var approveLabel = requiredApprovals <= 1 ? 'Approve' : (mineApproved ? 'Approved by you' : 'Approve (' + d.approvals.length + ' of ' + requiredApprovals + ')');
-      bar.append(el('button', {
-        type: 'button',
-        class: 'btn',
-        disabled: requiredApprovals > 1 && mineApproved,
-        onclick: function () {
-          var notesEl = document.getElementById('notes-' + d.id);
-          var notesValue = notesEl ? notesEl.value : (d.notes || '');
-          editing[d.id] = false;
-          expandedCards[d.id] = true;
-          render();
-          setDecision(d.id, { status: 'approved', notes: notesValue }).then(function (ok) {
-            if (!ok) return;
-            var updated = decisions[d.id] || {};
-            var approvalsCount = Array.isArray(updated.approvals) ? updated.approvals.length : 0;
-            if (updated.status === 'pending' && approvalsCount < requiredApprovals) {
-              syncMsg = 'Approval recorded (' + approvalsCount + ' of ' + requiredApprovals + '). It needs another reviewer.';
-              syncTone = 'hint';
-              render();
-              return;
-            }
-            expandedCards[d.id] = true;
-            render();
-            var approvedDraft = allDrafts().filter(function (x) { return x.id === d.id; })[0] || d;
-            var approvedCard = document.getElementById('card-' + d.id);
-            var approvedToggle = approvedCard ? approvedCard.querySelector('.card-toggle') : null;
-            scheduleAfterPreview = d.id;
-            openEmail(approvedDraft, approvedToggle);
-          });
-        }
-      }, approveLabel));
-      bar.append(el('button', {
-        type: 'button',
-        class: 'btn secondary',
-        onclick: function () { openEditModal(d); }
-      }, 'Edit draft'));
-    }
-
-    return bar.childNodes.length ? bar : null;
   }
 
   function renderFeedbackBox(d) {
@@ -1859,6 +1967,74 @@
       wrap.append(el('p', { class: 'feedback-note' }, 'Saved note: \u201c' + d.feedback.note + '\u201d' + (d.feedback.by ? ' \u2014 ' + d.feedback.by : '')));
     }
     return wrap;
+  }
+
+  function renderReviseBox(d) {
+    if (!d.notes) return null;
+    var box = el('div', { class: 'revise-box' },
+      el('p', { class: 'revise-title' }, 'Revision requested from the agent'),
+      el('p', { class: 'revise-notes' }, '\u201c' + d.notes + '\u201d')
+    );
+
+    if (revising[d.id]) {
+      appendAll(box, el('p', { class: 'revise-status' },
+        el('span', { class: 'spinner', 'aria-hidden': 'true' }),
+        'The agent is reading your notes and the source articles. This takes about 10-20 seconds.'
+      ));
+      return box;
+    }
+
+    if (localServer) {
+      if (localAiReady) {
+        appendAll(box,
+          el('div', { class: 'actions' },
+            el('button', {
+              type: 'button',
+              class: 'btn',
+              onclick: function () { askAgent(d); }
+            }, 'Let the agent revise now')
+          ),
+          el('p', { class: 'hint' }, 'The agent reads your notes and the source articles, then updates this draft.')
+        );
+      } else {
+        appendAll(box, el('p', { class: 'error' },
+          'No model key found. Add a free model key (GROQ_API_KEY, OPENROUTER_API_KEY, or GEMINI_API_KEY) to .env and restart server.py.'));
+      }
+      if (revErrors[d.id]) appendAll(box, el('p', { class: 'error' }, 'Revision failed: ' + revErrors[d.id]));
+    } else if (localApi && apiMode === 'remote' && apiRunReady) {
+      appendAll(box,
+        el('div', { class: 'actions' },
+          el('button', {
+            type: 'button',
+            class: 'btn',
+            onclick: function () { askAgent(d); }
+          }, 'Let the agent revise now')
+        ),
+        el('p', { class: 'hint' }, 'The agent reads your notes and the source items on GitHub, then updates this draft. This takes about 1 to 2 minutes.'),
+        revErrors[d.id] ? el('p', { class: 'error' }, 'Revision failed: ' + revErrors[d.id]) : null
+      );
+    } else {
+      var copyBtn = el('button', {
+        type: 'button',
+        class: 'btn outline',
+        onclick: function () {
+          var payload = 'Draft ID: ' + d.id + '\nNotes: ' + d.notes;
+          var done = function () { copyBtn.textContent = 'Copied'; };
+          var failed = function () { copyBtn.textContent = 'Copy failed. Select the notes above.'; };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(payload).then(done, failed);
+          } else {
+            failed();
+          }
+        }
+      }, 'Copy draft ID and notes');
+      appendAll(box,
+        el('p', { class: 'hint' },
+          'Sign in above with your account to revise with one click. Or run the workflow on GitHub: Actions \u2192 Revise newsletter draft \u2192 Run workflow. Paste the draft ID and your notes. The agent commits the revised draft, and this page shows it.'),
+        el('div', { class: 'actions' }, copyBtn)
+      );
+    }
+    return box;
   }
 
   function renderActions(d) {
@@ -1955,75 +2131,6 @@
       appendAll(area, box);
     }
 
-    function addReviseBox() {
-      if (!d.notes) return;
-      var box = el('div', { class: 'revise-box' },
-        el('p', { class: 'revise-title' }, 'Revision requested from the agent'),
-        el('p', { class: 'revise-notes' }, '\u201c' + d.notes + '\u201d')
-      );
-
-      if (revising[d.id]) {
-        appendAll(box,el('p', { class: 'revise-status' },
-          el('span', { class: 'spinner', 'aria-hidden': 'true' }),
-          'The agent is reading your notes and the source articles. This takes about 10-20 seconds.'
-        ));
-        appendAll(area,box);
-        return;
-      }
-
-      if (localServer) {
-        if (localAiReady) {
-          appendAll(box,
-            el('div', { class: 'actions' },
-              el('button', {
-                type: 'button',
-                class: 'btn',
-                onclick: function () { askAgent(d); }
-              }, 'Let the agent revise now')
-            ),
-            el('p', { class: 'hint' }, 'The agent reads your notes and the source articles, then updates this draft.')
-          );
-        } else {
-          appendAll(box,el('p', { class: 'error' },
-            'No model key found. Add a free model key (GROQ_API_KEY, OPENROUTER_API_KEY, or GEMINI_API_KEY) to .env and restart server.py.'));
-        }
-        if (revErrors[d.id]) appendAll(box,el('p', { class: 'error' }, 'Revision failed: ' + revErrors[d.id]));
-      } else if (localApi && apiMode === 'remote' && apiRunReady) {
-        appendAll(box,
-          el('div', { class: 'actions' },
-            el('button', {
-              type: 'button',
-              class: 'btn',
-              onclick: function () { askAgent(d); }
-            }, 'Let the agent revise now')
-          ),
-          el('p', { class: 'hint' }, 'The agent reads your notes and the source items on GitHub, then updates this draft. This takes about 1 to 2 minutes.'),
-          revErrors[d.id] ? el('p', { class: 'error' }, 'Revision failed: ' + revErrors[d.id]) : null
-        );
-      } else {
-        var copyBtn = el('button', {
-          type: 'button',
-          class: 'btn outline',
-          onclick: function () {
-            var payload = 'Draft ID: ' + d.id + '\nNotes: ' + d.notes;
-            var done = function () { copyBtn.textContent = 'Copied'; };
-            var failed = function () { copyBtn.textContent = 'Copy failed. Select the notes above.'; };
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-              navigator.clipboard.writeText(payload).then(done, failed);
-            } else {
-              failed();
-            }
-          }
-        }, 'Copy draft ID and notes');
-        appendAll(box,
-          el('p', { class: 'hint' },
-            'Sign in above with your account to revise with one click. Or run the workflow on GitHub: Actions \u2192 Revise newsletter draft \u2192 Run workflow. Paste the draft ID and your notes. The agent commits the revised draft, and this page shows it.'),
-          el('div', { class: 'actions' }, copyBtn)
-        );
-      }
-      appendAll(area,box);
-    }
-
     function addEngagementBox() {
       if (d.status !== 'sent') return;
       var clicks = d.clicks || {};
@@ -2067,45 +2174,7 @@
       }).join(', '));
     }
 
-    if (d.status === 'pending' || d.status === 'rejected') {
-      var notes = el('textarea', { id: 'notes-' + d.id, placeholder: 'Tell the agent what to change, for example: make the intro shorter and add the publish date' });
-      notes.value = d.notes || '';
-      var pendingActions = el('div', { class: 'actions' });
-      if (d.edited) {
-        pendingActions.append(el('button', {
-          type: 'button',
-          class: 'btn secondary',
-          onclick: function () {
-            editing[d.id] = false;
-            setDecision(d.id, { edits: null, edits_at: null });
-          }
-        }, 'Undo edits'));
-      }
-      if (d.reordered) {
-        pendingActions.append(el('button', {
-          type: 'button',
-          class: 'btn secondary',
-          onclick: function () { setOrder(d.id, null); }
-        }, 'Reset order'));
-      }
-      pendingActions.append(el('button', {
-        type: 'button',
-        class: 'btn secondary',
-        onclick: function () {
-          errorEl.hidden = true;
-          if (!notes.value.trim()) { fail('Add notes so the agent knows what to change.'); return; }
-          setDecision(d.id, { status: 'rejected', notes: notes.value.trim() });
-        }
-      }, 'Request revisions'));
-      appendAll(area,
-        el('label', { for: 'notes-' + d.id }, 'Reviewer notes'),
-        notes,
-        approvalLine('Approvals so far'),
-        errorEl,
-        pendingActions
-      );
-      if (d.status === 'rejected') addReviseBox();
-    } else if (d.status === 'approved') {
+    if (d.status === 'approved') {
       var mode = sendMode[d.id] || '';
       appendAll(area,
         approvalLine('Approved by'),
@@ -2634,7 +2703,7 @@
   function closeEmail(showSchedule) {
     if (emailModalEl.hidden) return;
     emailModalEl.hidden = true;
-    if ((!discardModalEl || discardModalEl.hidden) && (!editModalEl || editModalEl.hidden) && (!scheduleModalEl || scheduleModalEl.hidden)) {
+    if ((!discardModalEl || discardModalEl.hidden) && (!editModalEl || editModalEl.hidden) && (!scheduleModalEl || scheduleModalEl.hidden) && (!draftModalEl || draftModalEl.hidden)) {
       document.body.classList.remove('modal-open');
     }
     if (lastFocus && lastFocus.focus) lastFocus.focus();
@@ -3236,7 +3305,6 @@
   resetBtnEl.addEventListener('click', function () {
     localDecisions = {};
     if (!localApi) decisions = {};
-    expandedCards = {};
     imports = [];
     editing = {};
     revising = {};
@@ -3259,6 +3327,10 @@
   emailCloseEl.addEventListener('click', function () { closeEmail(true); });
   emailModalEl.addEventListener('click', function (event) {
     if (event.target && event.target.getAttribute('data-close') === 'true') closeEmail(false);
+  });
+  if (draftCloseEl) draftCloseEl.addEventListener('click', closeDraftModal);
+  if (draftModalEl) draftModalEl.addEventListener('click', function (event) {
+    if (event.target && event.target.getAttribute('data-close') === 'true') closeDraftModal();
   });
   if (editCloseEl) editCloseEl.addEventListener('click', function () { closeEditModal(); });
   if (editModalEl) editModalEl.addEventListener('click', function (event) {
@@ -3287,6 +3359,7 @@
   document.addEventListener('keydown', function (event) {
     if (event.key !== 'Escape') return;
     if (!emailModalEl.hidden) closeEmail(false);
+    else if (draftModalEl && !draftModalEl.hidden) closeDraftModal();
     else if (discardModalEl && !discardModalEl.hidden) closeDiscardModal();
     else if (editModalEl && !editModalEl.hidden) closeEditModal();
     else if (scheduleModalEl && !scheduleModalEl.hidden) closeScheduleModal();
