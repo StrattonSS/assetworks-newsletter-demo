@@ -1446,11 +1446,22 @@
         d.approvals.length ? el('span', { class: 'tag' }, 'Approvals ' + d.approvals.length + ' of ' + requiredApprovals) : null,
         d.feedback ? el('span', { class: 'tag' }, 'Feedback: ' + (d.feedback.rating === 'up' ? 'Good pick' : 'Not useful')) : null
       ),
-      d.status === 'sent' && d.sent_at
-        ? el('span', { class: 'card-date' }, 'Sent ' + formatDate(d.sent_at))
-        : (d.status === 'scheduled' && d.scheduled
-          ? el('span', { class: 'card-date' }, 'Scheduled to send ' + formatDate(d.scheduled))
-          : (d.created_at ? el('span', { class: 'card-date' }, 'Created ' + formatDate(d.created_at)) : null))
+      el('div', { class: 'card-top-actions' },
+        d.status === 'sent' && d.sent_at
+          ? el('span', { class: 'card-date' }, 'Sent ' + formatDate(d.sent_at))
+          : (d.status === 'scheduled' && d.scheduled
+            ? el('span', { class: 'card-date' }, 'Scheduled to send ' + formatDate(d.scheduled))
+            : (d.created_at ? el('span', { class: 'card-date' }, 'Created ' + formatDate(d.created_at)) : null)),
+        el('button', {
+          type: 'button',
+          class: 'btn btn-small outline card-preview-btn',
+          title: 'Preview the email for this draft',
+          onclick: function (ev) {
+            ev.stopPropagation();
+            openEmail(d);
+          }
+        }, 'Preview email')
+      )
     );
 
     var toggle = el('button', {
@@ -1498,13 +1509,6 @@
     var area = el('div', { class: 'card-actions' });
     if (!localApi) {
       appendAll(area,
-        el('div', { class: 'preview-row' },
-          el('button', {
-            type: 'button',
-            class: 'btn outline',
-            onclick: function () { openEmail(d); }
-          }, 'Preview email')
-        ),
         el('p', { class: 'hint signin-hint' }, 'Sign in above with your desk account to approve, edit, schedule, or send this draft. Anyone can preview the email without signing in.')
       );
       return area;
@@ -1516,14 +1520,8 @@
       errorEl.hidden = false;
     }
 
-    function addPreviewRow(includeEdit) {
-      var row = el('div', { class: 'preview-row' },
-        el('button', {
-          type: 'button',
-          class: 'btn outline',
-          onclick: function () { openEmail(d); }
-        }, 'Preview email')
-      );
+    function addEditRow(includeEdit) {
+      var row = el('div', { class: 'preview-row' });
       if (includeEdit) {
         row.append(el('button', {
           type: 'button',
@@ -1551,7 +1549,7 @@
           onclick: function () { setOrder(d.id, null); }
         }, 'Reset order'));
       }
-      appendAll(area,row);
+      if (row.childNodes.length) appendAll(area, row);
     }
 
     function addEditForm() {
@@ -1857,7 +1855,7 @@
     }
 
     if (d.status === 'pending' || d.status === 'rejected') {
-      addPreviewRow(true);
+      addEditRow(true);
       if (editing[d.id]) {
         addEditForm();
         addFeedbackBox();
@@ -1907,7 +1905,7 @@
       );
       if (d.status === 'rejected') addReviseBox();
     } else if (d.status === 'approved') {
-      addPreviewRow(false);
+      addEditRow(false);
       var mode = sendMode[d.id] || '';
       appendAll(area,
         approvalLine('Approved by'),
@@ -1972,7 +1970,7 @@
         ));
       }
     } else if (d.status === 'scheduled') {
-      addPreviewRow(false);
+      addEditRow(false);
       var toList = Array.isArray(d.recipients) ? d.recipients.join(', ') : '';
       appendAll(area,
         el('p', { class: 'schedule-when' }, 'Scheduled to send ' + formatDate(d.scheduled) + ' (your local time, 9:00 AM on the chosen date).'),
@@ -1991,7 +1989,7 @@
         )
       );
     } else if (d.status === 'send_failed') {
-      addPreviewRow(false);
+      addEditRow(false);
       var failedTo = Array.isArray(d.recipients) ? d.recipients.join(', ') : '';
       appendAll(area,
         el('p', { class: 'error' }, 'The scheduled send failed: ' + (d.send_error || 'Unknown error') + ' No email was sent for a failed first attempt; check the run history if some addresses were reached.'),
@@ -2014,7 +2012,7 @@
         )
       );
     } else if (d.status === 'sent') {
-      addPreviewRow(false);
+      addEditRow(false);
       var sentTo = d.sent_to.length ? d.sent_to.join(', ') : (Array.isArray(d.recipients) && d.recipients.length ? d.recipients.join(', ') : '');
       appendAll(area,
         sendResults[d.id] ? el('p', { class: 'send-success', role: 'status' }, sendResults[d.id]) : null,
@@ -2026,7 +2024,7 @@
       );
       addEngagementBox();
     } else if (d.status === 'ready_for_delivery') {
-      addPreviewRow(false);
+      addEditRow(false);
       appendAll(area,
         el('p', null, 'Scheduled time reached, but this card is not on the shared schedule. Cancel it to return it to approved, or discard it.'),
         d.scheduled ? el('p', { class: 'meta' }, 'Was scheduled for ' + formatDate(d.scheduled)) : null,
