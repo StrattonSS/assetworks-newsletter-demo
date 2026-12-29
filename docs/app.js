@@ -76,6 +76,17 @@
   var emailModalEl = document.getElementById('email-modal');
   var emailPreviewEl = document.getElementById('email-preview');
   var emailCloseEl = document.getElementById('email-close');
+  var discardModalEl = document.getElementById('discard-modal');
+  var discardCloseEl = document.getElementById('discard-close');
+  var discardCancelEl = document.getElementById('discard-cancel');
+  var discardConfirmEl = document.getElementById('discard-confirm');
+  var discardGoodEl = document.getElementById('discard-good');
+  var discardBadEl = document.getElementById('discard-bad');
+  var discardNoteEl = document.getElementById('discard-note');
+  var discardErrorEl = document.getElementById('discard-error');
+  var discardCopyEl = document.getElementById('discard-copy');
+  var discardTarget = null;
+  var discardRating = '';
   var lastFocus = null;
   var reviewListEl = document.getElementById('review-list');
   var scheduledListEl = document.getElementById('scheduled-list');
@@ -636,10 +647,59 @@
     return persistDecision(id, patch);
   }
 
+  function updateDiscardRating() {
+    if (discardGoodEl) discardGoodEl.className = 'btn btn-small' + (discardRating === 'up' ? '' : ' secondary');
+    if (discardBadEl) discardBadEl.className = 'btn btn-small' + (discardRating === 'down' ? '' : ' secondary');
+  }
+
+  function openDiscardModal(d) {
+    discardTarget = d;
+    discardRating = '';
+    if (discardCopyEl) discardCopyEl.textContent = 'Discard this draft? It moves to Discarded drafts and is not sent. Any scheduled send is cancelled. You can restore it later.';
+    if (discardNoteEl) discardNoteEl.value = '';
+    if (discardErrorEl) { discardErrorEl.textContent = ''; discardErrorEl.hidden = true; }
+    updateDiscardRating();
+    lastFocus = document.activeElement;
+    discardModalEl.hidden = false;
+    document.body.classList.add('modal-open');
+    if (discardGoodEl) discardGoodEl.focus();
+  }
+
+  function closeDiscardModal() {
+    if (!discardModalEl || discardModalEl.hidden) return;
+    discardModalEl.hidden = true;
+    discardTarget = null;
+    if (emailModalEl.hidden) document.body.classList.remove('modal-open');
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
   function discardDraftAsk(d) {
-    if (!window.confirm('Discard this draft? It moves to Discarded drafts and is not sent. Any scheduled send is cancelled. You can restore it later.')) return;
-    editing[d.id] = false;
-    setDecision(d.id, { status: 'discarded' });
+    openDiscardModal(d);
+  }
+
+  function submitDiscardModal() {
+    if (!discardTarget) return;
+    var note = discardNoteEl ? discardNoteEl.value.trim() : '';
+    if (note && !discardRating) {
+      if (discardErrorEl) {
+        discardErrorEl.textContent = 'Choose Good content or Bad content so the agent can use your note.';
+        discardErrorEl.hidden = false;
+      }
+      return;
+    }
+    var target = discardTarget;
+    var patch = { status: 'discarded' };
+    if (discardRating) {
+      patch.feedback = {
+        rating: discardRating,
+        note: note,
+        by: apiConfig.username || 'local',
+        at: new Date().toISOString()
+      };
+    }
+    editing[target.id] = false;
+    closeDiscardModal();
+    setDecision(target.id, patch);
   }
 
   function discardApprovedDrafts() {
@@ -1449,7 +1509,18 @@
             ev.stopPropagation();
             openEmail(d);
           }
-        }, 'Preview email')
+        }, 'Preview email'),
+        localApi && ['pending', 'rejected', 'approved', 'scheduled', 'send_failed', 'ready_for_delivery'].indexOf(d.status) !== -1
+          ? el('button', {
+              type: 'button',
+              class: 'btn btn-small danger card-discard-btn',
+              title: 'Discard this draft',
+              onclick: function (ev) {
+                ev.stopPropagation();
+                discardDraftAsk(d);
+              }
+            }, 'Discard draft')
+          : null
       )
     );
 
@@ -1541,36 +1612,12 @@
           editing[d.id] = !editing[d.id];
           render();
           if (editing[d.id]) {
-            var firstField = document.getElementById('edit-subject-' + d.id);
-            if (firstField && firstField.scrollIntoView) firstField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            var cardEl = document.getElementById('card-' + d.id);
+            var editArea = cardEl ? cardEl.querySelector('.card-actions') : null;
+            if (editArea && editArea.scrollIntoView) editArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }
         }
       }, editing[d.id] ? 'Close editor' : 'Edit draft'));
-      if (d.edited) {
-        bar.append(el('button', {
-          type: 'button',
-          class: 'btn secondary',
-          onclick: function () {
-            editing[d.id] = false;
-            setDecision(d.id, { edits: null, edits_at: null });
-          }
-        }, 'Undo edits'));
-      }
-      if (d.reordered) {
-        bar.append(el('button', {
-          type: 'button',
-          class: 'btn secondary',
-          onclick: function () { setOrder(d.id, null); }
-        }, 'Reset order'));
-      }
-    }
-
-    if (['pending', 'rejected', 'approved', 'scheduled', 'send_failed', 'ready_for_delivery'].indexOf(d.status) !== -1) {
-      bar.append(el('button', {
-        type: 'button',
-        class: 'btn secondary danger',
-        onclick: function () { discardDraftAsk(d); }
-      }, 'Discard draft'));
     }
 
     return bar.childNodes.length ? bar : null;
@@ -1882,29 +1929,43 @@
     }
 
     if (d.status === 'pending' || d.status === 'rejected') {
-      if (editing[d.id]) {
-        addEditForm();
-        return area;
-      }
       var notes = el('textarea', { id: 'notes-' + d.id, placeholder: 'Tell the agent what to change, for example: make the intro shorter and add the publish date' });
       notes.value = d.notes || '';
+      var pendingActions = el('div', { class: 'actions' });
+      if (d.edited) {
+        pendingActions.append(el('button', {
+          type: 'button',
+          class: 'btn secondary',
+          onclick: function () {
+            editing[d.id] = false;
+            setDecision(d.id, { edits: null, edits_at: null });
+          }
+        }, 'Undo edits'));
+      }
+      if (d.reordered) {
+        pendingActions.append(el('button', {
+          type: 'button',
+          class: 'btn secondary',
+          onclick: function () { setOrder(d.id, null); }
+        }, 'Reset order'));
+      }
+      pendingActions.append(el('button', {
+        type: 'button',
+        class: 'btn secondary',
+        onclick: function () {
+          errorEl.hidden = true;
+          if (!notes.value.trim()) { fail('Add notes so the agent knows what to change.'); return; }
+          setDecision(d.id, { status: 'rejected', notes: notes.value.trim() });
+        }
+      }, 'Request revisions'));
       appendAll(area,
         el('label', { for: 'notes-' + d.id }, 'Reviewer notes'),
         notes,
         approvalLine('Approvals so far'),
         errorEl,
-        el('div', { class: 'actions' },
-          el('button', {
-            type: 'button',
-            class: 'btn secondary',
-            onclick: function () {
-              errorEl.hidden = true;
-              if (!notes.value.trim()) { fail('Add notes so the agent knows what to change.'); return; }
-              setDecision(d.id, { status: 'rejected', notes: notes.value.trim() });
-            }
-          }, 'Request revisions')
-        )
+        pendingActions
       );
+      if (editing[d.id]) addEditForm();
       if (d.status === 'rejected') addReviseBox();
     } else if (d.status === 'approved') {
       var mode = sendMode[d.id] || '';
@@ -2419,7 +2480,7 @@
   function closeEmail() {
     if (emailModalEl.hidden) return;
     emailModalEl.hidden = true;
-    document.body.classList.remove('modal-open');
+    if (!discardModalEl || discardModalEl.hidden) document.body.classList.remove('modal-open');
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
 
@@ -3037,8 +3098,26 @@
   emailModalEl.addEventListener('click', function (event) {
     if (event.target && event.target.getAttribute('data-close') === 'true') closeEmail();
   });
+  if (discardCloseEl) discardCloseEl.addEventListener('click', closeDiscardModal);
+  if (discardCancelEl) discardCancelEl.addEventListener('click', closeDiscardModal);
+  if (discardConfirmEl) discardConfirmEl.addEventListener('click', submitDiscardModal);
+  if (discardModalEl) discardModalEl.addEventListener('click', function (event) {
+    if (event.target && event.target.getAttribute('data-close') === 'true') closeDiscardModal();
+  });
+  if (discardGoodEl) discardGoodEl.addEventListener('click', function () {
+    discardRating = discardRating === 'up' ? '' : 'up';
+    if (discardErrorEl) discardErrorEl.hidden = true;
+    updateDiscardRating();
+  });
+  if (discardBadEl) discardBadEl.addEventListener('click', function () {
+    discardRating = discardRating === 'down' ? '' : 'down';
+    if (discardErrorEl) discardErrorEl.hidden = true;
+    updateDiscardRating();
+  });
   document.addEventListener('keydown', function (event) {
-    if (event.key === 'Escape' && !emailModalEl.hidden) closeEmail();
+    if (event.key !== 'Escape') return;
+    if (!emailModalEl.hidden) closeEmail();
+    else if (discardModalEl && !discardModalEl.hidden) closeDiscardModal();
   });
 
   function loadJson(url) {

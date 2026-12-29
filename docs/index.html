@@ -204,6 +204,31 @@
     </div>
   </div>
 
+  <div id="discard-modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close="true"></div>
+    <div class="modal-window discard-window" role="dialog" aria-modal="true" aria-labelledby="discard-modal-title">
+      <div class="modal-bar">
+        <span id="discard-modal-title" class="modal-title">Discard draft</span>
+        <button type="button" id="discard-close" class="modal-close" aria-label="Close discard dialog">&times;</button>
+      </div>
+      <div class="modal-body discard-body">
+        <p id="discard-copy" class="discard-copy">Discard this draft? It moves to Discarded drafts and is not sent. Any scheduled send is cancelled. You can restore it later.</p>
+        <p class="discard-label">Optional feedback for the agent</p>
+        <div class="discard-rating" role="group" aria-label="Feedback rating">
+          <button type="button" id="discard-good" class="btn btn-small secondary" data-rating="up">Good content</button>
+          <button type="button" id="discard-bad" class="btn btn-small secondary" data-rating="down">Bad content</button>
+        </div>
+        <label for="discard-note">Context for the agent (optional)</label>
+        <textarea id="discard-note" placeholder="For example: the intro was too long, or this topic worked well"></textarea>
+        <p id="discard-error" class="error" role="alert" hidden></p>
+        <div class="actions">
+          <button type="button" id="discard-confirm" class="btn">Discard draft</button>
+          <button type="button" id="discard-cancel" class="btn secondary">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <a href="#top" id="back-to-top" class="back-to-top" aria-label="Back to top" hidden>
     <span aria-hidden="true">↑</span> Back to top
   </a>

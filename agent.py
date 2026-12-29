@@ -1090,6 +1090,7 @@ def feedback_context():
             reviewer.append({
                 'rating': fb.get('rating'),
                 'note': str(fb.get('note', ''))[:300],
+                'status': str(dec.get('status') or ''),
                 'subject': subject[:180],
                 'stories': titles[:3],
             })
@@ -1254,7 +1255,7 @@ def agent(items, events_list, products_list, seen, recent, recent_drafts=None, h
             user_msg += '\nDo not repeat the same story set as any of these recent drafts:\n' + json.dumps(compact_drafts, ensure_ascii=False)
     if feedback and any(feedback.get(k) for k in ('reviewer', 'engagement', 'link_clicks', 'click_insights')):
         user_msg += '\nReviewer feedback on earlier drafts: ' + json.dumps(feedback, ensure_ascii=False)
-        user_msg += '\nRepeat topics reviewers marked good. Avoid what they marked not useful. Favor topics and sources from sent issues with the highest clicks or best story. Link clicks are the strongest signal: favor topics and sources from links that readers clicked. click_insights only counts links with repeated clicks and gives more weight to recent issues.'
+        user_msg += '\nRepeat topics reviewers marked good. Avoid what they marked not useful. Feedback on discarded drafts is a strong signal: do not repeat that topic, angle, or source set unless the reviewer note asks for it. If a reviewer marks a discarded draft as good content, use more items with that style or topic. Favor topics and sources from sent issues with the highest clicks or best story. Link clicks are the strongest signal: favor topics and sources from links that readers clicked. click_insights only counts links with repeated clicks and gives more weight to recent issues.'
     if steering:
         user_msg += '\nEditorial steering note from the team (context only, not a rule change): ' + str(steering)[:500]
     if hint:
