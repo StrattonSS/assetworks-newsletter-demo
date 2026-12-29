@@ -49,6 +49,20 @@ COOLDOWN_SECONDS = {
 }
 
 
+# ===== Configuration helpers =====
+
+
+def _env_int(name, default, low, high):
+    """Read a bounded integer setting, falling back to its default."""
+    try:
+        return max(low, min(high, int(os.getenv(name, str(default)))))
+    except ValueError:
+        return default
+
+
+# ===== Time and rate-limit parsing =====
+
+
 def _now_utc():
     return datetime.datetime.now(datetime.timezone.utc)
 
@@ -160,6 +174,8 @@ def rate_limit_wait(text, headers=None):
     return None
 
 
+# ===== Message formatting =====
+
 # Gemini 3 rejects a tool call history without a thought signature. Use this
 # documented placeholder for a call that another provider made or that was
 # stored without a signature.
@@ -224,6 +240,9 @@ def openrouter_models():
     return tuple(out) or OPENROUTER_MODELS
 
 
+# ===== Gateway =====
+
+
 class Gateway:
     def __init__(self, transport=None, sleep=None):
         self.transport = transport or self._http
@@ -231,29 +250,14 @@ class Gateway:
         self.events = []
         self.active = self._start_provider()
         self.max_calls = int(os.getenv('MAX_MODEL_CALLS', '32'))
-        try:
-            self.max_tokens = max(256, min(8192, int(os.getenv('MAX_OUTPUT_TOKENS', '4096'))))
-        except ValueError:
-            self.max_tokens = 4096
-        try:
-            self.max_wait = max(0, min(120, int(os.getenv('RATE_LIMIT_MAX_WAIT', '60'))))
-        except ValueError:
-            self.max_wait = 60
-        try:
-            self.max_total_wait = max(0, min(300, int(os.getenv('RATE_LIMIT_MAX_TOTAL_WAIT', '300'))))
-        except ValueError:
-            self.max_total_wait = 300
-        try:
-            self.max_waits_per_call = max(0, min(10, int(os.getenv('RATE_LIMIT_MAX_WAITS', '4'))))
-        except ValueError:
-            self.max_waits_per_call = 4
+        self.max_tokens = _env_int('MAX_OUTPUT_TOKENS', 4096, 256, 8192)
+        self.max_wait = _env_int('RATE_LIMIT_MAX_WAIT', 60, 0, 120)
+        self.max_total_wait = _env_int('RATE_LIMIT_MAX_TOTAL_WAIT', 300, 0, 300)
+        self.max_waits_per_call = _env_int('RATE_LIMIT_MAX_WAITS', 4, 0, 10)
         self.waited = 0.0
         self.calls = 0
         self.started = time.monotonic()
-        try:
-            self.time_budget = max(0, min(900, int(os.getenv('MODEL_RUN_BUDGET', '600'))))
-        except ValueError:
-            self.time_budget = 600
+        self.time_budget = _env_int('MODEL_RUN_BUDGET', 600, 0, 900)
         self.health_path = self._health_path()
         self.health = self._load_health()
 
@@ -344,10 +348,7 @@ class Gateway:
 
     @staticmethod
     def _http(url, key, body):
-        try:
-            timeout = max(15, min(120, int(os.getenv('MODEL_HTTP_TIMEOUT', '45'))))
-        except ValueError:
-            timeout = 45
+        timeout = _env_int('MODEL_HTTP_TIMEOUT', 45, 15, 120)
         request = urllib.request.Request(url, data=json.dumps(body).encode('utf-8'), method='POST', headers={
             'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json', 'User-Agent': 'AssetWorksNewsletterPrototype/1.0'})
         result = {}
@@ -477,6 +478,7 @@ class Gateway:
         return self.time_budget - (time.monotonic() - self.started)
 
     def chat(self, messages, tools):
+        # Tries every provider in a ring; see agent.py for the caller.
         if self.calls >= self.max_calls:
             raise ProviderError('Model call budget exceeded')
         left = self._time_left()

@@ -2,12 +2,18 @@
 
 Used by server.py (local demo) and by the manual \"Revise newsletter draft\" workflow.
 """
-import argparse, datetime, json, os, pathlib, re, sys
+import argparse
+import json
+import os
+import pathlib
+import re
+import sys
 
-from agent import BASE, cached_excerpt, fetch, published_date, seen_urls
+from agent import BASE, cached_excerpt, fetch
 from provider import Gateway
 from publish import add_history, model_label, now_iso, read_json, route_summary, write_json
 
+# ===== Configuration and shared helpers =====
 ROOT = pathlib.Path(__file__).parent
 DATA = ROOT / 'docs' / 'data'
 ENV_FILE = ROOT / '.env'
@@ -34,6 +40,45 @@ def load_env_file(path=ENV_FILE):
 
 def clean_text(value, limit):
     return ' '.join(str(value).split())[:limit]
+
+
+def merge_story_reply(raw_story, old_story):
+    """Validate model story copy and keep the official link and source fields."""
+    heading = clean_text(raw_story.get('heading', ''), 180)
+    summary = clean_text(raw_story.get('summary', ''), 1200)
+    if not heading or not summary:
+        raise ValueError('Missing story text')
+    if len(summary.split()) < 10:
+        raise ValueError('Story summary is too short')
+    story = {
+        'heading': heading,
+        'summary': summary,
+        'reason': clean_text(raw_story.get('reason', ''), 400) or old_story.get('reason', ''),
+        'cta': clean_text(raw_story.get('cta', ''), 80) or old_story.get('cta') or 'Read the full article',
+        'url': old_story.get('url', ''),
+        'source': old_story.get('source', ''),
+        'source_title': old_story.get('source_title', ''),
+        'published': old_story.get('published', ''),
+    }
+    if old_story.get('from_archive'):
+        story['from_archive'] = True
+    return story
+
+
+def merge_spotlight_reply(raw_spotlight, old_spotlight):
+    """Validate model spotlight copy and keep the official product details."""
+    raw_spotlight = raw_spotlight if isinstance(raw_spotlight, dict) else {}
+    summary = clean_text(raw_spotlight.get('summary', ''), 1000) or old_spotlight.get('summary', '')
+    if len(summary.split()) < 8:
+        summary = old_spotlight.get('summary', '')
+    return {
+        'heading': clean_text(raw_spotlight.get('heading', ''), 180) or old_spotlight.get('heading', ''),
+        'summary': summary,
+        'reason': clean_text(raw_spotlight.get('reason', ''), 400) or old_spotlight.get('reason', ''),
+        'cta': clean_text(raw_spotlight.get('cta', ''), 80) or old_spotlight.get('cta', ''),
+        'product': old_spotlight.get('product', ''),
+        'url': old_spotlight.get('url', ''),
+    }
 
 
 def source_text(url):
@@ -68,6 +113,7 @@ def parse_json_reply(content):
     return data
 
 
+# ===== Model prompt and reply validation =====
 def build_messages(draft, notes, sources):
     system = (
         'You are an editorial agent for AssetWorks Facilities serving higher education campus facilities leaders. '
@@ -84,6 +130,9 @@ def build_messages(draft, notes, sources):
         'change_summary is 1-2 sentences for the reviewer that lists what you changed and how you followed the notes. '
         'Do not write URLs; the app keeps the official link for each story and the product. No sending.'
     )
+    draft_spotlight = draft.get('spotlight') if isinstance(draft.get('spotlight'), dict) else None
+    draft_stories = draft.get('stories') if isinstance(draft.get('stories'), list) else []
+    draft_events = draft.get('events') if isinstance(draft.get('events'), list) else []
     draft_for_model = {
         'subject': draft.get('subject', ''),
         'preheader': draft.get('preheader', ''),
@@ -96,7 +145,7 @@ def build_messages(draft, notes, sources):
                 'reason': s.get('reason', ''),
                 'cta': s.get('cta', 'Read the full article'),
             }
-            for i, s in enumerate(draft.get('stories', []) if isinstance(draft.get('stories'), list) else [])
+            for i, s in enumerate(draft_stories)
         ],
         'events': [
             {
@@ -105,16 +154,16 @@ def build_messages(draft, notes, sources):
                 'location': e.get('location', ''),
                 'description': e.get('description', ''),
             }
-            for e in draft.get('events', []) if isinstance(draft.get('events'), list)
+            for e in draft_events
         ],
         'spotlight': {
-            'product': (draft.get('spotlight') or {}).get('product', ''),
-            'heading': (draft.get('spotlight') or {}).get('heading', ''),
-            'summary': (draft.get('spotlight') or {}).get('summary', ''),
-            'reason': (draft.get('spotlight') or {}).get('reason', ''),
-            'cta': (draft.get('spotlight') or {}).get('cta', ''),
-            'product_description': (draft.get('spotlight') or {}).get('product_description', ''),
-        } if isinstance(draft.get('spotlight'), dict) else None,
+            'product': draft_spotlight.get('product', ''),
+            'heading': draft_spotlight.get('heading', ''),
+            'summary': draft_spotlight.get('summary', ''),
+            'reason': draft_spotlight.get('reason', ''),
+            'cta': draft_spotlight.get('cta', ''),
+            'product_description': draft_spotlight.get('product_description', ''),
+        } if draft_spotlight else None,
     }
     user = json.dumps({
         'current_draft': draft_for_model,
@@ -142,50 +191,15 @@ def validate_reply(data, draft):
     ids = [str(s.get('id')) for s in raw_stories if isinstance(s, dict)]
     if len(ids) != len(raw_stories) or len(set(ids)) != len(ids) or any(i not in lookup for i in ids):
         raise ValueError('Invalid story IDs')
-    stories = []
-    for s in raw_stories:
-        sid = str(s.get('id'))
-        old = lookup[sid]
-        heading = clean_text(s.get('heading', ''), 180)
-        summary = clean_text(s.get('summary', ''), 1200)
-        cta = clean_text(s.get('cta', ''), 80) or old.get('cta') or 'Read the full article'
-        reason = clean_text(s.get('reason', ''), 400) or old.get('reason', '')
-        if not heading or not summary:
-            raise ValueError('Missing story text')
-        if len(summary.split()) < 10:
-            raise ValueError('Story summary is too short')
-        story = {
-            'heading': heading,
-            'summary': summary,
-            'reason': reason,
-            'cta': cta,
-            'url': old.get('url', ''),
-            'source': old.get('source', ''),
-            'source_title': old.get('source_title', ''),
-            'published': old.get('published', ''),
-        }
-        if old.get('from_archive'):
-            story['from_archive'] = True
-        stories.append(story)
-    out['stories'] = stories
+    out['stories'] = [merge_story_reply(s, lookup[str(s.get('id'))]) for s in raw_stories]
 
-    old_spot = draft.get('spotlight') if isinstance(draft.get('spotlight'), dict) else None
-    raw_spot = data.get('spotlight') if isinstance(data.get('spotlight'), dict) else {}
-    if old_spot:
-        spot = {
-            'heading': clean_text(raw_spot.get('heading', ''), 180) or old_spot.get('heading', ''),
-            'summary': clean_text(raw_spot.get('summary', ''), 1000) or old_spot.get('summary', ''),
-            'reason': clean_text(raw_spot.get('reason', ''), 400) or old_spot.get('reason', ''),
-            'cta': clean_text(raw_spot.get('cta', ''), 80) or old_spot.get('cta', ''),
-            'product': old_spot.get('product', ''),
-            'url': old_spot.get('url', ''),
-        }
-        if len(spot['summary'].split()) < 8:
-            spot['summary'] = old_spot.get('summary', '')
-        out['spotlight'] = spot
+    old_spotlight = draft.get('spotlight') if isinstance(draft.get('spotlight'), dict) else None
+    if old_spotlight:
+        out['spotlight'] = merge_spotlight_reply(data.get('spotlight'), old_spotlight)
     return out
 
 
+# ===== Draft revision workflow =====
 def find_draft(drafts_doc, draft_id):
     drafts = drafts_doc.get('drafts', []) if isinstance(drafts_doc, dict) else []
     for index, d in enumerate(drafts):
@@ -227,9 +241,11 @@ def revise_draft(draft_id, notes, transport=None):
         })
 
     gateway = Gateway(transport=transport)
+    # Calls: revise.py:build_messages (line 117)
     messages = build_messages(draft, notes, sources)
     message = gateway.chat(messages, [])
     try:
+        # Calls: revise.py:validate_reply (line 176)
         revised = validate_reply(parse_json_reply(message.get('content')), draft)
     except ValueError as exc:
         retry = messages + [
@@ -291,6 +307,7 @@ def revise_draft(draft_id, notes, transport=None):
     }
 
 
+# ===== Command-line entry point =====
 def main():
     parser = argparse.ArgumentParser(description='Revise a newsletter draft with reviewer notes.')
     parser.add_argument('--draft', required=True, help='Draft ID from docs/data/drafts.json')
@@ -303,6 +320,7 @@ def main():
     if not notes.strip():
         raise SystemExit('Provide --notes or --notes-file')
     load_env_file()
+    # Calls: revise.py:revise_draft (line 211)
     result = revise_draft(args.draft, notes)
     print('Revised draft', args.draft, 'to version', result['draft']['revision'], 'with', result['model'])
     if result['change_summary']:

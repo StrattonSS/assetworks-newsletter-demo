@@ -1,8 +1,18 @@
 """Tests for publish checks, failure records, and email checks. No network calls."""
-import json, os, pathlib, sys, tempfile, unittest, urllib.parse
+import json
+import os
+import pathlib
+import tempfile
+import unittest
+import urllib.parse
 from unittest import mock
 
-import publish, send
+import publish
+import send
+
+
+def ok_links(urls, fetcher=None):
+    return [{'url': url, 'ok': True, 'status': 200, 'error': ''} for url in urls]
 
 
 def sample_draft():
@@ -225,12 +235,12 @@ class PublishFlowTests(unittest.TestCase):
             mock.patch.object(publish, 'STATE', self.state),
             mock.patch.object(publish, 'OUT', self.out),
         ]
-        for p in self.patches:
-            p.start()
+        for active_patch in self.patches:
+            active_patch.start()
 
     def tearDown(self):
-        for p in self.patches:
-            p.stop()
+        for active_patch in self.patches:
+            active_patch.stop()
         self.tmp.cleanup()
 
     def write_report(self):
@@ -263,11 +273,7 @@ class PublishFlowTests(unittest.TestCase):
 
     def test_publish_attaches_checks_and_source_health(self):
         self.write_report()
-
-        def fake_links(urls, fetcher=None):
-            return [{'url': u, 'ok': True, 'status': 200, 'error': ''} for u in urls]
-
-        with mock.patch.object(publish, 'check_links', side_effect=fake_links):
+        with mock.patch.object(publish, 'check_links', side_effect=ok_links):
             publish.main()
         drafts = json.loads((self.data / 'drafts.json').read_text(encoding='utf8'))['drafts']
         status = json.loads((self.data / 'status.json').read_text(encoding='utf8'))
@@ -284,11 +290,8 @@ class PublishFlowTests(unittest.TestCase):
         self.assertEqual(status['alerts'], [])
 
     def _run_ok(self, env):
-        def fake_links(urls, fetcher=None):
-            return [{'url': u, 'ok': True, 'status': 200, 'error': ''} for u in urls]
-
         with mock.patch.dict(os.environ, env):
-            with mock.patch.object(publish, 'check_links', side_effect=fake_links):
+            with mock.patch.object(publish, 'check_links', side_effect=ok_links):
                 publish.main()
         drafts = json.loads((self.data / 'drafts.json').read_text(encoding='utf8'))['drafts']
         status = json.loads((self.data / 'status.json').read_text(encoding='utf8'))

@@ -19,6 +19,7 @@ concurrency:
   group: newsletter-revise
   cancel-in-progress: false
 
+# Flow: revise.py updates the draft from reviewer notes, then this job commits data and provider health.
 jobs:
   revise:
     runs-on: ubuntu-latest

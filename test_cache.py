@@ -8,8 +8,10 @@ from unittest import mock
 
 import agent
 import revise
-from test_agent import base_fixtures, reply
+from test_agent import base_fixtures, draft_reply
 
+
+# Shared cache setup
 
 class CacheTestBase(unittest.TestCase):
     def setUp(self):
@@ -172,7 +174,7 @@ class ToolReadTests(CacheTestBase):
         first = {'role': 'assistant', 'content': '', 'tool_calls': [
             {'id': 'c1', 'type': 'function', 'function': {'name': 'get_candidates', 'arguments': '{}'}},
             {'id': 'c3', 'type': 'function', 'function': {'name': 'get_products', 'arguments': '{}'}}]}
-        final = {'role': 'assistant', 'content': json.dumps(reply(['1', '2']))}
+        final = {'role': 'assistant', 'content': json.dumps(draft_reply(['1', '2']))}
         flags = []
         last_request = []
 

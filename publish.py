@@ -5,10 +5,13 @@ ROOT = pathlib.Path(__file__).parent
 OUT = ROOT / 'output'
 DATA = ROOT / 'docs' / 'data'
 STATE = ROOT / 'state'
+# ===== Constants and small helpers =====
+
 HISTORY_LIMIT = 12
 EVENTS_URL = 'https://www.goassetworks.com/events'
 CONTACT_URL = 'https://www.goassetworks.com/contact-us'
 SPOTLIGHT_LIMIT = 12
+NUMERIC_CLAIM_RE = re.compile(r'\$\s?\d[\d,]*(?:\.\d+)?|\b\d+(?:\.\d+)?\s?%|\b\d[\d,]*(?:\.\d+)?\b')
 
 
 def now_iso():
@@ -174,10 +177,12 @@ def check_links(urls, fetcher=None):
     return out
 
 
+# ===== Link and claim checks =====
+
+
 def _numeric_claims(text):
     claims = []
-    pattern = r'\$\s?\d[\d,]*(?:\.\d+)?|\b\d+(?:\.\d+)?\s?%|\b\d[\d,]*(?:\.\d+)?\b'
-    for m in re.finditer(pattern, str(text or '')):
+    for m in NUMERIC_CLAIM_RE.finditer(str(text or '')):
         raw = m.group(0)
         value = re.sub(r'[^\d.]', '', raw)
         if not value:
@@ -217,6 +222,7 @@ def check_claims(draft, candidates):
         return bool(re.search(r'(?<![\d.])' + re.escape(value) + r'(?![\d.])', norm))
 
     warnings = []
+    all_corpus = ' '.join(corpus_all)
 
     def add(field, text, corpus):
         if not corpus:
@@ -227,8 +233,8 @@ def check_claims(draft, candidates):
                 if item not in warnings:
                     warnings.append(item)
 
-    add('subject', draft.get('subject', ''), ' '.join(corpus_all))
-    add('intro', draft.get('intro', ''), ' '.join(corpus_all))
+    add('subject', draft.get('subject', ''), all_corpus)
+    add('intro', draft.get('intro', ''), all_corpus)
     for i, s in enumerate(draft.get('stories', []) if isinstance(draft.get('stories'), list) else []):
         if not isinstance(s, dict):
             continue
@@ -240,6 +246,9 @@ def check_claims(draft, candidates):
         corpus = by_url.get(str(spot.get('url') or ''), '')
         add('spotlight summary', spot.get('summary', ''), corpus)
     return warnings
+
+
+# ===== Failure recording =====
 
 
 def record_failure(error=''):
@@ -274,6 +283,7 @@ def _arg_value(flag):
 
 
 def main():
+    # Calls: publish.py:publish_one (line 339), or record_failure (line 254).
     if '--failed' in sys.argv:
         error = _arg_value('--error')
         path = _arg_value('--error-file')
@@ -294,6 +304,36 @@ def main():
             publish_one(dict(report, draft=one))
         return
     publish_one(report)
+
+
+# ===== Draft publishing =====
+
+
+def _finish_without_draft(status, source, source_status, run_at, checked, skipped, unseen):
+    """Write status and history when a run creates no draft."""
+    status.update({
+        'last_run': run_at,
+        'run_source': source,
+        'status': source_status,
+        'subject': '',
+        'stories': 0,
+        'mode': '',
+        'model': '',
+        'draft_id': '',
+        'work': {
+            'checked': checked,
+            'skipped': skipped,
+            'unseen': unseen,
+            'stories': 0,
+            'chosen': [],
+        },
+    })
+    add_history(status, {
+        'run_at': run_at, 'run_source': source, 'status': source_status,
+        'subject': '', 'stories': 0, 'mode': '', 'model': '',
+        'checked': checked, 'skipped': skipped,
+    })
+    write_json(DATA / 'status.json', status)
 
 
 def publish_one(report=None):
@@ -317,54 +357,12 @@ def publish_one(report=None):
 
     run_dt = parse_iso(run_at)
     if source == 'scheduled' and run_dt and has_automatic_draft_in_cycle(drafts, run_dt):
-        status.update({
-            'last_run': run_at,
-            'run_source': source,
-            'status': 'skipped',
-            'subject': '',
-            'stories': 0,
-            'mode': '',
-            'model': '',
-            'draft_id': '',
-            'work': {
-                'checked': checked,
-                'skipped': skipped,
-                'unseen': unseen,
-                'stories': 0,
-                'chosen': [],
-            },
-        })
-        add_history(status, {
-            'run_at': run_at, 'run_source': source, 'status': 'skipped', 'subject': '', 'stories': 0,
-            'mode': '', 'model': '', 'checked': checked, 'skipped': skipped,
-        })
-        write_json(DATA / 'status.json', status)
+        _finish_without_draft(status, source, 'skipped', run_at, checked, skipped, unseen)
         print('Skipped: an automatic draft is already on the desk today.')
         return
 
     if last_run.get('status') == 'no_new_posts':
-        status.update({
-            'last_run': run_at,
-            'run_source': source,
-            'status': 'no_new_posts',
-            'subject': '',
-            'stories': 0,
-            'mode': '',
-            'model': '',
-            'draft_id': '',
-            'work': {
-                'checked': checked,
-                'skipped': skipped,
-                'unseen': unseen,
-                'stories': 0,
-                'chosen': [],
-            },
-        })
-        add_history(status, {
-            'run_at': run_at, 'run_source': source, 'status': 'no_new_posts', 'subject': '', 'stories': 0,
-            'mode': '', 'model': '', 'checked': checked, 'skipped': skipped,
-        })
-        write_json(DATA / 'status.json', status)
+        _finish_without_draft(status, source, 'no_new_posts', run_at, checked, skipped, unseen)
         print('No new posts. No draft added.')
         return
 
@@ -486,7 +484,7 @@ def publish_one(report=None):
         entry = {
             'id': draft_id,
             'created_at': run_at,
-            'run_source': run_source(),
+            'run_source': source,
             'mode': mode,
             'subject': subject,
             'preheader': str(draft.get('preheader', ''))[:300],
@@ -606,6 +604,8 @@ def publish_one(report=None):
     else:
         print('Published draft with', len(stories), 'stories,', len(events), 'events, and spotlight:', work['spotlight'] or 'none.')
 
+
+# ===== Entry point =====
 
 if __name__ == '__main__':
     main()

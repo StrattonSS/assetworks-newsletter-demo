@@ -11,6 +11,7 @@ concurrency:
   group: newsletter-tick
   cancel-in-progress: false
 
+# Flow: call the public Vercel tick endpoint to send due drafts.
 jobs:
   tick:
     runs-on: ubuntu-latest

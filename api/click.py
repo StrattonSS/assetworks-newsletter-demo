@@ -29,37 +29,45 @@ OFFICIAL_TARGET = re.compile(
 )
 
 
+# --- Shared helpers ---
+
+def _as_dict(value):
+    return value if isinstance(value, dict) else {}
+
+
 def now_iso():
     return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')
 
 
+# --- Click data ---
+
 def links_for_draft(draft):
     """Return {url: {'label': ..., 'kind': ...}} for the links in one draft."""
-    out = {}
+    links = {}
 
-    def add(url, label, kind):
+    def add_link(url, label, kind):
         url = str(url or '').strip()
         if not url.startswith(('https://', 'http://')):
             return
-        if url not in out:
-            out[url] = {'label': str(label or url)[:200], 'kind': kind}
+        if url not in links:
+            links[url] = {'label': str(label or url)[:200], 'kind': kind}
 
     if not isinstance(draft, dict):
-        return out
+        return links
     stories = draft.get('stories') if isinstance(draft.get('stories'), list) else []
-    for s in stories:
-        if isinstance(s, dict):
-            add(s.get('url'), s.get('source_title') or s.get('heading'), 'story')
+    for story in stories:
+        if isinstance(story, dict):
+            add_link(story.get('url'), story.get('source_title') or story.get('heading'), 'story')
     events = draft.get('events') if isinstance(draft.get('events'), list) else []
-    for e in events:
-        if isinstance(e, dict):
-            add(e.get('url'), e.get('title'), 'event')
-    add(draft.get('events_url') or EVENTS_URL, 'Events calendar', 'events')
-    spot = draft.get('spotlight')
-    if isinstance(spot, dict):
-        add(spot.get('url'), spot.get('product') or spot.get('heading'), 'spotlight')
-    add(CONTACT_URL, 'Contact us', 'contact')
-    return out
+    for event in events:
+        if isinstance(event, dict):
+            add_link(event.get('url'), event.get('title'), 'event')
+    add_link(draft.get('events_url') or EVENTS_URL, 'Events calendar', 'events')
+    spotlight = draft.get('spotlight')
+    if isinstance(spotlight, dict):
+        add_link(spotlight.get('url'), spotlight.get('product') or spotlight.get('heading'), 'spotlight')
+    add_link(CONTACT_URL, 'Contact us', 'contact')
+    return links
 
 
 def resolve_target(drafts_doc, draft_id, target):
@@ -71,7 +79,7 @@ def resolve_target(drafts_doc, draft_id, target):
     if not target.startswith('https://') or len(target) > 1000:
         raise ValueError('Invalid target URL')
     drafts = drafts_doc.get('drafts') if isinstance(drafts_doc, dict) and isinstance(drafts_doc.get('drafts'), list) else []
-    draft = next((d for d in drafts if isinstance(d, dict) and str(d.get('id')) == draft_id), None)
+    draft = next((item for item in drafts if isinstance(item, dict) and str(item.get('id')) == draft_id), None)
     if draft is not None:
         links = links_for_draft(draft)
         if target in links:
@@ -83,54 +91,60 @@ def resolve_target(drafts_doc, draft_id, target):
 
 def update_clicks_doc(doc, draft_id, target, label, kind, now, person='', variant=''):
     """Add one click to a clicks document and return it."""
-    if not isinstance(doc, dict):
-        doc = {}
-    drafts = doc.get('drafts') if isinstance(doc.get('drafts'), dict) else {}
-    entry = drafts.get(draft_id) if isinstance(drafts.get(draft_id), dict) else {}
-    links = entry.get('links') if isinstance(entry.get('links'), dict) else {}
-    link = links.get(target) if isinstance(links.get(target), dict) else {}
-    entry['clicks'] = int(entry.get('clicks') or 0) + 1
-    link['clicks'] = int(link.get('clicks') or 0) + 1
-    link['label'] = str(label or link.get('label') or target)[:200]
-    link['kind'] = str(kind or link.get('kind') or 'link')[:40]
-    link.setdefault('first_at', now)
-    link['last_at'] = now
-    links[target] = link
-    entry['links'] = links
-    entry.setdefault('first_click_at', now)
-    entry['last_click_at'] = now
+    doc = _as_dict(doc)
+    drafts = _as_dict(doc.get('drafts'))
+    draft_entry = _as_dict(drafts.get(draft_id))
+    links = _as_dict(draft_entry.get('links'))
+    link_entry = _as_dict(links.get(target))
+
+    draft_entry['clicks'] = int(draft_entry.get('clicks') or 0) + 1
+    link_entry['clicks'] = int(link_entry.get('clicks') or 0) + 1
+    link_entry['label'] = str(label or link_entry.get('label') or target)[:200]
+    link_entry['kind'] = str(kind or link_entry.get('kind') or 'link')[:40]
+    link_entry.setdefault('first_at', now)
+    link_entry['last_at'] = now
+    links[target] = link_entry
+    draft_entry['links'] = links
+    draft_entry.setdefault('first_click_at', now)
+    draft_entry['last_click_at'] = now
+
     if variant in ('a', 'b'):
-        variants = entry.get('variants') if isinstance(entry.get('variants'), dict) else {}
-        v = variants.get(variant) if isinstance(variants.get(variant), dict) else {}
-        v['clicks'] = int(v.get('clicks') or 0) + 1
-        variants[variant] = v
-        entry['variants'] = variants
+        variants = _as_dict(draft_entry.get('variants'))
+        variant_entry = _as_dict(variants.get(variant))
+        variant_entry['clicks'] = int(variant_entry.get('clicks') or 0) + 1
+        variants[variant] = variant_entry
+        draft_entry['variants'] = variants
+
     if person:
-        people = entry.get('people') if isinstance(entry.get('people'), dict) else {}
-        p = people.get(person) if isinstance(people.get(person), dict) else {}
-        p['clicks'] = int(p.get('clicks') or 0) + 1
-        p['last_at'] = now
-        people[person] = p
-        entry['people'] = people
-        everyone = doc.get('people') if isinstance(doc.get('people'), dict) else {}
-        g = everyone.get(person) if isinstance(everyone.get(person), dict) else {}
-        g['clicks'] = int(g.get('clicks') or 0) + 1
-        g['last_at'] = now
-        gdrafts = g.get('drafts') if isinstance(g.get('drafts'), dict) else {}
-        gd = gdrafts.get(draft_id) if isinstance(gdrafts.get(draft_id), dict) else {}
-        gd['clicks'] = int(gd.get('clicks') or 0) + 1
-        gdrafts[draft_id] = gd
-        g['drafts'] = gdrafts
-        everyone[person] = g
-        doc['people'] = everyone
-    drafts[draft_id] = entry
+        people = _as_dict(draft_entry.get('people'))
+        person_entry = _as_dict(people.get(person))
+        person_entry['clicks'] = int(person_entry.get('clicks') or 0) + 1
+        person_entry['last_at'] = now
+        people[person] = person_entry
+        draft_entry['people'] = people
+
+        all_people = _as_dict(doc.get('people'))
+        person_total = _as_dict(all_people.get(person))
+        person_total['clicks'] = int(person_total.get('clicks') or 0) + 1
+        person_total['last_at'] = now
+        person_drafts = _as_dict(person_total.get('drafts'))
+        person_draft = _as_dict(person_drafts.get(draft_id))
+        person_draft['clicks'] = int(person_draft.get('clicks') or 0) + 1
+        person_drafts[draft_id] = person_draft
+        person_total['drafts'] = person_drafts
+        all_people[person] = person_total
+        doc['people'] = all_people
+
+    drafts[draft_id] = draft_entry
     if len(drafts) > 100:
-        ordered = sorted(drafts.items(), key=lambda item: str((item[1] or {}).get('last_click_at') or ''))
+        ordered = sorted(drafts.items(), key=lambda item: str(_as_dict(item[1]).get('last_click_at') or ''))
         drafts = dict(ordered[-100:])
     doc['drafts'] = drafts
     doc['updated_at'] = now
     return doc
 
+
+# --- GitHub storage ---
 
 def github_settings():
     token = os.getenv('GITHUB_TOKEN', '').strip()
@@ -213,11 +227,14 @@ def count_click(draft_id, target, getter=None, poster=None, now=None, person='',
     drafts_doc, _ = github_read_json(DRAFTS_PATH, getter=getter)
     label, kind = resolve_target(drafts_doc, draft_id, target)
     try:
+        # Calls: api/click.py:record_click (line 215)
         record_click(draft_id, target, label, kind, getter=getter, poster=poster, now=now, person=person, variant=variant)
     except Exception:
         pass
     return target
 
+
+# --- Local click storage ---
 
 def read_local_json(path, default):
     try:
@@ -251,6 +268,8 @@ def clicked_url(query):
     return draft_id, target
 
 
+# --- HTTP handler ---
+
 class handler(BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
 
@@ -276,6 +295,7 @@ class handler(BaseHTTPRequestHandler):
         if variant not in ('a', 'b'):
             variant = ''
         try:
+            # Calls: api/click.py:count_click (line 225)
             target = count_click(draft_id, target, person=person, variant=variant)
         except ValueError:
             body = json.dumps({'ok': False, 'error': 'Link is not allowed'}).encode('utf8')

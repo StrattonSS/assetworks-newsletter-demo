@@ -5,13 +5,21 @@ The reviewer picks stories, an optional spotlight, and optional events in the de
 This module validates the picks against docs/data/drafts.json, asks the free model
 to recompile them into one cohesive draft, and adds that draft for review.
 """
-import argparse, datetime, hashlib, json, os, pathlib, re, sys
+import argparse
+import datetime
+import hashlib
+import json
+import pathlib
+import re
+import sys
 
 from agent import CONTACT, EVENTS_URL
 from provider import Gateway
 from publish import add_history, model_label, now_iso, read_json, route_summary, write_json
-from revise import clean_text, load_env_file, parse_json_reply, source_text
+from revise import (clean_text, load_env_file, merge_spotlight_reply, merge_story_reply,
+                    parse_json_reply, source_text)
 
+# ===== Configuration and selection normalization =====
 ROOT = pathlib.Path(__file__).parent
 DATA = ROOT / 'docs' / 'data'
 MAX_STORIES = 5
@@ -131,6 +139,7 @@ def normalize_selections(raw, drafts_doc):
     return {'stories': stories, 'spotlight': spotlight, 'events': events, 'sources': sources}
 
 
+# ===== Model prompt and reply validation =====
 def build_messages(selection, notes, excerpts):
     system = (
         'You are an editorial agent for AssetWorks Facilities serving higher education campus facilities leaders. '
@@ -207,53 +216,15 @@ def validate_reply(data, selection):
     if set(ids) != set(lookup.keys()):
         raise ValueError('A selected highlight was left out')
 
-    stories = []
-    for s in raw_stories:
-        sid = str(s.get('id'))
-        old = lookup[sid]
-        heading = clean_text(s.get('heading', ''), 180)
-        summary = clean_text(s.get('summary', ''), 1200)
-        cta = clean_text(s.get('cta', ''), 80) or old.get('cta') or 'Read the full article'
-        reason = clean_text(s.get('reason', ''), 400) or old.get('reason', '')
-        if not heading or not summary:
-            raise ValueError('Missing story text')
-        if len(summary.split()) < 10:
-            raise ValueError('Story summary is too short')
-        story = {
-            'heading': heading,
-            'summary': summary,
-            'reason': reason,
-            'cta': cta,
-            'url': old.get('url', ''),
-            'source': old.get('source', ''),
-            'source_title': old.get('source_title', ''),
-            'published': old.get('published', ''),
-        }
-        if old.get('from_archive'):
-            story['from_archive'] = True
-        stories.append(story)
-    out['stories'] = stories
-
-    old_spot = selection.get('spotlight')
-    spotlight = None
-    if old_spot:
-        raw_spot = data.get('spotlight') if isinstance(data.get('spotlight'), dict) else {}
-        heading = clean_text(raw_spot.get('heading', ''), 180) or old_spot.get('heading', '')
-        summary = clean_text(raw_spot.get('summary', ''), 1000) or old_spot.get('summary', '')
-        if len(summary.split()) < 8:
-            summary = old_spot.get('summary', '')
-        spotlight = {
-            'heading': heading,
-            'summary': summary,
-            'reason': clean_text(raw_spot.get('reason', ''), 400) or old_spot.get('reason', ''),
-            'cta': clean_text(raw_spot.get('cta', ''), 80) or old_spot.get('cta', ''),
-            'product': old_spot.get('product', ''),
-            'url': old_spot.get('url', ''),
-        }
-    out['spotlight'] = spotlight
+    # Calls: revise.py:merge_story_reply (line 45)
+    out['stories'] = [merge_story_reply(s, lookup[str(s.get('id'))]) for s in raw_stories]
+    old_spotlight = selection.get('spotlight')
+    # Calls: revise.py:merge_spotlight_reply (line 68)
+    out['spotlight'] = merge_spotlight_reply(data.get('spotlight'), old_spotlight) if old_spotlight else None
     return out
 
 
+# ===== Draft creation and failure recording =====
 def compile_draft(selections, notes='', transport=None, fetcher=None):
     """Combine chosen items from several drafts into one new draft for review."""
     notes = clean_text(notes, MAX_NOTES)
@@ -266,36 +237,38 @@ def compile_draft(selections, notes='', transport=None, fetcher=None):
     drafts = drafts_doc.get('drafts', []) if isinstance(drafts_doc, dict) else []
     if not isinstance(drafts, list):
         drafts = []
+    # Calls: compile.py:normalize_selections (line 46)
     selection = normalize_selections(selections, {'drafts': drafts})
 
     excerpts = []
     get_text = fetcher or source_text
-    for s in selection['stories']:
+
+    def safe_excerpt(url):
         try:
-            text = get_text(s.get('url', ''))
+            return get_text(url)
         except Exception:
-            text = ''
+            return ''
+
+    for story in selection['stories']:
         excerpts.append({
-            'title': s.get('source_title') or s.get('heading', ''),
-            'url': s.get('url', ''),
-            'published': s.get('published', ''),
-            'excerpt': text,
+            'title': story.get('source_title') or story.get('heading', ''),
+            'url': story.get('url', ''),
+            'published': story.get('published', ''),
+            'excerpt': safe_excerpt(story.get('url', '')),
         })
-    if selection.get('spotlight') and selection['spotlight'].get('url'):
-        spot = selection['spotlight']
-        try:
-            text = get_text(spot.get('url', ''))
-        except Exception:
-            text = ''
+    spot = selection.get('spotlight')
+    if spot and spot.get('url'):
         excerpts.append({
             'title': spot.get('product') or spot.get('heading', ''),
             'url': spot.get('url', ''),
             'published': '',
-            'excerpt': text,
+            'excerpt': safe_excerpt(spot.get('url', '')),
         })
 
     gateway = Gateway(transport=transport)
+    # Calls: compile.py:build_messages (line 143), revise.py:parse_json_reply (line 99)
     message = gateway.chat(build_messages(selection, notes, excerpts), [])
+    # Calls: compile.py:validate_reply (line 195)
     revised = validate_reply(parse_json_reply(message.get('content')), selection)
 
     run_at = now_iso()
@@ -360,6 +333,7 @@ def record_failure():
     print('Recorded failed combined draft.')
 
 
+# ===== Command-line entry point =====
 def main():
     parser = argparse.ArgumentParser(description='Compile selected highlights into one combined draft.')
     parser.add_argument('--selections', help='JSON list of selected items from the desk')
@@ -368,6 +342,7 @@ def main():
     parser.add_argument('--failed', action='store_true', help='Record a failed compile run')
     args = parser.parse_args()
     if args.failed:
+        # Calls: compile.py:record_failure (line 322)
         record_failure()
         return
     raw = args.selections or ''
@@ -380,6 +355,7 @@ def main():
     except ValueError:
         raise SystemExit('Selections are not valid JSON')
     load_env_file()
+    # Calls: compile.py:compile_draft (line 228)
     result = compile_draft(selections, args.notes or '')
     print('Created combined draft', result['draft']['id'], 'with', result['model'])
     if result['change_summary']:

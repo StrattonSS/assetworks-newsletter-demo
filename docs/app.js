@@ -1,6 +1,8 @@
 (function () {
   'use strict';
 
+  // ===== Configuration and state =====
+
   var DATA_URL = 'data/drafts.json';
   var STATUS_URL = 'data/status.json';
   var CLICKS_URL = 'data/clicks.json';
@@ -71,17 +73,14 @@
   if (typeof steeringNote !== 'string') steeringNote = '';
   var revPollTimer = null;
 
+  // ===== DOM references =====
+
   var statusBarEl = document.getElementById('status-bar');
   var emailModalEl = document.getElementById('email-modal');
   var emailPreviewEl = document.getElementById('email-preview');
   var emailCloseEl = document.getElementById('email-close');
   var emailTitleEl = document.getElementById('email-modal-title');
   var emailTarget = null;
-  var draftModalEl = document.getElementById('draft-modal');
-  var draftModalBodyEl = document.getElementById('draft-modal-body');
-  var draftCloseEl = document.getElementById('draft-close');
-  var draftTarget = null;
-  var draftLastFocus = null;
   var editModalEl = document.getElementById('edit-modal');
   var editModalBodyEl = document.getElementById('edit-modal-body');
   var editCloseEl = document.getElementById('edit-close');
@@ -191,6 +190,8 @@
   var subscriberRemoveBtnEl = document.getElementById('subscriber-remove');
   var subscriberMsgEl = document.getElementById('subscriber-msg');
 
+  // ===== Storage and URL helpers =====
+
   function load(key, fallback) {
     try {
       var value = JSON.parse(localStorage.getItem(key));
@@ -215,6 +216,8 @@
   function validApiUrl(value) {
     return /^https:\/\/[^\s]+$/i.test(value) || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/i.test(value);
   }
+
+  // ===== Account connection and API requests =====
 
   function renderConnect() {
     if (!connectPanelEl) return;
@@ -329,6 +332,13 @@
     return res;
   }
 
+  function readJsonResponse(response) {
+    return response.json().catch(function () {
+      return { ok: false, error: 'HTTP ' + response.status };
+    });
+  }
+
+  // Calls: api/desk.py:handler.do_POST (line 2229) for remote actions; server.py:Handler.do_POST (line 214) for local actions.
   function deskPost(action, payload) {
     var body = Object.assign({ action: action }, payload || {});
     if (apiMode === 'remote') {
@@ -347,6 +357,8 @@
       body: JSON.stringify(payload || {})
     });
   }
+
+  // ===== DOM, URL, and formatting helpers =====
 
   function el(tag, attrs) {
     var node = document.createElement(tag);
@@ -528,6 +540,8 @@
     };
   }
 
+  // ===== Draft data and decisions =====
+
   function allDrafts() {
     var merged = imports.concat(remoteDrafts)
       .filter(function (d) {
@@ -638,6 +652,14 @@
     return merged;
   }
 
+  function findDraft(draftId) {
+    var drafts = allDrafts();
+    for (var i = 0; i < drafts.length; i++) {
+      if (drafts[i].id === draftId) return drafts[i];
+    }
+    return null;
+  }
+
   function normalizeDecisions(raw) {
     var out = {};
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
@@ -662,7 +684,7 @@
     syncTone = 'hint';
     render();
     return deskPost('decision', { draft_id: id, patch: patch }).then(function (res) {
-      return res.json().catch(function () { return { ok: false, error: 'HTTP ' + res.status }; });
+      return readJsonResponse(res);
     }).then(function (js) {
       if (!js || !js.ok) throw new Error((js && js.error) || 'Unknown error');
       decisions = normalizeDecisions(js.decisions);
@@ -686,6 +708,8 @@
       return ok;
     });
   }
+
+  // ===== Modal helpers and review actions =====
 
   function focusDraftToggle(id) {
     var card = document.getElementById('card-' + id);
@@ -735,6 +759,16 @@
     );
   }
 
+  function syncBodyModalOpen() {
+    var anyModalOpen =
+      (emailModalEl && !emailModalEl.hidden) ||
+      (editModalEl && !editModalEl.hidden) ||
+      (scheduleModalEl && !scheduleModalEl.hidden) ||
+      (discardModalEl && !discardModalEl.hidden) ||
+      (helperModalEl && !helperModalEl.hidden);
+    document.body.classList.toggle('modal-open', !!anyModalOpen);
+  }
+
   function restoreHelperPanels() {
     if (statStatusEl && overviewEl && statStatusEl.parentNode !== overviewEl) {
       overviewEl.insertBefore(statStatusEl, mobileHelperBarEl && mobileHelperBarEl.parentNode === overviewEl ? mobileHelperBarEl : null);
@@ -777,9 +811,7 @@
     helperModalEl.hidden = true;
     restoreHelperPanels();
     if (helperModalBodyEl) helperModalBodyEl.replaceChildren();
-    if (emailModalEl.hidden && (!draftModalEl || draftModalEl.hidden) && (!editModalEl || editModalEl.hidden) && (!scheduleModalEl || scheduleModalEl.hidden) && (!discardModalEl || discardModalEl.hidden)) {
-      document.body.classList.remove('modal-open');
-    }
+    syncBodyModalOpen();
     if (helperLastFocus && helperLastFocus.focus) helperLastFocus.focus();
   }
 
@@ -805,9 +837,7 @@
     if (!discardModalEl || discardModalEl.hidden) return;
     discardModalEl.hidden = true;
     discardTarget = null;
-    if (emailModalEl.hidden && (!editModalEl || editModalEl.hidden) && (!scheduleModalEl || scheduleModalEl.hidden) && (!draftModalEl || draftModalEl.hidden)) {
-      document.body.classList.remove('modal-open');
-    }
+    syncBodyModalOpen();
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
 
@@ -818,13 +848,12 @@
   function permanentlyDeleteDraft(d) {
     if (!localApi || !d) return;
     if (!window.confirm('Permanently delete this discarded draft? This cannot be undone.')) return;
-    if (draftModalEl && !draftModalEl.hidden) closeDraftModal();
     if (emailModalEl && !emailModalEl.hidden) closeEmail(false);
     syncMsg = 'Permanently deleting...';
     syncTone = 'hint';
     render();
     deskPost('delete', { draft_id: d.id }).then(function (res) {
-      return res.json().catch(function () { return { ok: false, error: 'HTTP ' + res.status }; });
+      return readJsonResponse(res);
     }).then(function (js) {
       if (!js || !js.ok) throw new Error((js && js.error) || 'Unknown error');
       remoteDrafts = (remoteDrafts || []).filter(function (x) { return !x || x.id !== d.id; });
@@ -845,16 +874,6 @@
     });
   }
 
-  function closeDraftModal() {
-    if (!draftModalEl || draftModalEl.hidden) return;
-    draftModalEl.hidden = true;
-    draftTarget = null;
-    if (emailModalEl.hidden && (!discardModalEl || discardModalEl.hidden) && (!editModalEl || editModalEl.hidden) && (!scheduleModalEl || scheduleModalEl.hidden)) {
-      document.body.classList.remove('modal-open');
-    }
-    if (draftLastFocus && draftLastFocus.focus) draftLastFocus.focus();
-  }
-
   function approveDraft(d) {
     var notesEl = document.getElementById('notes-' + d.id);
     var notesValue = notesEl ? notesEl.value : (d.notes || '');
@@ -871,7 +890,7 @@
         return;
       }
       render();
-      var approvedDraft = allDrafts().filter(function (x) { return x.id === d.id; })[0] || d;
+      var approvedDraft = findDraft(d.id) || d;
       var approvedCard = document.getElementById('card-' + d.id);
       var approvedToggle = approvedCard ? approvedCard.querySelector('.card-toggle') : null;
       scheduleAfterPreview = d.id;
@@ -958,9 +977,7 @@
     editModalEl.hidden = true;
     if (d) editing[d.id] = false;
     editTarget = null;
-    if (emailModalEl.hidden && (!discardModalEl || discardModalEl.hidden) && (!scheduleModalEl || scheduleModalEl.hidden) && (!draftModalEl || draftModalEl.hidden)) {
-      document.body.classList.remove('modal-open');
-    }
+    syncBodyModalOpen();
     if (editLastFocus && editLastFocus.focus) editLastFocus.focus();
   }
 
@@ -968,9 +985,7 @@
     if (!scheduleModalEl || scheduleModalEl.hidden) return;
     scheduleModalEl.hidden = true;
     scheduleTarget = null;
-    if (emailModalEl.hidden && (!discardModalEl || discardModalEl.hidden) && (!editModalEl || editModalEl.hidden) && (!draftModalEl || draftModalEl.hidden)) {
-      document.body.classList.remove('modal-open');
-    }
+    syncBodyModalOpen();
     if (scheduleLastFocus && scheduleLastFocus.focus) scheduleLastFocus.focus();
   }
 
@@ -1287,6 +1302,8 @@
     setOrder(d.id, urls);
   }
 
+  // ===== Weekly issue builder =====
+
   function normalizePicks() {
     if (!picks || typeof picks !== 'object' || Array.isArray(picks)) picks = {};
     if (!picks.stories || typeof picks.stories !== 'object' || Array.isArray(picks.stories)) picks.stories = {};
@@ -1555,7 +1572,7 @@
       var last = status.last_compile && typeof status.last_compile === 'object' ? status.last_compile : {};
       var beforeAt = String(last.at || '');
       deskPost('compile', payload).then(function (res) {
-        return res.json().catch(function () { return { ok: false, error: 'HTTP ' + res.status }; });
+        return readJsonResponse(res);
       }).then(function (js) {
         if (!js || !js.ok) throw new Error((js && js.error) || 'Unknown error');
         waitForCompile(beforeIds, beforeAt);
@@ -1568,7 +1585,7 @@
       return;
     }
     deskPost('compile', payload).then(function (res) {
-      return res.json().catch(function () { return { ok: false, error: 'HTTP ' + res.status }; });
+      return readJsonResponse(res);
     }).then(function (js) {
       if (!js || !js.ok) throw new Error((js && js.error) || 'Unknown error');
       compiling = false;
@@ -1584,6 +1601,8 @@
       render();
     });
   }
+
+  // ===== Agent run status and progress =====
 
   function renderRunAgent() {
     if (!runAgentBtnEl) return;
@@ -1727,6 +1746,8 @@
     pollRemoteProgress();
     runProgressTimer = window.setInterval(pollRemoteProgress, 4000);
   }
+
+  // ===== Draft rendering and email preview =====
 
   function renderStatus() {
     var s = remoteStatus || {};
@@ -2442,6 +2463,7 @@
     return area;
   }
 
+  // Calls: api/desk.py:handler.do_POST (line 2229), action "send".
   function sendPreview(d, raw) {
     var to = String(raw || '').trim();
     if (!to) {
@@ -2456,7 +2478,7 @@
     render();
     refreshOpenEmail();
     deskPost('send', { draft_id: d.id, to: to }).then(function (res) {
-      return res.json().catch(function () { return { ok: false, error: 'HTTP ' + res.status }; });
+      return readJsonResponse(res);
     }).then(function (js) {
       if (!js || !js.ok) throw new Error((js && js.error) || 'Unknown error');
       sending[d.id] = false;
@@ -2524,7 +2546,7 @@
         beforeRevAt = String(remoteStatus.last_revision.at || '');
       }
       deskPost('revise', { draft_id: d.id, notes: d.notes }).then(function (res) {
-        return res.json().catch(function () { return { ok: false, error: 'HTTP ' + res.status }; });
+        return readJsonResponse(res);
       }).then(function (js) {
         if (!js || !js.ok) throw new Error((js && js.error) || 'Unknown error');
         waitForRevision(d, beforeRevisedAt, beforeRevAt);
@@ -2540,7 +2562,7 @@
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ draft_id: d.id, notes: d.notes })
     }).then(function (res) {
-      return res.json().catch(function () { return { ok: false, error: 'HTTP ' + res.status }; });
+      return readJsonResponse(res);
     }).then(function (js) {
       if (!js || !js.ok) throw new Error((js && js.error) || 'Unknown error');
       return loadData();
@@ -2829,7 +2851,7 @@
 
   function refreshOpenEmail() {
     if (!emailModalEl || emailModalEl.hidden || !emailTarget) return;
-    var latest = allDrafts().filter(function (x) { return x.id === emailTarget.id; })[0];
+    var latest = findDraft(emailTarget.id);
     if (!latest) return;
     var scroll = emailPreviewEl.scrollTop;
     emailTarget = latest;
@@ -2852,17 +2874,17 @@
     if (emailModalEl.hidden) return;
     emailModalEl.hidden = true;
     emailTarget = null;
-    if ((!discardModalEl || discardModalEl.hidden) && (!editModalEl || editModalEl.hidden) && (!scheduleModalEl || scheduleModalEl.hidden) && (!draftModalEl || draftModalEl.hidden)) {
-      document.body.classList.remove('modal-open');
-    }
+    syncBodyModalOpen();
     if (lastFocus && lastFocus.focus) lastFocus.focus();
     var draftId = scheduleAfterPreview;
     scheduleAfterPreview = null;
     if (showSchedule && draftId) {
-      var approved = allDrafts().filter(function (x) { return x.id === draftId && x.status === 'approved'; })[0];
-      if (approved) openSchedulePrompt(approved);
+      var approved = findDraft(draftId);
+      if (approved && approved.status === 'approved') openSchedulePrompt(approved);
     }
   }
+
+  // ===== Banners, statistics, and main render =====
 
   function renderFailBanner(failed) {
     if (!failBannerEl) return;
@@ -3012,6 +3034,8 @@
     equalizeCards();
   }
 
+  // ===== Click report =====
+
   function isTestClickId(id) {
     return /^test-/i.test(String(id || ''));
   }
@@ -3094,6 +3118,8 @@
     });
   }
 
+  // ===== Subscribers =====
+
   function renderSubscribers() {
     if (subscriberMsgEl) {
       subscriberMsgEl.textContent = subscriberMsg;
@@ -3124,7 +3150,7 @@
       return;
     }
     deskPost('subscribers', { op: 'list' }).then(function (res) {
-      return res.json().catch(function () { return { ok: false, error: 'HTTP ' + res.status }; });
+      return readJsonResponse(res);
     }).then(function (js) {
       if (!js || !js.ok) throw new Error((js && js.error) || 'Could not load subscribers.');
       subscribers = Array.isArray(js.subscribers) ? js.subscribers : [];
@@ -3167,7 +3193,7 @@
     var body = { op: op, email: email };
     if (readdConfirmed) body.confirm_readd = true;
     deskPost('subscribers', body).then(function (res) {
-      return res.json().catch(function () { return { ok: false, error: 'HTTP ' + res.status }; });
+      return readJsonResponse(res);
     }).then(function (js) {
       if (js && js.ok && js.needs_confirm) {
         if (window.confirm(subscriberConfirmText(js))) {
@@ -3227,7 +3253,7 @@
       var body = { op: 'import', csv: String(reader.result || '') };
       if (readdConfirmed) body.confirm_readd = true;
       deskPost('subscribers', body).then(function (res) {
-        return res.json().catch(function () { return { ok: false, error: 'HTTP ' + res.status }; });
+        return readJsonResponse(res);
       }).then(function (js) {
         if (js && js.ok && js.needs_confirm) {
           if (window.confirm(subscriberConfirmText(js, true))) {
@@ -3266,6 +3292,8 @@
     };
     reader.readAsText(file);
   }
+
+  // ===== Report import and agent run polling =====
 
   function parseReport(raw) {
     var data;
@@ -3309,6 +3337,8 @@
       stories: cleaned
     };
   }
+
+  // ===== Event handlers =====
 
   if (importFormEl && importJsonEl && importErrorEl) {
     importFormEl.addEventListener('submit', function (event) {
@@ -3407,7 +3437,7 @@
         runProgress = { stage: 'Starting the run on GitHub', detail: '', error: '', steps: [] };
         renderRunAgent();
         deskPost('run', { steering: steering }).then(function (res) {
-          return res.json().catch(function () { return { ok: false, error: 'HTTP ' + res.status }; });
+          return readJsonResponse(res);
         }).then(function (js) {
           if (!js || !js.ok) throw new Error((js && js.error) || 'Unknown error');
           runAgentMsg = js.message || 'Agent run started on GitHub.';
@@ -3435,7 +3465,7 @@
       renderRunAgent();
       startLocalProgressPoll();
       deskPost('run', { steering: steeringNoteEl ? steeringNoteEl.value.trim() : '' }).then(function (res) {
-        return res.json().catch(function () { return { ok: false, error: 'HTTP ' + res.status }; });
+        return readJsonResponse(res);
       }).then(function (js) {
         if (!js || !js.ok) throw new Error((js && js.error) || 'Unknown error');
         return loadData().then(function () {
@@ -3492,10 +3522,6 @@
   emailModalEl.addEventListener('click', function (event) {
     if (event.target && event.target.getAttribute('data-close') === 'true') closeEmail(false);
   });
-  if (draftCloseEl) draftCloseEl.addEventListener('click', closeDraftModal);
-  if (draftModalEl) draftModalEl.addEventListener('click', function (event) {
-    if (event.target && event.target.getAttribute('data-close') === 'true') closeDraftModal();
-  });
   if (editCloseEl) editCloseEl.addEventListener('click', function () { closeEditModal(); });
   if (editModalEl) editModalEl.addEventListener('click', function (event) {
     if (event.target && event.target.getAttribute('data-close') === 'true') closeEditModal();
@@ -3524,11 +3550,12 @@
     if (event.key !== 'Escape') return;
     if (helperModalEl && !helperModalEl.hidden) closeHelperModal();
     else if (!emailModalEl.hidden) closeEmail(false);
-    else if (draftModalEl && !draftModalEl.hidden) closeDraftModal();
     else if (discardModalEl && !discardModalEl.hidden) closeDiscardModal();
     else if (editModalEl && !editModalEl.hidden) closeEditModal();
     else if (scheduleModalEl && !scheduleModalEl.hidden) closeScheduleModal();
   });
+
+  // ===== Data loading and refresh =====
 
   function loadJson(url) {
     return fetch(url, { cache: 'no-store' }).then(function (res) {
@@ -3537,6 +3564,7 @@
     });
   }
 
+  // Calls: api/desk.py:handler.do_GET (line 2191) for the public state.
   function loadPublicDesk() {
     var base = trimUrl(apiConfig.apiUrl || DEFAULT_API_URL);
     return fetch(base + '/api/desk?action=public_state', { cache: 'no-store' }).then(function (res) {
@@ -3550,7 +3578,7 @@
   function loadDesk() {
     if (localApi) {
       return deskPost('state', {}).then(function (res) {
-        return res.json().catch(function () { return { ok: false, error: 'HTTP ' + res.status }; });
+        return readJsonResponse(res);
       }).then(function (js) {
         if (!js || !js.ok) throw new Error((js && js.error) || 'Could not load the shared desk state.');
         decisions = normalizeDecisions(js.decisions);
@@ -3685,6 +3713,8 @@
     });
   }
 
+  // ===== Mobile layout =====
+
   function isMobileView() {
     return window.matchMedia('(max-width: 760px)').matches;
   }
@@ -3764,6 +3794,8 @@
       renderConnect();
     });
   }
+
+  // ===== Initialization =====
 
   function init() {
     if (!decisions || typeof decisions !== 'object' || Array.isArray(decisions)) decisions = {};

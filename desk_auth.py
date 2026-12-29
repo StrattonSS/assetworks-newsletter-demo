@@ -26,20 +26,24 @@ class AuthError(Exception):
     pass
 
 
+# --- Encoding helpers ---
+
 def b64u(raw):
     return base64.urlsafe_b64encode(raw).rstrip(b'=').decode('ascii')
 
 
 def unb64u(text):
-    pad = '=' * (-len(text) % 4)
-    return base64.urlsafe_b64decode(text + pad)
+    padding = '=' * (-len(text) % 4)
+    return base64.urlsafe_b64decode(text + padding)
 
+
+# --- Password hashing ---
 
 def hash_password(password, iterations=DEFAULT_ITERATIONS, salt=None):
     password = str(password or '')
     if not password:
         raise ValueError('Password must not be empty.')
-    salt = salt if salt is not None else os.urandom(16)
+    salt = os.urandom(16) if salt is None else salt
     digest = hashlib.pbkdf2_hmac('sha256', password.encode('utf8'), salt, int(iterations))
     return '%s$%d$%s$%s' % (HASH_PREFIX, int(iterations), b64u(salt), b64u(digest))
 
@@ -51,13 +55,15 @@ def verify_password(secret, password):
         try:
             _, iterations, salt_text, digest_text = secret.split('$', 3)
             salt = unb64u(salt_text)
-            expected = unb64u(digest_text)
-            actual = hashlib.pbkdf2_hmac('sha256', password.encode('utf8'), salt, int(iterations))
+            expected_digest = unb64u(digest_text)
+            actual_digest = hashlib.pbkdf2_hmac('sha256', password.encode('utf8'), salt, int(iterations))
         except (ValueError, TypeError):
             return False
-        return hmac.compare_digest(actual, expected)
+        return hmac.compare_digest(actual_digest, expected_digest)
     return hmac.compare_digest(password.encode('utf8'), secret.encode('utf8'))
 
+
+# --- Accounts ---
 
 def load_env_users():
     """Return accounts from environment variables only."""
@@ -111,6 +117,8 @@ def verify_login(username, password):
     return verify_password(secret, password)
 
 
+# --- Session tokens ---
+
 def signing_key():
     secret = os.getenv('SESSION_SECRET', '').strip()
     if not secret:
@@ -128,34 +136,35 @@ def ttl_seconds():
 
 
 def make_token(username, now=None):
-    now = int(time.time() if now is None else now)
-    payload = {'sub': str(username), 'iat': now, 'exp': now + ttl_seconds()}
-    body = b64u(json.dumps(payload, separators=(',', ':'), sort_keys=True).encode('utf8'))
-    sig = b64u(hmac.new(signing_key(), body.encode('ascii'), hashlib.sha256).digest())
-    return body + '.' + sig
+    issued_at = int(time.time() if now is None else now)
+    payload = {'sub': str(username), 'iat': issued_at, 'exp': issued_at + ttl_seconds()}
+    encoded_payload = b64u(json.dumps(payload, separators=(',', ':'), sort_keys=True).encode('utf8'))
+    signature = b64u(hmac.new(signing_key(), encoded_payload.encode('ascii'), hashlib.sha256).digest())
+    return encoded_payload + '.' + signature
 
 
 def verify_token(token, now=None):
     token = str(token or '').strip()
     if not token or '.' not in token:
         raise AuthError('Sign in to use the desk.')
-    body, sig = token.split('.', 1)
-    expected = b64u(hmac.new(signing_key(), body.encode('ascii'), hashlib.sha256).digest())
-    if not hmac.compare_digest(sig.encode('ascii'), expected.encode('ascii')):
+    encoded_payload, signature = token.split('.', 1)
+    expected_signature = b64u(hmac.new(signing_key(), encoded_payload.encode('ascii'), hashlib.sha256).digest())
+    if not hmac.compare_digest(signature.encode('ascii'), expected_signature.encode('ascii')):
         raise AuthError('Your session is not valid. Sign in again.')
     try:
-        payload = json.loads(unb64u(body).decode('utf8'))
+        payload = json.loads(unb64u(encoded_payload).decode('utf8'))
     except (ValueError, TypeError):
         raise AuthError('Your session is not valid. Sign in again.')
     if not isinstance(payload, dict) or not payload.get('sub'):
         raise AuthError('Your session is not valid. Sign in again.')
-    now = int(time.time() if now is None else now)
+    current_time = int(time.time() if now is None else now)
     try:
-        exp = int(payload.get('exp') or 0)
+        expires_at = int(payload.get('exp') or 0)
     except (TypeError, ValueError):
-        exp = 0
-    if exp <= now:
+        expires_at = 0
+    if expires_at <= current_time:
         raise AuthError('Your session expired. Sign in again.')
+    # Calls: desk_auth.py:load_users (line 94)
     if str(payload['sub']) not in load_users():
         raise AuthError('This account is no longer active. Sign in again.')
     return str(payload['sub'])
@@ -171,6 +180,8 @@ def authenticate(header):
         raise AuthError('Sign in to use the desk.')
     return verify_token(parts[1])
 
+
+# --- CLI ---
 
 def main():
     if len(sys.argv) >= 3 and sys.argv[1] == 'hash':

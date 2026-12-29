@@ -19,51 +19,64 @@ DRAFT_ID_RE = re.compile(r'^[A-Za-z0-9._-]{1,120}$')
 GIF = base64.b64decode('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7')
 
 
+# --- Shared helpers ---
+
+def _as_dict(value):
+    return value if isinstance(value, dict) else {}
+
+
 def now_iso():
     return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')
 
 
+# --- Open data ---
+
 def update_opens_doc(doc, draft_id, now, person='', variant=''):
     """Add one open to a clicks document and return it."""
-    if not isinstance(doc, dict):
-        doc = {}
-    drafts = doc.get('drafts') if isinstance(doc.get('drafts'), dict) else {}
-    entry = drafts.get(draft_id) if isinstance(drafts.get(draft_id), dict) else {}
-    entry['opens'] = int(entry.get('opens') or 0) + 1
-    entry.setdefault('first_open_at', now)
-    entry['last_open_at'] = now
+    doc = _as_dict(doc)
+    drafts = _as_dict(doc.get('drafts'))
+    draft_entry = _as_dict(drafts.get(draft_id))
+    draft_entry['opens'] = int(draft_entry.get('opens') or 0) + 1
+    draft_entry.setdefault('first_open_at', now)
+    draft_entry['last_open_at'] = now
+
     if variant in ('a', 'b'):
-        variants = entry.get('variants') if isinstance(entry.get('variants'), dict) else {}
-        v = variants.get(variant) if isinstance(variants.get(variant), dict) else {}
-        v['opens'] = int(v.get('opens') or 0) + 1
-        variants[variant] = v
-        entry['variants'] = variants
+        variants = _as_dict(draft_entry.get('variants'))
+        variant_entry = _as_dict(variants.get(variant))
+        variant_entry['opens'] = int(variant_entry.get('opens') or 0) + 1
+        variants[variant] = variant_entry
+        draft_entry['variants'] = variants
+
     if person:
-        people = entry.get('people') if isinstance(entry.get('people'), dict) else {}
-        p = people.get(person) if isinstance(people.get(person), dict) else {}
-        p['opens'] = int(p.get('opens') or 0) + 1
-        p['last_at'] = now
-        people[person] = p
-        entry['people'] = people
-        everyone = doc.get('people') if isinstance(doc.get('people'), dict) else {}
-        g = everyone.get(person) if isinstance(everyone.get(person), dict) else {}
-        g['opens'] = int(g.get('opens') or 0) + 1
-        g['last_at'] = now
-        gdrafts = g.get('drafts') if isinstance(g.get('drafts'), dict) else {}
-        gd = gdrafts.get(draft_id) if isinstance(gdrafts.get(draft_id), dict) else {}
-        gd['opens'] = int(gd.get('opens') or 0) + 1
-        gdrafts[draft_id] = gd
-        g['drafts'] = gdrafts
-        everyone[person] = g
-        doc['people'] = everyone
-    drafts[draft_id] = entry
+        people = _as_dict(draft_entry.get('people'))
+        person_entry = _as_dict(people.get(person))
+        person_entry['opens'] = int(person_entry.get('opens') or 0) + 1
+        person_entry['last_at'] = now
+        people[person] = person_entry
+        draft_entry['people'] = people
+
+        all_people = _as_dict(doc.get('people'))
+        person_total = _as_dict(all_people.get(person))
+        person_total['opens'] = int(person_total.get('opens') or 0) + 1
+        person_total['last_at'] = now
+        person_drafts = _as_dict(person_total.get('drafts'))
+        person_draft = _as_dict(person_drafts.get(draft_id))
+        person_draft['opens'] = int(person_draft.get('opens') or 0) + 1
+        person_drafts[draft_id] = person_draft
+        person_total['drafts'] = person_drafts
+        all_people[person] = person_total
+        doc['people'] = all_people
+
+    drafts[draft_id] = draft_entry
     if len(drafts) > 100:
-        ordered = sorted(drafts.items(), key=lambda item: str((item[1] or {}).get('last_open_at') or (item[1] or {}).get('last_click_at') or ''))
+        ordered = sorted(drafts.items(), key=lambda item: str(_as_dict(item[1]).get('last_open_at') or _as_dict(item[1]).get('last_click_at') or ''))
         drafts = dict(ordered[-100:])
     doc['drafts'] = drafts
     doc['updated_at'] = now
     return doc
 
+
+# --- GitHub storage ---
 
 def github_settings():
     token = os.getenv('GITHUB_TOKEN', '').strip()
@@ -135,6 +148,8 @@ def record_open(draft_id, getter=None, poster=None, now=None, person='', variant
     raise RuntimeError('Open count write conflict.')
 
 
+# --- Local open storage ---
+
 def read_local_json(path, default):
     try:
         return json.loads(pathlib.Path(path).read_text(encoding='utf8'))
@@ -158,6 +173,8 @@ def handle_local_open(draft_id, data_dir, now=None, person='', variant=''):
     write_local_json(path, doc)
     return True
 
+
+# --- HTTP handler ---
 
 class handler(BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
@@ -184,6 +201,7 @@ class handler(BaseHTTPRequestHandler):
             variant = ''
         if DRAFT_ID_RE.match(draft_id or ''):
             try:
+                # Calls: api/open.py:record_open (line 141)
                 record_open(draft_id, person=person, variant=variant)
             except Exception:
                 pass

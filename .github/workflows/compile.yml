@@ -19,6 +19,7 @@ concurrency:
   group: newsletter-compile
   cancel-in-progress: false
 
+# Flow: compile.py builds the combined draft, then this job commits data and provider health.
 jobs:
   compile:
     runs-on: ubuntu-latest

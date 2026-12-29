@@ -13,6 +13,8 @@ import desk_store
 from publish import add_history, now_iso, read_json, write_json
 from send import load_env_file, send_email
 
+# ===== Constants and scheduling rules =====
+
 ROOT = pathlib.Path(__file__).parent
 GITHUB_API = 'https://api.github.com'
 STATE_PATH = 'state/desk.json'
@@ -108,6 +110,13 @@ def run_due(drafts_doc, state, status_doc, transport=None, now=None, save_state=
     state.setdefault('decisions', {})
     status_doc = copy.deepcopy(status_doc) if isinstance(status_doc, dict) else {}
     results = []
+
+    def save_all():
+        if save_state:
+            save_state(state)
+        if save_status:
+            save_status(status_doc)
+
     for draft, decision in due_items(drafts_doc, state, at):
         draft_id = str(draft.get('id'))
         try:
@@ -117,10 +126,7 @@ def run_due(drafts_doc, state, status_doc, transport=None, now=None, save_state=
             state['decisions'][draft_id] = failed
             state['updated_at'] = at
             add_history(status_doc, _history_entry(draft, failed, None, 'send_failed', at))
-            if save_state:
-                save_state(state)
-            if save_status:
-                save_status(status_doc)
+            save_all()
             results.append({'draft_id': draft_id, 'status': 'send_failed', 'error': str(exc)[:300]})
             continue
         sent = apply_sent(decision, result, at)
@@ -134,10 +140,7 @@ def run_due(drafts_doc, state, status_doc, transport=None, now=None, save_state=
             'mode': 'SCHEDULED EMAIL',
         }
         add_history(status_doc, _history_entry(draft, sent, result, 'sent', at))
-        if save_state:
-            save_state(state)
-        if save_status:
-            save_status(status_doc)
+        save_all()
         results.append({'draft_id': draft_id, 'status': 'sent', 'count': result.get('count', 0)})
     return results
 
@@ -161,6 +164,9 @@ def run_local(base=ROOT, transport=None, now=None):
 
     return run_due(drafts_doc, state, status_doc, transport=transport, now=now,
                    save_state=save_state, save_status=save_status)
+
+
+# ===== GitHub transport =====
 
 
 def github_config():
@@ -236,6 +242,9 @@ def github_write(path, obj, sha, message, token=None, repo=None, ref=None, api=N
     raise RuntimeError('GitHub could not write %s (HTTP %s): %s' % (path, status, body[:160]))
 
 
+# ===== Shared state =====
+
+
 def private_settings():
     repo = os.getenv('PRIVATE_REPO', '').strip()
     if not repo:
@@ -249,15 +258,16 @@ def private_settings():
 
 
 def read_shared_state(token, repo, ref, api):
-    if private_settings():
-        p_token, p_repo, p_ref, p_api = private_settings()
-        return github_read('desk.json', p_token, p_repo, p_ref, p_api)
+    settings = private_settings()
+    if settings:
+        return github_read('desk.json', *settings)
     return github_read(STATE_PATH, token, repo, ref, api)
 
 
 def mutate_shared_state(mutator, message, fallback=None, attempts=6):
-    token, repo, ref, api = private_settings() or github_config()
-    path = 'desk.json' if private_settings() else STATE_PATH
+    settings = private_settings()
+    token, repo, ref, api = settings or github_config()
+    path = 'desk.json' if settings else STATE_PATH
     last = ''
     for _ in range(attempts):
         obj, sha = github_read(path, token, repo, ref, api)
@@ -403,6 +413,7 @@ def run_remote(now=None, transport=None):
 
 
 def main():
+    # Calls: scheduler.py:run_local (line 148) or scheduler.py:run_remote (line 344).
     parser = argparse.ArgumentParser(description='Send scheduled newsletter drafts that are due.')
     parser.add_argument('--local', action='store_true', help='Use local files instead of the GitHub API')
     args = parser.parse_args()

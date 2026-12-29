@@ -9,21 +9,23 @@ import unittest
 from unittest import mock
 
 import desk_store
+import scheduler
 import send
 
 ROOT = pathlib.Path(__file__).parent
-SPEC = importlib.util.spec_from_file_location('desk_api', ROOT / 'api' / 'desk.py')
-desk_api = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(desk_api)
-CLICK_SPEC = importlib.util.spec_from_file_location('click_api', ROOT / 'api' / 'click.py')
-click_api = importlib.util.module_from_spec(CLICK_SPEC)
-CLICK_SPEC.loader.exec_module(click_api)
-OPEN_SPEC = importlib.util.spec_from_file_location('open_api', ROOT / 'api' / 'open.py')
-open_api = importlib.util.module_from_spec(OPEN_SPEC)
-OPEN_SPEC.loader.exec_module(open_api)
-UNSUB_SPEC = importlib.util.spec_from_file_location('unsubscribe_api', ROOT / 'api' / 'unsubscribe.py')
-unsubscribe_api = importlib.util.module_from_spec(UNSUB_SPEC)
-UNSUB_SPEC.loader.exec_module(unsubscribe_api)
+
+
+def load_api_module(module_name, filename):
+    spec = importlib.util.spec_from_file_location(module_name, ROOT / 'api' / filename)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+desk_api = load_api_module('desk_api', 'desk.py')
+click_api = load_api_module('click_api', 'click.py')
+open_api = load_api_module('open_api', 'open.py')
+unsubscribe_api = load_api_module('unsubscribe_api', 'unsubscribe.py')
 
 NOW = '2026-12-24T18:00:00Z'
 
@@ -72,7 +74,6 @@ class ApprovalTests(unittest.TestCase):
         self.assertEqual(rejected['history'][-1]['action'], 'Rejected')
 
     def test_required_approvals_env(self):
-        import os
         old = os.environ.get('REQUIRED_APPROVALS')
         try:
             os.environ['REQUIRED_APPROVALS'] = '2'
@@ -182,7 +183,6 @@ class ClickTests(unittest.TestCase):
         self.assertEqual(entry['links'][url]['last_at'], '2026-12-25T00:05:00Z')
 
     def test_local_click_writes_file(self):
-        import json, tempfile
         with tempfile.TemporaryDirectory() as tmp:
             data = pathlib.Path(tmp)
             (data / 'drafts.json').write_text(json.dumps(self.sample_drafts()), encoding='utf8')
@@ -390,7 +390,6 @@ class VercelScheduledSendTests(unittest.TestCase):
         drafts = {'drafts': [self.sample_draft()]}
         state = {'decisions': {'agent-1': {'status': 'scheduled', 'scheduled': '2026-12-25T11:00:00Z',
                                            'recipients': ['a@example.com']}}}
-        import scheduler
         self.assertEqual(len(scheduler.due_items(drafts, state, now)), 1)
         claimed = {'decisions': {'agent-1': dict(state['decisions']['agent-1'],
                                                    send_claim={'by': 'vercel', 'at': '2026-12-25T11:59:00Z'})}}
@@ -763,7 +762,6 @@ class SentKindTests(unittest.TestCase):
         self.assertEqual(saved['sent_to'], ['a@example.com', 'b@example.com'])
 
     def test_scheduled_send_sets_scheduled_kind(self):
-        import scheduler
         dec = scheduler.apply_sent({'status': 'scheduled'}, {'count': 1, 'sent_to': ['a@example.com']}, 't')
         self.assertEqual(dec['sent_via'], 'scheduled')
         failed = scheduler.apply_failed(dec, 'boom', 't2')

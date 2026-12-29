@@ -31,6 +31,7 @@ concurrency:
   group: newsletter-agent
   cancel-in-progress: false
 
+# Flow: agent.py runs and writes progress, publish.py adds the draft, then this job commits data.
 jobs:
   run-agent:
     runs-on: ubuntu-latest

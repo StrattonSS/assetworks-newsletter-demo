@@ -1,5 +1,9 @@
 """Tests for the unsubscribe endpoint. No network calls."""
-import importlib.util, json, pathlib, tempfile, unittest
+import importlib.util
+import json
+import pathlib
+import tempfile
+import unittest
 from unittest import mock
 
 ROOT = pathlib.Path(__file__).parent
@@ -10,23 +14,24 @@ SPEC.loader.exec_module(unsubscribe)
 TOKEN = '11d8f46965dafd66f0d9184c7044a039af855d98f107ec4e8b5ea9e7597c3091'
 
 
+# Endpoint tests
+
 class UnsubscribeHandlerTests(unittest.TestCase):
-    def call_get(self, token):
+    def call_handler(self, method, token):
         handler = object.__new__(unsubscribe.handler)
         handler.path = '/api/unsubscribe?t=' + token
-        sent = []
-        handler._html = lambda code, title, message, extra='': sent.append((code, title, message, extra))
-        unsubscribe.handler.do_GET(handler)
-        return sent
+        if method == 'POST':
+            handler.headers = {'Content-Length': '0'}
+        responses = []
+        handler._html = lambda code, title, message, extra='': responses.append((code, title, message, extra))
+        getattr(unsubscribe.handler, 'do_' + method)(handler)
+        return responses
+
+    def call_get(self, token):
+        return self.call_handler('GET', token)
 
     def call_post(self, token):
-        handler = object.__new__(unsubscribe.handler)
-        handler.path = '/api/unsubscribe?t=' + token
-        handler.headers = {'Content-Length': '0'}
-        sent = []
-        handler._html = lambda code, title, message, extra='': sent.append((code, title, message, extra))
-        unsubscribe.handler.do_POST(handler)
-        return sent
+        return self.call_handler('POST', token)
 
     def test_save_failure_shows_error(self):
         with mock.patch.object(unsubscribe, 'record_unsubscribe', side_effect=RuntimeError('GitHub write failed')):

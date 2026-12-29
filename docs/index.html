@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <!-- ===== Header and sign-in ===== -->
   <header class="topbar" id="top">
     <div class="wrap topbar-inner">
       <p class="brand"><span class="brand-mark">AssetWorks</span> <span class="brand-sub">Facilities</span></p>
@@ -52,6 +53,7 @@
 
     <p id="connect-note" class="connect-note" hidden><span class="connect-live">Live actions are connected.</span> <span id="connect-user"></span> <button type="button" id="api-change" class="link-btn">Change account</button> <button type="button" id="api-signout" class="link-btn">Sign out</button></p>
 
+    <!-- ===== Alerts and summary ===== -->
     <section id="alert-banner" class="fail-banner alert-banner" role="alert" aria-labelledby="alert-title" hidden>
       <p id="alert-title" class="fail-title">Agent run alert</p>
       <div id="alert-list" class="fail-list"></div>
@@ -107,6 +109,7 @@
 
     <p id="sync-note" class="sync-note" role="status"></p>
 
+    <!-- ===== Draft board ===== -->
     <div class="desk-layout">
       <div class="desk-main">
         <section id="review" class="board-section" aria-labelledby="review-title">
@@ -204,6 +207,7 @@
     </p>
   </main>
 
+  <!-- ===== Modals ===== -->
   <div id="email-modal" class="modal" hidden>
     <div class="modal-backdrop" data-close="true"></div>
     <div class="modal-window" role="dialog" aria-modal="true" aria-labelledby="email-modal-title">
@@ -212,17 +216,6 @@
         <button type="button" id="email-close" class="modal-close" aria-label="Close email preview">&times;</button>
       </div>
       <div id="email-preview" class="modal-body"></div>
-    </div>
-  </div>
-
-  <div id="draft-modal" class="modal" hidden>
-    <div class="modal-backdrop" data-close="true"></div>
-    <div class="modal-window draft-window" role="dialog" aria-modal="true" aria-labelledby="draft-modal-title">
-      <div class="modal-bar">
-        <span id="draft-modal-title" class="modal-title">Draft</span>
-        <button type="button" id="draft-close" class="modal-close" aria-label="Close draft">&times;</button>
-      </div>
-      <div id="draft-modal-body" class="modal-body draft-modal-body"></div>
     </div>
   </div>
 

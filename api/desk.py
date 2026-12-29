@@ -17,11 +17,7 @@ GitHub Contents API, so every connected reviewer sees the same desk state.
 Vercel sends due scheduled drafts itself when the desk page reads state or an
 external tick calls the API. The scheduled sender workflow is the backup.
 Both senders write a short send_claim lock in the decision, so a draft is not
-sent twice.
-
-Every action except health and login needs a signed session token in the
-Authorization: Bearer <token> header. Secrets come from environment variables.
-Nothing secret reaches the browser.
+sent twice. Secrets come from environment variables and never reach the browser.
 
 Environment variables:
     DESK_USERNAME     Account username (or use DESK_USERS JSON map)
@@ -50,6 +46,8 @@ imports. The email rendering mirrors send.py.
 import base64, copy, csv, datetime, hashlib, hmac, html, io, json, os, re, time, urllib.error, urllib.parse, urllib.request
 from http.server import BaseHTTPRequestHandler
 from urllib.parse import parse_qs, urlparse
+
+# ===== Configuration and constants =====
 
 BASE = 'https://www.goassetworks.com'
 EVENTS_URL = BASE + '/events'
@@ -89,6 +87,9 @@ STATUS_PATH = 'docs/data/status.json'
 SEND_HISTORY_LIMIT = 12
 SEND_CLAIM_TTL_SECONDS = 900
 VERCEL_SEND_BUDGET_SECONDS = 20
+
+
+# ===== Draft validation and email rendering =====
 
 
 def clean_text(value, limit=2000):
@@ -144,12 +145,12 @@ def normalize_draft(raw):
 
     stories = []
     raw_stories = raw.get('stories') if isinstance(raw.get('stories'), list) else []
-    for s in raw_stories:
-        if not isinstance(s, dict):
+    for story in raw_stories:
+        if not isinstance(story, dict):
             continue
-        heading = clean_text(s.get('heading'), 180)
-        summary = clean_text(s.get('summary'), 1200)
-        url = safe_url(s.get('url'), OFFICIAL_STORY)
+        heading = clean_text(story.get('heading'), 180)
+        summary = clean_text(story.get('summary'), 1200)
+        url = safe_url(story.get('url'), OFFICIAL_STORY)
         if not heading or not summary:
             continue
         if not url:
@@ -157,37 +158,37 @@ def normalize_draft(raw):
         stories.append({
             'heading': heading,
             'summary': summary,
-            'cta': clean_text(s.get('cta'), 80) or 'Read the full article',
+            'cta': clean_text(story.get('cta'), 80) or 'Read the full article',
             'url': url,
         })
 
     events = []
     raw_events = raw.get('events') if isinstance(raw.get('events'), list) else []
-    for e in raw_events[:3]:
-        if not isinstance(e, dict):
+    for event in raw_events[:3]:
+        if not isinstance(event, dict):
             continue
-        title = clean_text(e.get('title'), 160)
+        title = clean_text(event.get('title'), 160)
         if not title:
             continue
         events.append({
             'title': title,
-            'date': clean_text(e.get('date'), 80),
-            'location': clean_text(e.get('location'), 100),
-            'description': clean_text(e.get('description'), 500),
-            'url': safe_url(e.get('url')) or EVENTS_URL,
+            'date': clean_text(event.get('date'), 80),
+            'location': clean_text(event.get('location'), 100),
+            'description': clean_text(event.get('description'), 500),
+            'url': safe_url(event.get('url')) or EVENTS_URL,
         })
 
     spotlight = None
-    raw_spot = raw.get('spotlight') if isinstance(raw.get('spotlight'), dict) else None
-    if raw_spot:
-        spot_url = safe_url(raw_spot.get('url'))
-        if spot_url.startswith(OFFICIAL_SITE):
+    raw_spotlight = raw.get('spotlight') if isinstance(raw.get('spotlight'), dict) else None
+    if raw_spotlight:
+        spotlight_url = safe_url(raw_spotlight.get('url'))
+        if spotlight_url.startswith(OFFICIAL_SITE):
             spotlight = {
-                'heading': clean_text(raw_spot.get('heading'), 180),
-                'summary': clean_text(raw_spot.get('summary'), 1000),
-                'cta': clean_text(raw_spot.get('cta'), 80) or 'Explore the product',
-                'product': clean_text(raw_spot.get('product'), 120),
-                'url': spot_url,
+                'heading': clean_text(raw_spotlight.get('heading'), 180),
+                'summary': clean_text(raw_spotlight.get('summary'), 1000),
+                'cta': clean_text(raw_spotlight.get('cta'), 80) or 'Explore the product',
+                'product': clean_text(raw_spotlight.get('product'), 120),
+                'url': spotlight_url,
             }
 
     return {
@@ -246,18 +247,18 @@ def unsubscribe_url(email):
 
 def tracked_url(draft_id, url):
     """Return a click-counter link for a draft, or the URL when there is no draft ID."""
-    did = clean_text(draft_id, 120)
+    clean_draft_id = clean_text(draft_id, 120)
     target = str(url or '').strip()
-    if not did or not target.startswith(('https://', 'http://')):
+    if not clean_draft_id or not target.startswith(('https://', 'http://')):
         return target
-    return track_base() + '/api/click?d=' + urllib.parse.quote(did, safe='') + '&u=' + urllib.parse.quote(target, safe='')
+    return track_base() + '/api/click?d=' + urllib.parse.quote(clean_draft_id, safe='') + '&u=' + urllib.parse.quote(target, safe='')
 
 
 def open_pixel_url(draft_id):
-    did = clean_text(draft_id, 120)
-    if not did or not track_opens():
+    clean_draft_id = clean_text(draft_id, 120)
+    if not clean_draft_id or not track_opens():
         return ''
-    return track_base() + '/api/open?d=' + urllib.parse.quote(did, safe='')
+    return track_base() + '/api/open?d=' + urllib.parse.quote(clean_draft_id, safe='')
 
 
 def load_suppressed(getter=None):
@@ -379,6 +380,9 @@ def render_email(draft, recipient_email=''):
     return subject, preheader, html_doc, '\n'.join(lines)
 
 
+# ===== GitHub and email transport =====
+
+
 def _request(method, url, headers, data=None):
     request = urllib.request.Request(url, data=data, headers=headers, method=method)
     try:
@@ -426,6 +430,7 @@ def resolve_sender(api_key, sender=None, sender_name=None, getter=None):
 
 def send_email(draft, recipients, transport=None, api_key=None, sender=None, sender_name=None, getter=None, suppressed=None):
     """Send one separate email per recipient. Returns send details."""
+    # Calls: api/desk.py:render_email (line 275), api/desk.py:resolve_sender (line 407)
     api_key = (api_key if api_key is not None else os.getenv('BREVO_API_KEY', '')).strip()
     if not api_key:
         raise RuntimeError('The backend has no Brevo key. Add BREVO_API_KEY in Vercel and redeploy.')
@@ -462,8 +467,12 @@ def send_email(draft, recipients, transport=None, api_key=None, sender=None, sen
             'subject': clean['subject']}
 
 
+def _now_utc():
+    return datetime.datetime.now(datetime.timezone.utc)
+
+
 def _now_iso():
-    return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')
+    return _now_utc().isoformat(timespec='seconds')
 
 
 def parse_iso(value):
@@ -490,30 +499,30 @@ def clean_edits(raw):
         return None
     if not isinstance(raw, dict):
         raise ValueError('Invalid edits')
-    out = {
+    result = {
         'subject': clean_text(raw.get('subject'), 180),
         'preheader': clean_text(raw.get('preheader'), 300),
         'intro': clean_text(raw.get('intro'), 1600),
         'stories': [],
     }
-    if not out['subject']:
+    if not result['subject']:
         raise ValueError('Edits need a subject.')
-    if not out['intro']:
+    if not result['intro']:
         raise ValueError('Edits need an intro.')
     stories = raw.get('stories')
     if stories is None:
         stories = []
     if not isinstance(stories, list) or len(stories) > 5:
         raise ValueError('Invalid edits for stories')
-    for s in stories:
-        if not isinstance(s, dict):
+    for story in stories:
+        if not isinstance(story, dict):
             raise ValueError('Invalid edited story')
-        heading = clean_text(s.get('heading'), 180)
-        summary = clean_text(s.get('summary'), 1200)
+        heading = clean_text(story.get('heading'), 180)
+        summary = clean_text(story.get('summary'), 1200)
         if not heading or not summary:
             raise ValueError('Each edited story needs a heading and a summary.')
-        out['stories'].append({'heading': heading, 'summary': summary})
-    return out
+        result['stories'].append({'heading': heading, 'summary': summary})
+    return result
 
 
 def clean_order(raw):
@@ -521,14 +530,14 @@ def clean_order(raw):
         return None
     if not isinstance(raw, list) or len(raw) > 5:
         raise ValueError('Invalid story order')
-    out = []
+    order = []
     for url in raw:
         if not isinstance(url, str) or not url.strip().startswith(('https://', 'http://')):
             raise ValueError('Invalid story URL in order')
         url = url.strip()[:500]
-        if url not in out:
-            out.append(url)
-    return out or None
+        if url not in order:
+            order.append(url)
+    return order or None
 
 
 def clean_feedback(raw):
@@ -540,15 +549,15 @@ def clean_feedback(raw):
     rating = str(raw.get('rating') or '').strip().lower()
     if rating not in ('up', 'down'):
         raise ValueError('Feedback rating must be up or down.')
-    out = {'rating': rating, 'note': clean_text(raw.get('note'), 500)}
+    feedback = {'rating': rating, 'note': clean_text(raw.get('note'), 500)}
     if isinstance(raw.get('by'), str) and raw['by'].strip():
-        out['by'] = clean_text(raw.get('by'), 120)
+        feedback['by'] = clean_text(raw.get('by'), 120)
     if isinstance(raw.get('at'), str) and raw['at'].strip():
         try:
-            out['at'] = parse_iso(raw['at'])
+            feedback['at'] = parse_iso(raw['at'])
         except ValueError:
             pass
-    return out
+    return feedback
 
 
 def _clean_count(value, label):
@@ -571,20 +580,20 @@ def clean_engagement(raw):
         return None
     if not isinstance(raw, dict):
         raise ValueError('Invalid engagement')
-    out = {
+    engagement = {
         'opens': _clean_count(raw.get('opens'), 'Opens'),
         'clicks': _clean_count(raw.get('clicks'), 'Clicks'),
         'top_story': clean_text(raw.get('top_story'), 300),
         'note': clean_text(raw.get('note'), 500),
     }
     if isinstance(raw.get('by'), str) and raw['by'].strip():
-        out['by'] = clean_text(raw['by'], 120)
+        engagement['by'] = clean_text(raw['by'], 120)
     if isinstance(raw.get('at'), str) and raw['at'].strip():
         try:
-            out['at'] = parse_iso(raw['at'])
+            engagement['at'] = parse_iso(raw['at'])
         except ValueError:
             pass
-    return out
+    return engagement
 
 
 def required_approvals():
@@ -595,6 +604,9 @@ def required_approvals():
     except (TypeError, ValueError):
         value = 1
     return max(1, min(value, 3))
+
+
+# ===== Reviewer decisions =====
 
 
 def clean_patch(patch):
@@ -644,7 +656,7 @@ def merge_decision(existing, patch, now=None, approver=None, required=None):
     required = 1 if required is None else max(1, min(int(required), 3))
     approver_name = clean_text(approver, 120) or 'reviewer'
     merged = dict(existing)
-    prev_status = existing.get('status') or 'pending'
+    previous_status = existing.get('status') or 'pending'
     at = now or _now_iso()
     approvals = [a for a in (existing.get('approvals') if isinstance(existing.get('approvals'), list) else [])
                  if isinstance(a, dict) and a.get('by')]
@@ -657,15 +669,15 @@ def merge_decision(existing, patch, now=None, approver=None, required=None):
         elif value is None and key in ('order', 'scheduled', 'recipients', 'feedback', 'engagement'):
             merged.pop(key, None)
         elif key == 'feedback' and isinstance(value, dict):
-            fb = dict(value)
-            fb.setdefault('by', approver_name)
-            fb.setdefault('at', at)
-            merged['feedback'] = fb
+            feedback = dict(value)
+            feedback.setdefault('by', approver_name)
+            feedback.setdefault('at', at)
+            merged['feedback'] = feedback
         elif key == 'engagement' and isinstance(value, dict):
-            eg = dict(value)
-            eg.setdefault('by', approver_name)
-            eg.setdefault('at', at)
-            merged['engagement'] = eg
+            engagement = dict(value)
+            engagement.setdefault('by', approver_name)
+            engagement.setdefault('at', at)
+            merged['engagement'] = engagement
         else:
             merged[key] = value
     if any(k in clean for k in ('status', 'scheduled', 'recipients')):
@@ -689,14 +701,14 @@ def merge_decision(existing, patch, now=None, approver=None, required=None):
                     action = 'Approved'
                     detail = ('%d of %d approvals' % (len(approvals), required)) if required > 1 else ''
                 else:
-                    merged['status'] = prev_status if prev_status in ('pending', 'rejected') else 'pending'
+                    merged['status'] =     previous_status if     previous_status in ('pending', 'rejected') else 'pending'
                     action = 'Approval recorded'
                     detail = '%d of %d approvals' % (len(approvals), required)
             else:
                 if len(approvals) >= required:
                     merged['status'] = 'approved'
                 else:
-                    merged['status'] = prev_status if prev_status in ('pending', 'rejected') else 'pending'
+                    merged['status'] =     previous_status if     previous_status in ('pending', 'rejected') else 'pending'
             merged['approvals'] = approvals
         elif target in ('rejected', 'pending'):
             merged.pop('approvals', None)
@@ -710,7 +722,7 @@ def merge_decision(existing, patch, now=None, approver=None, required=None):
             if required > 1 and len(approvals) < required:
                 raise ValueError('This draft needs %d approvals before it can be scheduled.' % required)
             merged['approvals'] = approvals
-            if prev_status == 'send_failed':
+            if     previous_status == 'send_failed':
                 action = 'Retry scheduled send'
             else:
                 action = 'Scheduled'
@@ -756,49 +768,52 @@ def merge_decision(existing, patch, now=None, approver=None, required=None):
 
 def apply_decision(draft, decision):
     """Apply shared reviewer edits and story order to a draft before sending."""
-    out = copy.deepcopy(draft) if isinstance(draft, dict) else {}
+    result = copy.deepcopy(draft) if isinstance(draft, dict) else {}
     decision = decision if isinstance(decision, dict) else {}
-    stories = out.get('stories') if isinstance(out.get('stories'), list) else []
-    stories = [dict(s) for s in stories if isinstance(s, dict)]
-    out['stories'] = stories
-    revised_at = _parse_dt(out.get('revised_at') or '')
+    stories = result.get('stories') if isinstance(result.get('stories'), list) else []
+    stories = [dict(story) for story in stories if isinstance(story, dict)]
+    result['stories'] = stories
+    revised_at = _parse_dt(result.get('revised_at') or '')
     edits_at = _parse_dt(decision.get('edits_at') or '')
     stale = bool(revised_at and edits_at and edits_at < revised_at)
     edits = decision.get('edits') if isinstance(decision.get('edits'), dict) and not stale else None
     if edits:
         if isinstance(edits.get('subject'), str) and edits['subject'].strip():
-            out['subject'] = edits['subject'][:180]
+            result['subject'] = edits['subject'][:180]
         if isinstance(edits.get('preheader'), str):
-            out['preheader'] = edits['preheader'][:300]
+            result['preheader'] = edits['preheader'][:300]
         if isinstance(edits.get('intro'), str) and edits['intro'].strip():
-            out['intro'] = edits['intro'][:1600]
+            result['intro'] = edits['intro'][:1600]
         if isinstance(edits.get('stories'), list):
-            for i, es in enumerate(edits['stories']):
-                if i >= len(stories) or not isinstance(es, dict):
+            for index, edited_story in enumerate(edits['stories']):
+                if index >= len(stories) or not isinstance(edited_story, dict):
                     continue
-                if isinstance(es.get('heading'), str) and es['heading'].strip():
-                    stories[i]['heading'] = es['heading'][:180]
-                if isinstance(es.get('summary'), str) and es['summary'].strip():
-                    stories[i]['summary'] = es['summary'][:1200]
+                if isinstance(edited_story.get('heading'), str) and edited_story['heading'].strip():
+                    stories[index]['heading'] = edited_story['heading'][:180]
+                if isinstance(edited_story.get('summary'), str) and edited_story['summary'].strip():
+                    stories[index]['summary'] = edited_story['summary'][:1200]
     order = decision.get('order')
     if isinstance(order, list) and order and len(stories) > 1:
-        by_url = {}
-        for s in stories:
-            by_url.setdefault(str(s.get('url', '')), s)
-        ordered = []
-        used = set()
+        stories_by_url = {}
+        for story in stories:
+            stories_by_url.setdefault(str(story.get('url', '')), story)
+        ordered_stories = []
+        used_urls = set()
         for url in order:
-            if isinstance(url, str) and url in by_url and url not in used:
-                ordered.append(by_url[url])
-                used.add(url)
-        for s in stories:
-            url = str(s.get('url', ''))
-            if url not in used:
-                ordered.append(s)
-                used.add(url)
-        if len(ordered) == len(stories):
-            out['stories'] = ordered
-    return out
+            if isinstance(url, str) and url in stories_by_url and url not in used_urls:
+                ordered_stories.append(stories_by_url[url])
+                used_urls.add(url)
+        for story in stories:
+            url = str(story.get('url', ''))
+            if url not in used_urls:
+                ordered_stories.append(story)
+                used_urls.add(url)
+        if len(ordered_stories) == len(stories):
+            result['stories'] = ordered_stories
+    return result
+
+
+# ===== GitHub storage =====
 
 
 def github_settings():
@@ -951,6 +966,7 @@ def save_decision(draft_id, patch, getter=None, poster=None, now=None, approver=
     drafts = drafts_doc.get('drafts', []) if isinstance(drafts_doc, dict) else []
     if not any(isinstance(d, dict) and d.get('id') == draft_id for d in drafts):
         raise ValueError('Draft not found. Reload the page and try again.')
+    # Calls: api/desk.py:merge_decision (line 648), api/desk.py:state_write (line 930)
     for _ in range(5):
         state, sha = state_read(getter=getter)
         if not isinstance(state, dict):
@@ -979,10 +995,7 @@ def _utc_dt(value):
 def _iso_time(value=None):
     if isinstance(value, str) and value.strip():
         return value.strip()
-    dt = _utc_dt(value) if value is not None else None
-    if dt is None:
-        dt = datetime.datetime.now(datetime.timezone.utc)
-    return dt.isoformat(timespec='seconds').replace('+00:00', 'Z')
+    return (_utc_dt(value) or _now_utc()).isoformat(timespec='seconds').replace('+00:00', 'Z')
 
 
 def discarded_at(decision):
@@ -1000,9 +1013,7 @@ def discarded_at(decision):
 
 def expired_discarded_ids(decisions, now=None, days=DISCARD_RETENTION_DAYS):
     """Draft IDs that stayed in discarded for at least days."""
-    when = _utc_dt(now) if now is not None else datetime.datetime.now(datetime.timezone.utc)
-    if when is None:
-        when = datetime.datetime.now(datetime.timezone.utc)
+    when = _utc_dt(now) or _now_utc()
     cutoff = when - datetime.timedelta(days=max(1, int(days)))
     out = []
     for draft_id, decision in (decisions or {}).items():
@@ -1028,32 +1039,32 @@ def purge_discarded_docs(drafts_doc, state, now=None, days=DISCARD_RETENTION_DAY
     return new_drafts, new_state, sorted(expired)
 
 
-def _remove_drafts_remote(ids, message, getter=None, poster=None):
-    ids = set(ids)
+def _remove_drafts_remote(draft_ids, message, getter=None, poster=None):
+    draft_ids = set(draft_ids)
     for _ in range(4):
         doc, sha = github_read_json(DRAFTS_PATH, getter=getter)
         source = doc if isinstance(doc, dict) else {'drafts': []}
         drafts = source.get('drafts') if isinstance(source.get('drafts'), list) else []
-        kept = [d for d in drafts if not (isinstance(d, dict) and d.get('id') in ids)]
-        if len(kept) == len(drafts):
+        kept_drafts = [d for d in drafts if not (isinstance(d, dict) and d.get('id') in draft_ids)]
+        if len(kept_drafts) == len(drafts):
             return True
         payload = dict(source)
-        payload['drafts'] = kept
+        payload['drafts'] = kept_drafts
         _, _, ok = github_write_json(DRAFTS_PATH, payload, sha, message, poster=poster)
         if ok:
             return True
     raise RuntimeError('Another change saved at the same time. Try again.')
 
 
-def _remove_state_decisions(ids, message, now=None, getter=None, poster=None):
-    ids = set(ids)
+def _remove_state_decisions(draft_ids, message, now=None, getter=None, poster=None):
+    draft_ids = set(draft_ids)
     at = _iso_time(now)
     for _ in range(4):
         state, sha = state_read(getter=getter)
         if not isinstance(state, dict):
             state = {}
         decisions = state.get('decisions') if isinstance(state.get('decisions'), dict) else {}
-        payload = {'updated_at': at, 'decisions': {k: v for k, v in decisions.items() if k not in ids}}
+        payload = {'updated_at': at, 'decisions': {k: v for k, v in decisions.items() if k not in draft_ids}}
         if len(payload['decisions']) == len(decisions):
             return payload
         _, _, ok = state_write(payload, sha, message, poster=poster)
@@ -1106,8 +1117,11 @@ def fetch_effective_draft(draft_id, getter=None):
         raise ValueError('Draft not found. Reload the page and try again.')
     state, _ = state_read(getter=getter)
     decisions = state.get('decisions') if isinstance(state, dict) and isinstance(state.get('decisions'), dict) else {}
+    # Calls: api/desk.py:apply_decision (line 769)
     return apply_decision(draft, decisions.get(draft_id))
 
+
+# ===== Subscribers =====
 
 MAX_SUBSCRIBERS = 200
 
@@ -1131,8 +1145,8 @@ def parse_subscriber_csv(text):
         raise ValueError('The CSV file is empty.')
     if len(text) > 500000:
         raise ValueError('The CSV file is too large. The limit is 500 KB.')
-    out = []
-    seen = set()
+    emails = []
+    seen_lower = set()
     invalid = 0
     for row in csv.reader(io.StringIO(text)):
         for cell in row:
@@ -1141,14 +1155,14 @@ def parse_subscriber_csv(text):
                 continue
             if EMAIL_RE.match(value):
                 key = value.lower()
-                if key not in seen:
-                    seen.add(key)
-                    out.append(value)
+                if key not in seen_lower:
+                    seen_lower.add(key)
+                    emails.append(value)
             elif '@' in value:
                 invalid += 1
-    if not out:
+    if not emails:
         raise ValueError('No email addresses found in the CSV file.')
-    return out, invalid
+    return emails, invalid
 
 
 def save_subscribers(items):
@@ -1233,6 +1247,7 @@ def handle_subscribers(payload):
             save_subscribers(items)
         return {'ok': True, 'subscribers': items, 'private_store': True, 'removed': removed}
     if op == 'import':
+        # Calls: api/desk.py:parse_subscriber_csv (line 1142)
         emails, invalid = parse_subscriber_csv(payload.get('csv'))
         if not emails:
             raise ValueError('No email addresses found in the CSV file.')
@@ -1267,14 +1282,12 @@ def handle_subscribers(payload):
     raise ValueError('Unknown subscriber action.')
 
 
+# ===== Workflow dispatch and scheduled sends =====
+
+
 def dispatch_workflow(workflow, inputs=None, poster=None):
     """Start a workflow on GitHub. Returns None on success, or raises."""
-    token = os.getenv('GITHUB_TOKEN', '').strip()
-    if not token:
-        raise RuntimeError('The backend has no GitHub token. Add GITHUB_TOKEN in Vercel and redeploy.')
-    repo = os.getenv('GITHUB_REPO', 'StrattonSS/assetworks-newsletter-demo').strip() or 'StrattonSS/assetworks-newsletter-demo'
-    ref = os.getenv('GITHUB_REF', 'main').strip() or 'main'
-    api = os.getenv('GITHUB_API_URL', GITHUB_API).strip().rstrip('/') or GITHUB_API
+    token, repo, ref, api = github_settings()
     url = '%s/repos/%s/actions/workflows/%s/dispatches' % (api, repo, urllib.parse.quote(workflow, safe=''))
     headers = {
         'Authorization': 'Bearer ' + token,
@@ -1306,21 +1319,16 @@ _last_scheduler_dispatch = 0.0
 
 def due_scheduled(decisions, now=None):
     """Return True when any scheduled decision has reached its send time."""
-    now_dt = now or datetime.datetime.now(datetime.timezone.utc)
+    now_dt = _utc_dt(now) or _now_utc()
     if not isinstance(decisions, dict):
         return False
-    for dec in decisions.values():
-        if not isinstance(dec, dict) or dec.get('status') != 'scheduled':
+    for decision in decisions.values():
+        if not isinstance(decision, dict) or decision.get('status') != 'scheduled':
             continue
-        if claim_is_active(dec, now_dt):
+        if claim_is_active(decision, now_dt):
             continue
-        try:
-            due = datetime.datetime.fromisoformat(str(dec.get('scheduled') or '').strip().replace('Z', '+00:00'))
-        except ValueError:
-            continue
-        if due.tzinfo is None:
-            due = due.replace(tzinfo=datetime.timezone.utc)
-        if due <= now_dt:
+        due = _utc_dt(decision.get('scheduled'))
+        if due is not None and due <= now_dt:
             return True
     return False
 
@@ -1350,55 +1358,43 @@ def claim_is_active(decision, now=None):
     claim = decision.get('send_claim')
     if not isinstance(claim, dict):
         return False
-    at = _parse_dt(claim.get('at'))
-    if at is None:
+    claimed_at = _utc_dt(claim.get('at'))
+    if claimed_at is None:
         return False
-    if at.tzinfo is None:
-        at = at.replace(tzinfo=datetime.timezone.utc)
-    when = now if now is not None else datetime.datetime.now(datetime.timezone.utc)
-    if isinstance(when, str):
-        when = _parse_dt(when)
-        if when is None:
-            return False
-    if when.tzinfo is None:
-        when = when.replace(tzinfo=datetime.timezone.utc)
-    age = (when - at).total_seconds()
+    when = _utc_dt(now) if now is not None else _now_utc()
+    if when is None:
+        return False
+    age = (when - claimed_at).total_seconds()
     return -60 <= age < SEND_CLAIM_TTL_SECONDS
 
 
 def due_send_items(drafts_doc, decisions, now=None):
     """Return (draft, decision) pairs whose send time is due and not claimed by another sender."""
-    now_dt = now if now is not None else datetime.datetime.now(datetime.timezone.utc)
-    if isinstance(now_dt, str):
-        now_dt = _parse_dt(now_dt) or datetime.datetime.now(datetime.timezone.utc)
-    if now_dt.tzinfo is None:
-        now_dt = now_dt.replace(tzinfo=datetime.timezone.utc)
+    now_dt = (_utc_dt(now) if now is not None else None) or _now_utc()
     drafts = drafts_doc.get('drafts', []) if isinstance(drafts_doc, dict) else []
     if not isinstance(decisions, dict):
         return []
-    out = []
+    due_items = []
     for draft in drafts:
         if not isinstance(draft, dict) or not draft.get('id'):
             continue
-        dec = decisions.get(draft.get('id'))
-        if not isinstance(dec, dict) or dec.get('status') != 'scheduled':
+        decision = decisions.get(draft.get('id'))
+        if not isinstance(decision, dict) or decision.get('status') != 'scheduled':
             continue
-        if claim_is_active(dec, now_dt):
+        if claim_is_active(decision, now_dt):
             continue
-        due = _parse_dt(dec.get('scheduled') or '')
-        if due is None:
-            continue
-        if due.tzinfo is None:
-            due = due.replace(tzinfo=datetime.timezone.utc)
-        if due <= now_dt:
-            out.append((draft, dec))
-    out.sort(key=lambda pair: str(pair[1].get('scheduled') or ''))
-    return out
+        due = _utc_dt(decision.get('scheduled'))
+        if due is not None and due <= now_dt:
+            due_items.append((draft, decision))
+    due_items.sort(key=lambda pair: str(pair[1].get('scheduled') or ''))
+    return due_items
 
 
 def _claim_due_decision(draft_id, now_text):
     """Add a Vercel send claim to a due, unclaimed decision with a compare-and-swap write."""
-    now_dt = _parse_dt(now_text)
+    now_dt = _utc_dt(now_text)
+    if now_dt is None:
+        return None
     for _ in range(5):
         state, sha = state_read()
         if not isinstance(state, dict):
@@ -1409,7 +1405,7 @@ def _claim_due_decision(draft_id, now_text):
             return None
         if claim_is_active(dec, now_dt):
             return None
-        due = _parse_dt(dec.get('scheduled') or '')
+        due = _utc_dt(dec.get('scheduled'))
         if due is None or due > now_dt:
             return None
         claimed = dict(dec)
@@ -1559,15 +1555,13 @@ def send_due_from_vercel(state=None, now=None, transport=None):
     drafts_doc, _ = github_read_json(DRAFTS_PATH)
     drafts = drafts_doc.get('drafts', []) if isinstance(drafts_doc, dict) else []
     decisions = state.get('decisions') if isinstance(state, dict) else {}
-    now_dt = now if now is not None else datetime.datetime.now(datetime.timezone.utc)
-    if isinstance(now_dt, str):
-        now_dt = _parse_dt(now_dt) or datetime.datetime.now(datetime.timezone.utc)
-    if now_dt.tzinfo is None:
-        now_dt = now_dt.replace(tzinfo=datetime.timezone.utc)
+    now_dt = (_utc_dt(now) if now is not None else None) or _now_utc()
     try:
         max_recipients = int(os.getenv('VERCEL_SEND_MAX_RECIPIENTS', '25').strip() or '25')
     except ValueError:
         max_recipients = 25
+    # Calls: api/desk.py:due_send_items (line 1371), api/desk.py:send_email (line 431),
+    # api/desk.py:_finish_scheduled_send (line 1465)
     results = []
     started = time.monotonic()
     for draft, decision in due_send_items(drafts_doc, decisions, now_dt):
@@ -1631,6 +1625,8 @@ def tick_key_status(key):
     return hmac.compare_digest(supplied, expected)
 
 
+# ===== Daily agent backup and tick =====
+
 AGENT_BACKUP_HOUR_UTC = 14
 AGENT_CRON_HOUR_UTC = 12
 
@@ -1678,27 +1674,24 @@ def agent_runs(workflow, getter=None):
     for item in runs:
         if not isinstance(item, dict):
             continue
-        created = _parse_dt(item.get('created_at'))
+        created = _utc_dt(item.get('created_at'))
         if created is None:
             continue
-        if created.tzinfo is None:
-            created = created.replace(tzinfo=datetime.timezone.utc)
         out.append({'created': created, 'status': str(item.get('status') or '')})
     return out
 
 
 def has_automatic_draft_since(drafts_doc, since):
     """True when a draft from a scheduled run (run_source scheduled) was published at or after since."""
+    since_dt = _utc_dt(since)
+    if since_dt is None:
+        return False
     drafts = drafts_doc.get('drafts', []) if isinstance(drafts_doc, dict) else []
     for draft in drafts:
         if not isinstance(draft, dict) or draft.get('run_source') != 'scheduled':
             continue
-        created = _parse_dt(draft.get('created_at'))
-        if created is None:
-            continue
-        if created.tzinfo is None:
-            created = created.replace(tzinfo=datetime.timezone.utc)
-        if created.astimezone(datetime.timezone.utc) >= since:
+        created = _utc_dt(draft.get('created_at'))
+        if created is not None and created >= since_dt:
             return True
     return False
 
@@ -1719,12 +1712,7 @@ def ensure_daily_agent(now=None, getter=None, poster=None):
         return {'checked': False, 'started': False, 'reason': 'The agent backup trigger is off.'}
     if not os.getenv('GITHUB_TOKEN', '').strip():
         return {'checked': False, 'started': False, 'reason': 'No GitHub token.'}
-    now_dt = now if now is not None else datetime.datetime.now(datetime.timezone.utc)
-    if isinstance(now_dt, str):
-        now_dt = _parse_dt(now_dt) or datetime.datetime.now(datetime.timezone.utc)
-    if now_dt.tzinfo is None:
-        now_dt = now_dt.replace(tzinfo=datetime.timezone.utc)
-    now_dt = now_dt.astimezone(datetime.timezone.utc)
+    now_dt = (_utc_dt(now) if now is not None else None) or _now_utc()
     if now_dt.hour < hour:
         return {'checked': True, 'started': False, 'reason': 'Before the backup hour.'}
     workflow = os.getenv('GITHUB_WORKFLOW', 'newsletter.yml').strip() or 'newsletter.yml'
@@ -1751,6 +1739,7 @@ def handle_tick(key):
     """Handle one external cron tick. Sends due drafts, starts the backup scheduler, and backs up the daily agent run."""
     if not tick_key_status(key):
         return 403, {'ok': False, 'error': 'The tick key is not correct.'}
+    # Calls: api/desk.py:handle_due_drafts (line 1594), api/desk.py:ensure_daily_agent (line 1699)
     purged = []
     purge_error = ''
     try:
@@ -1779,6 +1768,9 @@ def dispatch_run(poster=None, steering=''):
         inputs['steering'] = note
     dispatch_workflow(workflow, inputs, poster=poster)
     return {'ok': True, 'message': 'Agent run started on GitHub. It takes about 1 to 2 minutes. The new draft shows here when it is done.'}
+
+
+# ===== Run status and progress =====
 
 
 def run_status():
@@ -1848,6 +1840,7 @@ def run_status():
         'url': str(latest.get('html_url') or ''),
         'created_at': str(latest.get('created_at') or ''),
     }
+    # Calls: api/desk.py:read_agent_progress (line 1863)
     live = read_agent_progress(repo, run)
     if live:
         run['stage'] = live['stage']
@@ -1941,6 +1934,8 @@ def dispatch_compile(selections, notes='', poster=None):
     return {'ok': True, 'message': 'Combining the picks on GitHub. It takes about 1 to 2 minutes. The new draft shows here when it is done.'}
 
 
+# ===== Authentication =====
+
 HASH_PREFIX = 'pbkdf2_sha256'
 DEFAULT_ITERATIONS = 210000
 
@@ -2003,15 +1998,16 @@ def load_env_users():
     return users
 
 
-def demo_login_active():
+def demo_login_active(env_users=None):
     """The demo account needs ALLOW_DEMO_LOGIN=1 and no real account configured."""
-    return os.getenv('ALLOW_DEMO_LOGIN', '').strip() == '1' and not bool(load_env_users())
+    has_env_users = bool(load_env_users() if env_users is None else env_users)
+    return os.getenv('ALLOW_DEMO_LOGIN', '').strip() == '1' and not has_env_users
 
 
 def load_users():
     """Return {username: secret}. Includes the demo account when no env account is set."""
     users = load_env_users()
-    if not users and demo_login_active():
+    if not users and demo_login_active(users):
         users[DEMO_USERNAME] = DEMO_PASSWORD
     return users
 
@@ -2118,7 +2114,9 @@ def public_health():
 
 
 def capabilities(username=None):
-    has_model = bool(os.getenv('GROQ_API_KEY') or os.getenv('OPENROUTER_API_KEY') or os.getenv('GEMINI_API_KEY') or (os.getenv('CLOUDFLARE_ACCOUNT_ID') and os.getenv('CLOUDFLARE_API_TOKEN')))
+    has_cloudflare_keys = os.getenv('CLOUDFLARE_ACCOUNT_ID') and os.getenv('CLOUDFLARE_API_TOKEN')
+    has_model = bool(os.getenv('GROQ_API_KEY') or os.getenv('OPENROUTER_API_KEY')
+                     or os.getenv('GEMINI_API_KEY') or has_cloudflare_keys)
     email_ready = bool(os.getenv('BREVO_API_KEY', '').strip())
     token_ready = bool(os.getenv('GITHUB_TOKEN', '').strip())
     out = {
@@ -2156,6 +2154,9 @@ def handle_login(username, password):
     }
 
 
+# ===== HTTP handler =====
+
+
 class handler(BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
 
@@ -2188,6 +2189,8 @@ class handler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
+        # Calls: api/desk.py:handle_tick (line 1738), api/desk.py:public_state_response (line 947),
+        # api/desk.py:state_response (line 1611), api/desk.py:capabilities (line 2116)
         query = parse_qs(urlparse(self.path).query)
         action = (query.get('action') or ['health'])[0] or 'health'
         if action == 'tick':
@@ -2224,6 +2227,8 @@ class handler(BaseHTTPRequestHandler):
         self._json(200, capabilities(username))
 
     def do_POST(self):
+        # Calls: api/desk.py:handle_login (line 2140), api/desk.py:save_decision (line 958),
+        # api/desk.py:send_email (line 431), api/desk.py:record_manual_send (line 1505)
         try:
             length = int(self.headers.get('Content-Length') or 0)
             if length <= 0 or length > MAX_BODY:

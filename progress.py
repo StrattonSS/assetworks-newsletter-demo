@@ -5,6 +5,8 @@ and the desk page polls it to show the agent's steps.
 """
 import datetime, json, pathlib, threading
 
+# ===== Shared progress file =====
+
 ROOT = pathlib.Path(__file__).parent
 PATH = ROOT / 'output' / 'progress.json'
 LOCK = threading.Lock()
@@ -54,6 +56,9 @@ def start(stage='Starting the agent'):
     return doc
 
 
+# ===== Run lifecycle =====
+
+
 def step(label, status='running', detail=''):
     """Add or update a step. A new running step closes the previous running step."""
     with LOCK:
@@ -73,13 +78,14 @@ def step(label, status='running', detail=''):
         if existing is None:
             existing = {'label': label}
             steps.append(existing)
+        now = _now()
         existing['status'] = status
         existing['detail'] = str(detail or '')[:240]
-        existing['at'] = _now()
+        existing['at'] = now
         doc['steps'] = steps
         doc['stage'] = label
         doc['detail'] = str(detail or '')[:240]
-        doc['updated_at'] = _now()
+        doc['updated_at'] = now
         if status == 'running':
             doc['running'] = True
         if status == 'failed':

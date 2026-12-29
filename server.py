@@ -3,7 +3,7 @@
 Run: python server.py      (then open http://127.0.0.1:8780)
 The GitHub Pages site has no server. There, the page shows the manual workflow steps instead.
 """
-import http.server, importlib.util, json, os, pathlib, subprocess, sys, threading
+import http.server, importlib.util, json, os, pathlib, subprocess, sys, threading, time
 from urllib.parse import parse_qs, urlparse
 
 import desk_store, progress, scheduler
@@ -15,7 +15,6 @@ ROOT = pathlib.Path(__file__).parent
 DOCS = ROOT / 'docs'
 HOST, PORT = '127.0.0.1', 8780
 MAX_BODY = 80000
-ROOT_DIR = pathlib.Path(__file__).parent
 RUN_LOCK = threading.Lock()
 CLICK_SPEC = importlib.util.spec_from_file_location('click_api', ROOT / 'api' / 'click.py')
 click_api = importlib.util.module_from_spec(CLICK_SPEC)
@@ -28,8 +27,12 @@ unsubscribe_api = importlib.util.module_from_spec(UNSUB_SPEC)
 UNSUB_SPEC.loader.exec_module(unsubscribe_api)
 
 
+# ===== Local server helpers =====
+
+
 def run_agent_now(steering=''):
     """Run the live agent, then publish its draft. Returns the publish message."""
+    # Calls: agent.py:main (line 1695), then publish.py:main (line 285).
     if not RUN_LOCK.acquire(blocking=False):
         raise RuntimeError('An agent run is already in progress. Wait for it to finish.')
     progress.start('Starting the agent')
@@ -38,13 +41,13 @@ def run_agent_now(steering=''):
         note = ' '.join(str(steering or '').split())[:500]
         if note:
             env['STEERING_NOTE'] = note
-        proc = subprocess.run([sys.executable, 'agent.py', '--live'], cwd=str(ROOT_DIR),
+        proc = subprocess.run([sys.executable, 'agent.py', '--live'], cwd=str(ROOT),
                               capture_output=True, text=True, timeout=300, env=env)
         if proc.returncode != 0:
             lines = (proc.stderr or proc.stdout or '').strip().splitlines()
             raise RuntimeError(lines[-1][:300] if lines else 'The agent run failed.')
         progress.step('Publishing the draft to the desk', 'running')
-        pub = subprocess.run([sys.executable, 'publish.py'], cwd=str(ROOT_DIR),
+        pub = subprocess.run([sys.executable, 'publish.py'], cwd=str(ROOT),
                              capture_output=True, text=True, timeout=60, env=env)
         if pub.returncode != 0:
             lines = (pub.stderr or pub.stdout or '').strip().splitlines()
@@ -68,12 +71,17 @@ def email_ready():
     return bool(os.getenv('BREVO_API_KEY') and os.getenv('EMAIL_FROM'))
 
 
+def ai_ready():
+    return bool(os.getenv('GROQ_API_KEY') or os.getenv('OPENROUTER_API_KEY') or os.getenv('GEMINI_API_KEY') or
+                (os.getenv('CLOUDFLARE_ACCOUNT_ID') and os.getenv('CLOUDFLARE_API_TOKEN')))
+
+
 def start_scheduler():
     """Send due scheduled drafts locally every 20 seconds when Brevo is configured."""
     if not os.getenv('BREVO_API_KEY', '').strip():
         return
+
     def loop():
-        import time
         while True:
             try:
                 for item in scheduler.run_local():
@@ -85,6 +93,9 @@ def start_scheduler():
                 print('Scheduled sender error:', str(exc)[:200])
             time.sleep(20)
     threading.Thread(target=loop, daemon=True).start()
+
+
+# ===== HTTP handler =====
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -100,6 +111,15 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.send_header('Content-Type', 'application/json; charset=utf-8')
         self.send_header('Content-Length', str(len(body)))
         self.send_header('Cache-Control', 'no-store')
+        self.end_headers()
+        self.wfile.write(body)
+
+    def send_html(self, code, body):
+        if isinstance(body, str):
+            body = body.encode('utf8')
+        self.send_response(code)
+        self.send_header('Content-Type', 'text/html; charset=utf-8')
+        self.send_header('Content-Length', str(len(body)))
         self.end_headers()
         self.wfile.write(body)
 
@@ -157,12 +177,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             try:
                 unsubscribe_api.handle_local_unsubscribe(token, ROOT / 'state')
             except Exception:
-                body = b'<!doctype html><html><body><h1>Invalid unsubscribe link</h1></body></html>'
-                self.send_response(400)
-                self.send_header('Content-Type', 'text/html; charset=utf-8')
-                self.send_header('Content-Length', str(len(body)))
-                self.end_headers()
-                self.wfile.write(body)
+                self.send_html(400, b'<!doctype html><html><body><h1>Invalid unsubscribe link</h1></body></html>')
                 return
             body = ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
                     '<meta name="viewport" content="width=device-width, initial-scale=1">'
@@ -175,16 +190,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                     '<button type="submit" style="background:#8e1537;color:#ffffff;border:0;border-radius:6px;'
                     'padding:10px 18px;font-size:14px;font-weight:bold;cursor:pointer">Resubscribe</button>'
                     '<input type="hidden" name="action" value="resubscribe"></form>'
-                    '</body></html>' % token).encode('utf8')
-            self.send_response(200)
-            self.send_header('Content-Type', 'text/html; charset=utf-8')
-            self.send_header('Content-Length', str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
+                    '</body></html>' % token)
+            self.send_html(200, body)
             return
         if path == '/api/health':
-            has_keys = bool(os.getenv('GROQ_API_KEY') or os.getenv('OPENROUTER_API_KEY') or os.getenv('GEMINI_API_KEY') or (os.getenv('CLOUDFLARE_ACCOUNT_ID') and os.getenv('CLOUDFLARE_API_TOKEN')))
-            self.send_json(200, {'ok': True, 'mode': 'local', 'ai_ready': has_keys, 'email_ready': email_ready(),
+            self.send_json(200, {'ok': True, 'mode': 'local', 'ai_ready': ai_ready(), 'email_ready': email_ready(),
                                  'state_ready': True, 'schedule_ready': True,
                                  'required_approvals': desk_store.required_approvals()})
             return
@@ -227,19 +237,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 try:
                     unsubscribe_api.handle_local_resubscribe(token, ROOT / 'state')
                 except Exception:
-                    body = b'<!doctype html><html><body><h1>Invalid unsubscribe link</h1></body></html>'
-                    self.send_response(400)
-                    self.send_header('Content-Type', 'text/html; charset=utf-8')
-                    self.send_header('Content-Length', str(len(body)))
-                    self.end_headers()
-                    self.wfile.write(body)
+                    self.send_html(400, b'<!doctype html><html><body><h1>Invalid unsubscribe link</h1></body></html>')
                     return
-                body = b'<!doctype html><html><body><h1>You are subscribed again</h1></body></html>'
-                self.send_response(200)
-                self.send_header('Content-Type', 'text/html; charset=utf-8')
-                self.send_header('Content-Length', str(len(body)))
-                self.end_headers()
-                self.wfile.write(body)
+                self.send_html(200, b'<!doctype html><html><body><h1>You are subscribed again</h1></body></html>')
                 return
             if path == '/api/state':
                 try:
@@ -402,12 +402,15 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         super().end_headers()
 
 
+# ===== Entry point =====
+
+
 def main():
     load_env_file()
     port = int(os.getenv('PORT', PORT))
     server = http.server.ThreadingHTTPServer((HOST, port), Handler)
     print('Local editorial desk: http://%s:%d' % (HOST, port))
-    print('AI keys found:', bool(os.getenv('GROQ_API_KEY') or os.getenv('OPENROUTER_API_KEY') or os.getenv('GEMINI_API_KEY') or (os.getenv('CLOUDFLARE_ACCOUNT_ID') and os.getenv('CLOUDFLARE_API_TOKEN'))))
+    print('AI keys found:', ai_ready())
     print('Email keys found:', email_ready())
     try:
         removed = desk_store.purge_local_discarded()

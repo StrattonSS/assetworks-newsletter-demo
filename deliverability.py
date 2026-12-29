@@ -12,6 +12,8 @@ unsubscribe link, a mailing address, and common spam words.
 """
 import argparse, json, sys, urllib.error, urllib.parse, urllib.request
 
+# ===== DNS lookup =====
+
 
 def dns_txt(name, resolver='https://cloudflare-dns.com/dns-query', fetcher=None):
     """Return a list of TXT strings for a DNS name, or raise RuntimeError."""
@@ -41,6 +43,9 @@ def dns_txt(name, resolver='https://cloudflare-dns.com/dns-query', fetcher=None)
                 text = text[1:-1]
             records.append(text.replace('" "', ''))
     return records
+
+
+# ===== Domain checks =====
 
 
 def check_domain(domain, dkim_selector='', fetcher=None, resolver='https://cloudflare-dns.com/dns-query'):
@@ -77,7 +82,11 @@ def check_domain(domain, dkim_selector='', fetcher=None, resolver='https://cloud
     return report
 
 
+# ===== CLI =====
+
+
 def main():
+    # Calls: deliverability.py:check_domain (line 51).
     parser = argparse.ArgumentParser(description='Check SPF, DMARC, and DKIM for a sender domain.')
     parser.add_argument('--domain', required=True, help='Sender domain, for example example.com')
     parser.add_argument('--dkim-selector', default='', help='DKIM selector from your email provider (Brevo shows it in Domains)')

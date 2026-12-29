@@ -14,6 +14,8 @@ import argparse, hashlib, hmac, html, json, os, pathlib, re, sys, urllib.error, 
 from agent import CONTACT, CONTACT_URL, EVENTS_URL, is_story_url
 from publish import add_history, now_iso, read_json, write_json
 
+# ===== Constants and small helpers =====
+
 ROOT = pathlib.Path(__file__).parent
 DATA = ROOT / 'docs' / 'data'
 ENV_FILE = ROOT / '.env'
@@ -217,6 +219,9 @@ def normalize_draft(raw):
     }
 
 
+# ===== Email rendering =====
+
+
 def _esc(value):
     return html.escape(str(value or ''), quote=True)
 
@@ -329,6 +334,9 @@ def render_email(draft, recipient_email=''):
     return subject, preheader, html_doc, '\n'.join(lines)
 
 
+# ===== Email checks =====
+
+
 def check_email(draft):
     """Return inbox and accessibility checks for the rendered email."""
     checks = []
@@ -391,6 +399,9 @@ def check_email(draft):
     return {'ok': ok, 'checks': checks}
 
 
+# ===== Brevo transport =====
+
+
 def _request(method, url, headers, data=None):
     request = urllib.request.Request(url, data=data, headers=headers, method=method)
     try:
@@ -441,8 +452,14 @@ def send_email(draft, recipients, transport=None, api_key=None, sender=None, sen
     clean = normalize_draft(draft)
     addresses = parse_recipients(recipients, limit=200)
     blocked = load_suppressed() if suppressed is None else {str(h) for h in suppressed}
-    skipped = [a for a in addresses if email_hash(a) in blocked]
-    addresses = [a for a in addresses if email_hash(a) not in blocked]
+    skipped = []
+    active_addresses = []
+    for address in addresses:
+        if email_hash(address) in blocked:
+            skipped.append(address)
+        else:
+            active_addresses.append(address)
+    addresses = active_addresses
     if not addresses:
         raise RuntimeError('All recipients have unsubscribed.' if skipped else 'Add at least one email address.')
     post = transport or _post
@@ -475,6 +492,9 @@ def send_email(draft, recipients, transport=None, api_key=None, sender=None, sen
             'details': sent, 'subject': clean['subject']}
 
 
+# ===== Draft lookup and CLI =====
+
+
 def find_draft(draft_id):
     draft_id = str(draft_id or '').strip()
     doc = read_json(DATA / 'drafts.json', {'drafts': []})
@@ -505,6 +525,7 @@ def send_from_files(draft_id, recipients, record=True, transport=None):
 
 
 def main():
+    # Calls: send.py:send_from_files (line 508), then send.py:send_email (line 446).
     parser = argparse.ArgumentParser(description='Send a newsletter draft as a test email.')
     parser.add_argument('--draft', required=True, help='Draft ID from docs/data/drafts.json')
     parser.add_argument('--to', required=True, help='One or more email addresses, separated by commas')

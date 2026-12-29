@@ -9,16 +9,18 @@ from unittest import mock
 import agent
 
 
-def story(sid, heading, summary):
+# Shared test data
+
+def story_item(sid, heading, summary):
     return {'id': str(sid), 'heading': heading, 'summary': summary, 'reason': 'Useful for campus teams.', 'cta': 'Read the full article'}
 
 
-def reply(ids, spot='1'):
+def draft_reply(ids, spot='1'):
     return {
         'subject': 'Campus facilities update',
         'preheader': 'News and events for higher education facilities teams',
         'intro': 'This issue covers practical facilities topics for campus leaders.',
-        'stories': [story(i, 'Story heading ' + str(i), 'This summary has enough words to pass the minimum word count for a story summary in the draft.') for i in ids],
+        'stories': [story_item(i, 'Story heading ' + str(i), 'This summary has enough words to pass the minimum word count for a story summary in the draft.') for i in ids],
         'events': ['1'],
         'spotlight': {'id': str(spot), 'heading': 'Spotlight heading', 'summary': 'This product summary has enough words to pass the minimum word count for a spotlight.', 'reason': 'Useful highlight.', 'cta': 'Explore the product'},
     }
@@ -65,13 +67,13 @@ class DraftGuardTests(unittest.TestCase):
         items, events_list, products_list = base_fixtures()
         calls = []
 
-        def fake(items_, events_, products_, seen, recent, existing, hint='', feedback=None, steering=''):
+        def fake_generator(items_, events_, products_, seen, recent, existing, hint='', feedback=None, steering=''):
             calls.append(hint)
             if len(calls) == 1:
-                return reply(['1', '3']), []
-            return reply(['1', '2']), []
+                return draft_reply(['1', '3']), []
+            return draft_reply(['1', '2']), []
 
-        draft, _ = agent.generate_draft(items, events_list, products_list, set(), [], [], generator=fake)
+        draft, _ = agent.generate_draft(items, events_list, products_list, set(), [], [], generator=fake_generator)
         self.assertEqual(len(calls), 2)
         self.assertIn('same source', calls[1])
         self.assertEqual([s['url'] for s in draft['stories']], [items[0]['url'], items[1]['url']])
@@ -81,13 +83,13 @@ class DraftGuardTests(unittest.TestCase):
         existing = [{'subject': 'Old', 'stories': [{'title': 'Campus energy management trends 2027', 'heading': 'A look at campus energy', 'url': 'https://www.goassetworks.com/blog/old-energy'}], 'spotlight': ''}]
         calls = []
 
-        def fake(items_, events_, products_, seen, recent, existing_, hint='', feedback=None, steering=''):
+        def fake_generator(items_, events_, products_, seen, recent, existing_, hint='', feedback=None, steering=''):
             calls.append(hint)
             if len(calls) == 1:
-                return reply(['3', '2']), []
-            return reply(['1', '2']), []
+                return draft_reply(['3', '2']), []
+            return draft_reply(['1', '2']), []
 
-        draft, _ = agent.generate_draft(items, events_list, products_list, set(), [], existing, generator=fake)
+        draft, _ = agent.generate_draft(items, events_list, products_list, set(), [], existing, generator=fake_generator)
         self.assertEqual(len(calls), 2)
         self.assertIn('too close', calls[1])
         self.assertEqual(len(draft['stories']), 2)
@@ -96,22 +98,22 @@ class DraftGuardTests(unittest.TestCase):
         items, events_list, products_list = base_fixtures()
         calls = []
 
-        def fake(items_, events_, products_, seen, recent, existing, hint='', feedback=None, steering=''):
+        def fake_generator(items_, events_, products_, seen, recent, existing, hint='', feedback=None, steering=''):
             calls.append(hint)
             if len(calls) == 1:
-                data = reply(['1', '2'])
+                data = draft_reply(['1', '2'])
                 data['stories'] = []
                 return data, []
-            return reply(['1', '2']), []
+            return draft_reply(['1', '2']), []
 
-        draft, _ = agent.generate_draft(items, events_list, products_list, set(), [], [], generator=fake)
+        draft, _ = agent.generate_draft(items, events_list, products_list, set(), [], [], generator=fake_generator)
         self.assertEqual(len(calls), 2)
         self.assertIn('Missing stories', calls[1])
         self.assertEqual(len(draft['stories']), 2)
 
     def test_validate_draft_ignores_model_urls(self):
         items, events_list, products_list = base_fixtures()
-        data = reply(['1', '2'])
+        data = draft_reply(['1', '2'])
         data['stories'][0]['url'] = 'https://evil.example/phish'
         data['spotlight']['url'] = 'https://evil.example/product'
         draft = agent.validate_draft(data, items, events_list, products_list, set())
@@ -142,13 +144,13 @@ class AgentLoopTests(unittest.TestCase):
         items, events_list, products_list = base_fixtures()
         calls = []
 
-        def fake(*args, **kwargs):
+        def fake_generator(*args, **kwargs):
             calls.append(args[6] if len(args) > 6 else kwargs.get('hint', ''))
             if len(calls) == 1:
                 raise ValueError('Agent iteration limit')
-            return reply(['1', '2']), []
+            return draft_reply(['1', '2']), []
 
-        draft, _ = agent.generate_draft(items, events_list, products_list, set(), [], [], generator=fake)
+        draft, _ = agent.generate_draft(items, events_list, products_list, set(), [], [], generator=fake_generator)
         self.assertEqual(len(calls), 2)
         self.assertIn('iteration limit', calls[1].lower())
         self.assertEqual(len(draft['stories']), 2)
@@ -162,7 +164,7 @@ class TwoTurnTests(unittest.TestCase):
             {'id': 'c2', 'type': 'function', 'function': {'name': 'get_events', 'arguments': '{}'}},
             {'id': 'c3', 'type': 'function', 'function': {'name': 'get_products', 'arguments': '{}'}},
         ]}
-        final = {'role': 'assistant', 'content': json.dumps(reply(['1', '2']))}
+        final = {'role': 'assistant', 'content': json.dumps(draft_reply(['1', '2']))}
         model_calls = []
         captured = {}
 
@@ -201,8 +203,8 @@ class RepairTests(unittest.TestCase):
         items, events_list, products_list = base_fixtures()
         tool_call = {'role': 'assistant', 'content': '', 'tool_calls': [
             {'id': 'c1', 'type': 'function', 'function': {'name': 'get_candidates', 'arguments': '{}'}}]}
-        first_reply = {'role': 'assistant', 'content': json.dumps(reply(['1', '3']))}
-        fixed_reply = {'role': 'assistant', 'content': json.dumps(reply(['1', '2']))}
+        first_reply = {'role': 'assistant', 'content': json.dumps(draft_reply(['1', '3']))}
+        fixed_reply = {'role': 'assistant', 'content': json.dumps(draft_reply(['1', '2']))}
         tool_flags = []
         replies = [first_reply, fixed_reply]
         captured = []
@@ -231,7 +233,7 @@ class RepairTests(unittest.TestCase):
 
     def test_missing_spotlight_is_filled_from_saved_product_data(self):
         items, events_list, products_list = base_fixtures()
-        data = reply(['1', '2'])
+        data = draft_reply(['1', '2'])
         del data['spotlight']
         draft = agent.validate_draft(data, items, events_list, products_list, set())
         self.assertEqual(draft['spotlight']['product'], 'AiM IQ')
@@ -239,7 +241,7 @@ class RepairTests(unittest.TestCase):
         self.assertTrue(draft['spotlight']['summary'].startswith('Business intelligence for facilities.'))
         self.assertEqual(draft['spotlight']['url'], products_list[0]['url'])
         # A spotlight sent as a product name string is also rebuilt from saved data.
-        data = reply(['1', '2'], spot=1)
+        data = draft_reply(['1', '2'], spot=1)
         data['spotlight'] = 'AiM IQ'
         draft = agent.validate_draft(data, items, events_list, products_list, set())
         self.assertEqual(draft['spotlight']['product'], 'AiM IQ')
@@ -248,10 +250,10 @@ class RepairTests(unittest.TestCase):
         items, events_list, products_list = base_fixtures()
         tool_call = {'role': 'assistant', 'content': '', 'tool_calls': [
             {'id': 'c1', 'type': 'function', 'function': {'name': 'get_candidates', 'arguments': '{}'}}]}
-        bad = reply(['1', '2'])
+        bad = draft_reply(['1', '2'])
         bad['stories'][0]['id'] = '9'
         first_reply = {'role': 'assistant', 'content': json.dumps(bad)}
-        fixed_reply = {'role': 'assistant', 'content': json.dumps(reply(['1', '2']))}
+        fixed_reply = {'role': 'assistant', 'content': json.dumps(draft_reply(['1', '2']))}
         replies = [first_reply, fixed_reply]
         hints = []
 
@@ -277,7 +279,7 @@ class RepairTests(unittest.TestCase):
              'url': 'https://www.goassetworks.com/ready-request'},
         ]
         recent = {products_list[0]['url']}
-        data = reply(['1', '2'])
+        data = draft_reply(['1', '2'])
         del data['spotlight']
         draft = agent.validate_draft(data, items, events_list, more, set(), recent)
         self.assertEqual(draft['spotlight']['product'], 'ReADY Request')

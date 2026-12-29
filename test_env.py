@@ -1,3 +1,4 @@
+"""Diagnostic helper. Prints local environment values and Python paths; this is not a unit test."""
 import os
 import sys
 

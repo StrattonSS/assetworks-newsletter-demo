@@ -24,7 +24,11 @@ PAGE = ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
 RESUBSCRIBE_FORM = ('<form method="post" action="/api/unsubscribe?t=%s" style="margin-top:20px">'
                     '<button type="submit" style="background:#8e1537;color:#ffffff;border:0;border-radius:6px;'
                     'padding:10px 18px;font-size:14px;font-weight:bold;cursor:pointer">Resubscribe</button></form>')
+INVALID_LINK_MESSAGE = ('This link is not valid. Contact facilitysupport@assetworks.com '
+                        'and we will remove you from the list.')
 
+
+# --- Token validation ---
 
 def decode_token(token):
     token = str(token or '').strip().lower()
@@ -32,6 +36,8 @@ def decode_token(token):
         raise ValueError('Bad token')
     return token
 
+
+# --- GitHub storage ---
 
 def github_settings():
     token = os.getenv('GITHUB_TOKEN', '').strip()
@@ -62,7 +68,7 @@ def _headers(token):
     }
 
 
-def _read_json(path, getter=None):
+def _github_read_json(path, getter=None):
     token, repo, ref, api = github_settings()
     url = '%s/repos/%s/contents/%s?ref=%s' % (api, repo, urllib.parse.quote(path, safe='/'), urllib.parse.quote(ref, safe=''))
     status, body = getter('GET', url, _headers(token)) if getter else _request('GET', url, _headers(token))
@@ -78,7 +84,7 @@ def _read_json(path, getter=None):
         raise RuntimeError('GitHub returned invalid JSON for %s.' % path)
 
 
-def _write_json(path, obj, sha, message, poster=None):
+def _github_write_json(path, obj, sha, message, poster=None):
     token, repo, ref, api = github_settings()
     url = '%s/repos/%s/contents/%s' % (api, repo, urllib.parse.quote(path, safe='/'))
     content = json.dumps(obj, indent=2, ensure_ascii=False) + '\n'
@@ -93,6 +99,8 @@ def _write_json(path, obj, sha, message, poster=None):
     raise RuntimeError('GitHub could not save %s (HTTP %s): %s' % (path, status, body[:160]))
 
 
+# --- Suppression data ---
+
 def update_suppression_doc(doc, token, remove=False):
     if not isinstance(doc, dict):
         doc = {}
@@ -106,9 +114,9 @@ def update_suppression_doc(doc, token, remove=False):
 
 def _update_suppressions(token, remove, message, conflict, getter=None, poster=None, attempts=5):
     for _ in range(attempts):
-        doc, sha = _read_json(SUPPRESSIONS_PATH, getter=getter)
+        doc, sha = _github_read_json(SUPPRESSIONS_PATH, getter=getter)
         new_doc = update_suppression_doc(doc, token, remove=remove)
-        if new_doc == doc or _write_json(SUPPRESSIONS_PATH, new_doc, sha, message, poster=poster):
+        if new_doc == doc or _github_write_json(SUPPRESSIONS_PATH, new_doc, sha, message, poster=poster):
             return new_doc
     raise RuntimeError(conflict)
 
@@ -122,6 +130,8 @@ def record_resubscribe(token, getter=None, poster=None, attempts=5):
     return _update_suppressions(token, True, 'Record newsletter resubscribe',
                                  'Resubscribe write conflict.', getter=getter, poster=poster, attempts=attempts)
 
+
+# --- Local storage ---
 
 def _handle_local_update(token, state_dir, remove):
     token = decode_token(token)
@@ -144,6 +154,18 @@ def handle_local_resubscribe(token, state_dir):
     return _handle_local_update(token, state_dir, remove=True)
 
 
+# --- HTTP handler ---
+
+def _token_from_path(path):
+    query = urllib.parse.parse_qs(urllib.parse.urlparse(path).query)
+    return (query.get('t') or [''])[0]
+
+
+def _log_save_error(action, exc):
+    print('%s save failed: %s: %s' % (action, type(exc).__name__, exc), file=sys.stderr)
+    traceback.print_exc(file=sys.stderr)
+
+
 class handler(BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
 
@@ -160,25 +182,23 @@ class handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        query = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
-        token = (query.get('t') or [''])[0]
+        token = _token_from_path(self.path)
         try:
             token = decode_token(token)
         except ValueError:
-            self._html(400, 'Invalid unsubscribe link', 'This link is not valid. Contact facilitysupport@assetworks.com and we will remove you from the list.')
+            self._html(400, 'Invalid unsubscribe link', INVALID_LINK_MESSAGE)
             return
         try:
+            # Calls: api/unsubscribe.py:record_unsubscribe (line 124)
             record_unsubscribe(token)
         except Exception as exc:
-            print('Unsubscribe save failed: %s: %s' % (type(exc).__name__, exc), file=sys.stderr)
-            traceback.print_exc(file=sys.stderr)
+            _log_save_error('Unsubscribe', exc)
             self._html(500, 'Unsubscribe not saved', 'We could not save your unsubscribe right now. Try the link again later, or contact facilitysupport@assetworks.com and we will remove you from the list.')
             return
         self._html(200, 'You are unsubscribed', 'You will not get future newsletter demo emails from AssetWorks Facilities at this address. If you unsubscribed by mistake, select Resubscribe.', RESUBSCRIBE_FORM % html.escape(token, quote=True))
 
     def do_POST(self):
-        query = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
-        token = (query.get('t') or [''])[0]
+        token = _token_from_path(self.path)
         try:
             length = int(self.headers.get('Content-Length') or 0)
         except (TypeError, ValueError):
@@ -188,13 +208,13 @@ class handler(BaseHTTPRequestHandler):
         try:
             token = decode_token(token)
         except ValueError:
-            self._html(400, 'Invalid unsubscribe link', 'This link is not valid. Contact facilitysupport@assetworks.com and we will remove you from the list.')
+            self._html(400, 'Invalid unsubscribe link', INVALID_LINK_MESSAGE)
             return
         try:
+            # Calls: api/unsubscribe.py:record_resubscribe (line 129)
             record_resubscribe(token)
         except Exception as exc:
-            print('Resubscribe save failed: %s: %s' % (type(exc).__name__, exc), file=sys.stderr)
-            traceback.print_exc(file=sys.stderr)
+            _log_save_error('Resubscribe', exc)
             self._html(500, 'Resubscribe not saved', 'We could not save your resubscribe right now. Try again later, or contact facilitysupport@assetworks.com and we will add you back to the list.')
             return
         self._html(200, 'You are subscribed again', 'You will get future newsletter demo emails from AssetWorks Facilities at this address again.')

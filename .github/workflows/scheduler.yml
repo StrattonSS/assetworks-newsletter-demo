@@ -12,6 +12,7 @@ concurrency:
   group: newsletter-scheduler
   cancel-in-progress: false
 
+# Flow: validate private store settings, then scheduler.py sends due drafts.
 jobs:
   send-due:
     runs-on: ubuntu-latest

@@ -23,6 +23,7 @@ concurrency:
   group: newsletter-send
   cancel-in-progress: false
 
+# Flow: send.py sends one preview email, then this job commits the send record.
 jobs:
   send:
     runs-on: ubuntu-latest
