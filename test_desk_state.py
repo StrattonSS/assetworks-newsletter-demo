@@ -491,6 +491,7 @@ class TickTests(unittest.TestCase):
 
     def test_tick_runs_due_check_and_rejects_wrong_key(self):
         with mock.patch.dict(os.environ, {'TICK_KEY': 'secret-key'}), \
+             mock.patch.object(desk_api, 'purge_expired_discarded', return_value=[]) as purge, \
              mock.patch.object(desk_api, 'read_state', return_value={'ok': True, 'decisions': {}}) as reader, \
              mock.patch.object(desk_api, 'handle_due_drafts') as due, \
              mock.patch.object(desk_api, 'ensure_daily_agent', return_value={'checked': True, 'started': False, 'reason': ''}) as backup:
@@ -498,7 +499,9 @@ class TickTests(unittest.TestCase):
             self.assertEqual(code, 200)
             self.assertTrue(body['ok'])
             self.assertFalse(body['due'])
+            self.assertEqual(body['purged'], [])
             self.assertEqual(body['agent_backup'], {'checked': True, 'started': False, 'reason': ''})
+            purge.assert_called_once()
             reader.assert_called_once()
             due.assert_not_called()
             backup.assert_called_once()
@@ -506,12 +509,14 @@ class TickTests(unittest.TestCase):
             self.assertEqual(code, 403)
             self.assertFalse(body['ok'])
             self.assertEqual(reader.call_count, 1)
+            self.assertEqual(purge.call_count, 1)
 
     def test_tick_sends_when_due(self):
         state = {'ok': True, 'decisions': {'agent-1': {'status': 'scheduled', 'scheduled': '2026-12-25T11:00:00Z',
                                                        'recipients': ['a@example.com']}}}
         sent = [{'draft_id': 'agent-1', 'status': 'sent', 'count': 1}]
         with mock.patch.dict(os.environ, {'TICK_KEY': ''}), \
+             mock.patch.object(desk_api, 'purge_expired_discarded', return_value=['old-draft']), \
              mock.patch.object(desk_api, 'read_state', return_value=state), \
              mock.patch.object(desk_api, 'handle_due_drafts', return_value=(sent, False, state)) as due, \
              mock.patch.object(desk_api, 'ensure_daily_agent', return_value={'checked': True, 'started': False, 'reason': ''}):
@@ -519,7 +524,89 @@ class TickTests(unittest.TestCase):
         self.assertEqual(code, 200)
         self.assertTrue(body['due'])
         self.assertEqual(body['sent'], sent)
+        self.assertEqual(body['purged'], ['old-draft'])
         due.assert_called_once()
+
+
+class DiscardCleanupTests(unittest.TestCase):
+    def _discarded(self, at, feedback_at=None, feedback_note='Keep this note'):
+        decision = desk_store.merge_decision({}, {'status': 'discarded'}, now=at, approver='alice')
+        if feedback_at:
+            decision = desk_store.merge_decision(decision,
+                                                 {'feedback': {'rating': 'up', 'note': feedback_note}},
+                                                 now=feedback_at, approver='alice')
+        return decision
+
+    def test_purge_removes_only_discarded_drafts_older_than_30_days(self):
+        drafts = {'drafts': [{'id': 'old'}, {'id': 'new'}, {'id': 'pending'}, {'id': 'old-pending'}]}
+        state = {'decisions': {
+            'old': self._discarded('2026-11-28T12:00:00Z', feedback_at='2026-12-28T12:00:00Z'),
+            'new': self._discarded('2026-12-01T12:00:00Z'),
+            'pending': {'status': 'pending', 'at': '2026-11-01T12:00:00Z'},
+            'old-pending': {'status': 'pending', 'at': '2026-11-01T12:00:00Z',
+                            'history': [{'at': '2026-11-01T12:00:00Z', 'action': 'Discarded draft'}]},
+        }}
+        new_drafts, new_state, removed = desk_store.purge_discarded(drafts, state, now='2026-12-29T12:00:00Z')
+        self.assertEqual(removed, ['old'])
+        self.assertEqual([d['id'] for d in new_drafts['drafts']], ['new', 'pending', 'old-pending'])
+        self.assertEqual(sorted(new_state['decisions']), ['new', 'old-pending', 'pending'])
+
+    def test_feedback_does_not_reset_the_discard_timer(self):
+        decision = self._discarded('2026-11-28T12:00:00Z', feedback_at='2026-12-28T12:00:00Z')
+        self.assertEqual(desk_store.expired_discarded_ids({'old': decision}, now='2026-12-29T12:00:00Z'), ['old'])
+        self.assertEqual(desk_api.expired_discarded_ids({'old': decision}, now='2026-12-29T12:00:00Z'), ['old'])
+
+    def test_permanent_delete_requires_discarded_status(self):
+        drafts = {'drafts': [{'id': 'draft-1'}]}
+        state = {'decisions': {'draft-1': {'status': 'pending'}}}
+        with self.assertRaises(ValueError):
+            desk_store.permanently_delete_discarded('draft-1', drafts, state)
+        state['decisions']['draft-1'] = self._discarded('2026-12-28T12:00:00Z')
+        new_drafts, new_state, deleted = desk_store.permanently_delete_discarded('draft-1', drafts, state)
+        self.assertEqual(deleted, 'draft-1')
+        self.assertEqual(new_drafts['drafts'], [])
+        self.assertNotIn('draft-1', new_state['decisions'])
+        with mock.patch.object(desk_api, 'state_read',
+                               return_value=({'decisions': {'draft-1': {'status': 'pending'}}}, 'sha')):
+            with self.assertRaises(ValueError):
+                desk_api.delete_discarded_draft('draft-1')
+
+    def test_api_manual_delete_removes_draft_and_decision(self):
+        state = {'decisions': {'draft-1': self._discarded('2026-12-28T12:00:00Z')}}
+        drafts = {'drafts': [{'id': 'draft-1'}, {'id': 'draft-2'}]}
+        with mock.patch.object(desk_api, 'state_read', return_value=(state, 'state-sha')), \
+             mock.patch.object(desk_api, 'github_read_json', return_value=(drafts, 'drafts-sha')), \
+             mock.patch.object(desk_api, 'github_write_json', return_value=(200, '', True)) as write_drafts, \
+             mock.patch.object(desk_api, 'state_write', return_value=(200, '', True)) as write_state:
+            saved = desk_api.delete_discarded_draft('draft-1', now='2026-12-29T12:00:00Z')
+        self.assertTrue(saved['ok'])
+        self.assertEqual(saved['deleted'], 'draft-1')
+        self.assertNotIn('draft-1', saved['decisions'])
+        saved_drafts = write_drafts.call_args[0][1]
+        self.assertEqual([d['id'] for d in saved_drafts['drafts']], ['draft-2'])
+        saved_state = write_state.call_args[0][0]
+        self.assertNotIn('draft-1', saved_state['decisions'])
+
+    def test_local_files_purge_and_delete(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            drafts_path = pathlib.Path(tmp) / 'drafts.json'
+            state_path = pathlib.Path(tmp) / 'desk.json'
+            desk_store.write_json(drafts_path, {'drafts': [{'id': 'old'}, {'id': 'keep'}]})
+            desk_store.write_json(state_path, {'updated_at': '2026-12-01T00:00:00Z', 'decisions': {
+                'old': self._discarded('2026-11-28T12:00:00Z'),
+                'keep': self._discarded('2026-12-28T12:00:00Z'),
+            }})
+            removed = desk_store.purge_local_discarded(now='2026-12-29T12:00:00Z',
+                                                       drafts_path=drafts_path, state_path=state_path)
+            self.assertEqual(removed, ['old'])
+            self.assertEqual([d['id'] for d in desk_store.read_json(drafts_path, {})['drafts']], ['keep'])
+            self.assertNotIn('old', desk_store.load_state(state_path)['decisions'])
+            saved, deleted = desk_store.delete_local_discarded('keep', now='2026-12-29T12:00:00Z',
+                                                               drafts_path=drafts_path, state_path=state_path)
+            self.assertEqual(deleted, 'keep')
+            self.assertEqual(desk_store.read_json(drafts_path, {})['drafts'], [])
+            self.assertNotIn('keep', saved['decisions'])
+
 
 
 class AgentBackupTests(unittest.TestCase):

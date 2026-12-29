@@ -92,6 +92,17 @@
           <textarea id="steering-note" class="steering-note" aria-label="Steering note for the next run" placeholder="For example: focus on energy and capital planning this week"></textarea>
         </details>
       </div>
+      <div id="mobile-helper-bar" class="mobile-helper-bar">
+        <div class="helper-buttons">
+          <button type="button" id="helper-agent-btn" class="helper-btn">Agent status</button>
+          <button type="button" id="helper-sources-btn" class="helper-btn">Source health</button>
+          <button type="button" id="helper-subs-btn" class="helper-btn">Subscribers</button>
+        </div>
+        <div class="helper-run-row">
+          <button type="button" id="run-agent-mobile" class="btn btn-small" hidden>Run agent now</button>
+          <span id="run-agent-mobile-msg" class="run-msg" role="status"></span>
+        </div>
+      </div>
     </section>
 
     <p id="sync-note" class="sync-note" role="status"></p>
@@ -259,6 +270,17 @@
           <button type="button" id="discard-cancel" class="btn secondary">Cancel</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <div id="helper-modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close="true"></div>
+    <div class="modal-window helper-window" role="dialog" aria-modal="true" aria-labelledby="helper-modal-title">
+      <div class="modal-bar">
+        <span id="helper-modal-title" class="modal-title">Details</span>
+        <button type="button" id="helper-close" class="modal-close" aria-label="Close details">&times;</button>
+      </div>
+      <div id="helper-modal-body" class="modal-body helper-body"></div>
     </div>
   </div>
 

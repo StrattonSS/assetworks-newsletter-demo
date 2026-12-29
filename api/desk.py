@@ -5,7 +5,7 @@ Routes:
     GET  /api/desk?action=state    Read the shared reviewer decisions and edits (signed in).
     GET  /api/desk?action=public_state  Read-only shared desk status for the signed-out page (no email addresses).
     GET  /api/desk?action=tick      External cron tick; sends due drafts, starts the backup scheduler, and starts the daily agent when the scheduled run is late or missing. No key needed.
-    POST /api/desk                 JSON body with "action": "login", "state", "decision", "run", "send", or "compile".
+    POST /api/desk                 JSON body with "action": "login", "state", "decision", "delete", "run", "send", or "compile".
 
 All actions except health and login need a signed login token in the
 Authorization: Bearer <token> header. Tokens come from action=login and
@@ -83,6 +83,7 @@ STATE_PATH = 'state/desk.json'
 DRAFTS_PATH = 'docs/data/drafts.json'
 TRACK_BASE_URL = 'https://assetworks-newsletter-demo.vercel.app'
 ALLOWED_STATUSES = ('pending', 'approved', 'rejected', 'scheduled', 'discarded')
+DISCARD_RETENTION_DAYS = 30
 SEND_FIELDS = ('sent_at', 'sent_count', 'sent_to', 'sent_via', 'send_error', 'failed_at')
 STATUS_PATH = 'docs/data/status.json'
 SEND_HISTORY_LIMIT = 12
@@ -964,6 +965,136 @@ def save_decision(draft_id, patch, getter=None, poster=None, now=None, approver=
     raise RuntimeError('Another reviewer saved at the same time. Try again.')
 
 
+def _utc_dt(value):
+    if value is None:
+        return None
+    dt = value if isinstance(value, datetime.datetime) else _parse_dt(value)
+    if dt is None:
+        return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=datetime.timezone.utc)
+    return dt.astimezone(datetime.timezone.utc)
+
+
+def _iso_time(value=None):
+    if isinstance(value, str) and value.strip():
+        return value.strip()
+    dt = _utc_dt(value) if value is not None else None
+    if dt is None:
+        dt = datetime.datetime.now(datetime.timezone.utc)
+    return dt.isoformat(timespec='seconds').replace('+00:00', 'Z')
+
+
+def discarded_at(decision):
+    """When this decision last moved to discarded, or None when it is not discarded."""
+    if not isinstance(decision, dict) or decision.get('status') != 'discarded':
+        return None
+    history = decision.get('history') if isinstance(decision.get('history'), list) else []
+    for item in reversed(history):
+        if isinstance(item, dict) and item.get('action') == 'Discarded draft':
+            at = _utc_dt(item.get('at'))
+            if at is not None:
+                return at
+    return _utc_dt(decision.get('at'))
+
+
+def expired_discarded_ids(decisions, now=None, days=DISCARD_RETENTION_DAYS):
+    """Draft IDs that stayed in discarded for at least days."""
+    when = _utc_dt(now) if now is not None else datetime.datetime.now(datetime.timezone.utc)
+    if when is None:
+        when = datetime.datetime.now(datetime.timezone.utc)
+    cutoff = when - datetime.timedelta(days=max(1, int(days)))
+    out = []
+    for draft_id, decision in (decisions or {}).items():
+        if not isinstance(draft_id, str):
+            continue
+        at = discarded_at(decision)
+        if at is not None and at <= cutoff:
+            out.append(draft_id)
+    return out
+
+
+def purge_discarded_docs(drafts_doc, state, now=None, days=DISCARD_RETENTION_DAYS):
+    """Remove expired discarded drafts and their decisions. Returns (drafts_doc, state, removed_ids)."""
+    decisions = state.get('decisions') if isinstance(state, dict) and isinstance(state.get('decisions'), dict) else {}
+    expired = set(expired_discarded_ids(decisions, now=now, days=days))
+    if not expired:
+        return drafts_doc, state, []
+    source = drafts_doc if isinstance(drafts_doc, dict) else {'drafts': []}
+    drafts = source.get('drafts') if isinstance(source.get('drafts'), list) else []
+    new_drafts = dict(source)
+    new_drafts['drafts'] = [d for d in drafts if not (isinstance(d, dict) and d.get('id') in expired)]
+    new_state = {'updated_at': _iso_time(now), 'decisions': {k: v for k, v in decisions.items() if k not in expired}}
+    return new_drafts, new_state, sorted(expired)
+
+
+def _remove_drafts_remote(ids, message, getter=None, poster=None):
+    ids = set(ids)
+    for _ in range(4):
+        doc, sha = github_read_json(DRAFTS_PATH, getter=getter)
+        source = doc if isinstance(doc, dict) else {'drafts': []}
+        drafts = source.get('drafts') if isinstance(source.get('drafts'), list) else []
+        kept = [d for d in drafts if not (isinstance(d, dict) and d.get('id') in ids)]
+        if len(kept) == len(drafts):
+            return True
+        payload = dict(source)
+        payload['drafts'] = kept
+        _, _, ok = github_write_json(DRAFTS_PATH, payload, sha, message, poster=poster)
+        if ok:
+            return True
+    raise RuntimeError('Another change saved at the same time. Try again.')
+
+
+def _remove_state_decisions(ids, message, now=None, getter=None, poster=None):
+    ids = set(ids)
+    at = _iso_time(now)
+    for _ in range(4):
+        state, sha = state_read(getter=getter)
+        if not isinstance(state, dict):
+            state = {}
+        decisions = state.get('decisions') if isinstance(state.get('decisions'), dict) else {}
+        payload = {'updated_at': at, 'decisions': {k: v for k, v in decisions.items() if k not in ids}}
+        if len(payload['decisions']) == len(decisions):
+            return payload
+        _, _, ok = state_write(payload, sha, message, poster=poster)
+        if ok:
+            return payload
+    raise RuntimeError('Another reviewer saved at the same time. Try again.')
+
+
+def delete_discarded_draft(draft_id, now=None, getter=None, poster=None):
+    """Permanently delete one discarded draft and its decision."""
+    draft_id = clean_text(draft_id, 120)
+    if not draft_id:
+        raise ValueError('Draft ID is missing.')
+    state, _ = state_read(getter=getter)
+    decisions = state.get('decisions') if isinstance(state, dict) and isinstance(state.get('decisions'), dict) else {}
+    decision = decisions.get(draft_id)
+    if not isinstance(decision, dict) or decision.get('status') != 'discarded':
+        raise ValueError('Only discarded drafts can be permanently removed.')
+    drafts_doc, _ = github_read_json(DRAFTS_PATH, getter=getter)
+    drafts = drafts_doc.get('drafts') if isinstance(drafts_doc, dict) and isinstance(drafts_doc.get('drafts'), list) else []
+    if not any(isinstance(d, dict) and d.get('id') == draft_id for d in drafts):
+        raise ValueError('Draft not found. Reload the page and try again.')
+    _remove_drafts_remote([draft_id], 'Permanently delete discarded draft', getter=getter, poster=poster)
+    saved = _remove_state_decisions([draft_id], 'Permanently delete discarded draft',
+                                    now=now, getter=getter, poster=poster)
+    return {'ok': True, 'deleted': draft_id, 'updated_at': saved['updated_at'],
+            'decisions': saved['decisions']}
+
+
+def purge_expired_discarded(now=None, getter=None, poster=None, days=DISCARD_RETENTION_DAYS):
+    """Permanently delete discarded drafts that stayed in discarded for at least days."""
+    drafts_doc, _ = github_read_json(DRAFTS_PATH, getter=getter)
+    state, _ = state_read(getter=getter)
+    _, _, removed = purge_discarded_docs(drafts_doc, state, now=now, days=days)
+    if not removed:
+        return []
+    _remove_drafts_remote(removed, 'Remove old discarded drafts', getter=getter, poster=poster)
+    _remove_state_decisions(removed, 'Remove old discarded drafts', now=now, getter=getter, poster=poster)
+    return removed
+
+
 def fetch_effective_draft(draft_id, getter=None):
     draft_id = clean_text(draft_id, 120)
     if not draft_id:
@@ -1620,6 +1751,12 @@ def handle_tick(key):
     """Handle one external cron tick. Sends due drafts, starts the backup scheduler, and backs up the daily agent run."""
     if not tick_key_status(key):
         return 403, {'ok': False, 'error': 'The tick key is not correct.'}
+    purged = []
+    purge_error = ''
+    try:
+        purged = purge_expired_discarded()
+    except Exception as exc:
+        purge_error = str(exc)[:200]
     state = read_state()
     due = due_scheduled(state.get('decisions'))
     sent = []
@@ -1627,7 +1764,10 @@ def handle_tick(key):
     if due:
         sent, started, _ = handle_due_drafts(state)
     agent = ensure_daily_agent()
-    return 200, {'ok': True, 'due': due, 'sent': sent, 'started': started, 'agent_backup': agent}
+    reply = {'ok': True, 'due': due, 'sent': sent, 'started': started, 'purged': purged, 'agent_backup': agent}
+    if purge_error:
+        reply['purge_error'] = purge_error
+    return 200, reply
 
 
 def dispatch_run(poster=None, steering=''):
@@ -2120,6 +2260,9 @@ class handler(BaseHTTPRequestHandler):
                 if due_scheduled(saved.get('decisions')):
                     _, _, saved = handle_due_drafts(saved)
                 self._json(200, saved)
+                return
+            if action == 'delete':
+                self._json(200, delete_discarded_draft(payload.get('draft_id')))
                 return
             if action == 'subscribers':
                 self._json(200, handle_subscribers(payload))

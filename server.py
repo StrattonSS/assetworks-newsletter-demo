@@ -192,6 +192,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.send_json(200, {'ok': True, 'progress': progress.read()})
             return
         if path == '/api/state':
+            try:
+                desk_store.purge_local_discarded()
+            except Exception:
+                pass
             state = desk_store.load_state()
             self.send_json(200, {'ok': True, 'updated_at': state['updated_at'], 'decisions': state['decisions']})
             return
@@ -199,7 +203,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def do_POST(self):
         path = urlparse(self.path).path
-        if path not in ('/api/revise', '/api/send', '/api/run', '/api/compile', '/api/state', '/api/decision', '/api/subscribers', '/api/unsubscribe'):
+        if path not in ('/api/revise', '/api/send', '/api/run', '/api/compile', '/api/state', '/api/decision', '/api/delete', '/api/subscribers', '/api/unsubscribe'):
             self.send_json(404, {'ok': False, 'error': 'Unknown path'})
             return
         try:
@@ -238,12 +242,25 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 self.wfile.write(body)
                 return
             if path == '/api/state':
+                try:
+                    desk_store.purge_local_discarded()
+                except Exception:
+                    pass
                 state = desk_store.load_state()
                 self.send_json(200, {'ok': True, 'updated_at': state['updated_at'], 'decisions': state['decisions']})
+                return
+            if path == '/api/delete':
+                saved, deleted = desk_store.delete_local_discarded(payload.get('draft_id'))
+                self.send_json(200, {'ok': True, 'deleted': deleted,
+                                     'updated_at': saved['updated_at'], 'decisions': saved['decisions']})
                 return
             if path == '/api/decision':
                 draft_id = str(payload.get('draft_id') or '')
                 draft = find_draft(draft_id)
+                try:
+                    desk_store.purge_local_discarded()
+                except Exception:
+                    pass
                 state = desk_store.load_state()
                 merged = desk_store.merge_decision(state['decisions'].get(draft_id), payload.get('patch'),
                                                    approver=str(payload.get('by') or 'local reviewer')[:120],
@@ -392,6 +409,12 @@ def main():
     print('Local editorial desk: http://%s:%d' % (HOST, port))
     print('AI keys found:', bool(os.getenv('GROQ_API_KEY') or os.getenv('OPENROUTER_API_KEY') or os.getenv('GEMINI_API_KEY') or (os.getenv('CLOUDFLARE_ACCOUNT_ID') and os.getenv('CLOUDFLARE_API_TOKEN'))))
     print('Email keys found:', email_ready())
+    try:
+        removed = desk_store.purge_local_discarded()
+        if removed:
+            print('Permanently removed %d discarded draft(s) older than 30 days.' % len(removed))
+    except Exception:
+        pass
     start_scheduler()
     try:
         server.serve_forever()

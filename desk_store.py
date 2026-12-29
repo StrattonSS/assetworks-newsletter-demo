@@ -12,6 +12,7 @@ DATA = ROOT / 'docs' / 'data'
 MAX_RECIPIENTS = 200
 SEND_CLAIM_TTL_SECONDS = 900
 MAX_TEXT = 2000
+DISCARD_RETENTION_DAYS = 30
 EMAIL_RE = re.compile(r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$')
 ALLOWED_STATUSES = ('pending', 'approved', 'rejected', 'scheduled', 'discarded')
 PATCH_KEYS = ('status', 'notes', 'scheduled', 'recipients', 'edits', 'edits_at', 'order', 'feedback', 'engagement')
@@ -515,6 +516,102 @@ def draft_by_id(draft_id):
         if isinstance(d, dict) and d.get('id') == draft_id:
             return d
     return None
+
+
+def _utc_datetime(value):
+    if value is None:
+        return None
+    dt = parse_datetime(value) if not isinstance(value, datetime.datetime) else value
+    if dt is None:
+        return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=datetime.timezone.utc)
+    return dt.astimezone(datetime.timezone.utc)
+
+
+def discarded_at(decision):
+    """When this decision last moved to discarded, or None when it is not discarded."""
+    if not isinstance(decision, dict) or decision.get('status') != 'discarded':
+        return None
+    history = decision.get('history') if isinstance(decision.get('history'), list) else []
+    for item in reversed(history):
+        if isinstance(item, dict) and item.get('action') == 'Discarded draft':
+            at = _utc_datetime(item.get('at'))
+            if at is not None:
+                return at
+    return _utc_datetime(decision.get('at'))
+
+
+def expired_discarded_ids(decisions, now=None, days=DISCARD_RETENTION_DAYS):
+    """Draft IDs that stayed in discarded for at least days."""
+    when = _utc_datetime(now) or datetime.datetime.now(datetime.timezone.utc)
+    cutoff = when - datetime.timedelta(days=max(1, int(days)))
+    out = []
+    for draft_id, decision in (decisions or {}).items():
+        if not isinstance(draft_id, str):
+            continue
+        at = discarded_at(decision)
+        if at is not None and at <= cutoff:
+            out.append(draft_id)
+    return out
+
+
+def purge_discarded(drafts_doc, state, now=None, days=DISCARD_RETENTION_DAYS):
+    """Remove expired discarded drafts and their decisions. Returns (drafts_doc, state, removed_ids)."""
+    decisions = state.get('decisions') if isinstance(state, dict) and isinstance(state.get('decisions'), dict) else {}
+    expired = set(expired_discarded_ids(decisions, now=now, days=days))
+    if not expired:
+        return drafts_doc, state, []
+    source = drafts_doc if isinstance(drafts_doc, dict) else {'drafts': []}
+    drafts = source.get('drafts') if isinstance(source.get('drafts'), list) else []
+    kept = [d for d in drafts if not (isinstance(d, dict) and d.get('id') in expired)]
+    at = now if isinstance(now, str) else (now.isoformat(timespec='seconds').replace('+00:00', 'Z') if isinstance(now, datetime.datetime) else now_iso())
+    new_drafts = dict(source)
+    new_drafts['drafts'] = kept
+    new_state = {'updated_at': at, 'decisions': {k: v for k, v in decisions.items() if k not in expired}}
+    return new_drafts, new_state, sorted(expired)
+
+
+def permanently_delete_discarded(draft_id, drafts_doc, state, now=None):
+    """Remove one discarded draft and its decision. Returns (drafts_doc, state, draft_id)."""
+    draft_id = str(draft_id or '').strip()
+    if not draft_id:
+        raise ValueError('Draft ID is missing.')
+    decisions = state.get('decisions') if isinstance(state, dict) and isinstance(state.get('decisions'), dict) else {}
+    decision = decisions.get(draft_id)
+    if not isinstance(decision, dict) or decision.get('status') != 'discarded':
+        raise ValueError('Only discarded drafts can be permanently removed.')
+    source = drafts_doc if isinstance(drafts_doc, dict) else {'drafts': []}
+    drafts = source.get('drafts') if isinstance(source.get('drafts'), list) else []
+    if not any(isinstance(d, dict) and d.get('id') == draft_id for d in drafts):
+        raise ValueError('Draft not found. Reload the page and try again.')
+    at = now if isinstance(now, str) else (now.isoformat(timespec='seconds').replace('+00:00', 'Z') if isinstance(now, datetime.datetime) else now_iso())
+    new_drafts = dict(source)
+    new_drafts['drafts'] = [d for d in drafts if not (isinstance(d, dict) and d.get('id') == draft_id)]
+    new_state = {'updated_at': at, 'decisions': {k: v for k, v in decisions.items() if k != draft_id}}
+    return new_drafts, new_state, draft_id
+
+
+def purge_local_discarded(now=None, drafts_path=None, state_path=STATE_PATH, days=DISCARD_RETENTION_DAYS):
+    """Remove expired discarded drafts from the local files. Returns the removed draft IDs."""
+    drafts_path = pathlib.Path(drafts_path) if drafts_path else DATA / 'drafts.json'
+    drafts_doc = read_json(drafts_path, {'drafts': []})
+    state = load_state(state_path)
+    new_drafts, new_state, removed = purge_discarded(drafts_doc, state, now=now, days=days)
+    if removed:
+        write_json(drafts_path, new_drafts)
+        save_state(new_state, path=state_path, now=new_state.get('updated_at'))
+    return removed
+
+
+def delete_local_discarded(draft_id, now=None, drafts_path=None, state_path=STATE_PATH):
+    """Permanently delete one discarded draft from the local files. Returns the saved state."""
+    drafts_path = pathlib.Path(drafts_path) if drafts_path else DATA / 'drafts.json'
+    drafts_doc = read_json(drafts_path, {'drafts': []})
+    state = load_state(state_path)
+    new_drafts, new_state, deleted = permanently_delete_discarded(draft_id, drafts_doc, state, now=now)
+    write_json(drafts_path, new_drafts)
+    return save_state(new_state, path=state_path, now=new_state.get('updated_at')), deleted
 
 
 def save_local_decision(draft_id, patch, path=STATE_PATH, now=None, approver=None, required=None):
