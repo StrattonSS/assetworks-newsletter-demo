@@ -28,6 +28,42 @@ def run_source():
     return ''
 
 
+CRON_HOUR_UTC = 12
+
+
+def parse_iso(value):
+    if not isinstance(value, str) or not value.strip():
+        return None
+    text = value.strip()
+    if text.endswith('Z'):
+        text = text[:-1] + '+00:00'
+    try:
+        return datetime.datetime.fromisoformat(text)
+    except ValueError:
+        return None
+
+
+def has_automatic_draft_in_cycle(drafts, when):
+    """True when a scheduled draft exists at or after the cron hour of when's cycle."""
+    if when.tzinfo is None:
+        when = when.replace(tzinfo=datetime.timezone.utc)
+    when = when.astimezone(datetime.timezone.utc)
+    start = when.replace(hour=CRON_HOUR_UTC, minute=0, second=0, microsecond=0)
+    if start > when:
+        start -= datetime.timedelta(days=1)
+    for draft in drafts:
+        if not isinstance(draft, dict) or draft.get('run_source') != 'scheduled':
+            continue
+        created = parse_iso(draft.get('created_at'))
+        if created is None:
+            continue
+        if created.tzinfo is None:
+            created = created.replace(tzinfo=datetime.timezone.utc)
+        if created.astimezone(datetime.timezone.utc) >= start:
+            return True
+    return False
+
+
 def read_json(path, default):
     try:
         return json.loads(path.read_text(encoding='utf8'))
@@ -276,6 +312,32 @@ def publish_one(report=None):
     checked = as_int(last_run.get('candidates_checked'))
     skipped = as_int(last_run.get('skipped_seen'))
     unseen = as_int(last_run.get('unseen'))
+
+    run_dt = parse_iso(run_at)
+    if run_source() == 'scheduled' and run_dt and has_automatic_draft_in_cycle(drafts, run_dt):
+        status.update({
+            'last_run': run_at,
+            'status': 'skipped',
+            'subject': '',
+            'stories': 0,
+            'mode': '',
+            'model': '',
+            'draft_id': '',
+            'work': {
+                'checked': checked,
+                'skipped': skipped,
+                'unseen': unseen,
+                'stories': 0,
+                'chosen': [],
+            },
+        })
+        add_history(status, {
+            'run_at': run_at, 'status': 'skipped', 'subject': '', 'stories': 0,
+            'mode': '', 'model': '', 'checked': checked, 'skipped': skipped,
+        })
+        write_json(DATA / 'status.json', status)
+        print('Skipped: an automatic draft is already on the desk today.')
+        return
 
     if last_run.get('status') == 'no_new_posts':
         status.update({

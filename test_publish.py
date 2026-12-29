@@ -283,6 +283,57 @@ class PublishFlowTests(unittest.TestCase):
         self.assertEqual(status['last_error'], '')
         self.assertEqual(status['alerts'], [])
 
+    def _run_ok(self, env):
+        def fake_links(urls, fetcher=None):
+            return [{'url': u, 'ok': True, 'status': 200, 'error': ''} for u in urls]
+
+        with mock.patch.dict(os.environ, env):
+            with mock.patch.object(publish, 'check_links', side_effect=fake_links):
+                publish.main()
+        drafts = json.loads((self.data / 'drafts.json').read_text(encoding='utf8'))['drafts']
+        status = json.loads((self.data / 'status.json').read_text(encoding='utf8'))
+        return drafts, status
+
+    def _today_iso(self, hours_ago=0):
+        return (publish.datetime.datetime.now(publish.datetime.timezone.utc)
+                - publish.datetime.timedelta(hours=hours_ago)).isoformat(timespec='seconds')
+
+    def _existing(self, source, created_at):
+        publish.write_json(self.data / 'drafts.json', {'drafts': [
+            {'id': 'existing-1', 'subject': 'Existing', 'run_source': source, 'created_at': created_at},
+        ]})
+
+    def test_scheduled_run_skips_when_todays_automatic_draft_exists(self):
+        self.write_report()
+        self._existing('scheduled', self._today_iso())
+        drafts, status = self._run_ok({'RUN_SOURCE': 'scheduled'})
+        self.assertEqual(len(drafts), 1)
+        self.assertEqual(status['status'], 'skipped')
+        self.assertEqual(status['history'][0]['status'], 'skipped')
+        self.assertEqual(len(status['alerts']), 1)
+        self.assertEqual(status['alerts'][0]['kind'], 'agent_failed')
+
+    def test_scheduled_run_publishes_when_only_manual_draft_exists(self):
+        self.write_report()
+        self._existing('manual', self._today_iso())
+        drafts, status = self._run_ok({'RUN_SOURCE': 'scheduled'})
+        self.assertEqual(len(drafts), 2)
+        self.assertEqual(status['status'], 'success')
+
+    def test_scheduled_run_publishes_when_automatic_draft_is_from_yesterday(self):
+        self.write_report()
+        self._existing('scheduled', self._today_iso(hours_ago=30))
+        drafts, status = self._run_ok({'RUN_SOURCE': 'scheduled'})
+        self.assertEqual(len(drafts), 2)
+        self.assertEqual(status['status'], 'success')
+
+    def test_manual_run_publishes_even_with_todays_automatic_draft(self):
+        self.write_report()
+        self._existing('scheduled', self._today_iso())
+        drafts, status = self._run_ok({'RUN_SOURCE': 'manual'})
+        self.assertEqual(len(drafts), 2)
+        self.assertEqual(status['status'], 'success')
+
     def test_record_failure_adds_alert_with_run_url(self):
         publish.write_json(self.data / 'status.json', {'history': []})
         env = {'GITHUB_SERVER_URL': 'https://github.com', 'GITHUB_REPOSITORY': 'o/r', 'GITHUB_RUN_ID': '9'}

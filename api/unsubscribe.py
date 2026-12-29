@@ -146,5 +146,6 @@ class handler(BaseHTTPRequestHandler):
         try:
             record_unsubscribe(token)
         except Exception:
-            pass
+            self._html(500, 'Unsubscribe not saved', 'We could not save your unsubscribe right now. Try the link again later, or contact facilitysupport@assetworks.com and we will remove you from the list.')
+            return
         self._html(200, 'You are unsubscribed', 'You will not get future newsletter demo emails from AssetWorks Facilities at this address.')

@@ -1125,18 +1125,9 @@
     var message;
     var tone = 'idle';
     if (!s.last_run || !s.status || s.status === 'never') {
-      message = 'No scheduled agent run yet. The sample draft is shown. The agent runs once a day on GitHub Actions.';
-    } else if (s.status === 'success') {
-      tone = 'ok';
-      message = 'Last agent run: ' + formatDate(s.last_run) + '. A new draft was published.';
-      if (s.work && s.work.archive_fallback) {
-        message += ' No new blog posts, so the draft uses recent posts, events, and a product spotlight.';
-      }
-    } else if (s.status === 'no_new_posts') {
-      message = 'Last agent run: ' + formatDate(s.last_run) + '. No new posts since the last draft.';
-    } else if (s.status === 'failed') {
-      tone = 'bad';
-      message = 'Last agent run: ' + formatDate(s.last_run) + '. The agent run failed. No draft was created.';
+      message = 'No scheduled agent run yet.';
+    } else if (s.status === 'skipped') {
+      message = 'Last agent run: ' + formatDate(s.last_run) + '. Skipped: an automatic draft is already on the desk today.';
     } else {
       message = 'Last agent run: ' + formatDate(s.last_run) + '.';
     }
