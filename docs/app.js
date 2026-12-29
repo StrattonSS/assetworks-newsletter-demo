@@ -3065,6 +3065,82 @@
     });
   }
 
+  function isMobileView() {
+    return window.matchMedia('(max-width: 760px)').matches;
+  }
+
+  function setSectionCollapsed(section, collapsed) {
+    section.classList.toggle('mobile-collapsed', collapsed);
+    var btn = section.querySelector('.collapse-toggle');
+    if (btn) {
+      btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      btn.textContent = collapsed ? 'Show' : 'Hide';
+    }
+  }
+
+  function setupMobileCollapse() {
+    var sections = document.querySelectorAll('.board-section, #click-report, #source-health, #subscriber-panel');
+    sections.forEach(function (section) {
+      var head = section.querySelector('.section-head, .source-health-head');
+      if (!head) return;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'collapse-toggle';
+      btn.setAttribute('aria-expanded', 'true');
+      btn.textContent = 'Hide';
+      btn.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        if (!isMobileView()) return;
+        setSectionCollapsed(section, !section.classList.contains('mobile-collapsed'));
+        if (!section.classList.contains('mobile-collapsed')) equalizeCards();
+      });
+      head.appendChild(btn);
+      head.classList.add('has-collapse');
+      head.addEventListener('click', function (ev) {
+        if (!isMobileView()) return;
+        if (ev.target.closest('button, a, input, textarea, select, label, summary')) return;
+        setSectionCollapsed(section, !section.classList.contains('mobile-collapsed'));
+        if (!section.classList.contains('mobile-collapsed')) equalizeCards();
+      });
+      setSectionCollapsed(section, isMobileView());
+    });
+
+    function openHashSection() {
+      if (!isMobileView()) return;
+      var target = document.getElementById((window.location.hash || '').slice(1));
+      if (!target) return;
+      var section = target.closest('.board-section, #click-report, #source-health, #subscriber-panel');
+      if (section && section.classList.contains('mobile-collapsed')) {
+        setSectionCollapsed(section, false);
+        equalizeCards();
+      }
+    }
+
+    document.addEventListener('click', function (ev) {
+      var link = ev.target.closest('a[href^="#"]');
+      if (!link) return;
+      window.setTimeout(openHashSection, 0);
+    });
+    window.addEventListener('hashchange', openHashSection);
+    openHashSection();
+
+    var wasMobile = isMobileView();
+    window.addEventListener('resize', function () {
+      var nowMobile = isMobileView();
+      if (nowMobile === wasMobile) return;
+      wasMobile = nowMobile;
+      if (nowMobile) {
+        sections.forEach(function (section) {
+          if (!section.classList.contains('mobile-collapsed')) equalizeCards();
+        });
+      } else {
+        sections.forEach(function (section) {
+          section.classList.remove('mobile-collapsed');
+        });
+      }
+    });
+  }
+
   function init() {
     if (!decisions || typeof decisions !== 'object' || Array.isArray(decisions)) decisions = {};
     if (!Array.isArray(imports)) imports = [];
@@ -3093,6 +3169,7 @@
       });
     }
     autoConnecting = !!(apiConfig.apiUrl && apiConfig.token);
+    setupMobileCollapse();
     render();
     renderConnect();
 
