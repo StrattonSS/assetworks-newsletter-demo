@@ -76,6 +76,17 @@
   var emailModalEl = document.getElementById('email-modal');
   var emailPreviewEl = document.getElementById('email-preview');
   var emailCloseEl = document.getElementById('email-close');
+  var editModalEl = document.getElementById('edit-modal');
+  var editModalBodyEl = document.getElementById('edit-modal-body');
+  var editCloseEl = document.getElementById('edit-close');
+  var editLastFocus = null;
+  var editTarget = null;
+  var scheduleModalEl = document.getElementById('schedule-modal');
+  var scheduleModalBodyEl = document.getElementById('schedule-modal-body');
+  var scheduleCloseEl = document.getElementById('schedule-close');
+  var scheduleTarget = null;
+  var scheduleLastFocus = null;
+  var scheduleAfterPreview = null;
   var discardModalEl = document.getElementById('discard-modal');
   var discardCloseEl = document.getElementById('discard-close');
   var discardCancelEl = document.getElementById('discard-cancel');
@@ -669,12 +680,219 @@
     if (!discardModalEl || discardModalEl.hidden) return;
     discardModalEl.hidden = true;
     discardTarget = null;
-    if (emailModalEl.hidden) document.body.classList.remove('modal-open');
+    if (emailModalEl.hidden && (!editModalEl || editModalEl.hidden) && (!scheduleModalEl || scheduleModalEl.hidden)) {
+      document.body.classList.remove('modal-open');
+    }
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
 
   function discardDraftAsk(d) {
     openDiscardModal(d);
+  }
+
+  function closeEditModal(d) {
+    if (!editModalEl || editModalEl.hidden) return;
+    if (!d) d = editTarget;
+    editModalEl.hidden = true;
+    if (d) editing[d.id] = false;
+    editTarget = null;
+    if (emailModalEl.hidden && (!discardModalEl || discardModalEl.hidden) && (!scheduleModalEl || scheduleModalEl.hidden)) {
+      document.body.classList.remove('modal-open');
+    }
+    if (editLastFocus && editLastFocus.focus) editLastFocus.focus();
+  }
+
+  function closeScheduleModal() {
+    if (!scheduleModalEl || scheduleModalEl.hidden) return;
+    scheduleModalEl.hidden = true;
+    scheduleTarget = null;
+    if (emailModalEl.hidden && (!discardModalEl || discardModalEl.hidden) && (!editModalEl || editModalEl.hidden)) {
+      document.body.classList.remove('modal-open');
+    }
+    if (scheduleLastFocus && scheduleLastFocus.focus) scheduleLastFocus.focus();
+  }
+
+  function openSchedulePrompt(d) {
+    scheduleTarget = d;
+    var errorEl = el('p', { class: 'error', hidden: true });
+    function fail(message) {
+      errorEl.textContent = message;
+      errorEl.hidden = false;
+    }
+    var when = el('input', { type: 'date', id: 'prompt-when-' + d.id, required: true, min: localDayValue(new Date()) });
+    var toIn = el('input', { type: 'text', id: 'prompt-to-' + d.id, placeholder: 'name@example.com, another@example.com' });
+    toIn.value = Array.isArray(d.recipients) ? d.recipients.join(', ') : '';
+    function scheduleTo(raw) {
+      errorEl.hidden = true;
+      if (!when.value) { fail('Choose a send date.'); return; }
+      var date = scheduleDate(when.value);
+      if (!date) { fail('Choose a valid date.'); return; }
+      if (date.getTime() <= Date.now()) { fail('Choose a date with 9:00 AM still ahead, or a later date.'); return; }
+      if (!raw || (Array.isArray(raw) && !raw.length)) { fail('Add at least one email address for the scheduled send.'); return; }
+      closeScheduleModal();
+      setDecision(d.id, { status: 'scheduled', scheduled: date.toISOString(), recipients: raw });
+    }
+    scheduleModalBodyEl.replaceChildren(
+      el('p', { class: 'schedule-draft-name' }, 'Approved draft: ' + (d.subject || 'Untitled draft')),
+      el('label', { for: 'prompt-when-' + d.id }, 'Send date'),
+      when,
+      el('label', { for: 'prompt-to-' + d.id }, 'Email addresses'),
+      el('div', { class: 'send-inline' },
+        toIn,
+        el('button', {
+          type: 'button',
+          class: 'btn secondary',
+          onclick: function () {
+            if (!subscribers.length) { fail('No subscribers yet. Add addresses in the Subscribers panel.'); return; }
+            scheduleTo(subscribers.slice());
+          }
+        }, 'Send to subscribers')
+      ),
+      el('p', { class: 'hint' }, 'The email goes out at 9:00 AM your local time on the date you pick. Up to 200 addresses. The saved edits and story order are used.'),
+      errorEl,
+      el('div', { class: 'actions' },
+        el('button', {
+          type: 'button',
+          class: 'btn',
+          onclick: function () { scheduleTo(toIn.value.trim()); }
+        }, 'Schedule send'),
+        el('button', {
+          type: 'button',
+          class: 'btn secondary',
+          onclick: closeScheduleModal
+        }, 'Schedule later')
+      )
+    );
+    scheduleLastFocus = document.activeElement;
+    scheduleModalEl.hidden = false;
+    document.body.classList.add('modal-open');
+    when.focus();
+  }
+
+  function openEditModal(d) {
+    var errorEl = el('p', { class: 'error', hidden: true });
+    function fail(message) {
+      errorEl.textContent = message;
+      errorEl.hidden = false;
+    }
+    var subjectIn = el('input', { type: 'text', id: 'edit-subject-' + d.id });
+    subjectIn.value = d.subject || '';
+    var preheaderIn = el('input', { type: 'text', id: 'edit-preheader-' + d.id });
+    preheaderIn.value = d.preheader || '';
+    var introIn = el('textarea', { id: 'edit-intro-' + d.id });
+    introIn.value = d.intro || '';
+    var storyFields = [];
+    var storyBlocks = d.stories.map(function (s, i) {
+      var headingIn = el('input', { type: 'text', id: 'edit-heading-' + d.id + '-' + i });
+      headingIn.value = s.heading || '';
+      var summaryIn = el('textarea', { id: 'edit-summary-' + d.id + '-' + i });
+      summaryIn.value = s.summary || '';
+      storyFields.push({ heading: headingIn, summary: summaryIn });
+      return el('div', { class: 'edit-story-block' },
+        el('p', { class: 'edit-story-title' }, 'Story ' + (i + 1)),
+        el('div', { class: 'edit-story-grid' },
+          el('div', { class: 'edit-field' },
+            el('label', { for: 'edit-heading-' + d.id + '-' + i }, 'Heading'),
+            headingIn
+          ),
+          el('div', { class: 'edit-field' },
+            el('label', { for: 'edit-summary-' + d.id + '-' + i }, 'Summary'),
+            summaryIn
+          )
+        )
+      );
+    });
+
+    var mainCol = el('div', { class: 'edit-modal-main' },
+      el('p', { class: 'edit-hint' }, 'Change the text, then save. Your edits are saved for the team and show up in the email preview and sends.'),
+      el('div', { class: 'edit-field-grid' },
+        el('div', { class: 'edit-field' },
+          el('label', { for: 'edit-subject-' + d.id }, 'Subject'),
+          subjectIn
+        ),
+        el('div', { class: 'edit-field' },
+          el('label', { for: 'edit-preheader-' + d.id }, 'Preheader'),
+          preheaderIn
+        ),
+        el('div', { class: 'edit-field edit-field-full' },
+          el('label', { for: 'edit-intro-' + d.id }, 'Intro'),
+          introIn
+        )
+      ),
+      storyBlocks,
+      errorEl,
+      el('div', { class: 'actions' },
+        el('button', {
+          type: 'button',
+          class: 'btn',
+          onclick: function () {
+            errorEl.hidden = true;
+            var subject = subjectIn.value.trim();
+            var intro = introIn.value.trim();
+            if (!subject) { fail('Add a subject.'); return; }
+            if (!intro) { fail('Add an intro.'); return; }
+            var stories = [];
+            for (var i = 0; i < storyFields.length; i++) {
+              var heading = storyFields[i].heading.value.trim();
+              var summary = storyFields[i].summary.value.trim();
+              if (!heading || !summary) { fail('Each story needs a heading and a summary.'); return; }
+              stories.push({ heading: heading, summary: summary });
+            }
+            closeEditModal(d);
+            setDecision(d.id, {
+              edits: {
+                subject: subject,
+                preheader: preheaderIn.value.trim(),
+                intro: intro,
+                stories: stories
+              },
+              edits_at: new Date().toISOString()
+            });
+          }
+        }, 'Save changes'),
+        el('button', {
+          type: 'button',
+          class: 'btn secondary',
+          onclick: function () { closeEditModal(d); }
+        }, 'Cancel')
+      )
+    );
+
+    var sideErrorEl = el('p', { class: 'error', hidden: true });
+    var notesIn = el('textarea', { id: 'edit-notes-' + d.id, placeholder: 'Tell the agent what to change, for example: make the intro shorter and add the publish date' });
+    notesIn.value = d.notes || '';
+    var sideCol = el('aside', { class: 'edit-modal-side' },
+      el('h3', { class: 'edit-side-title' }, 'Request revisions from the agent'),
+      el('p', { class: 'edit-side-hint' }, 'Write what the agent should change. It reads your notes and the source articles, then updates this draft.'),
+      el('label', { for: 'edit-notes-' + d.id }, 'Reviewer notes'),
+      notesIn,
+      sideErrorEl,
+      el('div', { class: 'actions' },
+        el('button', {
+          type: 'button',
+          class: 'btn secondary',
+          onclick: function () {
+            sideErrorEl.hidden = true;
+            if (!notesIn.value.trim()) {
+              sideErrorEl.textContent = 'Add notes so the agent knows what to change.';
+              sideErrorEl.hidden = false;
+              return;
+            }
+            var notes = notesIn.value.trim();
+            closeEditModal(d);
+            setDecision(d.id, { status: 'rejected', notes: notes });
+          }
+        }, 'Request revisions')
+      )
+    );
+
+    editModalBodyEl.replaceChildren(el('div', { class: 'edit-modal-grid' }, mainCol, sideCol));
+    editTarget = d;
+    editing[d.id] = true;
+    editLastFocus = document.activeElement;
+    editModalEl.hidden = false;
+    document.body.classList.add('modal-open');
+    subjectIn.focus();
   }
 
   function submitDiscardModal() {
@@ -1597,27 +1815,19 @@
             }
             expandedCards[d.id] = true;
             render();
-            var cardEl = document.getElementById('card-' + d.id);
-            var actionsEl = cardEl ? cardEl.querySelector('.card-actions .actions') : null;
-            if (actionsEl && actionsEl.scrollIntoView) {
-              actionsEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }
+            var approvedDraft = allDrafts().filter(function (x) { return x.id === d.id; })[0] || d;
+            var approvedCard = document.getElementById('card-' + d.id);
+            var approvedToggle = approvedCard ? approvedCard.querySelector('.card-toggle') : null;
+            scheduleAfterPreview = d.id;
+            openEmail(approvedDraft, approvedToggle);
           });
         }
       }, approveLabel));
       bar.append(el('button', {
         type: 'button',
         class: 'btn secondary',
-        onclick: function () {
-          editing[d.id] = !editing[d.id];
-          render();
-          if (editing[d.id]) {
-            var cardEl = document.getElementById('card-' + d.id);
-            var editArea = cardEl ? cardEl.querySelector('.card-actions') : null;
-            if (editArea && editArea.scrollIntoView) editArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }
-        }
-      }, editing[d.id] ? 'Close editor' : 'Edit draft'));
+        onclick: function () { openEditModal(d); }
+      }, 'Edit draft'));
     }
 
     return bar.childNodes.length ? bar : null;
@@ -1632,15 +1842,18 @@
     }
     var upActive = !!(d.feedback && d.feedback.rating === 'up');
     var downActive = !!(d.feedback && d.feedback.rating === 'down');
-    var row = el('div', { class: 'feedback-row' },
-      el('span', { class: 'feedback-label' }, 'Feedback for the agent'),
-      noteIn,
+    var actions = el('div', { class: 'feedback-actions' },
       el('button', { type: 'button', class: 'btn btn-small' + (upActive ? '' : ' secondary'), onclick: function () { send('up'); } }, 'Good pick'),
       el('button', { type: 'button', class: 'btn btn-small' + (downActive ? '' : ' secondary'), onclick: function () { send('down'); } }, 'Not useful')
     );
     if (d.feedback) {
-      row.append(el('button', { type: 'button', class: 'btn btn-small secondary', onclick: function () { setDecision(d.id, { feedback: null }); } }, 'Clear feedback'));
+      actions.append(el('button', { type: 'button', class: 'btn btn-small secondary', onclick: function () { setDecision(d.id, { feedback: null }); } }, 'Clear feedback'));
     }
+    var row = el('div', { class: 'feedback-row' },
+      el('span', { class: 'feedback-label' }, 'Feedback for the agent'),
+      noteIn,
+      actions
+    );
     wrap.append(row);
     if (d.feedback && d.feedback.note) {
       wrap.append(el('p', { class: 'feedback-note' }, 'Saved note: \u201c' + d.feedback.note + '\u201d' + (d.feedback.by ? ' \u2014 ' + d.feedback.by : '')));
@@ -1661,80 +1874,6 @@
     function fail(message) {
       errorEl.textContent = message;
       errorEl.hidden = false;
-    }
-
-    function addEditForm() {
-      var subjectIn = el('input', { type: 'text', id: 'edit-subject-' + d.id });
-      subjectIn.value = d.subject;
-      var preheaderIn = el('input', { type: 'text', id: 'edit-preheader-' + d.id });
-      preheaderIn.value = d.preheader;
-      var introIn = el('textarea', { id: 'edit-intro-' + d.id });
-      introIn.value = d.intro;
-
-      appendAll(area,
-        el('p', { class: 'edit-hint' }, localApi ? 'Change the text, then save. Your edits are saved for the team and show up in the email preview and sends.' : 'Change the text, then save. Without a connected desk API, edits stay in this browser only.'),
-        el('label', { for: 'edit-subject-' + d.id }, 'Subject'),
-        subjectIn,
-        el('label', { for: 'edit-preheader-' + d.id }, 'Preheader'),
-        preheaderIn,
-        el('label', { for: 'edit-intro-' + d.id }, 'Intro'),
-        introIn
-      );
-
-      var storyFields = [];
-      d.stories.forEach(function (s, i) {
-        var headingIn = el('input', { type: 'text', id: 'edit-heading-' + d.id + '-' + i });
-        headingIn.value = s.heading;
-        var summaryIn = el('textarea', { id: 'edit-summary-' + d.id + '-' + i });
-        summaryIn.value = s.summary;
-        storyFields.push({ heading: headingIn, summary: summaryIn });
-        appendAll(area,
-          el('p', { class: 'edit-story-title' }, 'Story ' + (i + 1)),
-          el('label', { for: 'edit-heading-' + d.id + '-' + i }, 'Heading'),
-          headingIn,
-          el('label', { for: 'edit-summary-' + d.id + '-' + i }, 'Summary'),
-          summaryIn
-        );
-      });
-
-      appendAll(area,errorEl, el('div', { class: 'actions' },
-        el('button', {
-          type: 'button',
-          class: 'btn',
-          onclick: function () {
-            errorEl.hidden = true;
-            var subject = subjectIn.value.trim();
-            var intro = introIn.value.trim();
-            if (!subject) { fail('Add a subject.'); return; }
-            if (!intro) { fail('Add an intro.'); return; }
-            var stories = [];
-            for (var i = 0; i < storyFields.length; i++) {
-              var heading = storyFields[i].heading.value.trim();
-              var summary = storyFields[i].summary.value.trim();
-              if (!heading || !summary) { fail('Each story needs a heading and a summary.'); return; }
-              stories.push({ heading: heading, summary: summary });
-            }
-            editing[d.id] = false;
-            setDecision(d.id, {
-              edits: {
-                subject: subject,
-                preheader: preheaderIn.value.trim(),
-                intro: intro,
-                stories: stories
-              },
-              edits_at: new Date().toISOString()
-            });
-          }
-        }, 'Save changes'),
-        el('button', {
-          type: 'button',
-          class: 'btn secondary',
-          onclick: function () {
-            editing[d.id] = false;
-            render();
-          }
-        }, 'Cancel')
-      ));
     }
 
     function addSendBox() {
@@ -1965,7 +2104,6 @@
         errorEl,
         pendingActions
       );
-      if (editing[d.id]) addEditForm();
       if (d.status === 'rejected') addReviseBox();
     } else if (d.status === 'approved') {
       var mode = sendMode[d.id] || '';
@@ -2469,19 +2607,43 @@
     );
   }
 
-  function openEmail(d) {
-    emailPreviewEl.replaceChildren(renderChecksPanel(d), buildEmail(d));
-    lastFocus = document.activeElement;
+  function openEmail(d, returnFocus) {
+    var emailNode = buildEmail(d);
+    var desktopBtn = el('button', { type: 'button', class: 'btn btn-small', 'aria-pressed': 'true' }, 'Desktop');
+    var mobileBtn = el('button', { type: 'button', class: 'btn btn-small secondary', 'aria-pressed': 'false' }, 'Mobile');
+    function setView(mobile) {
+      emailNode.classList.toggle('view-mobile', mobile);
+      desktopBtn.className = 'btn btn-small' + (mobile ? ' secondary' : '');
+      mobileBtn.className = 'btn btn-small' + (mobile ? '' : ' secondary');
+      desktopBtn.setAttribute('aria-pressed', mobile ? 'false' : 'true');
+      mobileBtn.setAttribute('aria-pressed', mobile ? 'true' : 'false');
+    }
+    desktopBtn.addEventListener('click', function () { setView(false); });
+    mobileBtn.addEventListener('click', function () { setView(true); });
+    var toolbar = el('div', { class: 'preview-view-bar' },
+      el('span', { class: 'preview-view-label' }, 'Preview view'),
+      el('div', { class: 'preview-view-buttons' }, desktopBtn, mobileBtn)
+    );
+    emailPreviewEl.replaceChildren(toolbar, renderChecksPanel(d), emailNode);
+    lastFocus = returnFocus || document.activeElement;
     emailModalEl.hidden = false;
     document.body.classList.add('modal-open');
     emailCloseEl.focus();
   }
 
-  function closeEmail() {
+  function closeEmail(showSchedule) {
     if (emailModalEl.hidden) return;
     emailModalEl.hidden = true;
-    if (!discardModalEl || discardModalEl.hidden) document.body.classList.remove('modal-open');
+    if ((!discardModalEl || discardModalEl.hidden) && (!editModalEl || editModalEl.hidden) && (!scheduleModalEl || scheduleModalEl.hidden)) {
+      document.body.classList.remove('modal-open');
+    }
     if (lastFocus && lastFocus.focus) lastFocus.focus();
+    var draftId = scheduleAfterPreview;
+    scheduleAfterPreview = null;
+    if (showSchedule && draftId) {
+      var approved = allDrafts().filter(function (x) { return x.id === draftId && x.status === 'approved'; })[0];
+      if (approved) openSchedulePrompt(approved);
+    }
   }
 
   function renderFailBanner(failed) {
@@ -3094,9 +3256,17 @@
     else render();
   });
 
-  emailCloseEl.addEventListener('click', closeEmail);
+  emailCloseEl.addEventListener('click', function () { closeEmail(true); });
   emailModalEl.addEventListener('click', function (event) {
-    if (event.target && event.target.getAttribute('data-close') === 'true') closeEmail();
+    if (event.target && event.target.getAttribute('data-close') === 'true') closeEmail(false);
+  });
+  if (editCloseEl) editCloseEl.addEventListener('click', function () { closeEditModal(); });
+  if (editModalEl) editModalEl.addEventListener('click', function (event) {
+    if (event.target && event.target.getAttribute('data-close') === 'true') closeEditModal();
+  });
+  if (scheduleCloseEl) scheduleCloseEl.addEventListener('click', closeScheduleModal);
+  if (scheduleModalEl) scheduleModalEl.addEventListener('click', function (event) {
+    if (event.target && event.target.getAttribute('data-close') === 'true') closeScheduleModal();
   });
   if (discardCloseEl) discardCloseEl.addEventListener('click', closeDiscardModal);
   if (discardCancelEl) discardCancelEl.addEventListener('click', closeDiscardModal);
@@ -3116,8 +3286,10 @@
   });
   document.addEventListener('keydown', function (event) {
     if (event.key !== 'Escape') return;
-    if (!emailModalEl.hidden) closeEmail();
+    if (!emailModalEl.hidden) closeEmail(false);
     else if (discardModalEl && !discardModalEl.hidden) closeDiscardModal();
+    else if (editModalEl && !editModalEl.hidden) closeEditModal();
+    else if (scheduleModalEl && !scheduleModalEl.hidden) closeScheduleModal();
   });
 
   function loadJson(url) {
