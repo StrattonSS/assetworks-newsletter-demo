@@ -260,14 +260,9 @@ def open_pixel_url(draft_id):
 
 
 def load_suppressed(getter=None):
-    repo = os.getenv('GITHUB_REPO', 'StrattonSS/assetworks-newsletter-demo').strip() or 'StrattonSS/assetworks-newsletter-demo'
-    ref = os.getenv('GITHUB_REF', 'main').strip() or 'main'
-    url = 'https://raw.githubusercontent.com/%s/%s/state/suppressions.json' % (repo, ref)
+    """Read the suppression hashes through the GitHub API so a resubscribe shows at once."""
     try:
-        status, body = (getter or _get)(url, {})
-        if status != 200:
-            return set()
-        doc = json.loads(body)
+        doc, _ = github_read_json('state/suppressions.json', getter=getter)
         if isinstance(doc, dict):
             return {str(h) for h in doc.get('hashes', []) if isinstance(h, str)}
     except Exception:
@@ -1034,6 +1029,26 @@ def save_subscribers(items):
     raise RuntimeError('Another change saved at the same time. Try again.')
 
 
+def remove_suppression_hashes(tokens, getter=None, poster=None, attempts=5):
+    """Remove email hashes from state/suppressions.json after a confirmed re-add."""
+    targets = {str(t) for t in tokens if isinstance(t, str) and t}
+    if not targets:
+        return targets
+    for _ in range(attempts):
+        doc, sha = github_read_json('state/suppressions.json', getter=getter)
+        if not isinstance(doc, dict):
+            doc = {}
+        hashes = [str(h) for h in doc.get('hashes', []) if isinstance(h, str)]
+        kept = [h for h in hashes if h not in targets]
+        if kept == hashes:
+            return targets
+        status, body, ok = github_write_json('state/suppressions.json', {'hashes': kept}, sha,
+                                             'Re-add confirmed newsletter subscriber', poster=poster)
+        if ok:
+            return targets
+    raise RuntimeError('Another change saved at the same time. Try again.')
+
+
 def filter_active_subscribers(items, blocked=None):
     """Hide addresses that unsubscribed from the subscriber count and list."""
     blocked = load_suppressed() if blocked is None else {str(h) for h in blocked}
@@ -1058,14 +1073,25 @@ def handle_subscribers(payload):
     if op == 'add':
         if not EMAIL_RE.match(email):
             raise ValueError('Invalid email address.')
-        if email_hash(email) in blocked:
-            raise ValueError('This address has unsubscribed. Use a new address.')
-        if len(items) >= MAX_SUBSCRIBERS:
+        token = email_hash(email)
+        readded = token in blocked
+        if readded:
+            if not payload.get('confirm_readd'):
+                return {'ok': True, 'needs_confirm': True, 'unsubscribed': [email], 'email': email,
+                        'subscribers': items, 'private_store': True,
+                        'message': 'This address unsubscribed from the newsletter. Confirm they asked to be readded before you add them back.'}
+            new_blocked = blocked - {token}
+            items = filter_active_subscribers(raw_items, new_blocked)
+            if email.lower() not in {x.lower() for x in items} and len(items) >= MAX_SUBSCRIBERS:
+                raise ValueError('The subscriber list is full (%d addresses).' % MAX_SUBSCRIBERS)
+            remove_suppression_hashes([token])
+            blocked = new_blocked
+        elif len(items) >= MAX_SUBSCRIBERS:
             raise ValueError('The subscriber list is full (%d addresses).' % MAX_SUBSCRIBERS)
         if email.lower() not in {x.lower() for x in items}:
             items.append(email)
             save_subscribers(items)
-        return {'ok': True, 'subscribers': items, 'private_store': True}
+        return {'ok': True, 'subscribers': items, 'private_store': True, 'readded': readded}
     if op == 'remove':
         if not email:
             raise ValueError('Email address is missing.')
@@ -1079,16 +1105,34 @@ def handle_subscribers(payload):
         emails, invalid = parse_subscriber_csv(payload.get('csv'))
         if not emails:
             raise ValueError('No email addresses found in the CSV file.')
+        blocked_emails = []
+        for address in emails:
+            if email_hash(address) in blocked and address.lower() not in {x.lower() for x in blocked_emails}:
+                blocked_emails.append(address)
+        if blocked_emails:
+            if not payload.get('confirm_readd'):
+                return {'ok': True, 'needs_confirm': True, 'unsubscribed': blocked_emails,
+                        'subscribers': items, 'private_store': True,
+                        'message': '%d address(es) in this file unsubscribed from the newsletter. Confirm they asked to be readded before you add them back.' % len(blocked_emails)}
+            new_blocked = blocked - {email_hash(x) for x in blocked_emails}
+            items = filter_active_subscribers(raw_items, new_blocked)
+        else:
+            new_blocked = blocked
         have = {x.lower() for x in items}
-        new = [x for x in emails if x.lower() not in have and email_hash(x) not in blocked]
-        duplicates = len(emails) - len(new)
+        blocked_lower = {x.lower() for x in blocked_emails}
+        new = [x for x in emails if x.lower() not in have]
+        added = len([x for x in new if x.lower() not in blocked_lower])
+        duplicates = len([x for x in emails if x.lower() in have and x.lower() not in blocked_lower])
         if len(items) + len(new) > MAX_SUBSCRIBERS:
             raise ValueError('The CSV adds %d new addresses. The list limit is %d and it has %d now.' % (len(new), MAX_SUBSCRIBERS, len(items)))
+        if blocked_emails:
+            remove_suppression_hashes({email_hash(x) for x in blocked_emails})
         if new:
             items = items + new
             save_subscribers(items)
         return {'ok': True, 'subscribers': items, 'private_store': True,
-                'added': len(new), 'duplicates': duplicates, 'invalid': invalid}
+                'added': added, 'duplicates': duplicates, 'invalid': invalid,
+                'readded': len(blocked_emails)}
     raise ValueError('Unknown subscriber action.')
 
 

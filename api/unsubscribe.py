@@ -1,10 +1,11 @@
 """Public unsubscribe endpoint for newsletter emails.
 
 GET /api/unsubscribe?t=<hash> adds the email hash to state/suppressions.json
-and shows a short confirmation page. The token is the SHA-256 hash of the
-lowercase email, so the email address never appears in the URL. Only the hash
-is stored, never the email address itself. The file is in the public repo on
-purpose so the GitHub Actions sender can read it too.
+and shows a short confirmation page with a Resubscribe button. POST to the same
+URL removes the hash so a reader can fix an accidental unsubscribe. The token
+is the SHA-256 hash of the lowercase email, so the email address never appears
+in the URL. Only the hash is stored, never the email address itself. The file
+is in the public repo on purpose so the GitHub Actions sender can read it too.
 
 This file is self-contained on purpose, so the Vercel function has no local
 imports. It uses the same GITHUB_TOKEN / GITHUB_REPO / GITHUB_REF settings as
@@ -19,7 +20,10 @@ TOKEN_RE = re.compile(r'^[0-9a-f]{64}$')
 PAGE = ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         '<title>%s</title></head><body style="font-family:Arial,sans-serif;padding:32px;color:#323e48">'
-        '<h1>%s</h1><p>%s</p></body></html>')
+        '<h1>%s</h1><p>%s</p>%s</body></html>')
+RESUBSCRIBE_FORM = ('<form method="post" action="/api/unsubscribe?t=%s" style="margin-top:20px">'
+                    '<button type="submit" style="background:#8e1537;color:#ffffff;border:0;border-radius:6px;'
+                    'padding:10px 18px;font-size:14px;font-weight:bold;cursor:pointer">Resubscribe</button></form>')
 
 
 def decode_token(token):
@@ -89,35 +93,55 @@ def _write_json(path, obj, sha, message, poster=None):
     raise RuntimeError('GitHub could not save %s (HTTP %s): %s' % (path, status, body[:160]))
 
 
-def update_suppression_doc(doc, token):
+def update_suppression_doc(doc, token, remove=False):
     if not isinstance(doc, dict):
         doc = {}
     hashes = [str(h) for h in doc.get('hashes', []) if isinstance(h, str)]
-    if token not in hashes:
+    if remove:
+        hashes = [h for h in hashes if h != token]
+    elif token not in hashes:
         hashes.append(token)
     return {'hashes': hashes}
 
 
-def record_unsubscribe(token, getter=None, poster=None, attempts=5):
+def _update_suppressions(token, remove, message, conflict, getter=None, poster=None, attempts=5):
     for _ in range(attempts):
         doc, sha = _read_json(SUPPRESSIONS_PATH, getter=getter)
-        new_doc = update_suppression_doc(doc, token)
-        if new_doc == doc or _write_json(SUPPRESSIONS_PATH, new_doc, sha, 'Record newsletter unsubscribe', poster=poster):
+        new_doc = update_suppression_doc(doc, token, remove=remove)
+        if new_doc == doc or _write_json(SUPPRESSIONS_PATH, new_doc, sha, message, poster=poster):
             return new_doc
-    raise RuntimeError('Unsubscribe write conflict.')
+    raise RuntimeError(conflict)
 
 
-def handle_local_unsubscribe(token, state_dir):
+def record_unsubscribe(token, getter=None, poster=None, attempts=5):
+    return _update_suppressions(token, False, 'Record newsletter unsubscribe',
+                                 'Unsubscribe write conflict.', getter=getter, poster=poster, attempts=attempts)
+
+
+def record_resubscribe(token, getter=None, poster=None, attempts=5):
+    return _update_suppressions(token, True, 'Record newsletter resubscribe',
+                                 'Resubscribe write conflict.', getter=getter, poster=poster, attempts=attempts)
+
+
+def _handle_local_update(token, state_dir, remove):
     token = decode_token(token)
     path = pathlib.Path(state_dir) / 'suppressions.json'
     try:
         doc = json.loads(path.read_text(encoding='utf8'))
     except (OSError, ValueError):
         doc = {}
-    new_doc = update_suppression_doc(doc, token)
+    new_doc = update_suppression_doc(doc, token, remove=remove)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(new_doc, indent=2, ensure_ascii=False) + '\n', encoding='utf8')
     return token
+
+
+def handle_local_unsubscribe(token, state_dir):
+    return _handle_local_update(token, state_dir, remove=False)
+
+
+def handle_local_resubscribe(token, state_dir):
+    return _handle_local_update(token, state_dir, remove=True)
 
 
 class handler(BaseHTTPRequestHandler):
@@ -126,8 +150,8 @@ class handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         pass
 
-    def _html(self, code, title, message):
-        body = (PAGE % (html.escape(title), html.escape(title), html.escape(message))).encode('utf8')
+    def _html(self, code, title, message, extra=''):
+        body = (PAGE % (html.escape(title), html.escape(title), html.escape(message), extra)).encode('utf8')
         self.send_response(code)
         self.send_header('Content-Type', 'text/html; charset=utf-8')
         self.send_header('Cache-Control', 'no-store')
@@ -150,4 +174,27 @@ class handler(BaseHTTPRequestHandler):
             traceback.print_exc(file=sys.stderr)
             self._html(500, 'Unsubscribe not saved', 'We could not save your unsubscribe right now. Try the link again later, or contact facilitysupport@assetworks.com and we will remove you from the list.')
             return
-        self._html(200, 'You are unsubscribed', 'You will not get future newsletter demo emails from AssetWorks Facilities at this address.')
+        self._html(200, 'You are unsubscribed', 'You will not get future newsletter demo emails from AssetWorks Facilities at this address. If you unsubscribed by mistake, select Resubscribe.', RESUBSCRIBE_FORM % html.escape(token, quote=True))
+
+    def do_POST(self):
+        query = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+        token = (query.get('t') or [''])[0]
+        try:
+            length = int(self.headers.get('Content-Length') or 0)
+        except (TypeError, ValueError):
+            length = 0
+        if length > 0:
+            self.rfile.read(min(length, 4096))
+        try:
+            token = decode_token(token)
+        except ValueError:
+            self._html(400, 'Invalid unsubscribe link', 'This link is not valid. Contact facilitysupport@assetworks.com and we will remove you from the list.')
+            return
+        try:
+            record_resubscribe(token)
+        except Exception as exc:
+            print('Resubscribe save failed: %s: %s' % (type(exc).__name__, exc), file=sys.stderr)
+            traceback.print_exc(file=sys.stderr)
+            self._html(500, 'Resubscribe not saved', 'We could not save your resubscribe right now. Try again later, or contact facilitysupport@assetworks.com and we will add you back to the list.')
+            return
+        self._html(200, 'You are subscribed again', 'You will get future newsletter demo emails from AssetWorks Facilities at this address again.')

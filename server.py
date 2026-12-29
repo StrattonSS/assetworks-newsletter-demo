@@ -164,7 +164,18 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 self.end_headers()
                 self.wfile.write(body)
                 return
-            body = b'<!doctype html><html><body><h1>You are unsubscribed</h1></body></html>'
+            body = ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
+                    '<meta name="viewport" content="width=device-width, initial-scale=1">'
+                    '<title>You are unsubscribed</title></head>'
+                    '<body style="font-family:Arial,sans-serif;padding:32px;color:#323e48">'
+                    '<h1>You are unsubscribed</h1>'
+                    '<p>You will not get future newsletter demo emails from AssetWorks Facilities at this address. '
+                    'If you unsubscribed by mistake, select Resubscribe.</p>'
+                    '<form method="post" action="/api/unsubscribe?t=%s" style="margin-top:20px">'
+                    '<button type="submit" style="background:#8e1537;color:#ffffff;border:0;border-radius:6px;'
+                    'padding:10px 18px;font-size:14px;font-weight:bold;cursor:pointer">Resubscribe</button>'
+                    '<input type="hidden" name="action" value="resubscribe"></form>'
+                    '</body></html>' % token).encode('utf8')
             self.send_response(200)
             self.send_header('Content-Type', 'text/html; charset=utf-8')
             self.send_header('Content-Length', str(len(body)))
@@ -188,7 +199,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def do_POST(self):
         path = urlparse(self.path).path
-        if path not in ('/api/revise', '/api/send', '/api/run', '/api/compile', '/api/state', '/api/decision', '/api/subscribers'):
+        if path not in ('/api/revise', '/api/send', '/api/run', '/api/compile', '/api/state', '/api/decision', '/api/subscribers', '/api/unsubscribe'):
             self.send_json(404, {'ok': False, 'error': 'Unknown path'})
             return
         try:
@@ -206,6 +217,26 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 return
             if length <= 0:
                 raise ValueError('Invalid request size')
+            if path == '/api/unsubscribe':
+                query = parse_qs(urlparse(self.path).query)
+                token = (query.get('t') or [''])[0]
+                try:
+                    unsubscribe_api.handle_local_resubscribe(token, ROOT / 'state')
+                except Exception:
+                    body = b'<!doctype html><html><body><h1>Invalid unsubscribe link</h1></body></html>'
+                    self.send_response(400)
+                    self.send_header('Content-Type', 'text/html; charset=utf-8')
+                    self.send_header('Content-Length', str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body)
+                    return
+                body = b'<!doctype html><html><body><h1>You are subscribed again</h1></body></html>'
+                self.send_response(200)
+                self.send_header('Content-Type', 'text/html; charset=utf-8')
+                self.send_header('Content-Length', str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return
             if path == '/api/state':
                 state = desk_store.load_state()
                 self.send_json(200, {'ok': True, 'updated_at': state['updated_at'], 'decisions': state['decisions']})
@@ -236,6 +267,22 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                     email = str(payload.get('email') or '').strip()
                     if not EMAIL_RE.match(email):
                         raise ValueError('Invalid email address.')
+                    token = email_hash(email)
+                    readded = token in blocked
+                    if readded:
+                        if not payload.get('confirm_readd'):
+                            self.send_json(200, {'ok': True, 'needs_confirm': True, 'unsubscribed': [email],
+                                                 'email': email, 'subscribers': items, 'private_store': True})
+                            return
+                        new_blocked = set(blocked) - {token}
+                        items = [x for x in raw_items if email_hash(x) not in new_blocked]
+                        if email.lower() not in {x.lower() for x in items} and len(items) >= desk_store.MAX_RECIPIENTS:
+                            raise ValueError('The subscriber list is full (%d addresses).' % desk_store.MAX_RECIPIENTS)
+                        unsubscribe_api.handle_local_resubscribe(token, ROOT / 'state')
+                        blocked = new_blocked
+                        extra['readded'] = True
+                    elif len(items) >= desk_store.MAX_RECIPIENTS:
+                        raise ValueError('The subscriber list is full (%d addresses).' % desk_store.MAX_RECIPIENTS)
                     if email.lower() not in {x.lower() for x in items}:
                         items.append(email)
                 elif op == 'remove':
@@ -249,12 +296,33 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                     emails, invalid = desk_store.parse_subscriber_csv(payload.get('csv'))
                     if not emails:
                         raise ValueError('No email addresses found in the CSV file.')
+                    blocked_emails = []
+                    for address in emails:
+                        if email_hash(address) in blocked and address.lower() not in {x.lower() for x in blocked_emails}:
+                            blocked_emails.append(address)
+                    if blocked_emails:
+                        if not payload.get('confirm_readd'):
+                            self.send_json(200, {'ok': True, 'needs_confirm': True, 'unsubscribed': blocked_emails,
+                                                 'subscribers': items, 'private_store': True})
+                            return
+                        new_blocked = set(blocked) - {email_hash(x) for x in blocked_emails}
+                        items = [x for x in raw_items if email_hash(x) not in new_blocked]
+                    else:
+                        new_blocked = blocked
                     have = {x.lower() for x in items}
+                    blocked_lower = {x.lower() for x in blocked_emails}
                     new = [x for x in emails if x.lower() not in have]
+                    added = len([x for x in new if x.lower() not in blocked_lower])
+                    duplicates = len([x for x in emails if x.lower() in have and x.lower() not in blocked_lower])
                     if len(items) + len(new) > desk_store.MAX_RECIPIENTS:
                         raise ValueError('The CSV adds %d new addresses. The list limit is %d and it has %d now.' % (len(new), desk_store.MAX_RECIPIENTS, len(items)))
+                    if blocked_emails:
+                        for address in blocked_emails:
+                            unsubscribe_api.handle_local_resubscribe(email_hash(address), ROOT / 'state')
+                        blocked = new_blocked
                     items = items + new
-                    extra = {'added': len(new), 'duplicates': len(emails) - len(new), 'invalid': invalid}
+                    extra = {'added': added, 'duplicates': duplicates, 'invalid': invalid,
+                             'readded': len(blocked_emails)}
                 if op in ('add', 'remove', 'import'):
                     sub_path.parent.mkdir(parents=True, exist_ok=True)
                     sub_path.write_text(json.dumps({'subscribers': items}, indent=2) + '\n', encoding='utf8')

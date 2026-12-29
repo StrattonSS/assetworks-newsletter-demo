@@ -302,8 +302,9 @@ class UpgradeTrackingTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 desk_api.handle_subscribers({'op': 'remove', 'email': ''})
 
-    def test_unsubscribed_email_is_hidden_and_not_added(self):
-        blocked = {send.unsubscribe_token('gone@example.com')}
+    def test_unsubscribed_email_is_hidden_and_requires_confirmation_to_readd(self):
+        token = send.unsubscribe_token('gone@example.com')
+        blocked = {token}
         with mock.patch.object(desk_api, 'private_settings', return_value=True), \
              mock.patch.object(desk_api, 'load_subscribers', return_value=['gone@example.com', 'here@example.com']), \
              mock.patch.object(desk_api, 'load_suppressed', return_value=blocked):
@@ -313,9 +314,58 @@ class UpgradeTrackingTests(unittest.TestCase):
              mock.patch.object(desk_api, 'load_subscribers', return_value=['here@example.com']), \
              mock.patch.object(desk_api, 'load_suppressed', return_value=blocked), \
              mock.patch.object(desk_api, 'save_subscribers') as save:
-            with self.assertRaises(ValueError):
-                desk_api.handle_subscribers({'op': 'add', 'email': 'gone@example.com'})
+            result = desk_api.handle_subscribers({'op': 'add', 'email': 'gone@example.com'})
+            self.assertTrue(result['needs_confirm'])
+            self.assertEqual(result['unsubscribed'], ['gone@example.com'])
             save.assert_not_called()
+            with mock.patch.object(desk_api, 'remove_suppression_hashes', return_value=blocked) as remove:
+                result = desk_api.handle_subscribers({'op': 'add', 'email': 'gone@example.com', 'confirm_readd': True})
+            remove.assert_called_once_with([token])
+            save.assert_called_once_with(['here@example.com', 'gone@example.com'])
+            self.assertEqual(result['subscribers'], ['here@example.com', 'gone@example.com'])
+            self.assertTrue(result['readded'])
+
+    def test_remove_suppression_hashes_writes_without_target(self):
+        first = 'a' * 64
+        second = 'b' * 64
+        calls = []
+
+        def fake_write(path, obj, sha, message, poster=None):
+            calls.append((path, obj, sha, message))
+            return 200, '', True
+
+        with mock.patch.object(desk_api, 'github_read_json', return_value=({'hashes': [first, second]}, 'sha1')), \
+             mock.patch.object(desk_api, 'github_write_json', side_effect=fake_write):
+            removed = desk_api.remove_suppression_hashes([first])
+        self.assertEqual(removed, {first})
+        self.assertEqual(calls[0][0], 'state/suppressions.json')
+        self.assertEqual(calls[0][1], {'hashes': [second]})
+
+    def test_load_suppressed_reads_fresh_from_github_api(self):
+        token = 'a' * 64
+        with mock.patch.object(desk_api, 'github_read_json', return_value=({'hashes': [token]}, 'sha1')) as read:
+            self.assertEqual(desk_api.load_suppressed(), {token})
+        read.assert_called_once_with('state/suppressions.json', getter=None)
+
+    def test_import_unsubscribed_requires_confirmation_and_reports_readded(self):
+        token = send.unsubscribe_token('gone@example.com')
+        blocked = {token}
+        csv_text = 'gone@example.com\nhere@example.com\nnew@example.com\n'
+        with mock.patch.object(desk_api, 'private_settings', return_value=True), \
+             mock.patch.object(desk_api, 'load_subscribers', return_value=['here@example.com']), \
+             mock.patch.object(desk_api, 'load_suppressed', return_value=blocked), \
+             mock.patch.object(desk_api, 'save_subscribers') as save:
+            result = desk_api.handle_subscribers({'op': 'import', 'csv': csv_text})
+            self.assertTrue(result['needs_confirm'])
+            self.assertEqual(result['unsubscribed'], ['gone@example.com'])
+            save.assert_not_called()
+            with mock.patch.object(desk_api, 'remove_suppression_hashes', return_value=blocked) as remove:
+                result = desk_api.handle_subscribers({'op': 'import', 'csv': csv_text, 'confirm_readd': True})
+            remove.assert_called_once_with({token})
+            save.assert_called_once_with(['here@example.com', 'gone@example.com', 'new@example.com'])
+            self.assertEqual(result['added'], 1)
+            self.assertEqual(result['readded'], 1)
+            self.assertEqual(result['duplicates'], 1)
 
 
 class VercelScheduledSendTests(unittest.TestCase):

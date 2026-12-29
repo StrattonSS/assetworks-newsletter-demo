@@ -2650,7 +2650,16 @@
     });
   }
 
-  function subscriberAction(op, email) {
+  function subscriberConfirmText(js, isImport) {
+    var list = js && Array.isArray(js.unsubscribed) ? js.unsubscribed : [];
+    if (list.length) {
+      var lead = isImport ? 'These addresses in the CSV file unsubscribed from the newsletter:' : 'These addresses unsubscribed from the newsletter:';
+      return lead + '\n' + list.join('\n') + '\n\nConfirm they asked to be readded before you ' + (isImport ? 'import them' : 'add them back') + '.';
+    }
+    return 'This address unsubscribed from the newsletter. Confirm they asked to be readded before you add them back.';
+  }
+
+  function subscriberAction(op, email, readdConfirmed) {
     subscriberMsg = '';
     subscriberMsgTone = '';
     email = String(email || '').trim();
@@ -2666,9 +2675,21 @@
       renderSubscribers();
       return;
     }
-    deskPost('subscribers', { op: op, email: email }).then(function (res) {
+    var body = { op: op, email: email };
+    if (readdConfirmed) body.confirm_readd = true;
+    deskPost('subscribers', body).then(function (res) {
       return res.json().catch(function () { return { ok: false, error: 'HTTP ' + res.status }; });
     }).then(function (js) {
+      if (js && js.ok && js.needs_confirm) {
+        if (window.confirm(subscriberConfirmText(js))) {
+          subscriberAction(op, email, true);
+        } else {
+          subscriberMsg = 'Not added. The address stays unsubscribed.';
+          subscriberMsgTone = 'hint';
+          renderSubscribers();
+        }
+        return;
+      }
       if (!js || !js.ok) throw new Error((js && js.error) || 'Could not save the subscriber list.');
       subscribers = Array.isArray(js.subscribers) ? js.subscribers : subscribers;
       if (op === 'add' && subscriberEmailEl) subscriberEmailEl.value = '';
@@ -2682,7 +2703,7 @@
           if (subscriberRemoveEmailEl) subscriberRemoveEmailEl.value = '';
         }
       } else {
-        subscriberMsg = 'Subscriber added.';
+        subscriberMsg = js.readded ? 'Subscriber added after confirming they asked to be readded.' : 'Subscriber added.';
         subscriberMsgTone = 'ok';
       }
       renderSubscribers();
@@ -2693,7 +2714,7 @@
     });
   }
 
-  function importSubscribersCsv() {
+  function importSubscribersCsv(readdConfirmed) {
     subscriberMsg = '';
     subscriberMsgTone = '';
     var file = subscriberCsvEl && subscriberCsvEl.files && subscriberCsvEl.files[0];
@@ -2714,15 +2735,31 @@
     renderSubscribers();
     var reader = new FileReader();
     reader.onload = function () {
-      deskPost('subscribers', { op: 'import', csv: String(reader.result || '') }).then(function (res) {
+      var body = { op: 'import', csv: String(reader.result || '') };
+      if (readdConfirmed) body.confirm_readd = true;
+      deskPost('subscribers', body).then(function (res) {
         return res.json().catch(function () { return { ok: false, error: 'HTTP ' + res.status }; });
       }).then(function (js) {
+        if (js && js.ok && js.needs_confirm) {
+          if (window.confirm(subscriberConfirmText(js, true))) {
+            importSubscribersCsv(true);
+          } else {
+            subscriberMsg = 'Import cancelled. Unsubscribed addresses were not added.';
+            subscriberMsgTone = 'hint';
+            renderSubscribers();
+          }
+          return;
+        }
         if (!js || !js.ok) throw new Error((js && js.error) || 'Could not import the CSV file.');
         subscribers = Array.isArray(js.subscribers) ? js.subscribers : subscribers;
         var added = Number(js.added || 0);
-        var parts = ['Imported ' + added + (added === 1 ? ' subscriber.' : ' subscribers.')];
+        var readded = Number(js.readded || 0);
+        var parts = [];
+        if (added) parts.push('Imported ' + added + (added === 1 ? ' subscriber.' : ' subscribers.'));
+        if (readded) parts.push('Re-added ' + readded + (readded === 1 ? ' unsubscribed address' : ' unsubscribed addresses') + ' after confirmation.');
         if (js.duplicates) parts.push(Number(js.duplicates) + ' already on the list.');
         if (js.invalid) parts.push(Number(js.invalid) + ' skipped because the address was not valid.');
+        if (!parts.length) parts.push('No changes.');
         subscriberMsg = parts.join(' ');
         subscriberMsgTone = 'ok';
         if (subscriberCsvEl) subscriberCsvEl.value = '';
