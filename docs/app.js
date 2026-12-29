@@ -75,6 +75,8 @@
   var emailModalEl = document.getElementById('email-modal');
   var emailPreviewEl = document.getElementById('email-preview');
   var emailCloseEl = document.getElementById('email-close');
+  var emailTitleEl = document.getElementById('email-modal-title');
+  var emailTarget = null;
   var draftModalEl = document.getElementById('draft-modal');
   var draftModalBodyEl = document.getElementById('draft-modal-body');
   var draftCloseEl = document.getElementById('draft-close');
@@ -135,6 +137,8 @@
   var statScheduledEl = document.getElementById('stat-scheduled');
   var statSentEl = document.getElementById('stat-sent');
   var statsReady = false;
+  var draftsReady = false;
+  var decisionsReady = false;
   var discardApprovedEl = document.getElementById('discard-approved');
   var failBannerEl = document.getElementById('fail-banner');
   var failTitleEl = document.getElementById('fail-title');
@@ -585,6 +589,9 @@
         var revisedAfterRequest = !!(revisedAt && d.revision && (status === 'rejected') &&
           (!decision.at || Date.parse(revisedAt) >= Date.parse(decision.at)));
         if (revisedAfterRequest) status = 'pending';
+        var historyList = Array.isArray(decision.history) ? decision.history.filter(function (h) { return h && typeof h === 'object'; }).slice(-20) : [];
+        var sentVia = decision.sent_via === 'manual' ? 'manual' : (decision.sent_via === 'scheduled' ? 'scheduled' : '');
+        if (!sentVia && historyList.some(function (h) { return h.action === 'Sent manually'; })) sentVia = 'manual';
 
         return {
           id: d.id,
@@ -606,7 +613,7 @@
           sent_at: text(decision.sent_at),
           sent_count: typeof decision.sent_count === 'number' ? decision.sent_count : 0,
           sent_to: Array.isArray(decision.sent_to) ? decision.sent_to.filter(function (x) { return typeof x === 'string'; }) : [],
-          sent_via: decision.sent_via === 'manual' ? 'manual' : (decision.sent_via === 'scheduled' ? 'scheduled' : ''),
+          sent_via: sentVia,
           send_error: text(decision.send_error),
           revision: typeof d.revision === 'number' && d.revision > 0 ? d.revision : 0,
           revised_at: revisedAt,
@@ -619,7 +626,7 @@
           approvals: Array.isArray(decision.approvals) ? decision.approvals.filter(function (a) { return a && typeof a === 'object'; }) : [],
           feedback: decision.feedback && typeof decision.feedback === 'object' ? decision.feedback : null,
           engagement: decision.engagement && typeof decision.engagement === 'object' ? decision.engagement : null,
-          history: Array.isArray(decision.history) ? decision.history.filter(function (h) { return h && typeof h === 'object'; }) : [],
+          history: historyList,
           checks: d.checks && typeof d.checks === 'object' ? d.checks : null,
           email_checks: d.email_checks && typeof d.email_checks === 'object' ? d.email_checks : null,
           clicks: remoteClicks[d.id] && typeof remoteClicks[d.id] === 'object' ? remoteClicks[d.id] : null
@@ -674,7 +681,10 @@
   }
 
   function setDecision(id, patch) {
-    return persistDecision(id, patch);
+    return persistDecision(id, patch).then(function (ok) {
+      if (ok) refreshOpenEmail();
+      return ok;
+    });
   }
 
   function focusDraftToggle(id) {
@@ -809,6 +819,7 @@
     if (!localApi || !d) return;
     if (!window.confirm('Permanently delete this discarded draft? This cannot be undone.')) return;
     if (draftModalEl && !draftModalEl.hidden) closeDraftModal();
+    if (emailModalEl && !emailModalEl.hidden) closeEmail(false);
     syncMsg = 'Permanently deleting...';
     syncTone = 'hint';
     render();
@@ -868,142 +879,77 @@
     });
   }
 
-  function openDraftModal(d) {
-    draftTarget = d;
-    draftModalBodyEl.replaceChildren();
-    var titleEl = document.getElementById('draft-modal-title');
-    if (titleEl) titleEl.textContent = d.subject || 'Draft';
-
+  function buildReviewToolbar(d) {
     var toolbarLeft = el('div', { class: 'draft-toolbar-left' });
     var toolbarRight = el('div', { class: 'draft-toolbar-right' });
-    var toolbar = el('div', { class: 'draft-modal-toolbar' }, toolbarLeft, toolbarRight);
+    var toolbar = el('div', { class: 'draft-modal-toolbar email-review-toolbar' }, toolbarLeft, toolbarRight);
 
-    if (localApi) {
-      toolbarLeft.append(renderFeedbackBox(d));
-      if (d.status === 'pending' || d.status === 'rejected') {
-        var revError = el('p', { class: 'error', hidden: true });
-        var notesIn = el('textarea', { id: 'notes-' + d.id, placeholder: 'Tell the agent what to change, for example: make the intro shorter and add the publish date' });
-        notesIn.value = d.notes || '';
-        var revActions = el('div', { class: 'actions' },
-          el('button', {
-            type: 'button',
-            class: 'btn secondary',
-            onclick: function () {
-              revError.hidden = true;
-              if (!notesIn.value.trim()) {
-                revError.textContent = 'Add notes so the agent knows what to change.';
-                revError.hidden = false;
-                return;
-              }
-              var notes = notesIn.value.trim();
-              closeDraftModal();
-              setDecision(d.id, { status: 'rejected', notes: notes }).then(function (ok) {
-                if (ok) focusDraftToggle(d.id);
-              });
+    if (!localApi) {
+      toolbarLeft.append(el('p', { class: 'hint signin-hint' }, 'Sign in above with your desk account to approve, edit, schedule, or send this draft. Anyone can preview the email without signing in.'));
+      return toolbar;
+    }
+
+    if (d.status === 'pending' || d.status === 'rejected') {
+      var revError = el('p', { class: 'error', hidden: true });
+      var notesIn = el('textarea', { id: 'notes-' + d.id, placeholder: 'Tell the agent what to change, for example: make the intro shorter and add the publish date' });
+      notesIn.value = d.notes || '';
+      var revActions = el('div', { class: 'actions' },
+        el('button', {
+          type: 'button',
+          class: 'btn secondary',
+          onclick: function () {
+            revError.hidden = true;
+            if (!notesIn.value.trim()) {
+              revError.textContent = 'Add notes so the agent knows what to change.';
+              revError.hidden = false;
+              return;
             }
-          }, 'Request revisions')
-        );
-        if (d.edited) {
-          revActions.append(el('button', {
-            type: 'button',
-            class: 'btn secondary',
-            onclick: function () {
-              closeDraftModal();
-              setDecision(d.id, { edits: null, edits_at: null }).then(function (ok) {
-                if (ok) focusDraftToggle(d.id);
-              });
-            }
-          }, 'Undo edits'));
-        }
-        if (d.reordered) {
-          revActions.append(el('button', {
-            type: 'button',
-            class: 'btn secondary',
-            onclick: function () {
-              closeDraftModal();
-              setOrder(d.id, null).then(function (ok) {
-                if (ok) focusDraftToggle(d.id);
-              });
-            }
-          }, 'Reset order'));
-        }
-        toolbarLeft.append(el('div', { class: 'draft-revision-box' },
-          el('label', { for: 'notes-' + d.id }, 'Request revisions from the agent'),
-          notesIn,
-          revError,
-          revActions
-        ));
-        if (d.status === 'rejected') {
-          var reviseNode = renderReviseBox(d);
-          if (reviseNode) toolbarLeft.append(reviseNode);
-        }
+            var notes = notesIn.value.trim();
+            closeEmail(false);
+            setDecision(d.id, { status: 'rejected', notes: notes }).then(function (ok) {
+              if (ok) focusDraftToggle(d.id);
+            });
+          }
+        }, 'Request revisions')
+      );
+      toolbarLeft.append(el('div', { class: 'draft-revision-box' },
+        el('label', { for: 'notes-' + d.id }, 'Request revisions from the agent'),
+        notesIn,
+        revError,
+        revActions
+      ));
+      if (d.status === 'rejected') {
+        var reviseNode = renderReviseBox(d);
+        if (reviseNode) toolbarLeft.append(reviseNode);
       }
+    }
 
+    if (d.status === 'pending' || d.status === 'rejected') {
+      var mineApproved = d.approvals.some(function (a) { return (a.by || '') === (apiConfig.username || ''); });
+      var approveLabel = requiredApprovals <= 1 ? 'Approve' : (mineApproved ? 'Approved by you' : 'Approve (' + d.approvals.length + ' of ' + requiredApprovals + ')');
+      toolbarRight.append(
+        el('button', {
+          type: 'button',
+          class: 'btn',
+          disabled: requiredApprovals > 1 && mineApproved,
+          onclick: function () { closeEmail(false); approveDraft(d); }
+        }, approveLabel),
+        el('button', {
+          type: 'button',
+          class: 'btn secondary',
+          onclick: function () { closeEmail(false); openEditModal(d); }
+        }, 'Edit draft')
+      );
+    }
+    if (['pending', 'rejected', 'approved', 'scheduled', 'send_failed', 'ready_for_delivery'].indexOf(d.status) !== -1) {
       toolbarRight.append(el('button', {
         type: 'button',
-        class: 'btn secondary',
-        onclick: function () {
-          var current = allDrafts().filter(function (x) { return x.id === d.id; })[0] || d;
-          closeDraftModal();
-          openEmail(current);
-        }
-      }, 'Preview email'));
-      if (d.status === 'pending' || d.status === 'rejected') {
-        var mineApproved = d.approvals.some(function (a) { return (a.by || '') === (apiConfig.username || ''); });
-        var approveLabel = requiredApprovals <= 1 ? 'Approve' : (mineApproved ? 'Approved by you' : 'Approve (' + d.approvals.length + ' of ' + requiredApprovals + ')');
-        toolbarRight.append(
-          el('button', {
-            type: 'button',
-            class: 'btn',
-            disabled: requiredApprovals > 1 && mineApproved,
-            onclick: function () { closeDraftModal(); approveDraft(d); }
-          }, approveLabel),
-          el('button', {
-            type: 'button',
-            class: 'btn secondary',
-            onclick: function () { closeDraftModal(); openEditModal(d); }
-          }, 'Edit draft')
-        );
-      }
-      if (['pending', 'rejected', 'approved', 'scheduled', 'send_failed', 'ready_for_delivery'].indexOf(d.status) !== -1) {
-        toolbarRight.append(el('button', {
-          type: 'button',
-          class: 'btn secondary danger',
-          onclick: function () { closeDraftModal(); discardDraftAsk(d); }
-        }, 'Discard draft'));
-      }
-    } else {
-      toolbarLeft.append(el('p', { class: 'hint signin-hint' }, 'Sign in above with your desk account to approve, edit, schedule, or send this draft. Anyone can preview the email without signing in.'));
+        class: 'btn secondary danger',
+        onclick: function () { closeEmail(false); discardDraftAsk(d); }
+      }, 'Discard draft'));
     }
-
-    var contentWrap = el('div', { class: 'draft-modal-content' });
-    var viewBar = buildViewBar('draft-view-bar', 'Draft view', contentWrap, 'mobile-preview',
-      'Check this draft on a desktop before sending.');
-
-    appendAll(contentWrap,
-      d.revision > 0 ? renderRevised(d) : null,
-      d.preheader ? el('p', { class: 'card-preheader' },
-        el('span', { class: 'field-label' }, 'Preview text: '), d.preheader) : null,
-      d.intro ? el('p', { class: 'card-intro' }, d.intro) : null
-    );
-    if (d.stories.length) {
-      var storyList = el('div', { class: 'story-list' });
-      d.stories.forEach(function (s, i) { storyList.append(renderStory(s, i, d, false)); });
-      contentWrap.append(storyList);
-    }
-    appendAll(contentWrap,
-      renderEventsSection(d, false),
-      renderSpotlightSection(d, false),
-      renderContactSection(d),
-      renderHistory(d),
-      d.status !== 'pending' && d.status !== 'rejected' ? renderActions(d) : null
-    );
-
-    draftModalBodyEl.append(toolbar, viewBar, contentWrap);
-    draftLastFocus = document.activeElement;
-    draftModalEl.hidden = false;
-    document.body.classList.add('modal-open');
-    draftCloseEl.focus();
+    if (!toolbarLeft.childNodes.length && !toolbarRight.childNodes.length) return null;
+    return toolbar;
   }
 
   function closeEditModal(d) {
@@ -1208,6 +1154,34 @@
         }, 'Request revisions')
       )
     );
+    var resetActions = [];
+    if (d.edited) {
+      resetActions.push(el('button', {
+        type: 'button',
+        class: 'btn btn-small secondary',
+        onclick: function () {
+          closeEditModal(d);
+          setDecision(d.id, { edits: null, edits_at: null }).then(function (ok) {
+            if (ok) focusDraftToggle(d.id);
+          });
+        }
+      }, 'Undo edits'));
+    }
+    if (d.reordered) {
+      resetActions.push(el('button', {
+        type: 'button',
+        class: 'btn btn-small secondary',
+        onclick: function () {
+          closeEditModal(d);
+          setOrder(d.id, null).then(function (ok) {
+            if (ok) focusDraftToggle(d.id);
+          });
+        }
+      }, 'Reset order'));
+    }
+    if (resetActions.length) {
+      sideCol.append(el('div', { class: 'actions edit-reset-actions' }, resetActions));
+    }
 
     editModalBodyEl.replaceChildren(el('div', { class: 'edit-modal-grid' }, mainCol, sideCol));
     editTarget = d;
@@ -1758,12 +1732,13 @@
     var s = remoteStatus || {};
     var message;
     var tone = 'idle';
+    var sourceText = s.run_source === 'manual' ? ' (manual run)' : (s.run_source === 'scheduled' ? ' (automatic run)' : '');
     if (!s.last_run || !s.status || s.status === 'never') {
       message = 'No scheduled agent run yet.';
     } else if (s.status === 'skipped') {
-      message = 'Last agent run: ' + formatDate(s.last_run) + '. Skipped: an automatic draft is already on the desk today.';
+      message = 'Last agent run: ' + formatDate(s.last_run) + sourceText + '. Skipped: an automatic draft is already on the desk today.';
     } else {
-      message = 'Last agent run: ' + formatDate(s.last_run) + '.';
+      message = 'Last agent run: ' + formatDate(s.last_run) + sourceText + '.';
     }
     statusBarEl.replaceChildren(
       el('span', { class: 'status-dot ' + tone, 'aria-hidden': 'true' }),
@@ -1999,18 +1974,36 @@
     return d.intro || '';
   }
 
+  function runSourceTag(d) {
+    if (d.run_source === 'manual') {
+      return el('span', { class: 'tag manual-tag', title: 'Started by a person from Run agent now or a manual workflow run' }, 'Manual run');
+    }
+    if (d.run_source === 'scheduled') {
+      return el('span', { class: 'tag auto-tag', title: 'Started automatically by the daily schedule or backup trigger' }, 'Automatic run');
+    }
+    return el('span', { class: 'tag source-unknown-tag', title: 'This draft does not record who started the run' }, 'Run source not recorded');
+  }
+
+  function sentViaKind(d) {
+    if (d.sent_via === 'manual' || d.sent_via === 'scheduled') return d.sent_via;
+    return (d.history || []).some(function (h) { return h && h.action === 'Sent manually'; }) ? 'manual' : 'scheduled';
+  }
+
+  function sendKindTag(d) {
+    var manual = sentViaKind(d) === 'manual';
+    return el('span', {
+      class: 'tag ' + (manual ? 'manual-tag' : 'schedule-tag'),
+      title: manual ? 'Sent by a person' : 'Sent automatically at the scheduled time'
+    }, manual ? 'Manual send' : 'Scheduled send');
+  }
+
   function renderCard(d) {
     var card = el('article', { id: 'card-' + d.id, class: 'card' });
 
     var header = el('div', { class: 'card-top' },
       el('div', { class: 'card-tags' },
         el('span', { class: 'badge ' + d.status }, STATUS_LABELS[d.status] || d.status),
-        d.run_source === 'manual'
-          ? el('span', { class: 'tag manual-tag', title: 'Started by a person' }, 'Manual run')
-          : null,
-        d.run_source === 'scheduled'
-          ? el('span', { class: 'tag auto-tag', title: 'Started by the scheduled run' }, 'Automatic run')
-          : null,
+        runSourceTag(d),
         localApi && ['pending', 'rejected', 'approved', 'scheduled', 'send_failed', 'ready_for_delivery'].indexOf(d.status) !== -1
           ? el('button', {
               type: 'button',
@@ -2022,9 +2015,7 @@
               }
             }, 'Discard')
           : null,
-        d.status === 'sent'
-          ? el('span', { class: 'tag ' + (d.sent_via === 'manual' ? 'manual-tag' : 'schedule-tag') }, d.sent_via === 'manual' ? 'Manual send' : 'Scheduled send')
-          : null,
+        d.status === 'sent' ? sendKindTag(d) : null,
         d.status === 'scheduled' && localApi
           ? el('button', {
               type: 'button',
@@ -2073,15 +2064,6 @@
           : (d.status === 'scheduled' && d.scheduled
             ? el('span', { class: 'card-date' }, 'Scheduled to send ' + formatDate(d.scheduled))
             : (d.created_at ? el('span', { class: 'card-date' }, 'Created ' + formatDate(d.created_at)) : null)),
-        el('button', {
-          type: 'button',
-          class: 'btn btn-small outline card-preview-btn',
-          title: 'Preview the email for this draft',
-          onclick: function (ev) {
-            ev.stopPropagation();
-            openEmail(d);
-          }
-        }, 'Preview email')
       )
     );
 
@@ -2089,7 +2071,7 @@
       type: 'button',
       class: 'card-toggle',
       'aria-expanded': 'false',
-      onclick: function () { openDraftModal(d); }
+      onclick: function () { openEmail(d); }
     },
       el('span', { class: 'card-toggle-text' },
         el('span', { class: 'card-subject' }, d.subject || 'Untitled draft'),
@@ -2101,34 +2083,6 @@
 
     appendAll(card, header, toggle);
     return card;
-  }
-
-  function renderFeedbackBox(d) {
-    var wrap = el('div', { class: 'feedback-box' });
-    var noteIn = el('input', { type: 'text', id: 'feedback-note-' + d.id, placeholder: 'Optional note for the agent' });
-    noteIn.value = d.feedback && typeof d.feedback.note === 'string' ? d.feedback.note : '';
-    function send(rating) {
-      setDecision(d.id, { feedback: { rating: rating, note: noteIn.value.trim(), by: apiConfig.username || 'local', at: new Date().toISOString() } });
-    }
-    var upActive = !!(d.feedback && d.feedback.rating === 'up');
-    var downActive = !!(d.feedback && d.feedback.rating === 'down');
-    var actions = el('div', { class: 'feedback-actions' },
-      el('button', { type: 'button', class: 'btn btn-small' + (upActive ? '' : ' secondary'), onclick: function () { send('up'); } }, 'Good pick'),
-      el('button', { type: 'button', class: 'btn btn-small' + (downActive ? '' : ' secondary'), onclick: function () { send('down'); } }, 'Not useful')
-    );
-    if (d.feedback) {
-      actions.append(el('button', { type: 'button', class: 'btn btn-small secondary', onclick: function () { setDecision(d.id, { feedback: null }); } }, 'Clear feedback'));
-    }
-    var row = el('div', { class: 'feedback-row' },
-      el('span', { class: 'feedback-label' }, 'Feedback for the agent'),
-      noteIn,
-      actions
-    );
-    wrap.append(row);
-    if (d.feedback && d.feedback.note) {
-      wrap.append(el('p', { class: 'feedback-note' }, 'Saved note: \u201c' + d.feedback.note + '\u201d' + (d.feedback.by ? ' \u2014 ' + d.feedback.by : '')));
-    }
-    return wrap;
   }
 
   function renderReviseBox(d) {
@@ -2258,7 +2212,7 @@
               el('button', {
                 type: 'button',
                 class: 'btn secondary',
-                onclick: function () { sendMode[d.id] = ''; render(); }
+                onclick: function () { sendMode[d.id] = ''; render(); refreshOpenEmail(); }
               }, 'Close')
             ),
             el('p', { class: 'hint' }, 'Write email addresses to send now, or leave the field empty and select Send to subscribers. Separate addresses with commas. Up to 200 addresses. The email uses this draft and your saved edits.')
@@ -2346,12 +2300,12 @@
           el('button', {
             type: 'button',
             class: 'btn',
-            onclick: function () { sendMode[d.id] = mode === 'send' ? '' : 'send'; render(); }
+            onclick: function () { sendMode[d.id] = mode === 'send' ? '' : 'send'; render(); refreshOpenEmail(); }
           }, mode === 'send' ? 'Close send' : 'Send'),
           el('button', {
             type: 'button',
             class: 'btn secondary',
-            onclick: function () { sendMode[d.id] = mode === 'schedule' ? '' : 'schedule'; render(); }
+            onclick: function () { sendMode[d.id] = mode === 'schedule' ? '' : 'schedule'; render(); refreshOpenEmail(); }
           }, mode === 'schedule' ? 'Close schedule' : 'Schedule')
         )
       );
@@ -2394,7 +2348,7 @@
             el('button', {
               type: 'button',
               class: 'btn secondary',
-              onclick: function () { sendMode[d.id] = ''; render(); }
+              onclick: function () { sendMode[d.id] = ''; render(); refreshOpenEmail(); }
             }, 'Close')
           )
         ));
@@ -2441,7 +2395,7 @@
       var sentTo = d.sent_to.length ? d.sent_to.join(', ') : (Array.isArray(d.recipients) && d.recipients.length ? d.recipients.join(', ') : '');
       appendAll(area,
         sendResults[d.id] ? el('p', { class: 'send-success', role: 'status' }, sendResults[d.id]) : null,
-        el('p', null, 'Sent ' + (d.sent_at ? formatDate(d.sent_at) : '') + ' (' + (d.sent_via === 'manual' ? 'manual send' : 'scheduled send') + ') to ' + (d.sent_count || 0) + ((d.sent_count || 0) === 1 ? ' address' : ' addresses') + '.'),
+        el('p', null, 'Sent ' + (d.sent_at ? formatDate(d.sent_at) : '') + ' (' + (sentViaKind(d) === 'manual' ? 'manual send' : 'scheduled send') + ') to ' + (d.sent_count || 0) + ((d.sent_count || 0) === 1 ? ' address' : ' addresses') + '.'),
         sentTo ? el('p', { class: 'meta' }, 'Recipients: ' + sentTo) : null,
         d.sent_at ? el('p', { class: 'meta' }, 'UTC: ' + d.sent_at) : null,
         approvalLine('Approved by'),
@@ -2493,12 +2447,14 @@
     if (!to) {
       sendErrors[d.id] = 'Add at least one email address.';
       render();
+      refreshOpenEmail();
       return;
     }
     delete sendErrors[d.id];
     delete sendResults[d.id];
     sending[d.id] = true;
     render();
+    refreshOpenEmail();
     deskPost('send', { draft_id: d.id, to: to }).then(function (res) {
       return res.json().catch(function () { return { ok: false, error: 'HTTP ' + res.status }; });
     }).then(function (js) {
@@ -2510,10 +2466,12 @@
       sendResults[d.id] = 'Sent to ' + js.count + (js.count === 1 ? ' address' : ' addresses') + (list ? ': ' + list : '') + '.';
       sendDrafts[d.id] = '';
       render();
+      refreshOpenEmail();
     }).catch(function (err) {
       sending[d.id] = false;
       sendErrors[d.id] = err.message || String(err);
       render();
+      refreshOpenEmail();
     });
   }
 
@@ -2843,11 +2801,47 @@
     );
   }
 
-  function openEmail(d, returnFocus) {
+  function renderEmailContent(d) {
     var emailNode = buildEmail(d);
-    var toolbar = buildViewBar('preview-view-bar', 'Preview view', emailNode, 'view-mobile',
+    var viewBar = buildViewBar('preview-view-bar', 'Email view', emailNode, 'view-mobile',
       'Check this email on a desktop before sending.');
-    emailPreviewEl.replaceChildren(toolbar, renderChecksPanel(d), emailNode);
+    var originTags = el('div', { class: 'draft-origin-tags' },
+      el('span', { class: 'badge ' + d.status }, STATUS_LABELS[d.status] || d.status),
+      runSourceTag(d),
+      d.status === 'sent' ? sendKindTag(d) : null
+    );
+    var extra = el('div', { class: 'email-preview-extra' },
+      renderHistory(d),
+      d.status !== 'pending' && d.status !== 'rejected' ? renderActions(d) : null
+    );
+    var wrap = el('div', { class: 'email-preview-content' });
+    appendAll(wrap,
+      buildReviewToolbar(d),
+      originTags,
+      d.revision > 0 ? renderRevised(d) : null,
+      renderChecksPanel(d),
+      viewBar,
+      emailNode,
+      extra
+    );
+    return wrap;
+  }
+
+  function refreshOpenEmail() {
+    if (!emailModalEl || emailModalEl.hidden || !emailTarget) return;
+    var latest = allDrafts().filter(function (x) { return x.id === emailTarget.id; })[0];
+    if (!latest) return;
+    var scroll = emailPreviewEl.scrollTop;
+    emailTarget = latest;
+    if (emailTitleEl) emailTitleEl.textContent = latest.subject || 'Email preview';
+    emailPreviewEl.replaceChildren(renderEmailContent(latest));
+    emailPreviewEl.scrollTop = scroll;
+  }
+
+  function openEmail(d, returnFocus) {
+    emailTarget = d;
+    emailPreviewEl.replaceChildren(renderEmailContent(d));
+    if (emailTitleEl) emailTitleEl.textContent = d.subject || 'Email preview';
     lastFocus = returnFocus || document.activeElement;
     emailModalEl.hidden = false;
     document.body.classList.add('modal-open');
@@ -2857,6 +2851,7 @@
   function closeEmail(showSchedule) {
     if (emailModalEl.hidden) return;
     emailModalEl.hidden = true;
+    emailTarget = null;
     if ((!discardModalEl || discardModalEl.hidden) && (!editModalEl || editModalEl.hidden) && (!scheduleModalEl || scheduleModalEl.hidden) && (!draftModalEl || draftModalEl.hidden)) {
       document.body.classList.remove('modal-open');
     }
@@ -2948,6 +2943,10 @@
       if (item.note) row.append(el('span', { class: 'source-health-note' }, item.note));
       sourceHealthListEl.append(row);
     });
+  }
+
+  function updateStatsReady() {
+    if (draftsReady && decisionsReady) statsReady = true;
   }
 
   function render() {
@@ -3555,8 +3554,12 @@
       }).then(function (js) {
         if (!js || !js.ok) throw new Error((js && js.error) || 'Could not load the shared desk state.');
         decisions = normalizeDecisions(js.decisions);
+        decisionsReady = true;
+        updateStatsReady();
         render();
       }).catch(function (err) {
+        decisionsReady = true;
+        updateStatsReady();
         syncMsg = 'Could not load the shared desk state: ' + (err.message || String(err));
         syncTone = 'error';
         render();
@@ -3566,6 +3569,8 @@
       if (localApi) return;
       var shared = doc && doc.decisions ? normalizeDecisions(doc.decisions) : {};
       decisions = Object.assign({}, shared);
+      decisionsReady = true;
+      updateStatsReady();
       renderSubscribers();
       render();
     });
@@ -3608,6 +3613,7 @@
         }
       }
       if (changed) render();
+      return changed;
     });
   }
 
@@ -3617,31 +3623,44 @@
     if (Object.keys(editing).some(function (k) { return editing[k]; })) return;
     if (Object.keys(sendMode).some(function (k) { return sendMode[k]; })) return;
     if (Object.keys(revising).some(function (k) { return revising[k]; })) return;
-    reloadSharedData().catch(function () {});
+    statsReady = false;
+    var dataPromise = reloadSharedData().catch(function () { return false; });
+    var statePromise;
     if (!localApi) {
-      loadPublicDesk().then(function (doc) {
-        if (localApi) return;
+      statePromise = loadPublicDesk().then(function (doc) {
+        if (localApi) return false;
         var shared = doc && doc.decisions ? normalizeDecisions(doc.decisions) : {};
         if (JSON.stringify(shared) !== JSON.stringify(decisions)) {
           decisions = shared;
+          decisionsReady = true;
           render();
+          return true;
         }
-      }).catch(function () {});
-      return;
+        return false;
+      }).catch(function () { return false; });
+    } else {
+      statePromise = deskPost('state', {}).then(function (res) {
+        return res.json().catch(function () { return null; });
+      }).then(function (js) {
+        if (!js || !js.ok || !js.decisions) return false;
+        var next = normalizeDecisions(js.decisions);
+        if (JSON.stringify(next) !== JSON.stringify(decisions)) {
+          decisions = next;
+          decisionsReady = true;
+          render();
+          return true;
+        }
+        return false;
+      }).catch(function () { return false; });
     }
-    deskPost('state', {}).then(function (res) {
-      return res.json().catch(function () { return null; });
-    }).then(function (js) {
-      if (!js || !js.ok || !js.decisions) return;
-      var next = normalizeDecisions(js.decisions);
-      if (JSON.stringify(next) !== JSON.stringify(decisions)) {
-        decisions = next;
-        render();
-      }
-    }).catch(function () {});
+    Promise.all([dataPromise, statePromise]).then(function (results) {
+      updateStatsReady();
+      if (results[0] || results[1]) render();
+    });
   }
 
   function loadData() {
+    statsReady = false;
     return Promise.all([
       loadJson(DATA_URL).catch(function () { return null; }),
       loadJson(STATUS_URL).catch(function () { return null; }),
@@ -3652,12 +3671,15 @@
       var clicksDoc = results[2];
       remoteDrafts = dataDoc && Array.isArray(dataDoc.drafts) ? dataDoc.drafts : [];
       remoteClicks = clicksDoc && clicksDoc.drafts && typeof clicksDoc.drafts === 'object' ? clicksDoc.drafts : {};
+      draftsReady = true;
       render();
       return loadDesk();
     }).then(function () {
-      statsReady = true;
+      updateStatsReady();
       render();
     }, function () {
+      draftsReady = true;
+      decisionsReady = true;
       statsReady = true;
       render();
     });

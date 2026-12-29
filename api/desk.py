@@ -1774,7 +1774,10 @@ def dispatch_run(poster=None, steering=''):
     """Start the newsletter agent workflow on GitHub, with an optional steering note."""
     workflow = os.getenv('GITHUB_WORKFLOW', 'newsletter.yml').strip() or 'newsletter.yml'
     note = clean_text(steering, 500)
-    dispatch_workflow(workflow, {'steering': note} if note else None, poster=poster)
+    inputs = {'run_source': 'manual'}
+    if note:
+        inputs['steering'] = note
+    dispatch_workflow(workflow, inputs, poster=poster)
     return {'ok': True, 'message': 'Agent run started on GitHub. It takes about 1 to 2 minutes. The new draft shows here when it is done.'}
 
 

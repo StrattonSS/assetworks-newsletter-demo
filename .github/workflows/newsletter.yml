@@ -19,7 +19,7 @@ on:
         type: string
         default: '1'
       run_source:
-        description: 'Leave empty for a manual run. The backup trigger from the desk tick sets scheduled.'
+        description: 'The desk sets manual; the backup trigger sets scheduled. Leave empty for a manual run from GitHub.'
         required: false
         type: string
         default: ''
@@ -53,7 +53,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           STEERING_NOTE: ${{ inputs.steering }}
           DRAFT_COUNT: ${{ inputs.count }}
-          RUN_SOURCE: ${{ inputs.run_source }}
+          RUN_SOURCE: ${{ inputs.run_source || (github.event_name == 'schedule' && 'scheduled' || 'manual') }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Always start on Groq, the most reliable free route, for demo runs.
           MODEL_ROTATE: '0'
@@ -121,13 +121,13 @@ jobs:
       - name: Publish draft to demo site
         env:
           # publish.py reads RUN_SOURCE so a backup run is marked scheduled.
-          RUN_SOURCE: ${{ inputs.run_source }}
+          RUN_SOURCE: ${{ inputs.run_source || (github.event_name == 'schedule' && 'scheduled' || 'manual') }}
         run: python publish.py 2> output/publish_error.txt
 
       - name: Record failed run
         if: failure()
         env:
-          RUN_SOURCE: ${{ inputs.run_source }}
+          RUN_SOURCE: ${{ inputs.run_source || (github.event_name == 'schedule' && 'scheduled' || 'manual') }}
         run: |
           if [ -s output/agent_error.txt ]; then
             python publish.py --failed --error-file output/agent_error.txt

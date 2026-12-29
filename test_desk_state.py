@@ -710,9 +710,9 @@ class DispatchTests(unittest.TestCase):
         try:
             desk_api.dispatch_workflow = lambda workflow, inputs=None, poster=None: calls.append((workflow, inputs))
             desk_api.dispatch_run()
-            self.assertEqual(calls[-1], ('newsletter.yml', None))
+            self.assertEqual(calls[-1], ('newsletter.yml', {'run_source': 'manual'}))
             desk_api.dispatch_run(steering='Focus on energy this week')
-            self.assertEqual(calls[-1][1], {'steering': 'Focus on energy this week'})
+            self.assertEqual(calls[-1][1], {'run_source': 'manual', 'steering': 'Focus on energy this week'})
             desk_api.dispatch_revise('agent-1-abc', 'Make it shorter')
             self.assertEqual(calls[-1][0], 'revise.yml')
             self.assertEqual(calls[-1][1], {'draft_id': 'agent-1-abc', 'notes': 'Make it shorter'})

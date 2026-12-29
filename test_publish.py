@@ -309,6 +309,8 @@ class PublishFlowTests(unittest.TestCase):
         drafts, status = self._run_ok({'RUN_SOURCE': 'scheduled'})
         self.assertEqual(len(drafts), 1)
         self.assertEqual(status['status'], 'skipped')
+        self.assertEqual(status['run_source'], 'scheduled')
+        self.assertEqual(status['history'][0]['run_source'], 'scheduled')
         self.assertEqual(status['history'][0]['status'], 'skipped')
         self.assertEqual(len(status['alerts']), 1)
         self.assertEqual(status['alerts'][0]['kind'], 'agent_failed')
@@ -333,14 +335,18 @@ class PublishFlowTests(unittest.TestCase):
         drafts, status = self._run_ok({'RUN_SOURCE': 'manual'})
         self.assertEqual(len(drafts), 2)
         self.assertEqual(status['status'], 'success')
+        self.assertEqual(status['run_source'], 'manual')
+        self.assertEqual(status['history'][0]['run_source'], 'manual')
 
     def test_record_failure_adds_alert_with_run_url(self):
         publish.write_json(self.data / 'status.json', {'history': []})
-        env = {'GITHUB_SERVER_URL': 'https://github.com', 'GITHUB_REPOSITORY': 'o/r', 'GITHUB_RUN_ID': '9'}
+        env = {'GITHUB_SERVER_URL': 'https://github.com', 'GITHUB_REPOSITORY': 'o/r', 'GITHUB_RUN_ID': '9',
+               'GITHUB_EVENT_NAME': 'workflow_dispatch'}
         with mock.patch.dict(os.environ, env):
             publish.record_failure('model route down')
         status = json.loads((self.data / 'status.json').read_text(encoding='utf8'))
         self.assertEqual(status['status'], 'failed')
+        self.assertEqual(status['run_source'], 'manual')
         self.assertEqual(status['last_error'], 'model route down')
         self.assertEqual(status['alerts'][0]['kind'], 'agent_failed')
         self.assertEqual(status['alerts'][0]['run_url'], 'https://github.com/o/r/actions/runs/9')

@@ -632,11 +632,6 @@ a { color: var(--burgundy); }
   margin-left: auto;
 }
 
-.card-preview-btn {
-  margin: 0;
-  white-space: nowrap;
-}
-
 .card-subject {
   margin: 0 0 8px;
   font-size: 21px;
@@ -1264,6 +1259,19 @@ a { color: var(--burgundy); }
   background: #eef3fa;
   border-color: #c3d3e8;
   color: #2f5b8f;
+}
+
+.source-unknown-tag {
+  background: var(--bg);
+  border-color: #c3ccd3;
+  color: var(--muted);
+}
+
+.draft-origin-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 12px;
 }
 
 .schedule-cancel,
@@ -1927,6 +1935,12 @@ body.modal-open { overflow: hidden; }
   margin-top: 10px;
 }
 
+.edit-modal-side .edit-reset-actions {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-soft);
+}
+
 @media (max-width: 820px) {
   .edit-modal-grid {
     grid-template-columns: 1fr;
@@ -2022,6 +2036,32 @@ body.modal-open { overflow: hidden; }
 
 .email-wrap.view-mobile .email-canvas {
   padding: 10px;
+}
+
+.email-preview-content {
+  padding-bottom: 6px;
+}
+
+.email-review-toolbar {
+  margin-bottom: 14px;
+}
+
+.email-preview-extra {
+  max-width: 600px;
+  margin: 16px auto 0;
+  padding: 14px 16px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.email-preview-extra:empty {
+  display: none;
+}
+
+.email-preview-extra .card-actions {
+  margin-top: 12px;
+  padding-top: 0;
 }
 
 .preview-view-bar {

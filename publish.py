@@ -247,6 +247,7 @@ def record_failure(error=''):
     if not isinstance(status, dict):
         status = {}
     run_at = now_iso()
+    source = run_source()
     error = str(error or '').strip()[:300]
     alert = {
         'at': run_at,
@@ -258,8 +259,8 @@ def record_failure(error=''):
     alerts.insert(0, alert)
     status['alerts'] = alerts[:10]
     status['last_error'] = error
-    status.update({'last_run': run_at, 'status': 'failed', 'subject': '', 'stories': 0, 'mode': '', 'model': '', 'draft_id': ''})
-    add_history(status, {'run_at': run_at, 'status': 'failed', 'subject': '', 'stories': 0, 'mode': '', 'model': '', 'error': error})
+    status.update({'last_run': run_at, 'run_source': source, 'status': 'failed', 'subject': '', 'stories': 0, 'mode': '', 'model': '', 'draft_id': ''})
+    add_history(status, {'run_at': run_at, 'run_source': source, 'status': 'failed', 'subject': '', 'stories': 0, 'mode': '', 'model': '', 'error': error})
     write_json(DATA / 'status.json', status)
     print('Recorded failed agent run.')
 
@@ -309,14 +310,16 @@ def publish_one(report=None):
         last_run = {}
 
     run_at = now_iso()
+    source = run_source()
     checked = as_int(last_run.get('candidates_checked'))
     skipped = as_int(last_run.get('skipped_seen'))
     unseen = as_int(last_run.get('unseen'))
 
     run_dt = parse_iso(run_at)
-    if run_source() == 'scheduled' and run_dt and has_automatic_draft_in_cycle(drafts, run_dt):
+    if source == 'scheduled' and run_dt and has_automatic_draft_in_cycle(drafts, run_dt):
         status.update({
             'last_run': run_at,
+            'run_source': source,
             'status': 'skipped',
             'subject': '',
             'stories': 0,
@@ -332,7 +335,7 @@ def publish_one(report=None):
             },
         })
         add_history(status, {
-            'run_at': run_at, 'status': 'skipped', 'subject': '', 'stories': 0,
+            'run_at': run_at, 'run_source': source, 'status': 'skipped', 'subject': '', 'stories': 0,
             'mode': '', 'model': '', 'checked': checked, 'skipped': skipped,
         })
         write_json(DATA / 'status.json', status)
@@ -342,6 +345,7 @@ def publish_one(report=None):
     if last_run.get('status') == 'no_new_posts':
         status.update({
             'last_run': run_at,
+            'run_source': source,
             'status': 'no_new_posts',
             'subject': '',
             'stories': 0,
@@ -357,7 +361,7 @@ def publish_one(report=None):
             },
         })
         add_history(status, {
-            'run_at': run_at, 'status': 'no_new_posts', 'subject': '', 'stories': 0,
+            'run_at': run_at, 'run_source': source, 'status': 'no_new_posts', 'subject': '', 'stories': 0,
             'mode': '', 'model': '', 'checked': checked, 'skipped': skipped,
         })
         write_json(DATA / 'status.json', status)
@@ -527,9 +531,10 @@ def publish_one(report=None):
             status['alerts'] = alerts[:10]
             status['last_error'] = message[:300]
             status['last_run'] = at
+            status['run_source'] = source
             status['status'] = 'failed'
             add_history(status, {
-                'run_at': at, 'status': 'failed', 'subject': subject, 'stories': len(stories),
+                'run_at': at, 'run_source': source, 'status': 'failed', 'subject': subject, 'stories': len(stories),
                 'mode': mode, 'model': label, 'error': message[:300],
             })
             write_json(DATA / 'status.json', status)
@@ -569,6 +574,7 @@ def publish_one(report=None):
 
     status.update({
         'last_run': run_at,
+        'run_source': source,
         'status': 'success',
         'subject': subject,
         'stories': len(stories),
@@ -589,7 +595,7 @@ def publish_one(report=None):
             'checked_at': checked_at,
         }
     add_history(status, {
-        'run_at': run_at, 'status': 'success', 'subject': subject, 'stories': len(stories),
+        'run_at': run_at, 'run_source': source, 'status': 'success', 'subject': subject, 'stories': len(stories),
         'events': len(events), 'spotlight': work['spotlight'], 'archive_fallback': archive_fallback,
         'mode': mode, 'model': label, 'draft_id': draft_id,
         'checked': checked, 'skipped': skipped, 'tokens': work['tokens'],
