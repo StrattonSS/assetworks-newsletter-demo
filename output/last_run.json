@@ -1,13 +1,13 @@
 {
-  "ran_at": "2026-12-29T14:00:52+00:00",
+  "ran_at": "2026-12-29T19:30:02+00:00",
   "status": "ok",
   "mode": "live",
   "candidates_checked": 65,
   "skipped_seen": 65,
   "unseen": 0,
-  "stories": 2,
+  "stories": 3,
   "events": 0,
-  "spotlight": "AiM Space Management",
+  "spotlight": "AiM Work Order Estimating",
   "archive_fallback": true,
   "drafts": 1
 }
