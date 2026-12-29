@@ -1,4 +1,5 @@
 name: Newsletter agent
+run-name: ${{ inputs.run_source == 'scheduled' && 'Newsletter agent - automatic backup' || (github.event_name == 'schedule' && 'Newsletter agent - daily schedule' || 'Newsletter agent - manual run') }}
 
 on:
   schedule:
