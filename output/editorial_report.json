@@ -3,14 +3,14 @@
   "model": "Groq: openai/gpt-oss-120b; fallbacks: OpenRouter free instruct models, gemini-3.8-flash, Cloudflare Workers AI",
   "status": "PENDING MARKETING APPROVAL",
   "draft": {
-    "subject": "Overcoming IWMS Hurdles and Planning for Accessibility Compliance",
-    "preheader": "Learn why IWMS adoption stalls, avoid capital planning pitfalls, and meet the DOJ accessibility deadline.",
-    "intro": "Welcome to today’s Campus Facilities update. We’ve gathered practical insights on common IWMS challenges, capital planning missteps, and the critical 2026 accessibility deadline so you can keep your campus on track.",
+    "subject": "Navigating IWMS Adoption and Accessibility Compliance for Campus Facilities",
+    "preheader": "Key insights on overcoming IWMS hurdles and meeting the DOJ accessibility deadline.",
+    "intro": "This edition brings practical guidance for higher‑education facilities leaders: learn from peer experiences to smooth your IWMS rollout and get ahead of the 2026 DOJ accessibility deadline.",
     "stories": [
       {
         "heading": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
-        "summary": "The article outlines three frequent obstacles universities encounter when implementing an IWMS and shares peer‑derived lessons to improve adoption and outcomes.",
-        "reason": "archive pick – addresses a persistent pain point for campus facilities leaders.",
+        "summary": "The article outlines three common challenges universities encounter when adopting an Integrated Workplace Management System and shares peer‑derived lessons to help facilities leaders avoid costly missteps. It offers concrete actions to improve planning, stakeholder buy‑in, and implementation success.",
+        "reason": "Provides actionable lessons for campuses evaluating IWMS solutions.",
         "cta": "Read More",
         "url": "https://www.goassetworks.com/blog/why-universities-struggle-with-iwms-adoption",
         "source": "Blog",
@@ -19,20 +19,9 @@
         "from_archive": true
       },
       {
-        "heading": "Why Capital Planning Software Fails at Large Universities",
-        "summary": "This post examines why capital planning tools often miss the mark at large institutions and offers recommendations to better align software with university budgeting processes.",
-        "reason": "archive pick – capital planning remains a top priority for higher‑education budgets.",
-        "cta": "Read More",
-        "url": "https://www.goassetworks.com/blog/why-capital-planning-software-fails-large-universities",
-        "source": "Blog",
-        "source_title": "Why Capital Planning Software Fails at Large Universities",
-        "published": "2026-11-17",
-        "from_archive": true
-      },
-      {
         "heading": "The DOJ’s 2026 Accessibility Deadline: What Facilities Teams Need to Know",
-        "summary": "The article breaks down the upcoming DOJ accessibility deadline, highlighting key compliance requirements and actionable steps facilities teams should take to avoid penalties.",
-        "reason": "timely compliance guidance for campuses facing new accessibility mandates.",
+        "summary": "This piece explains the upcoming DOJ accessibility deadline, detailing the key compliance requirements that campus facilities must meet by 2026. It offers a step‑by‑step checklist to help teams assess current gaps and prioritize remediation work.",
+        "reason": "Archive pick – timely compliance guidance for upcoming federal deadline.",
         "cta": "Read More",
         "url": "https://www.goassetworks.com/blog/the-dojs-2026-digital-accessibility-deadline-what-it-means-for-your-facilities-software",
         "source": "Blog",
@@ -63,14 +52,14 @@
   },
   "drafts": [
     {
-      "subject": "Overcoming IWMS Hurdles and Planning for Accessibility Compliance",
-      "preheader": "Learn why IWMS adoption stalls, avoid capital planning pitfalls, and meet the DOJ accessibility deadline.",
-      "intro": "Welcome to today’s Campus Facilities update. We’ve gathered practical insights on common IWMS challenges, capital planning missteps, and the critical 2026 accessibility deadline so you can keep your campus on track.",
+      "subject": "Navigating IWMS Adoption and Accessibility Compliance for Campus Facilities",
+      "preheader": "Key insights on overcoming IWMS hurdles and meeting the DOJ accessibility deadline.",
+      "intro": "This edition brings practical guidance for higher‑education facilities leaders: learn from peer experiences to smooth your IWMS rollout and get ahead of the 2026 DOJ accessibility deadline.",
       "stories": [
         {
           "heading": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
-          "summary": "The article outlines three frequent obstacles universities encounter when implementing an IWMS and shares peer‑derived lessons to improve adoption and outcomes.",
-          "reason": "archive pick – addresses a persistent pain point for campus facilities leaders.",
+          "summary": "The article outlines three common challenges universities encounter when adopting an Integrated Workplace Management System and shares peer‑derived lessons to help facilities leaders avoid costly missteps. It offers concrete actions to improve planning, stakeholder buy‑in, and implementation success.",
+          "reason": "Provides actionable lessons for campuses evaluating IWMS solutions.",
           "cta": "Read More",
           "url": "https://www.goassetworks.com/blog/why-universities-struggle-with-iwms-adoption",
           "source": "Blog",
@@ -79,20 +68,9 @@
           "from_archive": true
         },
         {
-          "heading": "Why Capital Planning Software Fails at Large Universities",
-          "summary": "This post examines why capital planning tools often miss the mark at large institutions and offers recommendations to better align software with university budgeting processes.",
-          "reason": "archive pick – capital planning remains a top priority for higher‑education budgets.",
-          "cta": "Read More",
-          "url": "https://www.goassetworks.com/blog/why-capital-planning-software-fails-large-universities",
-          "source": "Blog",
-          "source_title": "Why Capital Planning Software Fails at Large Universities",
-          "published": "2026-11-17",
-          "from_archive": true
-        },
-        {
           "heading": "The DOJ’s 2026 Accessibility Deadline: What Facilities Teams Need to Know",
-          "summary": "The article breaks down the upcoming DOJ accessibility deadline, highlighting key compliance requirements and actionable steps facilities teams should take to avoid penalties.",
-          "reason": "timely compliance guidance for campuses facing new accessibility mandates.",
+          "summary": "This piece explains the upcoming DOJ accessibility deadline, detailing the key compliance requirements that campus facilities must meet by 2026. It offers a step‑by‑step checklist to help teams assess current gaps and prioritize remediation work.",
+          "reason": "Archive pick – timely compliance guidance for upcoming federal deadline.",
           "cta": "Read More",
           "url": "https://www.goassetworks.com/blog/the-dojs-2026-digital-accessibility-deadline-what-it-means-for-your-facilities-software",
           "source": "Blog",
@@ -136,13 +114,13 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.138489977,
+        "queue_time": 0.212527039,
         "prompt_tokens": 1753,
-        "prompt_time": 0.041661672,
+        "prompt_time": 0.041921689,
         "completion_tokens": 33,
-        "completion_time": 0.048891863,
+        "completion_time": 0.051677321,
         "total_tokens": 1786,
-        "total_time": 0.090553535,
+        "total_time": 0.09359901,
         "completion_tokens_details": {
           "reasoning_tokens": 14
         }
@@ -154,40 +132,15 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.199362937,
+        "queue_time": 0.167899542,
         "prompt_tokens": 2501,
-        "prompt_time": 0.062410744,
-        "completion_tokens": 1873,
-        "completion_time": 2.67563092,
-        "total_tokens": 4374,
-        "total_time": 2.738041664,
+        "prompt_time": 0.058291786,
+        "completion_tokens": 1329,
+        "completion_time": 1.838261245,
+        "total_tokens": 3830,
+        "total_time": 1.8965530309999998,
         "completion_tokens_details": {
-          "reasoning_tokens": 1562
-        }
-      }
-    },
-    {
-      "provider": "groq",
-      "status": "rate_limited",
-      "http_status": 429,
-      "wait_seconds": 6.0,
-      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 5713, Requested 3031. Please try again in 5.58s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
-    },
-    {
-      "provider": "groq",
-      "model_requested": "openai/gpt-oss-120b",
-      "model_returned": "openai/gpt-oss-120b",
-      "status": "success",
-      "usage": {
-        "queue_time": 0.221270158,
-        "prompt_tokens": 2828,
-        "prompt_time": 0.068363262,
-        "completion_tokens": 1824,
-        "completion_time": 2.640146231,
-        "total_tokens": 4652,
-        "total_time": 2.708509493,
-        "completion_tokens_details": {
-          "reasoning_tokens": 1445
+          "reasoning_tokens": 1010
         }
       }
     }
