@@ -91,7 +91,6 @@
   var scheduleCloseEl = document.getElementById('schedule-close');
   var scheduleTarget = null;
   var scheduleLastFocus = null;
-  var scheduleAfterPreview = null;
   var discardModalEl = document.getElementById('discard-modal');
   var discardCloseEl = document.getElementById('discard-close');
   var discardCancelEl = document.getElementById('discard-cancel');
@@ -848,7 +847,7 @@
   function permanentlyDeleteDraft(d) {
     if (!localApi || !d) return;
     if (!window.confirm('Permanently delete this discarded draft? This cannot be undone.')) return;
-    if (emailModalEl && !emailModalEl.hidden) closeEmail(false);
+    if (emailModalEl && !emailModalEl.hidden) closeEmail();
     syncMsg = 'Permanently deleting...';
     syncTone = 'hint';
     render();
@@ -890,11 +889,7 @@
         return;
       }
       render();
-      var approvedDraft = findDraft(d.id) || d;
-      var approvedCard = document.getElementById('card-' + d.id);
-      var approvedToggle = approvedCard ? approvedCard.querySelector('.card-toggle') : null;
-      scheduleAfterPreview = d.id;
-      openEmail(approvedDraft, approvedToggle);
+      openSchedulePrompt(findDraft(d.id) || d);
     });
   }
 
@@ -924,7 +919,7 @@
               return;
             }
             var notes = notesIn.value.trim();
-            closeEmail(false);
+            closeEmail();
             setDecision(d.id, { status: 'rejected', notes: notes }).then(function (ok) {
               if (ok) focusDraftToggle(d.id);
             });
@@ -953,12 +948,12 @@
           type: 'button',
           class: 'btn',
           disabled: requiredApprovals > 1 && mineApproved,
-          onclick: function () { closeEmail(false); approveDraft(d); }
+          onclick: function () { closeEmail(); approveDraft(d); }
         }, approveLabel),
         el('button', {
           type: 'button',
           class: 'btn secondary',
-          onclick: function () { closeEmail(false); openEditModal(d); }
+          onclick: function () { closeEmail(); openEditModal(d); }
         }, 'Edit draft')
       );
     }
@@ -966,7 +961,7 @@
       toolbarRight.append(el('button', {
         type: 'button',
         class: 'btn secondary danger',
-        onclick: function () { closeEmail(false); discardDraftAsk(d); }
+        onclick: function () { closeEmail(); discardDraftAsk(d); }
       }, 'Discard draft'));
     }
     if (!toolbarLeft.childNodes.length && !toolbarRight.childNodes.length) return null;
@@ -2872,18 +2867,12 @@
     emailCloseEl.focus();
   }
 
-  function closeEmail(showSchedule) {
+  function closeEmail() {
     if (emailModalEl.hidden) return;
     emailModalEl.hidden = true;
     emailTarget = null;
     syncBodyModalOpen();
     if (lastFocus && lastFocus.focus) lastFocus.focus();
-    var draftId = scheduleAfterPreview;
-    scheduleAfterPreview = null;
-    if (showSchedule && draftId) {
-      var approved = findDraft(draftId);
-      if (approved && approved.status === 'approved') openSchedulePrompt(approved);
-    }
   }
 
   // ===== Banners, statistics, and main render =====
@@ -3520,9 +3509,9 @@
     else render();
   });
 
-  emailCloseEl.addEventListener('click', function () { closeEmail(true); });
+  emailCloseEl.addEventListener('click', function () { closeEmail(); });
   emailModalEl.addEventListener('click', function (event) {
-    if (event.target && event.target.getAttribute('data-close') === 'true') closeEmail(false);
+    if (event.target && event.target.getAttribute('data-close') === 'true') closeEmail();
   });
   if (editCloseEl) editCloseEl.addEventListener('click', function () { closeEditModal(); });
   if (editModalEl) editModalEl.addEventListener('click', function (event) {
@@ -3551,7 +3540,7 @@
   document.addEventListener('keydown', function (event) {
     if (event.key !== 'Escape') return;
     if (helperModalEl && !helperModalEl.hidden) closeHelperModal();
-    else if (!emailModalEl.hidden) closeEmail(false);
+    else if (!emailModalEl.hidden) closeEmail();
     else if (discardModalEl && !discardModalEl.hidden) closeDiscardModal();
     else if (editModalEl && !editModalEl.hidden) closeEditModal();
     else if (scheduleModalEl && !scheduleModalEl.hidden) closeScheduleModal();
