@@ -267,6 +267,7 @@ class UpgradeTrackingTests(unittest.TestCase):
         saved = []
         with mock.patch.object(desk_api, 'private_settings', return_value=True), \
              mock.patch.object(desk_api, 'load_subscribers', return_value=['old@example.com']), \
+             mock.patch.object(desk_api, 'load_suppressed', return_value=set()), \
              mock.patch.object(desk_api, 'save_subscribers', side_effect=lambda items: saved.append(list(items)) or items):
             result = desk_api.handle_subscribers({'op': 'import', 'csv': 'old@example.com\nnew@example.com\nnew@example.com\n'})
             self.assertTrue(result['ok'])
@@ -287,6 +288,7 @@ class UpgradeTrackingTests(unittest.TestCase):
 
         with mock.patch.object(desk_api, 'private_settings', return_value=True), \
              mock.patch.object(desk_api, 'load_subscribers', side_effect=lambda: list(data)), \
+             mock.patch.object(desk_api, 'load_suppressed', return_value=set()), \
              mock.patch.object(desk_api, 'save_subscribers', side_effect=fake_save):
             result = desk_api.handle_subscribers({'op': 'remove', 'email': 'A@Example.com'})
             self.assertTrue(result['ok'])
@@ -299,6 +301,21 @@ class UpgradeTrackingTests(unittest.TestCase):
             self.assertEqual(len(saved), 1)
             with self.assertRaises(ValueError):
                 desk_api.handle_subscribers({'op': 'remove', 'email': ''})
+
+    def test_unsubscribed_email_is_hidden_and_not_added(self):
+        blocked = {send.unsubscribe_token('gone@example.com')}
+        with mock.patch.object(desk_api, 'private_settings', return_value=True), \
+             mock.patch.object(desk_api, 'load_subscribers', return_value=['gone@example.com', 'here@example.com']), \
+             mock.patch.object(desk_api, 'load_suppressed', return_value=blocked):
+            result = desk_api.handle_subscribers({'op': 'list'})
+        self.assertEqual(result['subscribers'], ['here@example.com'])
+        with mock.patch.object(desk_api, 'private_settings', return_value=True), \
+             mock.patch.object(desk_api, 'load_subscribers', return_value=['here@example.com']), \
+             mock.patch.object(desk_api, 'load_suppressed', return_value=blocked), \
+             mock.patch.object(desk_api, 'save_subscribers') as save:
+            with self.assertRaises(ValueError):
+                desk_api.handle_subscribers({'op': 'add', 'email': 'gone@example.com'})
+            save.assert_not_called()
 
 
 class VercelScheduledSendTests(unittest.TestCase):

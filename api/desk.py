@@ -1034,6 +1034,14 @@ def save_subscribers(items):
     raise RuntimeError('Another change saved at the same time. Try again.')
 
 
+def filter_active_subscribers(items, blocked=None):
+    """Hide addresses that unsubscribed from the subscriber count and list."""
+    blocked = load_suppressed() if blocked is None else {str(h) for h in blocked}
+    if not blocked:
+        return list(items)
+    return [email for email in items if email_hash(email) not in blocked]
+
+
 def handle_subscribers(payload):
     op = str(payload.get('op') or 'list').strip().lower()
     if not private_settings():
@@ -1041,13 +1049,17 @@ def handle_subscribers(payload):
             return {'ok': True, 'subscribers': [], 'private_store': False,
                     'message': 'Set PRIVATE_REPO and PRIVATE_GITHUB_TOKEN in Vercel to use the private subscriber list.'}
         raise RuntimeError('Set PRIVATE_REPO and PRIVATE_GITHUB_TOKEN in Vercel to use the private subscriber list.')
-    items = load_subscribers()
+    raw_items = load_subscribers()
+    blocked = load_suppressed()
+    items = filter_active_subscribers(raw_items, blocked)
     if op == 'list':
         return {'ok': True, 'subscribers': items, 'private_store': True}
     email = str(payload.get('email') or '').strip()
     if op == 'add':
         if not EMAIL_RE.match(email):
             raise ValueError('Invalid email address.')
+        if email_hash(email) in blocked:
+            raise ValueError('This address has unsubscribed. Use a new address.')
         if len(items) >= MAX_SUBSCRIBERS:
             raise ValueError('The subscriber list is full (%d addresses).' % MAX_SUBSCRIBERS)
         if email.lower() not in {x.lower() for x in items}:
@@ -1057,10 +1069,10 @@ def handle_subscribers(payload):
     if op == 'remove':
         if not email:
             raise ValueError('Email address is missing.')
-        kept = [x for x in items if x.lower() != email.lower()]
-        removed = len(kept) != len(items)
+        kept = [x for x in raw_items if x.lower() != email.lower()]
+        removed = len(kept) != len(raw_items)
         if removed:
-            items = kept
+            items = filter_active_subscribers(kept, blocked)
             save_subscribers(items)
         return {'ok': True, 'subscribers': items, 'private_store': True, 'removed': removed}
     if op == 'import':
@@ -1068,7 +1080,7 @@ def handle_subscribers(payload):
         if not emails:
             raise ValueError('No email addresses found in the CSV file.')
         have = {x.lower() for x in items}
-        new = [x for x in emails if x.lower() not in have]
+        new = [x for x in emails if x.lower() not in have and email_hash(x) not in blocked]
         duplicates = len(emails) - len(new)
         if len(items) + len(new) > MAX_SUBSCRIBERS:
             raise ValueError('The CSV adds %d new addresses. The list limit is %d and it has %d now.' % (len(new), MAX_SUBSCRIBERS, len(items)))

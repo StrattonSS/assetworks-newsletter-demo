@@ -9,7 +9,7 @@ from urllib.parse import parse_qs, urlparse
 import desk_store, progress, scheduler
 from compile import compile_draft
 from revise import load_env_file, revise_draft
-from send import EMAIL_RE, find_draft, send_email
+from send import EMAIL_RE, email_hash, find_draft, load_suppressed, send_email
 
 ROOT = pathlib.Path(__file__).parent
 DOCS = ROOT / 'docs'
@@ -227,7 +227,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                     doc = json.loads(sub_path.read_text(encoding='utf8'))
                 except (OSError, ValueError):
                     doc = {}
-                items = [str(x).strip() for x in doc.get('subscribers', []) if isinstance(x, str) and EMAIL_RE.match(str(x).strip())]
+                raw_items = [str(x).strip() for x in doc.get('subscribers', []) if isinstance(x, str) and EMAIL_RE.match(str(x).strip())]
+                blocked = load_suppressed()
+                items = [x for x in raw_items if email_hash(x) not in blocked]
                 op = str(payload.get('op') or 'list').strip().lower()
                 extra = {}
                 if op == 'add':
