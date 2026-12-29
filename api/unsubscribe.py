@@ -10,7 +10,7 @@ This file is self-contained on purpose, so the Vercel function has no local
 imports. It uses the same GITHUB_TOKEN / GITHUB_REPO / GITHUB_REF settings as
 the desk API (Contents read and write).
 """
-import base64, html, json, os, pathlib, re, urllib.error, urllib.parse, urllib.request
+import base64, html, json, os, pathlib, re, sys, traceback, urllib.error, urllib.parse, urllib.request
 from http.server import BaseHTTPRequestHandler
 
 GITHUB_API = 'https://api.github.com'
@@ -145,7 +145,9 @@ class handler(BaseHTTPRequestHandler):
             return
         try:
             record_unsubscribe(token)
-        except Exception:
+        except Exception as exc:
+            print('Unsubscribe save failed: %s: %s' % (type(exc).__name__, exc), file=sys.stderr)
+            traceback.print_exc(file=sys.stderr)
             self._html(500, 'Unsubscribe not saved', 'We could not save your unsubscribe right now. Try the link again later, or contact facilitysupport@assetworks.com and we will remove you from the list.')
             return
         self._html(200, 'You are unsubscribed', 'You will not get future newsletter demo emails from AssetWorks Facilities at this address.')
