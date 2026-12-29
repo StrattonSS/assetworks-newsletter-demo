@@ -35,6 +35,15 @@
   },
   "history": [
     {
+      "run_at": "2026-12-29T14:00:10+00:00",
+      "status": "sent",
+      "subject": "Unify Campus Operations: IWMS, CMMS, and AiM Solutions",
+      "stories": 3,
+      "draft_id": "compiled-20261223195324-b980954901",
+      "mode": "SCHEDULED EMAIL",
+      "recipients": 3
+    },
+    {
       "run_at": "2026-12-29T01:14:03+00:00",
       "status": "success",
       "subject": "CMMS Basics, IWMS Lessons, and Accessibility Deadline for Campus Facilities",
@@ -198,22 +207,13 @@
       "checked": 65,
       "skipped": 42,
       "tokens": 10077
-    },
-    {
-      "run_at": "2026-12-27T05:28:41+00:00",
-      "status": "failed",
-      "subject": "",
-      "stories": 0,
-      "mode": "",
-      "model": "",
-      "error": "Email check failed: Every story has text and an official link"
     }
   ],
   "last_send": {
-    "draft_id": "agent-20261225213629-3f6c188557",
-    "at": "2026-12-26T14:00:09+00:00",
-    "recipients": 2,
-    "subject": "Balancing Workloads, Mobile Field Efficiency, and Getting Started with AssetWorks",
+    "draft_id": "compiled-20261223195324-b980954901",
+    "at": "2026-12-29T14:00:10+00:00",
+    "recipients": 3,
+    "subject": "Unify Campus Operations: IWMS, CMMS, and AiM Solutions",
     "mode": "SCHEDULED EMAIL"
   },
   "last_compile": {
