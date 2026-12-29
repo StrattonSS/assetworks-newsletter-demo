@@ -933,9 +933,11 @@
       );
       toolbarLeft.append(el('div', { class: 'draft-revision-box' },
         el('label', { for: 'notes-' + d.id }, 'Request revisions from the agent'),
-        notesIn,
-        revError,
-        revActions
+        el('div', { class: 'draft-revision-row' },
+          notesIn,
+          revActions
+        ),
+        revError
       ));
       if (d.status === 'rejected') {
         var reviseNode = renderReviseBox(d);
