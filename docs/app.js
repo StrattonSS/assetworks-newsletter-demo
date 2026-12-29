@@ -2509,7 +2509,7 @@
     renderStatus();
     renderCompileTray();
     renderSection(reviewListEl, reviewCountEl, review,
-      'No drafts are waiting for review. New agent drafts will appear here.', true);
+      'No drafts are ready for review. New agent drafts will appear here.', true);
     renderSection(scheduledListEl, scheduledCountEl, scheduled,
       'No approved or scheduled drafts yet. Approve a draft to move it here.', false);
     renderSection(sentListEl, sentCountEl, sent,
