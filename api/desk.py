@@ -1944,7 +1944,7 @@ DEFAULT_ITERATIONS = 210000
 
 # Demo account is disabled by default. ALLOW_DEMO_LOGIN=1 enables it for local testing only.
 DEMO_USERNAME = 'facilitysupport@assetworks.com'
-DEMO_PASSWORD = 'admin'
+DEMO_PASSWORD = 'Demo'
 
 
 class AuthError(Exception):
