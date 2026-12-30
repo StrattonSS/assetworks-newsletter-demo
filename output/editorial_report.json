@@ -3,14 +3,14 @@
   "model": "Groq: openai/gpt-oss-120b; fallbacks: OpenRouter free instruct models, gemini-3.8-flash, Cloudflare Workers AI",
   "status": "PENDING MARKETING APPROVAL",
   "draft": {
-    "subject": "Navigating IWMS Adoption and Accessibility Compliance for Campus Facilities",
-    "preheader": "Key insights on overcoming IWMS hurdles and meeting the DOJ accessibility deadline.",
-    "intro": "This edition brings practical guidance for higher‑education facilities leaders: learn from peer experiences to smooth your IWMS rollout and get ahead of the 2026 DOJ accessibility deadline.",
+    "subject": "Navigating IWMS Challenges, 2026 FM Trends, and New Accessibility Rules",
+    "preheader": "Practical guidance for campus facilities leaders on software adoption, emerging trends, and compliance deadlines.",
+    "intro": "Stay ahead with fresh insights on overcoming IWMS hurdles, the top facilities‑management trends shaping 2026, and the critical DOJ accessibility deadline that will impact your campus operations.",
     "stories": [
       {
         "heading": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
-        "summary": "The article outlines three common challenges universities encounter when adopting an Integrated Workplace Management System and shares peer‑derived lessons to help facilities leaders avoid costly missteps. It offers concrete actions to improve planning, stakeholder buy‑in, and implementation success.",
-        "reason": "Provides actionable lessons for campuses evaluating IWMS solutions.",
+        "summary": "The article examines why universities encounter difficulties when adopting IWMS solutions and shares three lessons learned from peer institutions. It offers actionable advice to help campuses improve implementation success.",
+        "reason": "archive pick – provides timely peer‑based guidance on a common challenge for higher‑education facilities teams.",
         "cta": "Read More",
         "url": "https://www.goassetworks.com/blog/why-universities-struggle-with-iwms-adoption",
         "source": "Blog",
@@ -19,9 +19,20 @@
         "from_archive": true
       },
       {
+        "heading": "What Are 5 Facilities Management Trends to Watch in 2026?",
+        "summary": "This post outlines five facilities‑management trends that will shape campus operations in 2026, giving leaders insight into emerging priorities and technologies. It helps facilities teams anticipate and plan for upcoming changes.",
+        "reason": "archive pick – highlights forward‑looking trends that are relevant for strategic planning.",
+        "cta": "Read More",
+        "url": "https://www.goassetworks.com/blog/5-facilities-management-trends-to-watch-in-2026",
+        "source": "Blog",
+        "source_title": "What Are 5 Facilities Management Trends to Watch in 2026?",
+        "published": "2026-03-23",
+        "from_archive": true
+      },
+      {
         "heading": "The DOJ’s 2026 Accessibility Deadline: What Facilities Teams Need to Know",
-        "summary": "This piece explains the upcoming DOJ accessibility deadline, detailing the key compliance requirements that campus facilities must meet by 2026. It offers a step‑by‑step checklist to help teams assess current gaps and prioritize remediation work.",
-        "reason": "Archive pick – timely compliance guidance for upcoming federal deadline.",
+        "summary": "The blog explains the 2026 DOJ accessibility deadline and identifies key steps facilities teams must take to remain compliant. It serves as a practical checklist for campus compliance initiatives.",
+        "reason": "archive pick – addresses an urgent regulatory deadline affecting all higher‑education facilities.",
         "cta": "Read More",
         "url": "https://www.goassetworks.com/blog/the-dojs-2026-digital-accessibility-deadline-what-it-means-for-your-facilities-software",
         "source": "Blog",
@@ -32,12 +43,12 @@
     ],
     "events": [],
     "spotlight": {
-      "heading": "AiM Work Order Estimating",
-      "summary": "With AiM’s Estimating module, Estimators can be automatically tied to the projects and job to which they are providing estimates, eliminating the need to transcribe or export completed estimates from a silo system. Multi-price book support provides the organization flexibility for emerging standards and historical",
+      "heading": "ReADY Request",
+      "summary": "ReADY Request is a user-friendly, integrated facility service request solution that improves communication across your community and speeds up request to resolution. ReADY Request connects the requester, the facilities and services departments, and the technicians in the field for each service request.",
       "reason": "Highlighted from the official AssetWorks product list.",
-      "cta": "Explore AiM Work Order Estimating",
-      "product": "AiM Work Order Estimating",
-      "url": "https://www.goassetworks.com/aim-work-order-estimating"
+      "cta": "Explore ReADY Request",
+      "product": "ReADY Request",
+      "url": "https://www.goassetworks.com/ready-request"
     },
     "contact": {
       "heading": "Let’s talk about your campus",
@@ -52,14 +63,14 @@
   },
   "drafts": [
     {
-      "subject": "Navigating IWMS Adoption and Accessibility Compliance for Campus Facilities",
-      "preheader": "Key insights on overcoming IWMS hurdles and meeting the DOJ accessibility deadline.",
-      "intro": "This edition brings practical guidance for higher‑education facilities leaders: learn from peer experiences to smooth your IWMS rollout and get ahead of the 2026 DOJ accessibility deadline.",
+      "subject": "Navigating IWMS Challenges, 2026 FM Trends, and New Accessibility Rules",
+      "preheader": "Practical guidance for campus facilities leaders on software adoption, emerging trends, and compliance deadlines.",
+      "intro": "Stay ahead with fresh insights on overcoming IWMS hurdles, the top facilities‑management trends shaping 2026, and the critical DOJ accessibility deadline that will impact your campus operations.",
       "stories": [
         {
           "heading": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
-          "summary": "The article outlines three common challenges universities encounter when adopting an Integrated Workplace Management System and shares peer‑derived lessons to help facilities leaders avoid costly missteps. It offers concrete actions to improve planning, stakeholder buy‑in, and implementation success.",
-          "reason": "Provides actionable lessons for campuses evaluating IWMS solutions.",
+          "summary": "The article examines why universities encounter difficulties when adopting IWMS solutions and shares three lessons learned from peer institutions. It offers actionable advice to help campuses improve implementation success.",
+          "reason": "archive pick – provides timely peer‑based guidance on a common challenge for higher‑education facilities teams.",
           "cta": "Read More",
           "url": "https://www.goassetworks.com/blog/why-universities-struggle-with-iwms-adoption",
           "source": "Blog",
@@ -68,9 +79,20 @@
           "from_archive": true
         },
         {
+          "heading": "What Are 5 Facilities Management Trends to Watch in 2026?",
+          "summary": "This post outlines five facilities‑management trends that will shape campus operations in 2026, giving leaders insight into emerging priorities and technologies. It helps facilities teams anticipate and plan for upcoming changes.",
+          "reason": "archive pick – highlights forward‑looking trends that are relevant for strategic planning.",
+          "cta": "Read More",
+          "url": "https://www.goassetworks.com/blog/5-facilities-management-trends-to-watch-in-2026",
+          "source": "Blog",
+          "source_title": "What Are 5 Facilities Management Trends to Watch in 2026?",
+          "published": "2026-03-23",
+          "from_archive": true
+        },
+        {
           "heading": "The DOJ’s 2026 Accessibility Deadline: What Facilities Teams Need to Know",
-          "summary": "This piece explains the upcoming DOJ accessibility deadline, detailing the key compliance requirements that campus facilities must meet by 2026. It offers a step‑by‑step checklist to help teams assess current gaps and prioritize remediation work.",
-          "reason": "Archive pick – timely compliance guidance for upcoming federal deadline.",
+          "summary": "The blog explains the 2026 DOJ accessibility deadline and identifies key steps facilities teams must take to remain compliant. It serves as a practical checklist for campus compliance initiatives.",
+          "reason": "archive pick – addresses an urgent regulatory deadline affecting all higher‑education facilities.",
           "cta": "Read More",
           "url": "https://www.goassetworks.com/blog/the-dojs-2026-digital-accessibility-deadline-what-it-means-for-your-facilities-software",
           "source": "Blog",
@@ -81,12 +103,12 @@
       ],
       "events": [],
       "spotlight": {
-        "heading": "AiM Work Order Estimating",
-        "summary": "With AiM’s Estimating module, Estimators can be automatically tied to the projects and job to which they are providing estimates, eliminating the need to transcribe or export completed estimates from a silo system. Multi-price book support provides the organization flexibility for emerging standards and historical",
+        "heading": "ReADY Request",
+        "summary": "ReADY Request is a user-friendly, integrated facility service request solution that improves communication across your community and speeds up request to resolution. ReADY Request connects the requester, the facilities and services departments, and the technicians in the field for each service request.",
         "reason": "Highlighted from the official AssetWorks product list.",
-        "cta": "Explore AiM Work Order Estimating",
-        "product": "AiM Work Order Estimating",
-        "url": "https://www.goassetworks.com/aim-work-order-estimating"
+        "cta": "Explore ReADY Request",
+        "product": "ReADY Request",
+        "url": "https://www.goassetworks.com/ready-request"
       },
       "contact": {
         "heading": "Let’s talk about your campus",
@@ -114,13 +136,13 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.212527039,
+        "queue_time": 0.178641133,
         "prompt_tokens": 1753,
-        "prompt_time": 0.041921689,
+        "prompt_time": 0.055197285,
         "completion_tokens": 33,
-        "completion_time": 0.051677321,
+        "completion_time": 0.052793567,
         "total_tokens": 1786,
-        "total_time": 0.09359901,
+        "total_time": 0.107990852,
         "completion_tokens_details": {
           "reasoning_tokens": 14
         }
@@ -132,15 +154,15 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.167899542,
+        "queue_time": 0.01834359,
         "prompt_tokens": 2501,
-        "prompt_time": 0.058291786,
-        "completion_tokens": 1329,
-        "completion_time": 1.838261245,
-        "total_tokens": 3830,
-        "total_time": 1.8965530309999998,
+        "prompt_time": 0.073509254,
+        "completion_tokens": 1736,
+        "completion_time": 2.415874091,
+        "total_tokens": 4237,
+        "total_time": 2.4893833450000002,
         "completion_tokens_details": {
-          "reasoning_tokens": 1010
+          "reasoning_tokens": 1318
         }
       }
     }
@@ -243,7 +265,7 @@
       "published": "2026-12-14",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 15,
+      "days_old": 16,
       "fresh": true
     },
     {
@@ -254,7 +276,7 @@
       "published": "2026-12-07",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 22,
+      "days_old": 23,
       "fresh": true
     },
     {
@@ -265,7 +287,7 @@
       "published": "2026-11-17",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 42,
+      "days_old": 43,
       "fresh": false
     },
     {
@@ -276,7 +298,7 @@
       "published": "2026-11-17",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 42,
+      "days_old": 43,
       "fresh": false
     },
     {
@@ -287,7 +309,7 @@
       "published": "2026-03-23",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 281,
+      "days_old": 282,
       "fresh": false
     },
     {
@@ -298,7 +320,7 @@
       "published": "2025-12-30",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 364,
+      "days_old": 365,
       "fresh": false
     },
     {
@@ -309,7 +331,7 @@
       "published": "2025-10-07",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 448,
+      "days_old": 449,
       "fresh": false
     },
     {
@@ -320,7 +342,7 @@
       "published": "2024-06-06",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 936,
+      "days_old": 937,
       "fresh": false
     },
     {
@@ -331,7 +353,7 @@
       "published": "2023-09-28",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 1188,
+      "days_old": 1189,
       "fresh": false
     },
     {
@@ -342,7 +364,7 @@
       "published": "2021-09-08",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 1938,
+      "days_old": 1939,
       "fresh": false
     },
     {
@@ -353,7 +375,7 @@
       "published": "2021-08-11",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 1966,
+      "days_old": 1967,
       "fresh": false
     },
     {
@@ -364,7 +386,7 @@
       "published": "2021-07-28",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 1980,
+      "days_old": 1981,
       "fresh": false
     },
     {
@@ -375,7 +397,7 @@
       "published": "2021-06-09",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 2029,
+      "days_old": 2030,
       "fresh": false
     },
     {
@@ -386,7 +408,7 @@
       "published": "2021-06-09",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 2029,
+      "days_old": 2030,
       "fresh": false
     },
     {
@@ -397,7 +419,7 @@
       "published": "2021-06-09",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 2029,
+      "days_old": 2030,
       "fresh": false
     },
     {
@@ -408,7 +430,7 @@
       "published": "2021-01-06",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 2183,
+      "days_old": 2184,
       "fresh": false
     },
     {
@@ -419,7 +441,7 @@
       "published": "2020-11-12",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 2238,
+      "days_old": 2239,
       "fresh": false
     },
     {
@@ -430,7 +452,7 @@
       "published": "2020-10-22",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 2259,
+      "days_old": 2260,
       "fresh": false
     },
     {
@@ -485,7 +507,7 @@
       "published": "2021-08-19",
       "source": "Learning Center",
       "kind": "Infographic",
-      "days_old": 1958,
+      "days_old": 1959,
       "fresh": false
     },
     {
@@ -903,7 +925,7 @@
       "published": "2026-02-12",
       "source": "YouTube",
       "kind": "Video",
-      "days_old": 320,
+      "days_old": 321,
       "fresh": false
     },
     {
@@ -914,7 +936,7 @@
       "published": "2026-01-14",
       "source": "YouTube",
       "kind": "Video",
-      "days_old": 349,
+      "days_old": 350,
       "fresh": false
     },
     {
@@ -925,7 +947,7 @@
       "published": "2025-09-11",
       "source": "YouTube",
       "kind": "Video",
-      "days_old": 474,
+      "days_old": 475,
       "fresh": false
     },
     {
@@ -936,7 +958,7 @@
       "published": "2025-09-09",
       "source": "YouTube",
       "kind": "Office Hours",
-      "days_old": 476,
+      "days_old": 477,
       "fresh": false
     },
     {
@@ -947,7 +969,7 @@
       "published": "2025-08-14",
       "source": "YouTube",
       "kind": "Office Hours",
-      "days_old": 502,
+      "days_old": 503,
       "fresh": false
     }
   ],

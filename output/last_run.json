@@ -1,13 +1,13 @@
 {
-  "ran_at": "2026-12-29T21:58:38+00:00",
+  "ran_at": "2026-12-30T14:00:44+00:00",
   "status": "ok",
   "mode": "live",
   "candidates_checked": 65,
   "skipped_seen": 65,
   "unseen": 0,
-  "stories": 2,
+  "stories": 3,
   "events": 0,
-  "spotlight": "AiM Work Order Estimating",
+  "spotlight": "ReADY Request",
   "archive_fallback": true,
   "drafts": 1
 }

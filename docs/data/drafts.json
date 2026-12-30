@@ -1,6 +1,225 @@
 {
   "drafts": [
     {
+      "id": "agent-20261230140045-33b11a4a3c",
+      "created_at": "2026-12-30T14:00:45+00:00",
+      "run_source": "scheduled",
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "subject": "Navigating IWMS Challenges, 2026 FM Trends, and New Accessibility Rules",
+      "preheader": "Practical guidance for campus facilities leaders on software adoption, emerging trends, and compliance deadlines.",
+      "intro": "Stay ahead with fresh insights on overcoming IWMS hurdles, the top facilities‑management trends shaping 2026, and the critical DOJ accessibility deadline that will impact your campus operations.",
+      "stories": [
+        {
+          "heading": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
+          "summary": "The article examines why universities encounter difficulties when adopting IWMS solutions and shares three lessons learned from peer institutions. It offers actionable advice to help campuses improve implementation success.",
+          "reason": "archive pick – provides timely peer‑based guidance on a common challenge for higher‑education facilities teams.",
+          "cta": "Read More",
+          "url": "https://www.goassetworks.com/blog/why-universities-struggle-with-iwms-adoption",
+          "source": "Blog",
+          "source_title": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
+          "published": "2026-11-17",
+          "from_archive": true
+        },
+        {
+          "heading": "What Are 5 Facilities Management Trends to Watch in 2026?",
+          "summary": "This post outlines five facilities‑management trends that will shape campus operations in 2026, giving leaders insight into emerging priorities and technologies. It helps facilities teams anticipate and plan for upcoming changes.",
+          "reason": "archive pick – highlights forward‑looking trends that are relevant for strategic planning.",
+          "cta": "Read More",
+          "url": "https://www.goassetworks.com/blog/5-facilities-management-trends-to-watch-in-2026",
+          "source": "Blog",
+          "source_title": "What Are 5 Facilities Management Trends to Watch in 2026?",
+          "published": "2026-03-23",
+          "from_archive": true
+        },
+        {
+          "heading": "The DOJ’s 2026 Accessibility Deadline: What Facilities Teams Need to Know",
+          "summary": "The blog explains the 2026 DOJ accessibility deadline and identifies key steps facilities teams must take to remain compliant. It serves as a practical checklist for campus compliance initiatives.",
+          "reason": "archive pick – addresses an urgent regulatory deadline affecting all higher‑education facilities.",
+          "cta": "Read More",
+          "url": "https://www.goassetworks.com/blog/the-dojs-2026-digital-accessibility-deadline-what-it-means-for-your-facilities-software",
+          "source": "Blog",
+          "source_title": "The DOJ’s 2026 Accessibility Deadline: What Facilities Teams Need to Know",
+          "published": "2025-12-30",
+          "from_archive": true
+        }
+      ],
+      "events": [],
+      "events_url": "https://www.goassetworks.com/events",
+      "spotlight": {
+        "heading": "ReADY Request",
+        "summary": "ReADY Request is a user-friendly, integrated facility service request solution that improves communication across your community and speeds up request to resolution. ReADY Request connects the requester, the facilities and services departments, and the technicians in the field for each service request.",
+        "reason": "Highlighted from the official AssetWorks product list.",
+        "cta": "Explore ReADY Request",
+        "product": "ReADY Request",
+        "url": "https://www.goassetworks.com/ready-request"
+      },
+      "contact": {
+        "heading": "Let’s talk about your campus",
+        "summary": "Interested in learning more about how AssetWorks can help your higher education institution? Schedule discovery with one of our experts.",
+        "button": "Let’s talk",
+        "url": "https://www.goassetworks.com/contact-us",
+        "phone": "(800) 659-9001",
+        "sales_email": "facilitysales@assetworks.com",
+        "support_email": "facilitysupport@assetworks.com",
+        "address": "1000 Central Pkwy N #269, San Antonio, TX 78232"
+      },
+      "checks": {
+        "links": [
+          {
+            "url": "https://www.goassetworks.com/blog/why-universities-struggle-with-iwms-adoption",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://www.goassetworks.com/blog/5-facilities-management-trends-to-watch-in-2026",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://www.goassetworks.com/blog/the-dojs-2026-digital-accessibility-deadline-what-it-means-for-your-facilities-software",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://www.goassetworks.com/ready-request",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          }
+        ],
+        "claims": [],
+        "link_check_ok": true,
+        "checked_at": "2026-12-30T14:00:46+00:00"
+      },
+      "email_checks": {
+        "ok": true,
+        "checks": [
+          {
+            "id": "subject_length",
+            "label": "Subject length",
+            "ok": false,
+            "level": "warn",
+            "detail": "71 characters (aim for 25-70)."
+          },
+          {
+            "id": "subject_case",
+            "label": "Subject is not all caps",
+            "ok": true,
+            "level": "warn",
+            "detail": "Navigating IWMS Challenges, 2026 FM Trends, and New Accessibility Rules"
+          },
+          {
+            "id": "preheader",
+            "label": "Preview text",
+            "ok": true,
+            "level": "warn",
+            "detail": "113 characters (aim for 30-140)."
+          },
+          {
+            "id": "intro_length",
+            "label": "Intro length",
+            "ok": true,
+            "level": "warn",
+            "detail": "194 characters (aim for 40-700)."
+          },
+          {
+            "id": "story_count",
+            "label": "Story count",
+            "ok": true,
+            "level": "warn",
+            "detail": "3 stories (aim for 2-5)."
+          },
+          {
+            "id": "story_links",
+            "label": "Every story has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "All story links are official."
+          },
+          {
+            "id": "spotlight",
+            "label": "Spotlight has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "https://www.goassetworks.com/ready-request"
+          },
+          {
+            "id": "lang",
+            "label": "HTML language is set",
+            "ok": true,
+            "level": "error",
+            "detail": "lang=\"en\" is set."
+          },
+          {
+            "id": "viewport",
+            "label": "Mobile viewport is set",
+            "ok": true,
+            "level": "warn",
+            "detail": "Viewport meta tag present."
+          },
+          {
+            "id": "title",
+            "label": "HTML has a title",
+            "ok": true,
+            "level": "warn",
+            "detail": "Title tag present."
+          },
+          {
+            "id": "single_h1",
+            "label": "One main heading",
+            "ok": true,
+            "level": "warn",
+            "detail": "1 h1 headings."
+          },
+          {
+            "id": "image_alt",
+            "label": "Images have alt text",
+            "ok": true,
+            "level": "error",
+            "detail": "No images without alt text."
+          },
+          {
+            "id": "link_text",
+            "label": "Links have text and safe targets",
+            "ok": true,
+            "level": "error",
+            "detail": "All 10 links are safe and have text."
+          },
+          {
+            "id": "legal_footer",
+            "label": "Email has an unsubscribe link and mailing address",
+            "ok": true,
+            "level": "error",
+            "detail": "Unsubscribe link and address are present."
+          },
+          {
+            "id": "spam_words",
+            "label": "No common spam trigger words",
+            "ok": true,
+            "level": "warn",
+            "detail": "No common trigger words."
+          },
+          {
+            "id": "plain_text",
+            "label": "Plain-text version is clean",
+            "ok": true,
+            "level": "error",
+            "detail": "Plain-text version has text and links."
+          },
+          {
+            "id": "word_count",
+            "label": "Total word count",
+            "ok": true,
+            "level": "warn",
+            "detail": "202 words (aim for 150-1000)."
+          }
+        ]
+      }
+    },
+    {
       "id": "agent-20261229140054-07b8518886",
       "created_at": "2026-12-29T14:00:54+00:00",
       "run_source": "scheduled",
