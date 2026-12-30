@@ -3,14 +3,14 @@
   "model": "Groq: openai/gpt-oss-120b; fallbacks: OpenRouter free instruct models, gemini-3.8-flash, Cloudflare Workers AI",
   "status": "PENDING MARKETING APPROVAL",
   "draft": {
-    "subject": "Navigating IWMS Challenges, 2026 FM Trends, and New Accessibility Rules",
-    "preheader": "Practical guidance for campus facilities leaders on software adoption, emerging trends, and compliance deadlines.",
-    "intro": "Stay ahead with fresh insights on overcoming IWMS hurdles, the top facilities‑management trends shaping 2026, and the critical DOJ accessibility deadline that will impact your campus operations.",
+    "subject": "Campus Facilities: Overcoming IWMS Hurdles, 2026 FM Trends, and Proven ROI",
+    "preheader": "New insights on IWMS adoption, top FM trends, and ROI strategies for higher education campuses.",
+    "intro": "Stay ahead with practical guidance on navigating IWMS challenges, the latest facilities management trends, and proven ways to capture ROI from modern FM software.",
     "stories": [
       {
         "heading": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
-        "summary": "The article examines why universities encounter difficulties when adopting IWMS solutions and shares three lessons learned from peer institutions. It offers actionable advice to help campuses improve implementation success.",
-        "reason": "archive pick – provides timely peer‑based guidance on a common challenge for higher‑education facilities teams.",
+        "summary": "The article examines three common obstacles universities face when adopting an Integrated Workplace Management System and shares peer‑derived lessons to help campuses navigate implementation challenges.",
+        "reason": "archive pick – relevant challenges for campuses evaluating IWMS",
         "cta": "Read More",
         "url": "https://www.goassetworks.com/blog/why-universities-struggle-with-iwms-adoption",
         "source": "Blog",
@@ -20,9 +20,9 @@
       },
       {
         "heading": "What Are 5 Facilities Management Trends to Watch in 2026?",
-        "summary": "This post outlines five facilities‑management trends that will shape campus operations in 2026, giving leaders insight into emerging priorities and technologies. It helps facilities teams anticipate and plan for upcoming changes.",
-        "reason": "archive pick – highlights forward‑looking trends that are relevant for strategic planning.",
-        "cta": "Read More",
+        "summary": "This post outlines five emerging facilities management trends for 2026, offering campus leaders a snapshot of innovations and priorities shaping the industry this year.",
+        "reason": "archive pick – timely trend overview for planners",
+        "cta": "Explore Trends",
         "url": "https://www.goassetworks.com/blog/5-facilities-management-trends-to-watch-in-2026",
         "source": "Blog",
         "source_title": "What Are 5 Facilities Management Trends to Watch in 2026?",
@@ -30,25 +30,25 @@
         "from_archive": true
       },
       {
-        "heading": "The DOJ’s 2026 Accessibility Deadline: What Facilities Teams Need to Know",
-        "summary": "The blog explains the 2026 DOJ accessibility deadline and identifies key steps facilities teams must take to remain compliant. It serves as a practical checklist for campus compliance initiatives.",
-        "reason": "archive pick – addresses an urgent regulatory deadline affecting all higher‑education facilities.",
-        "cta": "Read More",
-        "url": "https://www.goassetworks.com/blog/the-dojs-2026-digital-accessibility-deadline-what-it-means-for-your-facilities-software",
-        "source": "Blog",
-        "source_title": "The DOJ’s 2026 Accessibility Deadline: What Facilities Teams Need to Know",
-        "published": "2025-12-30",
+        "heading": "How Organizations Are Achieving ROI With Modern Facilities Management Software",
+        "summary": "The webinar explains how organizations measure and realize return on investment using modern facilities management software, highlighting key metrics and success stories.",
+        "reason": "archive pick – demonstrates financial benefits of FM tech",
+        "cta": "Watch Webinar",
+        "url": "https://www.youtube.com/watch?v=WD1bJf_cXv8",
+        "source": "YouTube",
+        "source_title": "How Organizations Are Achieving ROI With Modern Facilities Management Software",
+        "published": "2026-02-12",
         "from_archive": true
       }
     ],
     "events": [],
     "spotlight": {
-      "heading": "ReADY Request",
-      "summary": "ReADY Request is a user-friendly, integrated facility service request solution that improves communication across your community and speeds up request to resolution. ReADY Request connects the requester, the facilities and services departments, and the technicians in the field for each service request.",
+      "heading": "AiM Capital Planning and Project Management",
+      "summary": "AiM Capital Planning and Project Management helps organizations increase fiscal controls and improve financial accountability for capital projects, reduce their risk profile through improved regulatory compliance, and streamline capital planning and management processes to reduce CAPEX and improve rates of return from capital investments. AiM",
       "reason": "Highlighted from the official AssetWorks product list.",
-      "cta": "Explore ReADY Request",
-      "product": "ReADY Request",
-      "url": "https://www.goassetworks.com/ready-request"
+      "cta": "Explore AiM Capital Planning and",
+      "product": "AiM Capital Planning and Project Management",
+      "url": "https://www.goassetworks.com/aim-capital-planning-and-project-management"
     },
     "contact": {
       "heading": "Let’s talk about your campus",
@@ -63,14 +63,14 @@
   },
   "drafts": [
     {
-      "subject": "Navigating IWMS Challenges, 2026 FM Trends, and New Accessibility Rules",
-      "preheader": "Practical guidance for campus facilities leaders on software adoption, emerging trends, and compliance deadlines.",
-      "intro": "Stay ahead with fresh insights on overcoming IWMS hurdles, the top facilities‑management trends shaping 2026, and the critical DOJ accessibility deadline that will impact your campus operations.",
+      "subject": "Campus Facilities: Overcoming IWMS Hurdles, 2026 FM Trends, and Proven ROI",
+      "preheader": "New insights on IWMS adoption, top FM trends, and ROI strategies for higher education campuses.",
+      "intro": "Stay ahead with practical guidance on navigating IWMS challenges, the latest facilities management trends, and proven ways to capture ROI from modern FM software.",
       "stories": [
         {
           "heading": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
-          "summary": "The article examines why universities encounter difficulties when adopting IWMS solutions and shares three lessons learned from peer institutions. It offers actionable advice to help campuses improve implementation success.",
-          "reason": "archive pick – provides timely peer‑based guidance on a common challenge for higher‑education facilities teams.",
+          "summary": "The article examines three common obstacles universities face when adopting an Integrated Workplace Management System and shares peer‑derived lessons to help campuses navigate implementation challenges.",
+          "reason": "archive pick – relevant challenges for campuses evaluating IWMS",
           "cta": "Read More",
           "url": "https://www.goassetworks.com/blog/why-universities-struggle-with-iwms-adoption",
           "source": "Blog",
@@ -80,9 +80,9 @@
         },
         {
           "heading": "What Are 5 Facilities Management Trends to Watch in 2026?",
-          "summary": "This post outlines five facilities‑management trends that will shape campus operations in 2026, giving leaders insight into emerging priorities and technologies. It helps facilities teams anticipate and plan for upcoming changes.",
-          "reason": "archive pick – highlights forward‑looking trends that are relevant for strategic planning.",
-          "cta": "Read More",
+          "summary": "This post outlines five emerging facilities management trends for 2026, offering campus leaders a snapshot of innovations and priorities shaping the industry this year.",
+          "reason": "archive pick – timely trend overview for planners",
+          "cta": "Explore Trends",
           "url": "https://www.goassetworks.com/blog/5-facilities-management-trends-to-watch-in-2026",
           "source": "Blog",
           "source_title": "What Are 5 Facilities Management Trends to Watch in 2026?",
@@ -90,25 +90,25 @@
           "from_archive": true
         },
         {
-          "heading": "The DOJ’s 2026 Accessibility Deadline: What Facilities Teams Need to Know",
-          "summary": "The blog explains the 2026 DOJ accessibility deadline and identifies key steps facilities teams must take to remain compliant. It serves as a practical checklist for campus compliance initiatives.",
-          "reason": "archive pick – addresses an urgent regulatory deadline affecting all higher‑education facilities.",
-          "cta": "Read More",
-          "url": "https://www.goassetworks.com/blog/the-dojs-2026-digital-accessibility-deadline-what-it-means-for-your-facilities-software",
-          "source": "Blog",
-          "source_title": "The DOJ’s 2026 Accessibility Deadline: What Facilities Teams Need to Know",
-          "published": "2025-12-30",
+          "heading": "How Organizations Are Achieving ROI With Modern Facilities Management Software",
+          "summary": "The webinar explains how organizations measure and realize return on investment using modern facilities management software, highlighting key metrics and success stories.",
+          "reason": "archive pick – demonstrates financial benefits of FM tech",
+          "cta": "Watch Webinar",
+          "url": "https://www.youtube.com/watch?v=WD1bJf_cXv8",
+          "source": "YouTube",
+          "source_title": "How Organizations Are Achieving ROI With Modern Facilities Management Software",
+          "published": "2026-02-12",
           "from_archive": true
         }
       ],
       "events": [],
       "spotlight": {
-        "heading": "ReADY Request",
-        "summary": "ReADY Request is a user-friendly, integrated facility service request solution that improves communication across your community and speeds up request to resolution. ReADY Request connects the requester, the facilities and services departments, and the technicians in the field for each service request.",
+        "heading": "AiM Capital Planning and Project Management",
+        "summary": "AiM Capital Planning and Project Management helps organizations increase fiscal controls and improve financial accountability for capital projects, reduce their risk profile through improved regulatory compliance, and streamline capital planning and management processes to reduce CAPEX and improve rates of return from capital investments. AiM",
         "reason": "Highlighted from the official AssetWorks product list.",
-        "cta": "Explore ReADY Request",
-        "product": "ReADY Request",
-        "url": "https://www.goassetworks.com/ready-request"
+        "cta": "Explore AiM Capital Planning and",
+        "product": "AiM Capital Planning and Project Management",
+        "url": "https://www.goassetworks.com/aim-capital-planning-and-project-management"
       },
       "contact": {
         "heading": "Let’s talk about your campus",
@@ -136,13 +136,13 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.178641133,
+        "queue_time": 0.225027933,
         "prompt_tokens": 1753,
-        "prompt_time": 0.055197285,
+        "prompt_time": 0.044716682,
         "completion_tokens": 33,
-        "completion_time": 0.052793567,
+        "completion_time": 0.049376391,
         "total_tokens": 1786,
-        "total_time": 0.107990852,
+        "total_time": 0.094093073,
         "completion_tokens_details": {
           "reasoning_tokens": 14
         }
@@ -150,19 +150,26 @@
     },
     {
       "provider": "groq",
+      "status": "rate_limited",
+      "http_status": 429,
+      "wait_seconds": 17.0,
+      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 6116, Requested 4106. Please try again in 16.665s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
+    },
+    {
+      "provider": "groq",
       "model_requested": "openai/gpt-oss-120b",
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.01834359,
+        "queue_time": 0.147108005,
         "prompt_tokens": 2501,
-        "prompt_time": 0.073509254,
-        "completion_tokens": 1736,
-        "completion_time": 2.415874091,
-        "total_tokens": 4237,
-        "total_time": 2.4893833450000002,
+        "prompt_time": 0.070917268,
+        "completion_tokens": 1715,
+        "completion_time": 2.253830864,
+        "total_tokens": 4216,
+        "total_time": 2.324748132,
         "completion_tokens_details": {
-          "reasoning_tokens": 1318
+          "reasoning_tokens": 1346
         }
       }
     }
