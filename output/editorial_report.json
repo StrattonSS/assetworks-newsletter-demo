@@ -3,26 +3,15 @@
   "model": "Groq: openai/gpt-oss-120b; fallbacks: OpenRouter free instruct models, gemini-3.8-flash, Cloudflare Workers AI",
   "status": "PENDING MARKETING APPROVAL",
   "draft": {
-    "subject": "Campus Facilities: Overcoming IWMS Hurdles, 2026 FM Trends, and Proven ROI",
-    "preheader": "New insights on IWMS adoption, top FM trends, and ROI strategies for higher education campuses.",
-    "intro": "Stay ahead with practical guidance on navigating IWMS challenges, the latest facilities management trends, and proven ways to capture ROI from modern FM software.",
+    "subject": "Campus Facilities: 2026 Trends, Accessibility Deadline, and Proven ROI Strategies",
+    "preheader": "Stay ahead with the latest FM trends, compliance insights, and ROI success stories.",
+    "intro": "Welcome to today’s briefing for higher‑education facilities leaders. We’ve gathered fresh perspectives on emerging trends, critical compliance timelines, and real‑world ROI examples to help you drive smarter campus operations.",
     "stories": [
       {
-        "heading": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
-        "summary": "The article examines three common obstacles universities face when adopting an Integrated Workplace Management System and shares peer‑derived lessons to help campuses navigate implementation challenges.",
-        "reason": "archive pick – relevant challenges for campuses evaluating IWMS",
-        "cta": "Read More",
-        "url": "https://www.goassetworks.com/blog/why-universities-struggle-with-iwms-adoption",
-        "source": "Blog",
-        "source_title": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
-        "published": "2026-11-17",
-        "from_archive": true
-      },
-      {
         "heading": "What Are 5 Facilities Management Trends to Watch in 2026?",
-        "summary": "This post outlines five emerging facilities management trends for 2026, offering campus leaders a snapshot of innovations and priorities shaping the industry this year.",
-        "reason": "archive pick – timely trend overview for planners",
-        "cta": "Explore Trends",
+        "summary": "The article outlines five key facilities‑management trends expected to shape campuses in 2026, offering practical insights for leaders planning budgets, technology investments, and operational improvements.",
+        "reason": "Provides timely, forward‑looking guidance that helps campuses anticipate and prepare for upcoming industry shifts.",
+        "cta": "Read More",
         "url": "https://www.goassetworks.com/blog/5-facilities-management-trends-to-watch-in-2026",
         "source": "Blog",
         "source_title": "What Are 5 Facilities Management Trends to Watch in 2026?",
@@ -30,10 +19,21 @@
         "from_archive": true
       },
       {
+        "heading": "The DOJ’s 2026 Accessibility Deadline: What Facilities Teams Need to Know",
+        "summary": "This piece explains the Department of Justice’s 2026 accessibility deadline and details the steps facilities teams should take to ensure campus buildings meet the new compliance requirements.",
+        "reason": "Addresses a regulatory deadline that directly impacts campus compliance planning and risk management.",
+        "cta": "Read More",
+        "url": "https://www.goassetworks.com/blog/the-dojs-2026-digital-accessibility-deadline-what-it-means-for-your-facilities-software",
+        "source": "Blog",
+        "source_title": "The DOJ’s 2026 Accessibility Deadline: What Facilities Teams Need to Know",
+        "published": "2025-12-30",
+        "from_archive": true
+      },
+      {
         "heading": "How Organizations Are Achieving ROI With Modern Facilities Management Software",
-        "summary": "The webinar explains how organizations measure and realize return on investment using modern facilities management software, highlighting key metrics and success stories.",
-        "reason": "archive pick – demonstrates financial benefits of FM tech",
-        "cta": "Watch Webinar",
+        "summary": "The webinar demonstrates how organizations drive measurable ROI using modern facilities‑management software, highlighting proven strategies and tangible results that can be applied on campus.",
+        "reason": "Shows concrete ROI examples that resonate with budget‑focused facilities leaders.",
+        "cta": "Watch Video",
         "url": "https://www.youtube.com/watch?v=WD1bJf_cXv8",
         "source": "YouTube",
         "source_title": "How Organizations Are Achieving ROI With Modern Facilities Management Software",
@@ -63,26 +63,15 @@
   },
   "drafts": [
     {
-      "subject": "Campus Facilities: Overcoming IWMS Hurdles, 2026 FM Trends, and Proven ROI",
-      "preheader": "New insights on IWMS adoption, top FM trends, and ROI strategies for higher education campuses.",
-      "intro": "Stay ahead with practical guidance on navigating IWMS challenges, the latest facilities management trends, and proven ways to capture ROI from modern FM software.",
+      "subject": "Campus Facilities: 2026 Trends, Accessibility Deadline, and Proven ROI Strategies",
+      "preheader": "Stay ahead with the latest FM trends, compliance insights, and ROI success stories.",
+      "intro": "Welcome to today’s briefing for higher‑education facilities leaders. We’ve gathered fresh perspectives on emerging trends, critical compliance timelines, and real‑world ROI examples to help you drive smarter campus operations.",
       "stories": [
         {
-          "heading": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
-          "summary": "The article examines three common obstacles universities face when adopting an Integrated Workplace Management System and shares peer‑derived lessons to help campuses navigate implementation challenges.",
-          "reason": "archive pick – relevant challenges for campuses evaluating IWMS",
-          "cta": "Read More",
-          "url": "https://www.goassetworks.com/blog/why-universities-struggle-with-iwms-adoption",
-          "source": "Blog",
-          "source_title": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
-          "published": "2026-11-17",
-          "from_archive": true
-        },
-        {
           "heading": "What Are 5 Facilities Management Trends to Watch in 2026?",
-          "summary": "This post outlines five emerging facilities management trends for 2026, offering campus leaders a snapshot of innovations and priorities shaping the industry this year.",
-          "reason": "archive pick – timely trend overview for planners",
-          "cta": "Explore Trends",
+          "summary": "The article outlines five key facilities‑management trends expected to shape campuses in 2026, offering practical insights for leaders planning budgets, technology investments, and operational improvements.",
+          "reason": "Provides timely, forward‑looking guidance that helps campuses anticipate and prepare for upcoming industry shifts.",
+          "cta": "Read More",
           "url": "https://www.goassetworks.com/blog/5-facilities-management-trends-to-watch-in-2026",
           "source": "Blog",
           "source_title": "What Are 5 Facilities Management Trends to Watch in 2026?",
@@ -90,10 +79,21 @@
           "from_archive": true
         },
         {
+          "heading": "The DOJ’s 2026 Accessibility Deadline: What Facilities Teams Need to Know",
+          "summary": "This piece explains the Department of Justice’s 2026 accessibility deadline and details the steps facilities teams should take to ensure campus buildings meet the new compliance requirements.",
+          "reason": "Addresses a regulatory deadline that directly impacts campus compliance planning and risk management.",
+          "cta": "Read More",
+          "url": "https://www.goassetworks.com/blog/the-dojs-2026-digital-accessibility-deadline-what-it-means-for-your-facilities-software",
+          "source": "Blog",
+          "source_title": "The DOJ’s 2026 Accessibility Deadline: What Facilities Teams Need to Know",
+          "published": "2025-12-30",
+          "from_archive": true
+        },
+        {
           "heading": "How Organizations Are Achieving ROI With Modern Facilities Management Software",
-          "summary": "The webinar explains how organizations measure and realize return on investment using modern facilities management software, highlighting key metrics and success stories.",
-          "reason": "archive pick – demonstrates financial benefits of FM tech",
-          "cta": "Watch Webinar",
+          "summary": "The webinar demonstrates how organizations drive measurable ROI using modern facilities‑management software, highlighting proven strategies and tangible results that can be applied on campus.",
+          "reason": "Shows concrete ROI examples that resonate with budget‑focused facilities leaders.",
+          "cta": "Watch Video",
           "url": "https://www.youtube.com/watch?v=WD1bJf_cXv8",
           "source": "YouTube",
           "source_title": "How Organizations Are Achieving ROI With Modern Facilities Management Software",
@@ -136,13 +136,13 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.225027933,
+        "queue_time": 0.176125486,
         "prompt_tokens": 1753,
-        "prompt_time": 0.044716682,
+        "prompt_time": 0.056787342,
         "completion_tokens": 33,
-        "completion_time": 0.049376391,
+        "completion_time": 0.052670226,
         "total_tokens": 1786,
-        "total_time": 0.094093073,
+        "total_time": 0.109457568,
         "completion_tokens_details": {
           "reasoning_tokens": 14
         }
@@ -150,26 +150,19 @@
     },
     {
       "provider": "groq",
-      "status": "rate_limited",
-      "http_status": 429,
-      "wait_seconds": 17.0,
-      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 6116, Requested 4106. Please try again in 16.665s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
-    },
-    {
-      "provider": "groq",
       "model_requested": "openai/gpt-oss-120b",
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.147108005,
+        "queue_time": 0.213693482,
         "prompt_tokens": 2501,
-        "prompt_time": 0.070917268,
-        "completion_tokens": 1715,
-        "completion_time": 2.253830864,
-        "total_tokens": 4216,
-        "total_time": 2.324748132,
+        "prompt_time": 0.06199372,
+        "completion_tokens": 1787,
+        "completion_time": 2.5436015039999997,
+        "total_tokens": 4288,
+        "total_time": 2.605595224,
         "completion_tokens_details": {
-          "reasoning_tokens": 1346
+          "reasoning_tokens": 1389
         }
       }
     }
@@ -272,7 +265,7 @@
       "published": "2026-12-14",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 16,
+      "days_old": 17,
       "fresh": true
     },
     {
@@ -283,7 +276,7 @@
       "published": "2026-12-07",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 23,
+      "days_old": 24,
       "fresh": true
     },
     {
@@ -294,7 +287,7 @@
       "published": "2026-11-17",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 43,
+      "days_old": 44,
       "fresh": false
     },
     {
@@ -305,7 +298,7 @@
       "published": "2026-11-17",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 43,
+      "days_old": 44,
       "fresh": false
     },
     {
@@ -316,7 +309,7 @@
       "published": "2026-03-23",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 282,
+      "days_old": 283,
       "fresh": false
     },
     {
@@ -327,7 +320,7 @@
       "published": "2025-12-30",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 365,
+      "days_old": 366,
       "fresh": false
     },
     {
@@ -338,7 +331,7 @@
       "published": "2025-10-07",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 449,
+      "days_old": 450,
       "fresh": false
     },
     {
@@ -349,7 +342,7 @@
       "published": "2024-06-06",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 937,
+      "days_old": 938,
       "fresh": false
     },
     {
@@ -360,7 +353,7 @@
       "published": "2023-09-28",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 1189,
+      "days_old": 1190,
       "fresh": false
     },
     {
@@ -371,7 +364,7 @@
       "published": "2021-09-08",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 1939,
+      "days_old": 1940,
       "fresh": false
     },
     {
@@ -382,7 +375,7 @@
       "published": "2021-08-11",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 1967,
+      "days_old": 1968,
       "fresh": false
     },
     {
@@ -393,7 +386,7 @@
       "published": "2021-07-28",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 1981,
+      "days_old": 1982,
       "fresh": false
     },
     {
@@ -404,7 +397,7 @@
       "published": "2021-06-09",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 2030,
+      "days_old": 2031,
       "fresh": false
     },
     {
@@ -415,7 +408,7 @@
       "published": "2021-06-09",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 2030,
+      "days_old": 2031,
       "fresh": false
     },
     {
@@ -426,7 +419,7 @@
       "published": "2021-06-09",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 2030,
+      "days_old": 2031,
       "fresh": false
     },
     {
@@ -437,7 +430,7 @@
       "published": "2021-01-06",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 2184,
+      "days_old": 2185,
       "fresh": false
     },
     {
@@ -448,7 +441,7 @@
       "published": "2020-11-12",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 2239,
+      "days_old": 2240,
       "fresh": false
     },
     {
@@ -459,7 +452,7 @@
       "published": "2020-10-22",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 2260,
+      "days_old": 2261,
       "fresh": false
     },
     {
@@ -514,7 +507,7 @@
       "published": "2021-08-19",
       "source": "Learning Center",
       "kind": "Infographic",
-      "days_old": 1959,
+      "days_old": 1960,
       "fresh": false
     },
     {
@@ -932,7 +925,7 @@
       "published": "2026-02-12",
       "source": "YouTube",
       "kind": "Video",
-      "days_old": 321,
+      "days_old": 322,
       "fresh": false
     },
     {
@@ -943,7 +936,7 @@
       "published": "2026-01-14",
       "source": "YouTube",
       "kind": "Video",
-      "days_old": 350,
+      "days_old": 351,
       "fresh": false
     },
     {
@@ -954,7 +947,7 @@
       "published": "2025-09-11",
       "source": "YouTube",
       "kind": "Video",
-      "days_old": 475,
+      "days_old": 476,
       "fresh": false
     },
     {
@@ -965,7 +958,7 @@
       "published": "2025-09-09",
       "source": "YouTube",
       "kind": "Office Hours",
-      "days_old": 477,
+      "days_old": 478,
       "fresh": false
     },
     {
@@ -976,7 +969,7 @@
       "published": "2025-08-14",
       "source": "YouTube",
       "kind": "Office Hours",
-      "days_old": 503,
+      "days_old": 504,
       "fresh": false
     }
   ],

@@ -1,6 +1,225 @@
 {
   "drafts": [
     {
+      "id": "agent-20261231140035-e082db1d0f",
+      "created_at": "2026-12-31T14:00:35+00:00",
+      "run_source": "scheduled",
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "subject": "Campus Facilities: 2026 Trends, Accessibility Deadline, and Proven ROI Strategies",
+      "preheader": "Stay ahead with the latest FM trends, compliance insights, and ROI success stories.",
+      "intro": "Welcome to today’s briefing for higher‑education facilities leaders. We’ve gathered fresh perspectives on emerging trends, critical compliance timelines, and real‑world ROI examples to help you drive smarter campus operations.",
+      "stories": [
+        {
+          "heading": "What Are 5 Facilities Management Trends to Watch in 2026?",
+          "summary": "The article outlines five key facilities‑management trends expected to shape campuses in 2026, offering practical insights for leaders planning budgets, technology investments, and operational improvements.",
+          "reason": "Provides timely, forward‑looking guidance that helps campuses anticipate and prepare for upcoming industry shifts.",
+          "cta": "Read More",
+          "url": "https://www.goassetworks.com/blog/5-facilities-management-trends-to-watch-in-2026",
+          "source": "Blog",
+          "source_title": "What Are 5 Facilities Management Trends to Watch in 2026?",
+          "published": "2026-03-23",
+          "from_archive": true
+        },
+        {
+          "heading": "The DOJ’s 2026 Accessibility Deadline: What Facilities Teams Need to Know",
+          "summary": "This piece explains the Department of Justice’s 2026 accessibility deadline and details the steps facilities teams should take to ensure campus buildings meet the new compliance requirements.",
+          "reason": "Addresses a regulatory deadline that directly impacts campus compliance planning and risk management.",
+          "cta": "Read More",
+          "url": "https://www.goassetworks.com/blog/the-dojs-2026-digital-accessibility-deadline-what-it-means-for-your-facilities-software",
+          "source": "Blog",
+          "source_title": "The DOJ’s 2026 Accessibility Deadline: What Facilities Teams Need to Know",
+          "published": "2025-12-30",
+          "from_archive": true
+        },
+        {
+          "heading": "How Organizations Are Achieving ROI With Modern Facilities Management Software",
+          "summary": "The webinar demonstrates how organizations drive measurable ROI using modern facilities‑management software, highlighting proven strategies and tangible results that can be applied on campus.",
+          "reason": "Shows concrete ROI examples that resonate with budget‑focused facilities leaders.",
+          "cta": "Watch Video",
+          "url": "https://www.youtube.com/watch?v=WD1bJf_cXv8",
+          "source": "YouTube",
+          "source_title": "How Organizations Are Achieving ROI With Modern Facilities Management Software",
+          "published": "2026-02-12",
+          "from_archive": true
+        }
+      ],
+      "events": [],
+      "events_url": "https://www.goassetworks.com/events",
+      "spotlight": {
+        "heading": "AiM Capital Planning and Project Management",
+        "summary": "AiM Capital Planning and Project Management helps organizations increase fiscal controls and improve financial accountability for capital projects, reduce their risk profile through improved regulatory compliance, and streamline capital planning and management processes to reduce CAPEX and improve rates of return from capital investments. AiM",
+        "reason": "Highlighted from the official AssetWorks product list.",
+        "cta": "Explore AiM Capital Planning and",
+        "product": "AiM Capital Planning and Project Management",
+        "url": "https://www.goassetworks.com/aim-capital-planning-and-project-management"
+      },
+      "contact": {
+        "heading": "Let’s talk about your campus",
+        "summary": "Interested in learning more about how AssetWorks can help your higher education institution? Schedule discovery with one of our experts.",
+        "button": "Let’s talk",
+        "url": "https://www.goassetworks.com/contact-us",
+        "phone": "(800) 659-9001",
+        "sales_email": "facilitysales@assetworks.com",
+        "support_email": "facilitysupport@assetworks.com",
+        "address": "1000 Central Pkwy N #269, San Antonio, TX 78232"
+      },
+      "checks": {
+        "links": [
+          {
+            "url": "https://www.goassetworks.com/blog/5-facilities-management-trends-to-watch-in-2026",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://www.goassetworks.com/blog/the-dojs-2026-digital-accessibility-deadline-what-it-means-for-your-facilities-software",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://www.youtube.com/watch?v=WD1bJf_cXv8",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://www.goassetworks.com/aim-capital-planning-and-project-management",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          }
+        ],
+        "claims": [],
+        "link_check_ok": true,
+        "checked_at": "2026-12-31T14:00:36+00:00"
+      },
+      "email_checks": {
+        "ok": true,
+        "checks": [
+          {
+            "id": "subject_length",
+            "label": "Subject length",
+            "ok": false,
+            "level": "warn",
+            "detail": "81 characters (aim for 25-70)."
+          },
+          {
+            "id": "subject_case",
+            "label": "Subject is not all caps",
+            "ok": true,
+            "level": "warn",
+            "detail": "Campus Facilities: 2026 Trends, Accessibility Deadline, and Proven ROI Strategie"
+          },
+          {
+            "id": "preheader",
+            "label": "Preview text",
+            "ok": true,
+            "level": "warn",
+            "detail": "83 characters (aim for 30-140)."
+          },
+          {
+            "id": "intro_length",
+            "label": "Intro length",
+            "ok": true,
+            "level": "warn",
+            "detail": "226 characters (aim for 40-700)."
+          },
+          {
+            "id": "story_count",
+            "label": "Story count",
+            "ok": true,
+            "level": "warn",
+            "detail": "3 stories (aim for 2-5)."
+          },
+          {
+            "id": "story_links",
+            "label": "Every story has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "All story links are official."
+          },
+          {
+            "id": "spotlight",
+            "label": "Spotlight has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "https://www.goassetworks.com/aim-capital-planning-and-project-management"
+          },
+          {
+            "id": "lang",
+            "label": "HTML language is set",
+            "ok": true,
+            "level": "error",
+            "detail": "lang=\"en\" is set."
+          },
+          {
+            "id": "viewport",
+            "label": "Mobile viewport is set",
+            "ok": true,
+            "level": "warn",
+            "detail": "Viewport meta tag present."
+          },
+          {
+            "id": "title",
+            "label": "HTML has a title",
+            "ok": true,
+            "level": "warn",
+            "detail": "Title tag present."
+          },
+          {
+            "id": "single_h1",
+            "label": "One main heading",
+            "ok": true,
+            "level": "warn",
+            "detail": "1 h1 headings."
+          },
+          {
+            "id": "image_alt",
+            "label": "Images have alt text",
+            "ok": true,
+            "level": "error",
+            "detail": "No images without alt text."
+          },
+          {
+            "id": "link_text",
+            "label": "Links have text and safe targets",
+            "ok": true,
+            "level": "error",
+            "detail": "All 10 links are safe and have text."
+          },
+          {
+            "id": "legal_footer",
+            "label": "Email has an unsubscribe link and mailing address",
+            "ok": true,
+            "level": "error",
+            "detail": "Unsubscribe link and address are present."
+          },
+          {
+            "id": "spam_words",
+            "label": "No common spam trigger words",
+            "ok": true,
+            "level": "warn",
+            "detail": "No common trigger words."
+          },
+          {
+            "id": "plain_text",
+            "label": "Plain-text version is clean",
+            "ok": true,
+            "level": "error",
+            "detail": "Plain-text version has text and links."
+          },
+          {
+            "id": "word_count",
+            "label": "Total word count",
+            "ok": true,
+            "level": "warn",
+            "detail": "197 words (aim for 150-1000)."
+          }
+        ]
+      }
+    },
+    {
       "id": "agent-20261230140045-33b11a4a3c",
       "created_at": "2026-12-30T14:00:45+00:00",
       "run_source": "scheduled",
