@@ -15,6 +15,15 @@
   },
   "history": [
     {
+      "run_at": "2026-12-31T14:00:09+00:00",
+      "status": "sent",
+      "subject": "Energy savings, unified platforms, and campus data",
+      "stories": 2,
+      "draft_id": "agent-20261223223536-00915f706d",
+      "mode": "SCHEDULED EMAIL",
+      "recipients": 2
+    },
+    {
       "run_at": "2026-12-30T18:57:19+00:00",
       "run_source": "scheduled",
       "status": "skipped",
@@ -165,28 +174,13 @@
       "checked": 65,
       "skipped": 58,
       "tokens": 5246
-    },
-    {
-      "run_at": "2026-12-27T19:24:50+00:00",
-      "status": "success",
-      "subject": "New ACE Training Resources for Campus Facilities Teams",
-      "stories": 3,
-      "events": 0,
-      "spotlight": "AiM Environmental Health & Safety",
-      "archive_fallback": false,
-      "mode": "LIVE CLOUD WITH FREE FALLBACK",
-      "model": "Groq: openai/gpt-oss-120b",
-      "draft_id": "agent-20261227192450-2b9ed25612",
-      "checked": 65,
-      "skipped": 55,
-      "tokens": 4984
     }
   ],
   "last_send": {
-    "draft_id": "compiled-20261223195324-b980954901",
-    "at": "2026-12-29T14:00:10+00:00",
-    "recipients": 3,
-    "subject": "Unify Campus Operations: IWMS, CMMS, and AiM Solutions",
+    "draft_id": "agent-20261223223536-00915f706d",
+    "at": "2026-12-31T14:00:09+00:00",
+    "recipients": 2,
+    "subject": "Energy savings, unified platforms, and campus data",
     "mode": "SCHEDULED EMAIL"
   },
   "last_compile": {
