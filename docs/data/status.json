@@ -1,11 +1,11 @@
 {
-  "last_run": "2026-12-31T14:00:35+00:00",
-  "status": "success",
-  "subject": "Campus Facilities: 2026 Trends, Accessibility Deadline, and Proven ROI Strategies",
-  "stories": 3,
-  "mode": "LIVE CLOUD WITH FREE FALLBACK",
-  "model": "Groq: openai/gpt-oss-120b",
-  "draft_id": "agent-20261231140035-e082db1d0f",
+  "last_run": "2026-12-31T19:23:53+00:00",
+  "status": "failed",
+  "subject": "",
+  "stories": 0,
+  "mode": "",
+  "model": "",
+  "draft_id": "",
   "work": {
     "checked": 65,
     "skipped": 65,
@@ -34,6 +34,16 @@
     ]
   },
   "history": [
+    {
+      "run_at": "2026-12-31T19:23:53+00:00",
+      "run_source": "scheduled",
+      "status": "failed",
+      "subject": "",
+      "stories": 0,
+      "mode": "",
+      "model": "",
+      "error": "FAILED CLOSED: Could not build a unique draft after 3 tries: Unknown product ID"
+    },
     {
       "run_at": "2026-12-31T14:00:35+00:00",
       "run_source": "scheduled",
@@ -180,21 +190,6 @@
       "checked": 65,
       "skipped": 62,
       "tokens": 9787
-    },
-    {
-      "run_at": "2026-12-28T03:40:46+00:00",
-      "status": "success",
-      "subject": "Boost Campus Facilities Skills & Overcome IWMS Adoption Hurdles",
-      "stories": 3,
-      "events": 0,
-      "spotlight": "AiM Assessment & Needs Analysis",
-      "archive_fallback": false,
-      "mode": "LIVE CLOUD WITH FREE FALLBACK",
-      "model": "Groq: openai/gpt-oss-120b",
-      "draft_id": "agent-20261228034046-6e8e34a0c2",
-      "checked": 65,
-      "skipped": 60,
-      "tokens": 5571
     }
   ],
   "last_send": {
@@ -213,8 +208,15 @@
     "spotlight": true,
     "model": "Groq: openai/gpt-oss-120b"
   },
-  "alerts": [],
-  "last_error": "",
+  "alerts": [
+    {
+      "at": "2026-12-31T19:23:53+00:00",
+      "kind": "agent_failed",
+      "message": "FAILED CLOSED: Could not build a unique draft after 3 tries: Unknown product ID",
+      "run_url": "https://github.com/StrattonSS/assetworks-newsletter-demo/actions/runs/53024495346"
+    }
+  ],
+  "last_error": "FAILED CLOSED: Could not build a unique draft after 3 tries: Unknown product ID",
   "source_health": [
     {
       "source": "Blog",
