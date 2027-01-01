@@ -1,6 +1,225 @@
 {
   "drafts": [
     {
+      "id": "agent-20270101140045-3c3b8fed0c",
+      "created_at": "2027-01-01T14:00:45+00:00",
+      "run_source": "scheduled",
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "subject": "Tackling IWMS Challenges and Emerging Facilities Trends",
+      "preheader": "Learn why IWMS adoption stalls, avoid capital planning pitfalls, and spot 2026 FM trends",
+      "intro": "Higher‑education facilities leaders face tough decisions around software adoption and strategic planning. This issue uncovers common IWMS hurdles, reveals why capital planning tools often miss the mark, and highlights the top trends shaping facilities management in 2026.",
+      "stories": [
+        {
+          "heading": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
+          "summary": "The article outlines three frequent obstacles universities encounter when implementing an IWMS and shares peer‑tested lessons to improve adoption success.",
+          "reason": "archive pick – offers practical peer insights for campuses considering or struggling with IWMS",
+          "cta": "Read More",
+          "url": "https://www.goassetworks.com/blog/why-universities-struggle-with-iwms-adoption",
+          "source": "Blog",
+          "source_title": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
+          "published": "2026-11-17",
+          "from_archive": true
+        },
+        {
+          "heading": "Why Capital Planning Software Fails at Large Universities",
+          "summary": "This post examines the key reasons capital planning software often falls short at large universities, highlighting gaps in data, processes, and stakeholder alignment.",
+          "reason": "archive pick – addresses a critical pain point for campus planners",
+          "cta": "Read More",
+          "url": "https://www.goassetworks.com/blog/why-capital-planning-software-fails-large-universities",
+          "source": "Blog",
+          "source_title": "Why Capital Planning Software Fails at Large Universities",
+          "published": "2026-11-17",
+          "from_archive": true
+        },
+        {
+          "heading": "What Are 5 Facilities Management Trends to Watch in 2026?",
+          "summary": "The article identifies five emerging trends—such as sustainability, AI‑driven analytics, and mobile work management—that will shape facilities operations in the coming year.",
+          "reason": "archive pick – provides forward‑looking insights that help campuses stay ahead",
+          "cta": "Read More",
+          "url": "https://www.goassetworks.com/blog/5-facilities-management-trends-to-watch-in-2026",
+          "source": "Blog",
+          "source_title": "What Are 5 Facilities Management Trends to Watch in 2026?",
+          "published": "2026-03-23",
+          "from_archive": true
+        }
+      ],
+      "events": [],
+      "events_url": "https://www.goassetworks.com/events",
+      "spotlight": {
+        "heading": "AiM Operations & Maintenance",
+        "summary": "AiM Operations and Maintenance helps organizations simplify facilities management by centralizing maintenance, assets, and inventory in one system. By improving visibility across the enterprise, AiM enables teams to reduce inventory carrying costs, increase asset availability, minimize equipment downtime, and lower overall facilities maintenance costs.",
+        "reason": "Highlighted from the official AssetWorks product list.",
+        "cta": "Explore AiM Operations & Maintenance",
+        "product": "AiM Operations & Maintenance",
+        "url": "https://www.goassetworks.com/aim-operations-maintenance"
+      },
+      "contact": {
+        "heading": "Let’s talk about your campus",
+        "summary": "Interested in learning more about how AssetWorks can help your higher education institution? Schedule discovery with one of our experts.",
+        "button": "Let’s talk",
+        "url": "https://www.goassetworks.com/contact-us",
+        "phone": "(800) 659-9001",
+        "sales_email": "facilitysales@assetworks.com",
+        "support_email": "facilitysupport@assetworks.com",
+        "address": "1000 Central Pkwy N #269, San Antonio, TX 78232"
+      },
+      "checks": {
+        "links": [
+          {
+            "url": "https://www.goassetworks.com/blog/why-universities-struggle-with-iwms-adoption",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://www.goassetworks.com/blog/why-capital-planning-software-fails-large-universities",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://www.goassetworks.com/blog/5-facilities-management-trends-to-watch-in-2026",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          },
+          {
+            "url": "https://www.goassetworks.com/aim-operations-maintenance",
+            "ok": true,
+            "status": 200,
+            "error": ""
+          }
+        ],
+        "claims": [],
+        "link_check_ok": true,
+        "checked_at": "2027-01-01T14:00:45+00:00"
+      },
+      "email_checks": {
+        "ok": true,
+        "checks": [
+          {
+            "id": "subject_length",
+            "label": "Subject length",
+            "ok": true,
+            "level": "warn",
+            "detail": "55 characters (aim for 25-70)."
+          },
+          {
+            "id": "subject_case",
+            "label": "Subject is not all caps",
+            "ok": true,
+            "level": "warn",
+            "detail": "Tackling IWMS Challenges and Emerging Facilities Trends"
+          },
+          {
+            "id": "preheader",
+            "label": "Preview text",
+            "ok": true,
+            "level": "warn",
+            "detail": "88 characters (aim for 30-140)."
+          },
+          {
+            "id": "intro_length",
+            "label": "Intro length",
+            "ok": true,
+            "level": "warn",
+            "detail": "271 characters (aim for 40-700)."
+          },
+          {
+            "id": "story_count",
+            "label": "Story count",
+            "ok": true,
+            "level": "warn",
+            "detail": "3 stories (aim for 2-5)."
+          },
+          {
+            "id": "story_links",
+            "label": "Every story has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "All story links are official."
+          },
+          {
+            "id": "spotlight",
+            "label": "Spotlight has text and an official link",
+            "ok": true,
+            "level": "error",
+            "detail": "https://www.goassetworks.com/aim-operations-maintenance"
+          },
+          {
+            "id": "lang",
+            "label": "HTML language is set",
+            "ok": true,
+            "level": "error",
+            "detail": "lang=\"en\" is set."
+          },
+          {
+            "id": "viewport",
+            "label": "Mobile viewport is set",
+            "ok": true,
+            "level": "warn",
+            "detail": "Viewport meta tag present."
+          },
+          {
+            "id": "title",
+            "label": "HTML has a title",
+            "ok": true,
+            "level": "warn",
+            "detail": "Title tag present."
+          },
+          {
+            "id": "single_h1",
+            "label": "One main heading",
+            "ok": true,
+            "level": "warn",
+            "detail": "1 h1 headings."
+          },
+          {
+            "id": "image_alt",
+            "label": "Images have alt text",
+            "ok": true,
+            "level": "error",
+            "detail": "No images without alt text."
+          },
+          {
+            "id": "link_text",
+            "label": "Links have text and safe targets",
+            "ok": true,
+            "level": "error",
+            "detail": "All 10 links are safe and have text."
+          },
+          {
+            "id": "legal_footer",
+            "label": "Email has an unsubscribe link and mailing address",
+            "ok": true,
+            "level": "error",
+            "detail": "Unsubscribe link and address are present."
+          },
+          {
+            "id": "spam_words",
+            "label": "No common spam trigger words",
+            "ok": true,
+            "level": "warn",
+            "detail": "No common trigger words."
+          },
+          {
+            "id": "plain_text",
+            "label": "Plain-text version is clean",
+            "ok": true,
+            "level": "error",
+            "detail": "Plain-text version has text and links."
+          },
+          {
+            "id": "word_count",
+            "label": "Total word count",
+            "ok": true,
+            "level": "warn",
+            "detail": "186 words (aim for 150-1000)."
+          }
+        ]
+      }
+    },
+    {
       "id": "agent-20261231140035-e082db1d0f",
       "created_at": "2026-12-31T14:00:35+00:00",
       "run_source": "scheduled",
