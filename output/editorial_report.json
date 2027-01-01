@@ -3,14 +3,14 @@
   "model": "Groq: openai/gpt-oss-120b; fallbacks: OpenRouter free instruct models, gemini-3.8-flash, Cloudflare Workers AI",
   "status": "PENDING MARKETING APPROVAL",
   "draft": {
-    "subject": "Tackling IWMS Challenges and Emerging Facilities Trends",
-    "preheader": "Learn why IWMS adoption stalls, avoid capital planning pitfalls, and spot 2026 FM trends",
-    "intro": "Higher‑education facilities leaders face tough decisions around software adoption and strategic planning. This issue uncovers common IWMS hurdles, reveals why capital planning tools often miss the mark, and highlights the top trends shaping facilities management in 2026.",
+    "subject": "Campus Facilities: Overcoming IWMS Hurdles, 2026 Trends, and Proven ROI Strategies",
+    "preheader": "Practical insights on IWMS adoption, upcoming FM trends, and ROI‑focused software for higher‑education campuses.",
+    "intro": "Stay ahead with fresh perspectives on common IWMS challenges, the top facilities‑management trends shaping 2026, and proven ways to drive ROI with modern software solutions.",
     "stories": [
       {
         "heading": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
-        "summary": "The article outlines three frequent obstacles universities encounter when implementing an IWMS and shares peer‑tested lessons to improve adoption success.",
-        "reason": "archive pick – offers practical peer insights for campuses considering or struggling with IWMS",
+        "summary": "This article examines why universities encounter challenges when adopting an Integrated Workplace Management System, highlighting three peer‑derived lessons that can help campuses avoid common pitfalls and accelerate success.",
+        "reason": "archive pick – addresses a persistent adoption issue relevant to many campus leaders.",
         "cta": "Read More",
         "url": "https://www.goassetworks.com/blog/why-universities-struggle-with-iwms-adoption",
         "source": "Blog",
@@ -19,36 +19,36 @@
         "from_archive": true
       },
       {
-        "heading": "Why Capital Planning Software Fails at Large Universities",
-        "summary": "This post examines the key reasons capital planning software often falls short at large universities, highlighting gaps in data, processes, and stakeholder alignment.",
-        "reason": "archive pick – addresses a critical pain point for campus planners",
-        "cta": "Read More",
-        "url": "https://www.goassetworks.com/blog/why-capital-planning-software-fails-large-universities",
-        "source": "Blog",
-        "source_title": "Why Capital Planning Software Fails at Large Universities",
-        "published": "2026-11-17",
-        "from_archive": true
-      },
-      {
         "heading": "What Are 5 Facilities Management Trends to Watch in 2026?",
-        "summary": "The article identifies five emerging trends—such as sustainability, AI‑driven analytics, and mobile work management—that will shape facilities operations in the coming year.",
-        "reason": "archive pick – provides forward‑looking insights that help campuses stay ahead",
-        "cta": "Read More",
+        "summary": "The piece outlines five key facilities‑management trends expected to shape campuses in 2026, offering insight into emerging technologies, sustainability priorities, and operational strategies that can improve campus efficiency.",
+        "reason": "archive pick – timely overview of upcoming trends that inform strategic planning.",
+        "cta": "Explore Trends",
         "url": "https://www.goassetworks.com/blog/5-facilities-management-trends-to-watch-in-2026",
         "source": "Blog",
         "source_title": "What Are 5 Facilities Management Trends to Watch in 2026?",
         "published": "2026-03-23",
         "from_archive": true
+      },
+      {
+        "heading": "How Organizations Are Achieving ROI With Modern Facilities Management Software",
+        "summary": "The webinar explains how organizations achieve measurable ROI using modern facilities‑management software, covering the most impactful strategies and results that can be applied to higher‑education environments.",
+        "reason": "archive pick – provides actionable ROI guidance for campus facilities teams.",
+        "cta": "Watch Now",
+        "url": "https://www.youtube.com/watch?v=WD1bJf_cXv8",
+        "source": "YouTube",
+        "source_title": "How Organizations Are Achieving ROI With Modern Facilities Management Software",
+        "published": "2026-02-12",
+        "from_archive": true
       }
     ],
     "events": [],
     "spotlight": {
-      "heading": "AiM Operations & Maintenance",
-      "summary": "AiM Operations and Maintenance helps organizations simplify facilities management by centralizing maintenance, assets, and inventory in one system. By improving visibility across the enterprise, AiM enables teams to reduce inventory carrying costs, increase asset availability, minimize equipment downtime, and lower overall facilities maintenance costs.",
+      "heading": "AiM Real Estate & Property Management",
+      "summary": "AiM Real Estate and Property Management software delivers a comprehensive business tool that enables facilities professionals and real estate managers to oversee every aspect of their portfolio, including real estate database management, lease management and tracking, property management, accounting, and budgeting.",
       "reason": "Highlighted from the official AssetWorks product list.",
-      "cta": "Explore AiM Operations & Maintenance",
-      "product": "AiM Operations & Maintenance",
-      "url": "https://www.goassetworks.com/aim-operations-maintenance"
+      "cta": "Explore AiM Real Estate &",
+      "product": "AiM Real Estate & Property Management",
+      "url": "https://www.goassetworks.com/aim-real-estate-property-management"
     },
     "contact": {
       "heading": "Let’s talk about your campus",
@@ -63,14 +63,14 @@
   },
   "drafts": [
     {
-      "subject": "Tackling IWMS Challenges and Emerging Facilities Trends",
-      "preheader": "Learn why IWMS adoption stalls, avoid capital planning pitfalls, and spot 2026 FM trends",
-      "intro": "Higher‑education facilities leaders face tough decisions around software adoption and strategic planning. This issue uncovers common IWMS hurdles, reveals why capital planning tools often miss the mark, and highlights the top trends shaping facilities management in 2026.",
+      "subject": "Campus Facilities: Overcoming IWMS Hurdles, 2026 Trends, and Proven ROI Strategies",
+      "preheader": "Practical insights on IWMS adoption, upcoming FM trends, and ROI‑focused software for higher‑education campuses.",
+      "intro": "Stay ahead with fresh perspectives on common IWMS challenges, the top facilities‑management trends shaping 2026, and proven ways to drive ROI with modern software solutions.",
       "stories": [
         {
           "heading": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
-          "summary": "The article outlines three frequent obstacles universities encounter when implementing an IWMS and shares peer‑tested lessons to improve adoption success.",
-          "reason": "archive pick – offers practical peer insights for campuses considering or struggling with IWMS",
+          "summary": "This article examines why universities encounter challenges when adopting an Integrated Workplace Management System, highlighting three peer‑derived lessons that can help campuses avoid common pitfalls and accelerate success.",
+          "reason": "archive pick – addresses a persistent adoption issue relevant to many campus leaders.",
           "cta": "Read More",
           "url": "https://www.goassetworks.com/blog/why-universities-struggle-with-iwms-adoption",
           "source": "Blog",
@@ -79,36 +79,36 @@
           "from_archive": true
         },
         {
-          "heading": "Why Capital Planning Software Fails at Large Universities",
-          "summary": "This post examines the key reasons capital planning software often falls short at large universities, highlighting gaps in data, processes, and stakeholder alignment.",
-          "reason": "archive pick – addresses a critical pain point for campus planners",
-          "cta": "Read More",
-          "url": "https://www.goassetworks.com/blog/why-capital-planning-software-fails-large-universities",
-          "source": "Blog",
-          "source_title": "Why Capital Planning Software Fails at Large Universities",
-          "published": "2026-11-17",
-          "from_archive": true
-        },
-        {
           "heading": "What Are 5 Facilities Management Trends to Watch in 2026?",
-          "summary": "The article identifies five emerging trends—such as sustainability, AI‑driven analytics, and mobile work management—that will shape facilities operations in the coming year.",
-          "reason": "archive pick – provides forward‑looking insights that help campuses stay ahead",
-          "cta": "Read More",
+          "summary": "The piece outlines five key facilities‑management trends expected to shape campuses in 2026, offering insight into emerging technologies, sustainability priorities, and operational strategies that can improve campus efficiency.",
+          "reason": "archive pick – timely overview of upcoming trends that inform strategic planning.",
+          "cta": "Explore Trends",
           "url": "https://www.goassetworks.com/blog/5-facilities-management-trends-to-watch-in-2026",
           "source": "Blog",
           "source_title": "What Are 5 Facilities Management Trends to Watch in 2026?",
           "published": "2026-03-23",
           "from_archive": true
+        },
+        {
+          "heading": "How Organizations Are Achieving ROI With Modern Facilities Management Software",
+          "summary": "The webinar explains how organizations achieve measurable ROI using modern facilities‑management software, covering the most impactful strategies and results that can be applied to higher‑education environments.",
+          "reason": "archive pick – provides actionable ROI guidance for campus facilities teams.",
+          "cta": "Watch Now",
+          "url": "https://www.youtube.com/watch?v=WD1bJf_cXv8",
+          "source": "YouTube",
+          "source_title": "How Organizations Are Achieving ROI With Modern Facilities Management Software",
+          "published": "2026-02-12",
+          "from_archive": true
         }
       ],
       "events": [],
       "spotlight": {
-        "heading": "AiM Operations & Maintenance",
-        "summary": "AiM Operations and Maintenance helps organizations simplify facilities management by centralizing maintenance, assets, and inventory in one system. By improving visibility across the enterprise, AiM enables teams to reduce inventory carrying costs, increase asset availability, minimize equipment downtime, and lower overall facilities maintenance costs.",
+        "heading": "AiM Real Estate & Property Management",
+        "summary": "AiM Real Estate and Property Management software delivers a comprehensive business tool that enables facilities professionals and real estate managers to oversee every aspect of their portfolio, including real estate database management, lease management and tracking, property management, accounting, and budgeting.",
         "reason": "Highlighted from the official AssetWorks product list.",
-        "cta": "Explore AiM Operations & Maintenance",
-        "product": "AiM Operations & Maintenance",
-        "url": "https://www.goassetworks.com/aim-operations-maintenance"
+        "cta": "Explore AiM Real Estate &",
+        "product": "AiM Real Estate & Property Management",
+        "url": "https://www.goassetworks.com/aim-real-estate-property-management"
       },
       "contact": {
         "heading": "Let’s talk about your campus",
@@ -136,13 +136,13 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.222989306,
+        "queue_time": 0.225268092,
         "prompt_tokens": 1753,
-        "prompt_time": 0.044037114,
+        "prompt_time": 0.055033743,
         "completion_tokens": 33,
-        "completion_time": 0.049454531,
+        "completion_time": 0.050006056,
         "total_tokens": 1786,
-        "total_time": 0.093491645,
+        "total_time": 0.105039799,
         "completion_tokens_details": {
           "reasoning_tokens": 14
         }
@@ -154,15 +154,15 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.097291511,
+        "queue_time": 0.138047182,
         "prompt_tokens": 2501,
-        "prompt_time": 0.061451397,
-        "completion_tokens": 1296,
-        "completion_time": 1.865679488,
-        "total_tokens": 3797,
-        "total_time": 1.927130885,
+        "prompt_time": 0.059134963,
+        "completion_tokens": 1502,
+        "completion_time": 2.068687207,
+        "total_tokens": 4003,
+        "total_time": 2.12782217,
         "completion_tokens_details": {
-          "reasoning_tokens": 910
+          "reasoning_tokens": 1096
         }
       }
     },
@@ -170,15 +170,15 @@
       "provider": "groq",
       "status": "rate_limited",
       "http_status": 429,
-      "wait_seconds": 4.0,
-      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 5255, Requested 3170. Please try again in 3.1875s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
+      "wait_seconds": 3.0,
+      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 5423, Requested 2942. Please try again in 2.7375s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
     },
     {
       "provider": "groq",
       "status": "rate_limited",
       "http_status": 429,
-      "wait_seconds": 7.0,
-      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 4715, Requested 4190. Please try again in 6.7875s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
+      "wait_seconds": 11.0,
+      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 5014, Requested 4411. Please try again in 10.6875s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
     },
     {
       "provider": "groq",
@@ -186,43 +186,43 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.097619458,
-        "prompt_tokens": 2894,
-        "prompt_time": 0.016639137,
-        "completion_tokens": 1486,
-        "completion_time": 2.074838072,
-        "total_tokens": 4380,
-        "total_time": 2.091477209,
+        "queue_time": 0.097726482,
+        "prompt_tokens": 2909,
+        "prompt_time": 0.082822655,
+        "completion_tokens": 1164,
+        "completion_time": 1.5522212290000001,
+        "total_tokens": 4073,
+        "total_time": 1.635043884,
+        "completion_tokens_details": {
+          "reasoning_tokens": 669
+        }
+      }
+    },
+    {
+      "provider": "groq",
+      "status": "rate_limited",
+      "http_status": 429,
+      "wait_seconds": 20.0,
+      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 7373, Requested 3272. Please try again in 19.8375s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
+    },
+    {
+      "provider": "groq",
+      "model_requested": "openai/gpt-oss-120b",
+      "model_returned": "openai/gpt-oss-120b",
+      "status": "success",
+      "usage": {
+        "queue_time": 0.097533381,
+        "prompt_tokens": 2989,
+        "prompt_time": 0.006888684,
+        "completion_tokens": 1056,
+        "completion_time": 1.716545064,
+        "total_tokens": 4045,
+        "total_time": 1.7234337480000002,
         "prompt_tokens_details": {
-          "cached_tokens": 2304
+          "cached_tokens": 2816
         },
         "completion_tokens_details": {
-          "reasoning_tokens": 1013
-        }
-      }
-    },
-    {
-      "provider": "groq",
-      "status": "rate_limited",
-      "http_status": 429,
-      "wait_seconds": 6.0,
-      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 5551, Requested 3237. Please try again in 5.91s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
-    },
-    {
-      "provider": "groq",
-      "model_requested": "openai/gpt-oss-120b",
-      "model_returned": "openai/gpt-oss-120b",
-      "status": "success",
-      "usage": {
-        "queue_time": 0.139213756,
-        "prompt_tokens": 2967,
-        "prompt_time": 0.10437185,
-        "completion_tokens": 873,
-        "completion_time": 1.142644112,
-        "total_tokens": 3840,
-        "total_time": 1.247015962,
-        "completion_tokens_details": {
-          "reasoning_tokens": 482
+          "reasoning_tokens": 727
         }
       }
     }
