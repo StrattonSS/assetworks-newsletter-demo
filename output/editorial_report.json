@@ -3,15 +3,26 @@
   "model": "Groq: openai/gpt-oss-120b; fallbacks: OpenRouter free instruct models, gemini-3.8-flash, Cloudflare Workers AI",
   "status": "PENDING MARKETING APPROVAL",
   "draft": {
-    "subject": "Campus Facilities: Overcoming IWMS Hurdles, 2026 Trends, and Proven ROI Strategies",
-    "preheader": "Practical insights on IWMS adoption, upcoming FM trends, and ROI‑focused software for higher‑education campuses.",
-    "intro": "Stay ahead with fresh perspectives on common IWMS challenges, the top facilities‑management trends shaping 2026, and proven ways to drive ROI with modern software solutions.",
+    "subject": "Navigating IWMS Adoption and Emerging FM Trends for Higher Ed",
+    "preheader": "Key lessons on IWMS challenges and top facilities trends to watch in 2026.",
+    "intro": "Staying ahead of technology hurdles and industry shifts is essential for campus facilities teams. This edition highlights practical lessons on IWMS adoption and the trends shaping facilities management in the coming year.",
     "stories": [
       {
-        "heading": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
-        "summary": "This article examines why universities encounter challenges when adopting an Integrated Workplace Management System, highlighting three peer‑derived lessons that can help campuses avoid common pitfalls and accelerate success.",
-        "reason": "archive pick – addresses a persistent adoption issue relevant to many campus leaders.",
+        "heading": "What Is a CMMS, and Does a University Need One?",
+        "summary": "The piece defines Computerized Maintenance Management Systems (CMMS) and evaluates whether a university’s facilities operation benefits from implementing one.",
+        "reason": "Fresh insight helps campuses assess core maintenance technology decisions.",
         "cta": "Read More",
+        "url": "https://www.goassetworks.com/blog/what-is-a-cmms-and-does-a-university-need-one",
+        "source": "Blog",
+        "source_title": "What Is a CMMS, and Does a University Need One?",
+        "published": "2026-12-14",
+        "from_archive": true
+      },
+      {
+        "heading": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
+        "summary": "The blog outlines three common obstacles universities face when adopting Integrated Workplace Management Systems and shares peer‑derived lessons to improve success.",
+        "reason": "archive pick – relevant lesson for facilities leaders.",
+        "cta": "Learn More",
         "url": "https://www.goassetworks.com/blog/why-universities-struggle-with-iwms-adoption",
         "source": "Blog",
         "source_title": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
@@ -20,24 +31,13 @@
       },
       {
         "heading": "What Are 5 Facilities Management Trends to Watch in 2026?",
-        "summary": "The piece outlines five key facilities‑management trends expected to shape campuses in 2026, offering insight into emerging technologies, sustainability priorities, and operational strategies that can improve campus efficiency.",
-        "reason": "archive pick – timely overview of upcoming trends that inform strategic planning.",
+        "summary": "This article lists five emerging trends shaping facilities management in 2026, offering leaders a roadmap for strategic planning.",
+        "reason": "archive pick – keeps leaders ahead of industry developments.",
         "cta": "Explore Trends",
         "url": "https://www.goassetworks.com/blog/5-facilities-management-trends-to-watch-in-2026",
         "source": "Blog",
         "source_title": "What Are 5 Facilities Management Trends to Watch in 2026?",
         "published": "2026-03-23",
-        "from_archive": true
-      },
-      {
-        "heading": "How Organizations Are Achieving ROI With Modern Facilities Management Software",
-        "summary": "The webinar explains how organizations achieve measurable ROI using modern facilities‑management software, covering the most impactful strategies and results that can be applied to higher‑education environments.",
-        "reason": "archive pick – provides actionable ROI guidance for campus facilities teams.",
-        "cta": "Watch Now",
-        "url": "https://www.youtube.com/watch?v=WD1bJf_cXv8",
-        "source": "YouTube",
-        "source_title": "How Organizations Are Achieving ROI With Modern Facilities Management Software",
-        "published": "2026-02-12",
         "from_archive": true
       }
     ],
@@ -63,15 +63,26 @@
   },
   "drafts": [
     {
-      "subject": "Campus Facilities: Overcoming IWMS Hurdles, 2026 Trends, and Proven ROI Strategies",
-      "preheader": "Practical insights on IWMS adoption, upcoming FM trends, and ROI‑focused software for higher‑education campuses.",
-      "intro": "Stay ahead with fresh perspectives on common IWMS challenges, the top facilities‑management trends shaping 2026, and proven ways to drive ROI with modern software solutions.",
+      "subject": "Navigating IWMS Adoption and Emerging FM Trends for Higher Ed",
+      "preheader": "Key lessons on IWMS challenges and top facilities trends to watch in 2026.",
+      "intro": "Staying ahead of technology hurdles and industry shifts is essential for campus facilities teams. This edition highlights practical lessons on IWMS adoption and the trends shaping facilities management in the coming year.",
       "stories": [
         {
-          "heading": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
-          "summary": "This article examines why universities encounter challenges when adopting an Integrated Workplace Management System, highlighting three peer‑derived lessons that can help campuses avoid common pitfalls and accelerate success.",
-          "reason": "archive pick – addresses a persistent adoption issue relevant to many campus leaders.",
+          "heading": "What Is a CMMS, and Does a University Need One?",
+          "summary": "The piece defines Computerized Maintenance Management Systems (CMMS) and evaluates whether a university’s facilities operation benefits from implementing one.",
+          "reason": "Fresh insight helps campuses assess core maintenance technology decisions.",
           "cta": "Read More",
+          "url": "https://www.goassetworks.com/blog/what-is-a-cmms-and-does-a-university-need-one",
+          "source": "Blog",
+          "source_title": "What Is a CMMS, and Does a University Need One?",
+          "published": "2026-12-14",
+          "from_archive": true
+        },
+        {
+          "heading": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
+          "summary": "The blog outlines three common obstacles universities face when adopting Integrated Workplace Management Systems and shares peer‑derived lessons to improve success.",
+          "reason": "archive pick – relevant lesson for facilities leaders.",
+          "cta": "Learn More",
           "url": "https://www.goassetworks.com/blog/why-universities-struggle-with-iwms-adoption",
           "source": "Blog",
           "source_title": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
@@ -80,24 +91,13 @@
         },
         {
           "heading": "What Are 5 Facilities Management Trends to Watch in 2026?",
-          "summary": "The piece outlines five key facilities‑management trends expected to shape campuses in 2026, offering insight into emerging technologies, sustainability priorities, and operational strategies that can improve campus efficiency.",
-          "reason": "archive pick – timely overview of upcoming trends that inform strategic planning.",
+          "summary": "This article lists five emerging trends shaping facilities management in 2026, offering leaders a roadmap for strategic planning.",
+          "reason": "archive pick – keeps leaders ahead of industry developments.",
           "cta": "Explore Trends",
           "url": "https://www.goassetworks.com/blog/5-facilities-management-trends-to-watch-in-2026",
           "source": "Blog",
           "source_title": "What Are 5 Facilities Management Trends to Watch in 2026?",
           "published": "2026-03-23",
-          "from_archive": true
-        },
-        {
-          "heading": "How Organizations Are Achieving ROI With Modern Facilities Management Software",
-          "summary": "The webinar explains how organizations achieve measurable ROI using modern facilities‑management software, covering the most impactful strategies and results that can be applied to higher‑education environments.",
-          "reason": "archive pick – provides actionable ROI guidance for campus facilities teams.",
-          "cta": "Watch Now",
-          "url": "https://www.youtube.com/watch?v=WD1bJf_cXv8",
-          "source": "YouTube",
-          "source_title": "How Organizations Are Achieving ROI With Modern Facilities Management Software",
-          "published": "2026-02-12",
           "from_archive": true
         }
       ],
@@ -136,13 +136,13 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.225268092,
+        "queue_time": 0.169565248,
         "prompt_tokens": 1753,
-        "prompt_time": 0.055033743,
+        "prompt_time": 0.043842358,
         "completion_tokens": 33,
-        "completion_time": 0.050006056,
+        "completion_time": 0.046834477,
         "total_tokens": 1786,
-        "total_time": 0.105039799,
+        "total_time": 0.090676835,
         "completion_tokens_details": {
           "reasoning_tokens": 14
         }
@@ -154,75 +154,15 @@
       "model_returned": "openai/gpt-oss-120b",
       "status": "success",
       "usage": {
-        "queue_time": 0.138047182,
+        "queue_time": 0.218019959,
         "prompt_tokens": 2501,
-        "prompt_time": 0.059134963,
-        "completion_tokens": 1502,
-        "completion_time": 2.068687207,
-        "total_tokens": 4003,
-        "total_time": 2.12782217,
+        "prompt_time": 0.066428914,
+        "completion_tokens": 1837,
+        "completion_time": 2.628114048,
+        "total_tokens": 4338,
+        "total_time": 2.694542962,
         "completion_tokens_details": {
-          "reasoning_tokens": 1096
-        }
-      }
-    },
-    {
-      "provider": "groq",
-      "status": "rate_limited",
-      "http_status": 429,
-      "wait_seconds": 3.0,
-      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 5423, Requested 2942. Please try again in 2.7375s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
-    },
-    {
-      "provider": "groq",
-      "status": "rate_limited",
-      "http_status": 429,
-      "wait_seconds": 11.0,
-      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 5014, Requested 4411. Please try again in 10.6875s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
-    },
-    {
-      "provider": "groq",
-      "model_requested": "openai/gpt-oss-120b",
-      "model_returned": "openai/gpt-oss-120b",
-      "status": "success",
-      "usage": {
-        "queue_time": 0.097726482,
-        "prompt_tokens": 2909,
-        "prompt_time": 0.082822655,
-        "completion_tokens": 1164,
-        "completion_time": 1.5522212290000001,
-        "total_tokens": 4073,
-        "total_time": 1.635043884,
-        "completion_tokens_details": {
-          "reasoning_tokens": 669
-        }
-      }
-    },
-    {
-      "provider": "groq",
-      "status": "rate_limited",
-      "http_status": 429,
-      "wait_seconds": 20.0,
-      "error": "HTTP 429: {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01maczfkwjewpts92btxwyxjpv` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 7373, Requested 3272. Please try again in 19.8375s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}"
-    },
-    {
-      "provider": "groq",
-      "model_requested": "openai/gpt-oss-120b",
-      "model_returned": "openai/gpt-oss-120b",
-      "status": "success",
-      "usage": {
-        "queue_time": 0.097533381,
-        "prompt_tokens": 2989,
-        "prompt_time": 0.006888684,
-        "completion_tokens": 1056,
-        "completion_time": 1.716545064,
-        "total_tokens": 4045,
-        "total_time": 1.7234337480000002,
-        "prompt_tokens_details": {
-          "cached_tokens": 2816
-        },
-        "completion_tokens_details": {
-          "reasoning_tokens": 727
+          "reasoning_tokens": 1479
         }
       }
     }
@@ -325,7 +265,7 @@
       "published": "2026-12-14",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 18,
+      "days_old": 19,
       "fresh": true
     },
     {
@@ -336,7 +276,7 @@
       "published": "2026-12-07",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 25,
+      "days_old": 26,
       "fresh": true
     },
     {
@@ -347,7 +287,7 @@
       "published": "2026-11-17",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 45,
+      "days_old": 46,
       "fresh": false
     },
     {
@@ -358,7 +298,7 @@
       "published": "2026-11-17",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 45,
+      "days_old": 46,
       "fresh": false
     },
     {
@@ -369,7 +309,7 @@
       "published": "2026-03-23",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 284,
+      "days_old": 285,
       "fresh": false
     },
     {
@@ -380,7 +320,7 @@
       "published": "2025-12-30",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 367,
+      "days_old": 368,
       "fresh": false
     },
     {
@@ -391,7 +331,7 @@
       "published": "2025-10-07",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 451,
+      "days_old": 452,
       "fresh": false
     },
     {
@@ -402,7 +342,7 @@
       "published": "2024-06-06",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 939,
+      "days_old": 940,
       "fresh": false
     },
     {
@@ -413,7 +353,7 @@
       "published": "2023-09-28",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 1191,
+      "days_old": 1192,
       "fresh": false
     },
     {
@@ -424,7 +364,7 @@
       "published": "2021-09-08",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 1941,
+      "days_old": 1942,
       "fresh": false
     },
     {
@@ -435,7 +375,7 @@
       "published": "2021-08-11",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 1969,
+      "days_old": 1970,
       "fresh": false
     },
     {
@@ -446,7 +386,7 @@
       "published": "2021-07-28",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 1983,
+      "days_old": 1984,
       "fresh": false
     },
     {
@@ -457,7 +397,7 @@
       "published": "2021-06-09",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 2032,
+      "days_old": 2033,
       "fresh": false
     },
     {
@@ -468,7 +408,7 @@
       "published": "2021-06-09",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 2032,
+      "days_old": 2033,
       "fresh": false
     },
     {
@@ -479,7 +419,7 @@
       "published": "2021-06-09",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 2032,
+      "days_old": 2033,
       "fresh": false
     },
     {
@@ -490,7 +430,7 @@
       "published": "2021-01-06",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 2186,
+      "days_old": 2187,
       "fresh": false
     },
     {
@@ -501,7 +441,7 @@
       "published": "2020-11-12",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 2241,
+      "days_old": 2242,
       "fresh": false
     },
     {
@@ -512,7 +452,7 @@
       "published": "2020-10-22",
       "source": "Blog",
       "kind": "Blog post",
-      "days_old": 2262,
+      "days_old": 2263,
       "fresh": false
     },
     {
@@ -567,7 +507,7 @@
       "published": "2021-08-19",
       "source": "Learning Center",
       "kind": "Infographic",
-      "days_old": 1961,
+      "days_old": 1962,
       "fresh": false
     },
     {
@@ -985,7 +925,7 @@
       "published": "2026-02-12",
       "source": "YouTube",
       "kind": "Video",
-      "days_old": 323,
+      "days_old": 324,
       "fresh": false
     },
     {
@@ -996,7 +936,7 @@
       "published": "2026-01-14",
       "source": "YouTube",
       "kind": "Video",
-      "days_old": 352,
+      "days_old": 353,
       "fresh": false
     },
     {
@@ -1007,7 +947,7 @@
       "published": "2025-09-11",
       "source": "YouTube",
       "kind": "Video",
-      "days_old": 477,
+      "days_old": 478,
       "fresh": false
     },
     {
@@ -1018,7 +958,7 @@
       "published": "2025-09-09",
       "source": "YouTube",
       "kind": "Office Hours",
-      "days_old": 479,
+      "days_old": 480,
       "fresh": false
     },
     {
@@ -1029,7 +969,7 @@
       "published": "2025-08-14",
       "source": "YouTube",
       "kind": "Office Hours",
-      "days_old": 505,
+      "days_old": 506,
       "fresh": false
     }
   ],

@@ -1,19 +1,55 @@
 {
-  "last_run": "2027-01-01T19:20:01+00:00",
-  "status": "skipped",
-  "subject": "",
-  "stories": 0,
-  "mode": "",
-  "model": "",
-  "draft_id": "",
+  "last_run": "2027-01-02T14:00:29+00:00",
+  "status": "success",
+  "subject": "Navigating IWMS Adoption and Emerging FM Trends for Higher Ed",
+  "stories": 3,
+  "mode": "LIVE CLOUD WITH FREE FALLBACK",
+  "model": "Groq: openai/gpt-oss-120b",
+  "draft_id": "agent-20270102140029-8f1e6d9c23",
   "work": {
     "checked": 65,
     "skipped": 65,
     "unseen": 0,
-    "stories": 0,
-    "chosen": []
+    "stories": 3,
+    "events": 0,
+    "spotlight": "AiM Real Estate & Property Management",
+    "archive_fallback": true,
+    "tool_calls": 1,
+    "model_calls": 2,
+    "tokens": 6124,
+    "fallback_used": false,
+    "chosen": [
+      {
+        "title": "What Is a CMMS, and Does a University Need One?",
+        "url": "https://www.goassetworks.com/blog/what-is-a-cmms-and-does-a-university-need-one"
+      },
+      {
+        "title": "Why Universities Struggle with IWMS Adoption: 3 Lessons from Your Peers",
+        "url": "https://www.goassetworks.com/blog/why-universities-struggle-with-iwms-adoption"
+      },
+      {
+        "title": "What Are 5 Facilities Management Trends to Watch in 2026?",
+        "url": "https://www.goassetworks.com/blog/5-facilities-management-trends-to-watch-in-2026"
+      }
+    ]
   },
   "history": [
+    {
+      "run_at": "2027-01-02T14:00:29+00:00",
+      "run_source": "scheduled",
+      "status": "success",
+      "subject": "Navigating IWMS Adoption and Emerging FM Trends for Higher Ed",
+      "stories": 3,
+      "events": 0,
+      "spotlight": "AiM Real Estate & Property Management",
+      "archive_fallback": true,
+      "mode": "LIVE CLOUD WITH FREE FALLBACK",
+      "model": "Groq: openai/gpt-oss-120b",
+      "draft_id": "agent-20270102140029-8f1e6d9c23",
+      "checked": 65,
+      "skipped": 65,
+      "tokens": 6124
+    },
     {
       "run_at": "2027-01-01T19:20:01+00:00",
       "run_source": "scheduled",
@@ -152,21 +188,6 @@
       "draft_id": "compiled-20261223195324-b980954901",
       "mode": "SCHEDULED EMAIL",
       "recipients": 3
-    },
-    {
-      "run_at": "2026-12-29T01:14:03+00:00",
-      "status": "success",
-      "subject": "CMMS Basics, IWMS Lessons, and Accessibility Deadline for Campus Facilities",
-      "stories": 3,
-      "events": 0,
-      "spotlight": "ReADY Space",
-      "archive_fallback": true,
-      "mode": "LIVE CLOUD WITH FREE FALLBACK",
-      "model": "Groq: openai/gpt-oss-120b",
-      "draft_id": "agent-20261229011403-78e9a17c1e",
-      "checked": 65,
-      "skipped": 65,
-      "tokens": 9501
     }
   ],
   "last_send": {
@@ -195,7 +216,7 @@
       "count": 18,
       "error": "",
       "note": "All 18 from cache",
-      "updated": "2027-01-01T14:00:45+00:00"
+      "updated": "2027-01-02T14:00:29+00:00"
     },
     {
       "source": "Case study",
@@ -204,7 +225,7 @@
       "count": 4,
       "error": "",
       "note": "All 4 from cache",
-      "updated": "2027-01-01T14:00:45+00:00"
+      "updated": "2027-01-02T14:00:29+00:00"
     },
     {
       "source": "Learning Center",
@@ -213,7 +234,7 @@
       "count": 2,
       "error": "",
       "note": "All 2 from cache",
-      "updated": "2027-01-01T14:00:45+00:00"
+      "updated": "2027-01-02T14:00:29+00:00"
     },
     {
       "source": "AssetWorld",
@@ -222,7 +243,7 @@
       "count": 18,
       "error": "",
       "note": "All 18 from cache",
-      "updated": "2027-01-01T14:00:45+00:00"
+      "updated": "2027-01-02T14:00:29+00:00"
     },
     {
       "source": "ACE training",
@@ -231,7 +252,7 @@
       "count": 19,
       "error": "",
       "note": "All 19 from cache",
-      "updated": "2027-01-01T14:00:45+00:00"
+      "updated": "2027-01-02T14:00:29+00:00"
     },
     {
       "source": "YouTube",
@@ -240,7 +261,7 @@
       "count": 5,
       "error": "",
       "note": "All 5 from cache",
-      "updated": "2027-01-01T14:00:45+00:00"
+      "updated": "2027-01-02T14:00:29+00:00"
     },
     {
       "source": "Events",
@@ -249,7 +270,7 @@
       "count": 0,
       "error": "",
       "note": "No upcoming events found",
-      "updated": "2027-01-01T14:00:45+00:00"
+      "updated": "2027-01-02T14:00:29+00:00"
     },
     {
       "source": "Products",
@@ -258,7 +279,7 @@
       "count": 30,
       "error": "",
       "note": "All 30 from cache",
-      "updated": "2027-01-01T14:00:45+00:00"
+      "updated": "2027-01-02T14:00:29+00:00"
     },
     {
       "source": "AssetWorld event",
@@ -267,14 +288,14 @@
       "count": 1,
       "error": "",
       "note": "",
-      "updated": "2027-01-01T14:00:45+00:00"
+      "updated": "2027-01-02T14:00:29+00:00"
     }
   ],
   "last_checks": {
     "link_check_ok": true,
     "claims": 0,
     "email_ok": true,
-    "checked_at": "2027-01-01T14:00:45+00:00"
+    "checked_at": "2027-01-02T14:00:30+00:00"
   },
   "last_revision": {
     "draft_id": "agent-20261225072847-6266420d68",
