@@ -1,0 +1,76 @@
+{
+  "running": false,
+  "started_at": "2027-01-02T17:47:15+00:00",
+  "updated_at": "2027-01-02T17:48:13+00:00",
+  "stage": "Agent run failed",
+  "detail": "",
+  "steps": [
+    {
+      "label": "Starting the agent",
+      "status": "done",
+      "detail": "",
+      "at": "2027-01-02T17:47:15+00:00"
+    },
+    {
+      "label": "Research: check blog posts",
+      "status": "done",
+      "detail": "18 items: all from cache",
+      "at": "2027-01-02T17:47:16+00:00"
+    },
+    {
+      "label": "Research: check case studies",
+      "status": "done",
+      "detail": "4 items: all from cache",
+      "at": "2027-01-02T17:47:16+00:00"
+    },
+    {
+      "label": "Research: check Learning Center guides",
+      "status": "done",
+      "detail": "2 items: all from cache",
+      "at": "2027-01-02T17:47:16+00:00"
+    },
+    {
+      "label": "Research: check AssetWorld sessions",
+      "status": "done",
+      "detail": "18 items: all from cache",
+      "at": "2027-01-02T17:47:16+00:00"
+    },
+    {
+      "label": "Research: check ACE training",
+      "status": "done",
+      "detail": "19 items: all from cache",
+      "at": "2027-01-02T17:47:16+00:00"
+    },
+    {
+      "label": "Research: check YouTube videos",
+      "status": "done",
+      "detail": "5 items: all from cache",
+      "at": "2027-01-02T17:47:16+00:00"
+    },
+    {
+      "label": "Research: check events and products",
+      "status": "done",
+      "detail": "1 events, 30 products, 0 new items this run",
+      "at": "2027-01-02T17:47:16+00:00"
+    },
+    {
+      "label": "Compile: build the working set from cache",
+      "status": "done",
+      "detail": "65 cached items (0 new, 0 unused), 1 events, 30 products, 35 earlier drafts",
+      "at": "2027-01-02T17:47:16+00:00"
+    },
+    {
+      "label": "Write: draft with a free model",
+      "status": "done",
+      "detail": "Attempt 3 of 3: asking the model for a draft",
+      "at": "2027-01-02T17:48:00+00:00"
+    },
+    {
+      "label": "Check: the draft is unique",
+      "status": "failed",
+      "detail": "Attempt 3 of 3: The stories repeated the same set of articles as an existing draft.",
+      "at": "2027-01-02T17:48:13+00:00"
+    }
+  ],
+  "error": "Could not build a unique draft after 3 tries: The stories repeated the same set of articles as an existing draft."
+}
